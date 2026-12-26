@@ -71,7 +71,10 @@ public class WorldClosing : ModSystem
 			if (link.GetValue(worlds[id]) == null || Array.IndexOf(locations, id) >= 0 || Array.IndexOf(destinations, id) >= 0)
 				emptyFor[id] = 0;
 			else if (++emptyFor[id] == EmptyTime)
+			{
+				Mod.Logger.Info($"Closing {worlds[id].Name}, nobody has been there for {EmptyTime / 60} s");
 				SubworldSystem.StopSubserver(id);
+			}
 		}
 	}
 

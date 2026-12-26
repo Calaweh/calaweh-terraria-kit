@@ -8,8 +8,8 @@
 
 ## 0. 准备
 
-- [ ] 你的电脑：四个新模组已经装好（WorldTravel 是 0.7.2），不用再装。
-- [ ] 对方的电脑：复制新的 `BigWorld.tmod`、`PerfKit.tmod`、`MonsterKit.tmod`、`WorldTravel.tmod`，**四个都要换**。WorldTravel 两边都必须是 0.7.2，MonsterKit 两边都必须是 0.3。
+- [ ] 你的电脑：四个新模组已经装好（WorldTravel 是 0.8），不用再装。
+- [ ] 对方的电脑：复制新的 `BigWorld.tmod`、`PerfKit.tmod`、`MonsterKit.tmod`、`WorldTravel.tmod`，**四个都要换**。WorldTravel 两边都必须是 0.8，MonsterKit 两边都必须是 0.3。
   - 从：`%USERPROFILE%\OneDrive\Documents\My Games\Terraria\tModLoader\Mods`
   - 到：对方在 tModLoader 模组列表里点"打开模组文件夹"
 - [ ] 对方从创意工坊安装 Subworld Library，并启用全部五个模组。
@@ -121,6 +121,7 @@
 | 47 | 上升途中请对方拿掉一个齿轮（一个人时：下来后拿掉，再站上去） | 慢慢降到底；没有动力时不会上升 | |
 | 48 | 两个人时：一人在上面，一人在下面，轮流坐 | 两边看到的位置一样，空的升降台会来接人 | |
 | 54 | 两个人时：一人在岛上输入 `/home`，另一人同时输入 `/travel`，互换几次 | 都能到达，没有停在加载画面 | |
+| 56 | 在小岛 `/fly` 到最高处再关掉，然后去神殿最底下 | 高处正常下落，天空不变黑，深度计不显示“太空”；底下没有地狱的音乐和背景，深度计不显示“地狱” | |
 | 55 | 看山坡上的石拱门和蘑菇洞 | 石头和蘑菇有立体感，没有断开或错位的像素 | |
 | 49 | 保存退出，再回到小岛 | 齿轮还是你摆好的样子 | |
 

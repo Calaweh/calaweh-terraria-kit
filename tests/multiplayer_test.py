@@ -30,12 +30,20 @@ class Player:
         self.random = random.Random(f"{seed} {name}")
         self.home = None
         self.trips = []  # seconds
+        self.journeys = []  # start, end, direction
         self.done = collections.Counter()
         self.problems = []
         self.join()
 
     def join(self):
-        self.bot = Bot(self.network.port, self.name)
+        for attempt in range(3):
+            try:
+                self.bot = Bot(self.network.port, self.name)
+                break
+            except SystemExit:  # Who quits without a connection is still on the server for a few seconds. The game refuses a second one with this name.
+                if attempt == 2:
+                    raise
+                time.sleep(2)
         # A player who quit in the other world comes back in the main world.
         self.home = self.home or self.bot.world
 
@@ -47,10 +55,12 @@ class Player:
         start = time.time()
         old = self.bot.world
         cut = self.network.is_cut(self.bot.socket)
+        target = "home" if not self.is_home else "to the other world"
         self.bot.travel(0 if self.is_home else MAIN_WORLD)
         if wait_for(lambda: self.bot.gone or (self.bot.ready and self.bot.world not in (None, old)), TRIP_TIMEOUT) and not self.bot.gone:
             if not cut:  # Otherwise this would measure how long the connection was gone.
                 self.trips.append(time.time() - start)
+                self.journeys.append((start, time.time(), target))
         else:
             self.problems.append(f"{self.name} did not arrive after {'losing the connection' if self.bot.gone else f'{TRIP_TIMEOUT} s'}, "
                                  f"from {old}, now {self.bot.world}, kicked: {self.bot.kicked}")
@@ -141,6 +151,9 @@ def main():
         check("P3", "random actions: server update, p99", percentile(updates, 0.99), 12, "ms")
         check("P4", "random actions: slowest", max(updates), 33, "ms")
         trips = [trip for p in players for trip in p.trips] or [TRIP_TIMEOUT]
+        for start, arrival, target in sorted(j for p in players for j in p.journeys):
+            if arrival - start > 1.5:
+                print(f"      slow: {arrival - start:.1f} s {target}, {start - end + options.seconds:.1f} s after the beginning")
         check("T4", f"{len(trips)} trips, median", percentile(trips, 0.5), 2, "s")
         check("T4", f"{len(trips)} trips, slowest", max(trips), 2, "s")
 

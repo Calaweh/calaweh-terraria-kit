@@ -1,0 +1,4 @@
+displayName = HeightProbe
+author = Calaweh
+version = 0.1
+modReferences = WorldTravel, SubworldLibrary
