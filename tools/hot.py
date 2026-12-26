@@ -19,6 +19,7 @@ SAVE = os.environ.get("TML_SAVE", "/mnt/c/Users/YOU/OneDrive/Documents/My Games/
 WORK = os.environ.get("HOT_WORK", "/tmp/terraria-hot")
 TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
 WAIT = 15  # Seconds.
+NEEDS = {"BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel"}  # Compiled first.
 
 
 def prepare():
@@ -32,7 +33,9 @@ def prepare():
         os.rename(partial, game)
     if not os.path.exists(library):
         versions = [path for path in glob.glob(STEAM + "/workshop/content/1281930/2785100219/20*/SubworldLibrary.tmod")]
-        extract_dll.main(max(versions, key=lambda path: [int(n) for n in path.split("/")[-2].split(".")]), library)
+        newest = max(versions, key=lambda path: [int(n) for n in path.split("/")[-2].split(".")])
+        shutil.copyfile(newest, WORK + "/save/Mods/SubworldLibrary.tmod")
+        extract_dll.main(newest, library)
     with open(WORK + "/ModSources/tModLoader.targets", "w") as file:
         file.write(f'<Project><Import Project="{game}/tMLMod.targets" /></Project>\n')
 
@@ -50,7 +53,8 @@ def build(name, source):
         os.remove(result)
     dotnet = os.path.expanduser("~/.dotnet")
     environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
-    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {WORK}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll"], cwd=target, env=environment, capture_output=True, text=True).stdout
+    needs = [f"-p:{NEEDS[name]}Path={WORK}/ModSources/{NEEDS[name]}/bin/Debug/net8.0/{NEEDS[name]}.dll"] if name in NEEDS else []
+    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {WORK}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
     if not os.path.exists(result):
         raise SystemExit("\n".join(sorted({line for line in output.splitlines() if "error" in line.lower()})) or output)
     return result
@@ -81,8 +85,11 @@ def publish(built, folder):
 def main(names):
     prepare()
     for name in names:
-        built = build(name, f"{PROJECT}/{name}")
-        shutil.copyfile(built, f"{PROJECT}/{name}.tmod")
+        if name in NEEDS:
+            build(NEEDS[name], f"{PROJECT}/mods/{NEEDS[name]}")
+        built = build(name, f"{PROJECT}/mods/{name}")
+        os.makedirs(PROJECT + "/build", exist_ok=True)
+        shutil.copyfile(built, f"{PROJECT}/build/{name}.tmod")
         installed = f"{SAVE}/Mods/{name}.tmod"
         if not game_is_running() or not os.path.exists(installed):  # A new file is not in use by the game.
             shutil.copyfile(built, installed)

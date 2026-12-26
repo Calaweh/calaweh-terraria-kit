@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks TRACEABILITY.md, or shows the history of one requirement.
+"""Checks docs/TRACEABILITY.md, or shows the history of one requirement.
 
 usage: trace.py            every requirement has code and a test, all files exist, and tests really contain its number
        trace.py L4 [...]   the table row and all commits of a requirement
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("REQUIREMENTS.md", "MonsterKit/REQUIREMENTS.md", "NFR.md")
+DOCUMENTS = ("REQUIREMENTS.md", "MONSTERS.md", "NFR.md")
 NUMBER = r"[A-Z][0-9]+"
 MEASURED = "没有自动界限", "合并"  # Tests that measure without a limit of their own do not name the requirement.
 
@@ -26,7 +26,7 @@ def git(*arguments):
 
 
 def requirements(document):
-    text = read(document)
+    text = read("docs/" + document)
     # The tables that define requirements start with the number alone; F13 has a chapter of its own.
     return re.findall(rf"^\| ({NUMBER}) \|", text, re.M) + re.findall(rf"^##.*，({NUMBER})）", text, re.M)
 
@@ -34,7 +34,7 @@ def requirements(document):
 def rows():
     """(document, number) -> code, test, version, state."""
     result, document = {}, None
-    for line in read("TRACEABILITY.md").splitlines():
+    for line in read("docs/TRACEABILITY.md").splitlines():
         if line.startswith("## "):
             document = re.search(r"\]\((.+?)\)", line)[1]
         cells = [cell.strip() for cell in line.strip("|").split(" | ")]
@@ -49,15 +49,16 @@ def rows():
 def problems():
     table = rows()
     versions = set(git("tag").split())
-    for build in glob.glob(ROOT + "/*/build.txt"):  # The version that is being made has no tag yet.
+    for build in glob.glob(ROOT + "/mods/*/build.txt"):  # The version that is being made has no tag yet.
         with open(build) as file:
             versions.add(f"{os.path.basename(os.path.dirname(build))}-{re.search(r'version = (.+)', file.read())[1].strip()}")
-    manual = {int(n) for n in re.findall(r"^\| (\d+) \|", read("MANUAL_TEST.md"), re.M)}
+    manual = {int(n) for n in re.findall(r"^\| (\d+) \|", read("docs/MANUAL_TEST.md"), re.M)}
     for document in DOCUMENTS:
         wanted = requirements(document)
         yield from (f"{document}: {n} is defined twice" for n in sorted(set(wanted)) if wanted.count(n) > 1)
         yield from (f"{document}: {n} is missing in TRACEABILITY.md" for n in sorted(set(wanted)) if (document, n) not in table)
         yield from (f"TRACEABILITY.md: {n} does not exist in {document}" for d, n in table if d == document and n not in wanted)
+    runner = read("tests/run.py")
     for (document, number), (code, test, version, state) in table.items():
         where = f"{document} {number}"
         files = re.findall(r"`([^`]+)`", code), re.findall(r"`([^`]+)`", test)
@@ -66,6 +67,7 @@ def problems():
         if not test:
             yield f"{where}: no test"
         yield from (f"{where}: {path} does not exist" for path in files[0] + files[1] if not os.path.exists(os.path.join(ROOT, path)))
+        yield from (f"{where}: tests/run.py does not know {path}" for path in files[1] if path.endswith(".py") and path != "tests/run.py" and path not in runner)
         for path in files[1]:
             if path.endswith(("test.py", "gate.py", "Tests.cs")) and os.path.exists(os.path.join(ROOT, path)) and f'"{number}"' not in read(path) and not any(word in test for word in MEASURED):
                 yield f"{where}: {path} never checks {number}"

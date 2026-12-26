@@ -5,13 +5,13 @@
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
-    <CorePath Condition="'$(CorePath)' == ''">../MonsterKit/Core</CorePath>
+    <CorePath Condition="'$(CorePath)' == ''">../../mods/MonsterKit/Core</CorePath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(CorePath)/*.cs" LinkBase="Core" />
-    <Compile Include="../MonsterKit.Training/Arena.cs" />
-    <Compile Include="../WorldTravel/Machines/GearTrain.cs" LinkBase="Machines" />
-    <None Include="../MonsterKit/Assets/hunter.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
+    <Compile Include="../../tools/MonsterKit.Training/Arena.cs" />
+    <Compile Include="../../mods/WorldTravel/Machines/GearTrain.cs" LinkBase="Machines" />
+    <None Include="../../mods/MonsterKit/Assets/hunter.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
     <Reference Include="FNA" HintPath="$(FnaPath)" />
   </ItemGroup>
 </Project>

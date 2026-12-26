@@ -1,0 +1,4 @@
+#!/bin/bash
+# Starts the slow tests in the background after every 10th commit.
+root=$(git rev-parse --show-toplevel)
+exec "${PYTHON:-$root/../../.venv/bin/python3}" "$root/tests/run.py" after-commit

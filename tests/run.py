@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Runs the tests by importance. The git hooks call this; it can also be started by hand.
+
+usage: run.py commit          what is about to be committed: seconds for documents, about two minutes for code
+       run.py full [COMMIT]   everything that needs no person. Git starts it in the background after every 10th commit
+       run.py list            all tests with their level
+       run.py status          the result of the last full run
+
+The tests use a copy of the committed files, so you can go on working. Everything temporary is in /tmp/terraria-tests (TEST_WORK).
+Needs the .NET 8 SDK in ~/.dotnet, and tModLoader and Subworld Library from Steam (see tools/hot.py).
+"""
+import collections
+import concurrent.futures
+import fcntl
+import glob
+import hashlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK = os.environ.get("TEST_WORK", "/tmp/terraria-tests")
+COPY = WORK + "/project"  # The files being tested.
+WORLD = WORK + "/world/w.wld"
+FULL_EVERY = 10  # Commits.
+MEMORY = 4.5  # GB for all tests that run at the same time.
+
+Test = collections.namedtuple("Test", "name level memory areas command")
+TRAVEL, MONSTERS, HOT = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/"
+EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.py")  # All other tests depend on these.
+# Level "commit": runs before a commit that touches one of the areas, and in every full run. Level "full": only in full runs.
+# The longest come first, so that the rest fits beside them. Tests of the level "full" measure speed or traffic, so they run one at a time.
+TESTS = [
+    Test("trace", "commit", 0, ("",), "{python} tools/trace.py"),
+    Test("unit", "commit", 0.5, ("mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
+    Test("machine", "commit", 1.5, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
+    Test("hot", "commit", 0.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
+    Test("boats", "commit", 1.5, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
+    Test("leave", "commit", 1.5, (TRAVEL, "tests/leave_test.py", "tests/netsim.py"), "{python} tests/leave_test.py {work} --world {world} --port 18400 --rounds 2"),
+    Test("twins", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} MageTwins 2 --world {world} --port 18700"),
+    Test("raid", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
+    Test("netsim", "full", 0.1, (), "{python} tests/netsim.py"),
+    Test("speed", "full", 1, (), "{python} tests/perf_gate.py {work} --world {world} --port 17900"),
+    Test("crowd", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200"),
+]
+# These need a person, two real games, or a big world: before a big release, by hand.
+BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
+MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel"}
+
+
+def git(*arguments, **options):
+    return subprocess.run(["git", "-C", ROOT, *arguments], check=True, capture_output=True, text=True, **options).stdout.strip()
+
+
+GIT = git("rev-parse", "--absolute-git-dir")
+RESULTS = GIT + "/full-checks.json"
+
+
+def load_results():
+    if not os.path.exists(RESULTS):
+        return []
+    with open(RESULTS) as file:
+        return json.load(file)
+
+
+def take_copy(commit):
+    """Copies the commit, or what is about to be committed, and keeps what the compiler can use again."""
+    new = COPY + ".new"
+    shutil.rmtree(new, ignore_errors=True)
+    os.makedirs(new)
+    if commit:
+        archive = subprocess.run(["git", "-C", ROOT, "archive", commit], check=True, capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", new], input=archive, check=True)
+    else:
+        git("checkout-index", "--all", f"--prefix={new}/")
+    for folder in ("bin", "obj"):
+        old = f"{COPY}/tests/MonsterKit.Tests/{folder}"
+        if os.path.exists(old):
+            os.makedirs(new + "/tests/MonsterKit.Tests", exist_ok=True)  # Older commits do not have it.
+            os.rename(old, f"{new}/tests/MonsterKit.Tests/{folder}")
+    shutil.rmtree(COPY, ignore_errors=True)
+    os.rename(new, COPY)
+
+
+def source(mod):
+    return f"{COPY}/tests/probes/{mod}" if mod.endswith("Probe") else f"{COPY}/mods/{mod}"
+
+
+def build_mods(hot):
+    """Compiles the mods that changed since the last time."""
+    marks = {}
+    for mod, needs in MODS.items():
+        digest = hashlib.sha256(marks.get(needs, "").encode())
+        for path in sorted(glob.glob(source(mod) + "/**", recursive=True)):
+            if os.path.isfile(path):
+                digest.update(os.path.relpath(path, COPY).encode())
+                with open(path, "rb") as file:
+                    digest.update(file.read())
+        marks[mod] = digest.hexdigest()
+
+    def build(mod):
+        mark = f"{WORK}/built-{mod}"
+        if os.path.exists(mark) and os.path.exists(f"{WORK}/save/Mods/{mod}.tmod"):
+            with open(mark) as file:
+                if file.read() == marks[mod]:
+                    return
+        hot.build(mod, source(mod))
+        with open(mark, "w") as file:
+            file.write(marks[mod])
+
+    for with_needs in (False, True):
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            list(pool.map(build, [mod for mod, needs in MODS.items() if bool(needs) == with_needs]))
+
+
+def make_world():
+    if os.path.exists(WORLD):
+        return
+    from boat_world_test import MODS as ALL
+    from harness import Server
+    for _ in range(2):  # The game gives a new world its number when it is opened for the second time.
+        server = Server(WORK, None, 18990, ALL, {})
+        server.stop()
+    os.makedirs(os.path.dirname(WORLD), exist_ok=True)
+    for extension in ("twld", "wld"):
+        shutil.copy(f"{server.folder}/worlds/w.{extension}", WORLD[:-3] + extension)
+
+
+def run_tests(tests):
+    """Returns {name: (passed, seconds)}."""
+    results, free, changed = {}, [MEMORY], threading.Condition()
+    environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+    def run(test, attempt=1):
+        with changed:
+            changed.wait_for(lambda: free[0] >= test.memory)
+            free[0] -= test.memory
+        start, log = time.time(), f"{WORK}/logs/{test.name}.txt"
+        command = test.command.format(python=sys.executable, work=WORK, world=WORLD)
+        with open(log, "w") as file:
+            code = subprocess.run(["bash", "-c", command], cwd=COPY, env=dict(environment, GIT_DIR=GIT) if test.name == "trace" else environment, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT).returncode
+        with changed:
+            free[0] += test.memory
+            changed.notify_all()
+        seconds = round(time.time() - start)
+        print(f"  {'passed' if code == 0 else 'FAILED'}  {test.name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""), flush=True)
+        if code:
+            with open(log, errors="replace") as file:
+                lines = file.read().splitlines()
+            print("\n".join("      " + line for line in [line for line in lines if "FAIL" in line or "rror" in line][:12] or lines[-12:]))
+            print("      everything: " + log, flush=True)
+            if test.level == "full" and attempt == 1:  # The computer may have been busy with something else.
+                return run(test, 2)
+        results[test.name] = code == 0, seconds, attempt
+
+    os.makedirs(WORK + "/logs", exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        list(pool.map(run, [test for test in tests if test.level == "commit"]))
+    for test in tests:
+        if test.level == "full":
+            run(test)
+    return results
+
+
+def lock(level):
+    """Only one run at a time. A commit stops a full run, because a person is waiting; the full run starts again after the commit."""
+    os.makedirs(WORK, exist_ok=True)
+    file = open(WORK + "/lock", "a+")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        file.seek(0)
+        other = file.read().split()
+        if level == "commit" and other[1:] == ["full"]:
+            print("  stopping the full run in the background; it starts again after this commit", flush=True)
+            os.killpg(int(other[0]), signal.SIGTERM)
+        else:
+            print("  waiting for another run to end", flush=True)
+        fcntl.flock(file, fcntl.LOCK_EX)
+    file.truncate(0)
+    file.write(f"{os.getpid()} {level}")
+    file.flush()
+    return file
+
+
+def choose(level):
+    if level == "full":
+        return TESTS
+    # The first commit has nothing to compare with, so --cached alone would fail there.
+    changed = git("diff", "--cached", "--name-only", "--no-renames").splitlines()
+    return [test for test in TESTS if test.level == "commit" and any(path.startswith(test.areas + (EVERYTHING if test.name != "unit" else ())) for path in changed)]
+
+
+def test(level, commit=None):
+    tests = choose(level)
+    held = lock(level)
+    start = time.time()
+    print(f"== {level}: " + (", ".join(test.name for test in tests) or "nothing to test"), flush=True)
+    take_copy(commit)
+    if any(test.memory for test in tests):
+        sys.path[:0] = [COPY + "/tools", COPY + "/tests"]
+        dotnet = os.path.expanduser("~/.dotnet")
+        os.environ.update(PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home", HOT_WORK=WORK)
+        import hot
+        hot.prepare()
+        if not os.path.lexists(WORK + "/save2"):  # The names that the tests expect.
+            os.symlink("save", WORK + "/save2")
+            os.symlink("tModLoader", WORK + "/tml-run")
+        for old in glob.glob(WORK + "/gate-*"):
+            shutil.rmtree(old)
+        if any(test.memory and test.name != "unit" for test in tests):
+            build_mods(hot)
+            make_world()
+            print(f"  prepared in {time.time() - start:.0f} s", flush=True)
+    results = run_tests(tests)
+    passed = all(ok for ok, *_ in results.values())
+    print(f"== {'everything passed' if passed else 'FAILED'} after {time.time() - start:.0f} s", flush=True)
+    if level == "full":
+        entry = {"commit": commit, "tree": git("rev-parse", commit + "^{tree}"), "passed": passed, "time": time.strftime("%Y-%m-%d %H:%M"), "tests": results}
+        with open(RESULTS + ".new", "w") as file:
+            json.dump((load_results() + [entry])[-50:], file, indent=1)
+        os.replace(RESULTS + ".new", RESULTS)
+    held.close()
+    return passed
+
+
+def after_commit():
+    """Starts a full run in the background when enough commits have passed, or when the last one failed."""
+    last = next((r for r in reversed(load_results()) if subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", r["commit"], "HEAD"], capture_output=True).returncode == 0), None)
+    count = int(git("rev-list", "--count", f"{last['commit']}..HEAD" if last else "HEAD"))
+    if last and last["passed"] and count < FULL_EVERY:
+        return
+    if not last and count < FULL_EVERY:
+        return
+    environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    with open(GIT + "/full-check.log", "w") as log:
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "full", git("rev-parse", "HEAD")], env=environment, start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+    print(f"The full check runs in the background. Result: {sys.argv[0]} status")
+
+
+def may_tag(commit):
+    """A version may only be delivered when exactly these files passed a full run."""
+    tree = git("rev-parse", commit + "^{tree}")
+    if any(r["tree"] == tree and r["passed"] for r in load_results()):
+        return True
+    print(f"No full check of {commit[:7]} has passed yet. Run: tests/run.py full", file=sys.stderr)
+    return False
+
+
+def main(arguments):
+    level = arguments[0] if arguments else ""
+    if level == "commit":
+        last = (load_results() or [None])[-1]
+        if last and not last["passed"]:
+            print(f"!! The last full check ({last['commit'][:7]}) FAILED: " + ", ".join(n for n, r in last["tests"].items() if not r[0]))
+        return test(level)
+    if level == "full":
+        return test(level, git("rev-parse", arguments[1] if len(arguments) > 1 else "HEAD"))
+    if level == "after-commit":
+        return after_commit() or True
+    if level == "may-tag":
+        return may_tag(arguments[1])
+    if level == "list":
+        for item in TESTS:
+            print(f"{item.level:7} {item.name:8} {', '.join(item.areas)}")
+        print("by hand " + ", ".join(BY_HAND))
+        return True
+    if level == "status":
+        for entry in load_results()[-1:]:
+            print(f"{entry['time']} {entry['commit'][:7]} {'passed' if entry['passed'] else 'FAILED'}")
+            for name, (ok, seconds, attempt) in entry["tests"].items():
+                print(f"  {'passed' if ok else 'FAILED'}  {name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""))
+        return True
+    raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main(sys.argv[1:]) else 1)

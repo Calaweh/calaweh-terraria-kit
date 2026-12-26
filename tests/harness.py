@@ -5,6 +5,8 @@ import shutil
 import socket
 import struct
 import subprocess
+import signal
+import sys
 import tempfile
 import threading
 import time
@@ -22,6 +24,9 @@ def wait_for(condition, seconds):
             return True
         time.sleep(0.05)
     return bool(condition())
+
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # A test that is stopped still stops its servers.
 
 
 class Server:

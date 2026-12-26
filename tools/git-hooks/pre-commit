@@ -1,4 +1,4 @@
 #!/bin/bash
-# Refuses a commit when the table of requirements is not up to date.
+# Runs the important tests for the files in this commit. tests/run.py decides which.
 root=$(git rev-parse --show-toplevel)
-exec "${PYTHON:-$root/../../.venv/bin/python3}" "$root/tools/trace.py"
+exec "${PYTHON:-$root/../../.venv/bin/python3}" "$root/tests/run.py" commit

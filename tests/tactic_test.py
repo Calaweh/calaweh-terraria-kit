@@ -38,10 +38,14 @@ def main():
         server.stop()
 
     strikes, warnings, shots, places = defaultdict(list), defaultdict(int), defaultdict(int), {}
+    gone = []
     for line in open(log):
         tick, what, slot, name, *rest = line.split()
         if what == "shot":
             shots[int(tick)] += 1
+        elif what == "gone":
+            gone.append((int(tick), int(rest[0])))
+            print("      " + line.strip())
         elif rest[0] == "Windup":
             warnings[int(tick)] += 1
             places[int(tick), slot] = (name, int(rest[1]), int(rest[2]))
@@ -53,7 +57,8 @@ def main():
     print("      places when all were ready: " + ", ".join(f"{n} {x:+d} {y:+d}" for (t, _), (n, x, y) in sorted(places.items()) if t == min(warnings)) if warnings else "      nobody got ready")
     check("F13", "joint strikes missing", max(0, 2 - len(strikes)), 0, "")
     check("F13", "goblins that did not take part in the first strike", options.members - len(strikes.get(first, [])), 0, "")
-    check("F13", "strikes in which someone came later", sum(len(n) < options.members for n in strikes.values()), 0, "")
+    check("F13", "strikes in which someone came later", sum(len(n) < options.members - sum(g < t for g, _ in gone) for t, n in strikes.items()), 0, "")
+    check("F13", "goblins that disappeared although nobody killed them", sum(health > 0 for _, health in gone), 0, "")
     check("F13", "strikes with less than half a second of warning", sum(w < 30 for w in warned), 0, "")
     check("F13", "errors in the server log", server.output().count("Exception"), 0, "")
     return 0 if all(results) else 1

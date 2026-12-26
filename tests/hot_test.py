@@ -10,11 +10,12 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tools"))
 import hot
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "HotProbe")
+SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "probes/HotProbe")
 # What changes, and what the server should print and answer: CallsTiny, its sum, Complicated, total.
 VERSIONS = {
     "body": (dict(tiny=3, complicated=2), "Updated", (30, 27, 102, 11)),

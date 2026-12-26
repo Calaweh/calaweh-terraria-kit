@@ -1,0 +1,81 @@
+# 可追溯表
+
+需求 → 代码 → 测试 → 版本。`tools/trace.py` 在每次提交前检查这张表：编号不能漏，文件必须存在，测试里必须真的有这个编号。
+查一条需求的所有提交：`tools/trace.py L4`
+
+- “人工 17–25”指 [MANUAL_TEST.md](MANUAL_TEST.md) 里的编号
+- “版本”是第一次满足它的版本。0.6 以前的开发没有单独的提交，都包含在第一次提交里
+- 状态：**自动** = 自动测试通过；**人工** = 只能由人检查；**部分** = 自动测试通过，但还要人看；**未达标**、**未测** 照实写
+
+## 世界、机关、命令和工具（[REQUIREMENTS.md](REQUIREMENTS.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| B1 | `mods/WorldTravel/Boats/Harbor.cs` | `tests/boat_world_test.py` | WorldTravel-0.6 | 自动 |
+| B2 | `mods/WorldTravel/Island/IslandBuilder.cs` `mods/WorldTravel/Island/IslandShape.cs` | `tests/boat_world_test.py` | WorldTravel-0.7 | 自动 |
+| B3 | `mods/WorldTravel/Boats/HarborMenu.cs` `mods/WorldTravel/Boats/BoatTile.cs` | `tests/client_test.py`，人工 26 | WorldTravel-0.6 | 部分 |
+| B4 | `mods/WorldTravel/Boats/Sailor.cs` | `tests/client_test.py`，人工 27 | WorldTravel-0.6 | 部分 |
+| A1 | `mods/WorldTravel/Island/Decorations.cs` `art/scripts/export.py` | 人工 41 | WorldTravel-0.6 | 人工 |
+| L1 | `mods/WorldTravel/Machines/GearTrain.cs` `mods/WorldTravel/Island/SunkenTemple.cs` | `tests/MonsterKit.Tests/GearTests.cs`，人工 45 | WorldTravel-0.7 | 部分 |
+| L2 | `mods/WorldTravel/Machines/GearTrain.cs` `mods/WorldTravel/Machines/Gears.cs` `art/scripts/machines.py` | `tests/MonsterKit.Tests/GearTests.cs`，人工 45 | WorldTravel-0.7 | 部分 |
+| L3 | `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
+| L4 | `mods/WorldTravel/Machines/MovingPlatform.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py`，人工 46 | WorldTravel-0.7 | 部分 |
+| L5 | `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py`，人工 47 | WorldTravel-0.7 | 部分 |
+| L6 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py`，人工 48 | WorldTravel-0.7 | 部分 |
+| L7 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
+| L8 | `mods/WorldTravel/Machines/Gears.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
+| C1 | `mods/WorldTravel/Powers/PowerCommands.cs` `mods/WorldTravel/Powers/PowerPlayer.cs` `mods/WorldTravel/Powers/TeleportAim.cs` | 人工 17–25 | WorldTravel-0.6 | 人工 |
+| H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–44 | HotReload-0.1 | 部分 |
+| G3 | `tools/trace.py` `tools/git-hooks/pre-commit` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
+| G4 | `tests/run.py` `tools/git-hooks/pre-commit` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
+
+## 怪物（[MONSTERS.md](MONSTERS.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| F1 | `mods/MonsterKit/Game/CoordinatedNPC.cs` | `tests/MonsterKit.Tests/FlockTests.cs` `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
+| F2 | `mods/MonsterKit/Core/Squad.cs` | `tests/MonsterKit.Tests/SquadTests.cs` `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| F3 | `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/DirectorTests.cs` | MonsterKit-0.3 | 自动 |
+| F4 | `mods/MonsterKit/Core/Flock.cs` | `tests/MonsterKit.Tests/FlockTests.cs` | MonsterKit-0.3 | 自动 |
+| F5 | `mods/MonsterKit/Game/Coordination.cs` | `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
+| F6 | `mods/MonsterKit/Game/Coordination.cs` | `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
+| F7 | `mods/MonsterKit/Game/CoordinatedNPC.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| F8 | `mods/MonsterKit/Core/Sync.cs` `mods/MonsterKit/Game/CoordinatedNPC.cs` | `tests/perf_gate.py` `tests/multiplayer_test.py`，人工 11 | MonsterKit-0.3 | 部分 |
+| F9 | `mods/MonsterKit/Game/MonsterLimit.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| F10 | `mods/MonsterKit/Examples/Monsters.cs` | 人工 7–10 | MonsterKit-0.3 | 人工 |
+| F11 | `mods/MonsterKit/Core/Brain.cs` | `tests/MonsterKit.Tests/BrainTests.cs` | MonsterKit-0.3 | 自动 |
+| F12 | `mods/MonsterKit/Game/ICoordinatedMonster.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| F13 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Tactic.cs` `mods/MonsterKit/Game/Attacks.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/tactic_test.py`，人工 36–39 | MonsterKit-0.3 | 部分 |
+| N1 | `mods/MonsterKit/Game/Coordination.cs` | `tests/MonsterKit.Tests/SystemTests.cs` `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| N2 | `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
+| N3 | `mods/MonsterKit/Core/Director.cs` `mods/MonsterKit/Core/Squad.cs` | `tests/MonsterKit.Tests/DirectorTests.cs` `tests/MonsterKit.Tests/SquadTests.cs` | MonsterKit-0.3 | 自动 |
+| N4 | `mods/MonsterKit/Game/Coordination.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| N5 | `mods/MonsterKit/Core/Sync.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| N6 | `mods/MonsterKit/Game/Coordination.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
+| N7 | `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/NetworkTests.cs` `tests/client_test.py` | MonsterKit-0.3 | 部分（临界） |
+
+## 性能、网络和穿越（[NFR.md](NFR.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| P1 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| P2 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
+| P3 | `mods/PerfKit/Fixes/SectionSending.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
+| P4 | `mods/PerfKit/Warmup.cs` `mods/PerfKit/Fixes/VanillaWarmup.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
+| P5 | `mods/PerfKit/Warmup.cs` | `tests/load_test.py`（测量，没有自动界限） | — | 未达标 |
+| N1 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| N2 | `mods/PerfKit/Fixes/SectionSending.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| N3 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| N4 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| M1 | `mods/WorldTravel/WorldServers.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| G1 | `mods/BigWorld/ParallelDesertSystem.cs` | 只测量过一次 | — | 未达标 |
+| G2 | `mods/BigWorld/ParallelDesertSystem.cs` | 只测量过一次 | WorldTravel-0.6 | 部分 |
+| E1 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限），人工 14 | WorldTravel-0.6 | 部分 |
+| E2 | `mods/MonsterKit/Game/Coordination.cs` | 人工 14 | WorldTravel-0.6 | 人工 |
+| E3 | `mods/MonsterKit/Game/Coordination.cs` | `tests/client_test.py`（测量，没有自动界限），人工 52–53 | WorldTravel-0.6 | 部分 |
+| E4 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
+| T1 | `mods/WorldTravel/Powers/TeleportAim.cs` | `tests/client_test.py` | WorldTravel-0.6 | 部分 |
+| T2 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` `tests/client_test.py` | WorldTravel-0.6 | 自动 |
+| T3 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` | WorldTravel-0.6 | 自动 |
+| T4 | `mods/WorldTravel/TravelCommands.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
+| S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断） | — | 未达标（临界） |

@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
-    <CorePath Condition="'$(CorePath)' == ''">../MonsterKit/Core</CorePath>
+    <CorePath Condition="'$(CorePath)' == ''">../../mods/MonsterKit/Core</CorePath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(CorePath)/*.cs" LinkBase="Core" />
