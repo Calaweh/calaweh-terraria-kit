@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -145,6 +146,38 @@ public sealed class IslandShape
 				else if (tile.HasTile && tile.TileType == TileID.Sand && !Main.tile[x, y + 1].HasTile)
 					tile.TileType = (ushort)rockAt(x, y); // Sand would fall into the cave.
 			}
+		}
+	}
+
+	/// <summary>All places a player can get to without digging, by walking, climbing or swimming. A place is the left foot; a player is two tiles wide and three high.</summary>
+	public static bool[,] ReachableFrom(int startX, int startY)
+	{
+		var reached = new bool[Main.maxTilesX, Main.maxTilesY];
+		var open = new Queue<Point>();
+		Visit(startX, startY);
+		while (open.TryDequeue(out Point place))
+		{
+			Visit(place.X - 1, place.Y);
+			Visit(place.X + 1, place.Y);
+			Visit(place.X, place.Y - 1);
+			Visit(place.X, place.Y + 1);
+		}
+		return reached;
+
+		void Visit(int x, int y)
+		{
+			if (!WorldGen.InWorld(x, y, 30) || reached[x, y])
+				return;
+			for (int i = x; i < x + 2; i++)
+			{
+				for (int j = y - 2; j <= y; j++)
+				{
+					if (Main.tile[i, j].HasTile && Main.tileSolid[Main.tile[i, j].TileType] && Main.tile[i, j].TileType != TileID.Bubble)
+						return;
+				}
+			}
+			reached[x, y] = true;
+			open.Enqueue(new Point(x, y));
 		}
 	}
 

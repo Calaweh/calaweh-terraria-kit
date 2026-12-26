@@ -20,14 +20,15 @@ public static class IslandBuilder
 	private const int MossY = 300, DeepMossY = 362, ReefY = 352, DeepReefY = 412, AbyssY = 505;
 	private const int TempleFloor = 482, OreCount = 60, PocketCount = 70;
 
-	private static readonly int[] Treasures = { ItemID.Flipper, ItemID.WaterWalkingBoots, ItemID.BreathingReed, ItemID.Trident, ItemID.FloatingTube };
+	private static readonly int[] Treasures = { ItemID.Flipper, ItemID.WaterWalkingBoots, ItemID.DivingHelmet, ItemID.BreathingReed, ItemID.Trident, ItemID.FloatingTube };
 
 	private static int[] ground;
 	private static IslandShape shape;
 	private static SunkenTemple temple;
 	private static int entrance; // Column of the way down.
 	private static int chests;
-	private static List<Point> deepMossRooms, deepReefRooms;
+	private static bool[,] reachable;
+	private static List<Point> deepMossRooms, reefRooms, deepReefRooms;
 
 	public static List<GenPass> Tasks() => new()
 	{
@@ -125,7 +126,7 @@ public static class IslandBuilder
 		AddLedges(700, 850, DeepMossY, 6, 10);
 
 		// Coral caves, open to the sea at both sides of the island.
-		DigRow(360, 585, 56, _ => ReefY, 33, 15, true);
+		reefRooms = DigRow(360, 585, 56, _ => ReefY, 33, 15, true);
 		deepReefRooms = DigRow(390, 570, 52, _ => DeepReefY, 28, 11, true);
 		shape.Tunnel(410, ReefY, 430, DeepReefY, 5, true);
 		shape.Tunnel(545, ReefY, 530, DeepReefY, 5, true);
@@ -275,16 +276,18 @@ public static class IslandBuilder
 	private static void HideTreasure()
 	{
 		chests = 0;
+		reachable = IslandShape.ReachableFrom(Main.spawnTileX, Main.spawnTileY - 1);
 		foreach ((int x, int y) in temple.ChestPlaces)
 			AddChest(x, y);
 		AddChestIn(deepMossRooms);
-		AddChestIn(deepReefRooms);
+		if (!AddChestIn(deepReefRooms))
+			AddChestIn(reefRooms); // Sometimes there is no way down.
 		AddChestIn(new List<Point> { new(entrance + 40, SeaLevel - 100) }); // One on the surface, so a first visit is always worth it.
 		Log($"{chests} chests");
 	}
 
-	/// <summary>Puts a chest on the first floor below the middle of one of these rooms.</summary>
-	private static void AddChestIn(List<Point> rooms)
+	/// <summary>Puts a chest on the first floor below the middle of one of these rooms. False when players cannot get to any of them.</summary>
+	private static bool AddChestIn(List<Point> rooms)
 	{
 		for (int tries = 0; tries < 2000; tries++)
 		{
@@ -294,9 +297,10 @@ public static class IslandBuilder
 				continue;
 			while (!Main.tile[x, y + 1].HasTile)
 				y++;
-			if (WorldGen.SolidTile(x, y + 1) && WorldGen.SolidTile(x + 1, y + 1) && AddChest(x, y))
-				return;
+			if (reachable[x, y] && WorldGen.SolidTile(x, y + 1) && WorldGen.SolidTile(x + 1, y + 1) && AddChest(x, y))
+				return true;
 		}
+		return false;
 	}
 
 	private static bool AddChest(int x, int y)
@@ -428,7 +432,7 @@ public static class IslandBuilder
 		}
 		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
 		LogDecorations();
-		(ground, shape, temple, deepMossRooms, deepReefRooms) = (null, null, null, null, null);
+		(ground, shape, temple, deepMossRooms, reefRooms, deepReefRooms, reachable) = (null, null, null, null, null, null, null);
 	}
 
 	private static void ClearSoft(int x, int y)

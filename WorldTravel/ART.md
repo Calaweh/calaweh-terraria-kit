@@ -37,6 +37,14 @@
 - 鱼和水母只在自己的电脑上画，服务器不处理
 - 树、棕榈、沙、土、草用原版的图
 
+## 齿轮和升降台
+
+- 效果图：`../temple_machine.png`。右侧走廊是机关室，中殿最右边是升降井，上面是珍宝阁
+- 齿轮半径是整数格，每格 8 个齿，两个齿轮的距离等于半径之和才咬合。画图和代码用同一个数字
+- 每个转动角度单独画一帧，所以像素始终整齐，光始终从左上来
+- 新的移动平台：继承 `Machines/MovingPlatform.cs`，只写 `NextStep()`（下一帧往哪走）；载人和同步已经做好
+- 改图：`tools/art/machines.py WorldTravel [预览.png]`
+
 ## 怎么加新东西
 
 - 新装饰：在 `tools/art/export.py` 加图，运行 `export.py WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里

@@ -1,5 +1,5 @@
 displayName = World Travel
 author = Calaweh
-version = 0.6
+version = 0.7
 modReferences = SubworldLibrary
 sortBefore = MonsterKit
