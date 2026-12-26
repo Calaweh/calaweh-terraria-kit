@@ -1,0 +1,75 @@
+Powers: {
+	god: {
+		On: "无敌已开启"
+		Off: "无敌已关闭"
+	}
+	fast: {
+		On: "快跑已开启"
+		Off: "快跑已关闭"
+	}
+	fly: {
+		On: "飞行已开启：按住跳跃键上升"
+		Off: "飞行已关闭"
+	}
+	dig: {
+		On: "快速挖掘已开启：镐子挖得动的方块，一下就碎"
+		Off: "快速挖掘已关闭"
+	}
+	tp: {
+		On: "传送已开启：按鼠标中键传送到光标处，或在大地图（M）上点右键"
+		Off: "传送已关闭"
+		MapHint: "点右键传送到这里"
+		NoSpace: "这里没有空位"
+	}
+}
+
+Harbor: {
+	Title: 要去哪里？
+	Home: 返回主世界
+	Stay: 留在这里
+	Building: 正在建造船只
+}
+
+Island: {
+	Building: 小岛正从海中升起
+}
+
+Subworlds: {
+	Island: {
+		DisplayName: 热带小岛
+	}
+}
+
+Items: {
+	Boat: {
+		DisplayName: 船
+		Tooltip: 放在水边的实心地面上，然后右键点击它前往其他世界
+		NeedsWater: 船要放在有水的地方。
+	}
+
+	JadeItem: {
+		DisplayName: 翡翠苔石
+		Tooltip: ""
+	}
+
+	ReefItem: {
+		DisplayName: 珊瑚石
+		Tooltip: ""
+	}
+
+	AbyssItem: {
+		DisplayName: 深渊石
+		Tooltip: ""
+	}
+
+	TempleItem: {
+		DisplayName: 神殿砖
+		Tooltip: ""
+	}
+}
+
+Tiles: {
+	BoatTile: {
+		MapEntry: 船
+	}
+}

@@ -1,0 +1,1 @@
+For mod makers: puts a new build of a mod into the running game, without closing it.

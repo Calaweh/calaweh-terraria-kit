@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\tModLoader.targets" />
+  <ItemGroup>
+    <!-- Only needed to compile outside the game: -p:PerfKitPath=path/to/PerfKit.dll -->
+    <Reference Include="$(PerfKitPath)" Condition="'$(PerfKitPath)' != ''" />
+  </ItemGroup>
+</Project>

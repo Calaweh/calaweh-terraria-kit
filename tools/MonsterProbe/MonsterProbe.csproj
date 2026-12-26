@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\tModLoader.targets" />
+  <ItemGroup>
+    <Reference Include="$(MonsterKitPath)" />
+  </ItemGroup>
+</Project>

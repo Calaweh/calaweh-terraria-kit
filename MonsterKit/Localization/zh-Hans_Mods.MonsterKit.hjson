@@ -1,0 +1,9 @@
+NPCs: {
+	GoblinMage.DisplayName: 哥布林法师
+	MageTwins.DisplayName: 双生法师
+	GoblinMarksman.DisplayName: 哥布林射手
+	GoblinGlider.DisplayName: 哥布林滑翔者
+	GoblinRaid.DisplayName: 哥布林突袭队长
+}
+
+Projectiles.HexBolt.DisplayName: 咒术弹

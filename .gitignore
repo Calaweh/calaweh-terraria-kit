@@ -1,0 +1,5 @@
+# Built files. Every version can be built again from its tag.
+*.tmod
+bin/
+obj/
+__pycache__/

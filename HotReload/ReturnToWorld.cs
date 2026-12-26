@@ -1,0 +1,62 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
+using Terraria.IO;
+using Terraria.ModLoader;
+
+namespace HotReload;
+
+/// <summary>Goes back to the same world and place after the mods were loaded again. Single player only.</summary>
+internal class ReturnToWorld : ModPlayer
+{
+	private static readonly TimeSpan Valid = TimeSpan.FromMinutes(10);
+	private static Vector2? place;
+
+	private static string Note => Path.Combine(HotReload.Folder, "return.txt");
+
+	public static void Remember()
+	{
+		Vector2 position = Main.LocalPlayer.position;
+		File.WriteAllLines(Note, [Main.ActivePlayerFileData.Path, Main.ActiveWorldFileData.Path, position.X.ToString(CultureInfo.InvariantCulture), position.Y.ToString(CultureInfo.InvariantCulture)]);
+	}
+
+	public static bool Try()
+	{
+		if (!File.Exists(Note))
+			return false;
+		string[] lines = File.ReadAllLines(Note);
+		bool recent = DateTime.UtcNow - File.GetLastWriteTimeUtc(Note) < Valid;
+		File.Delete(Note); // Before anything can go wrong, so that it is never tried twice.
+		if (!recent || lines.Length < 4)
+			return false;
+
+		Main.LoadPlayers();
+		Main.LoadWorlds();
+		PlayerFileData player = Main.PlayerList.FirstOrDefault(p => p.Path == lines[0]);
+		WorldFileData world = Main.WorldList.FirstOrDefault(w => w.Path == lines[1] && w.IsValid);
+		if (player == null || world == null)
+			return false;
+		place = new Vector2(float.Parse(lines[2], CultureInfo.InvariantCulture), float.Parse(lines[3], CultureInfo.InvariantCulture));
+		Main.menuMultiplayer = Main.menuServer = false;
+		Main.ServerSideCharacter = false;
+		player.SetAsActive();
+		world.SetAsActive();
+		Main.menuMode = 10;
+		WorldGen.playWorld();
+		return true;
+	}
+
+	public override void OnEnterWorld()
+	{
+		if (place is Vector2 position && Main.netMode == NetmodeID.SinglePlayer)
+		{
+			Player.Teleport(position, -1);
+			Player.fallStart = (int)(Player.position.Y / 16);
+		}
+		place = null;
+	}
+}
