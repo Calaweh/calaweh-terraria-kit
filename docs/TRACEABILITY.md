@@ -77,5 +77,6 @@
 | T1 | `mods/WorldTravel/Powers/TeleportAim.cs` | `tests/client_test.py` | WorldTravel-0.6 | 部分 |
 | T2 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` `tests/client_test.py` | WorldTravel-0.6 | 自动 |
 | T3 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` | WorldTravel-0.6 | 自动 |
+| T5 | `mods/WorldTravel/WorldClosing.cs` | `tests/leave_test.py`，人工 54 | WorldTravel-0.7.1 | 部分 |
 | T4 | `mods/WorldTravel/TravelCommands.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
 | S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断，很少跑） | — | 未达标（临界） |

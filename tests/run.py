@@ -16,6 +16,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -143,7 +144,7 @@ def run_tests(tests):
         with changed:
             changed.wait_for(lambda: free[0] >= test.memory)
             free[0] -= test.memory
-        start, log = time.time(), f"{WORK}/logs/{test.name}.txt"
+        start, log = time.time(), f"{WORK}/logs/{test.name}{'-2' if attempt > 1 else ''}.txt"
         command = test.command.format(python=sys.executable, work=WORK, world=WORLD)
         with open(log, "w") as file:
             code = subprocess.run(["bash", "-c", command], cwd=COPY, env=dict(environment, GIT_DIR=GIT) if test.name == "trace" else environment, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT).returncode
@@ -157,7 +158,9 @@ def run_tests(tests):
         if code:
             print("\n".join("      " + line for line in [line for line in lines if "FAIL" in line or "rror" in line][:12] or lines[-12:]))
             print("      everything: " + log, flush=True)
-            if test.level == "full" and attempt == 1:  # The computer may have been busy with something else.
+            # Only for speed and traffic, because the computer may have been busy. A lost connection is never a coincidence.
+            missed = [line for line in lines if line.startswith("FAIL")]
+            if test.level == "full" and attempt == 1 and missed and all(re.search(r" (ms|s|KB/s) +limit", line) for line in missed):
                 return run(test, 2)
         results[test.name] = code == 0, seconds, attempt
 
