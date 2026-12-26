@@ -69,7 +69,7 @@ def main():
             print("      " + "; ".join(lines))
             check("B1", f"seed {seed}: seas without a boat", 2 - sum("built at" in line for line in lines if "Boat on" in line), 0, "")
             check("B2", f"seed {seed}: island without a pier", not any("pier built" in line for line in lines), 0, "")
-            check("B2", f"seed {seed}: chests missing", 5 - max([int(re.search(r"(\d+) chests", line)[1]) for line in lines if "chests" in line] or [0]), 0, "")
+            check("B2", f"seed {seed}: chests missing", 6 - min([int(re.search(r"(\d+) chests", line)[1]) for line in lines if "chests" in line] or [0]), 0, "")
             if options.pictures:
                 picture(server, "-other", f"{options.pictures}/island-{seed}.png")
                 picture(server, "", f"{options.pictures}/main-{seed}.png")

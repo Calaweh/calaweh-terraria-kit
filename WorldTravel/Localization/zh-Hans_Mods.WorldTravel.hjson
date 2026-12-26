@@ -68,7 +68,29 @@ Items: {
 	}
 }
 
+Machines: {
+	ChangeGear: 换一个齿轮
+}
+
+NPCs: {
+	Elevator: {
+		DisplayName: 升降台
+	}
+}
+
 Tiles: {
+	GearSource: {
+		MapEntry: 齿轮
+	}
+
+	GearAxle: {
+		MapEntry: 齿轮
+	}
+
+	GearWinch: {
+		MapEntry: 齿轮
+	}
+
 	BoatTile: {
 		MapEntry: 船
 	}

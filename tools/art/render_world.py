@@ -26,6 +26,14 @@ def half(path):
     return np.array(picture.resize((picture.width // 2, picture.height // 2), Image.NEAREST))
 
 
+def paste(image, picture, left, top):
+    height, width = picture.shape[:2]
+    if left < 0 or top < 0 or top + height > image.shape[0] or left + width > image.shape[1]:
+        return
+    visible = picture[..., 3] > 100
+    image[top:top + height, left:left + width][visible] = picture[..., :3][visible]
+
+
 def main():
     arguments = [a for a in sys.argv[1:] if a != "--bright"]
     raw = np.fromfile(arguments[0], np.uint8)
@@ -80,6 +88,8 @@ def main():
                 column, row = by_shape[sides]
                 sheet = vanilla_rock[name]
                 shape = (y % PHASES * ROWS + row) * 9, (x % PHASES * COLUMNS + column) * 9
+            elif name.startswith("Gear"):
+                continue
             elif os.path.exists(f"{art}/{name}.png"):
                 if name not in pictures:
                     pictures[name] = half(f"{art}/{name}.png")
@@ -100,6 +110,21 @@ def main():
             else:
                 margin = {"Trees": 2, "PalmTree": 2, "VineRope": 3, "WoodenBeam": 2, "Plants": 2}.get(name, 0)
                 cell[(4 if name == "Plants" else 0):, margin:B - margin] = rgb(FLAT.get(name, "#ff00ff"))
+
+    machine_art = os.path.join(art, "../../Machines/Art")
+    for y, x in np.argwhere(np.isin(kind, [n for n, name in names.items() if name.startswith("Gear")])):
+        size = frame_x[y, x] // 54
+        if frame_x[y, x] % 54 != 18 or frame_y[y, x] != 18:
+            continue  # Only the middle of a gear draws it.
+        middle = (x - x0) * B + B // 2, (y - y0) * B + B // 2
+        if names[kind[y, x]] == "GearWinch":
+            lift = half(f"{machine_art}/Elevator.png")  # Its place next to the winch, as in SunkenTemple.cs.
+            paste(image, lift[:lift.shape[0] // 2], middle[0] - int(5.5 * B) - 22, middle[1] + 6 * B + B // 2 - 14)
+        if size:
+            sheet = half(f"{machine_art}/{['', 'GearSmall', 'GearMedium', 'GearLarge'][size]}.png")
+            paste(image, sheet[:sheet.shape[1]], middle[0] - sheet.shape[1] // 2, middle[1] - sheet.shape[1] // 2)
+        hub = half(f"{machine_art}/GearHubs.png")
+        paste(image, hub[:, 18:36] if names[kind[y, x]] != "GearAxle" else hub[:, :18], middle[0] - 9, middle[1] - 9)
 
     # Water and light.
     sub = np.s_[y0:y0 + h, x0:x0 + w]

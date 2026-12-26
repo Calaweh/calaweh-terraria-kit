@@ -68,7 +68,29 @@ Items: {
 	}
 }
 
+Machines: {
+	ChangeGear: Change gear
+}
+
+NPCs: {
+	Elevator: {
+		DisplayName: Elevator
+	}
+}
+
 Tiles: {
+	GearSource: {
+		MapEntry: Gear
+	}
+
+	GearAxle: {
+		MapEntry: Gear
+	}
+
+	GearWinch: {
+		MapEntry: Gear
+	}
+
 	BoatTile: {
 		MapEntry: Boat
 	}

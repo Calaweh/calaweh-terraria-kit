@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="$(CorePath)/*.cs" LinkBase="Core" />
     <Compile Include="../MonsterKit.Training/Arena.cs" />
+    <Compile Include="../WorldTravel/Machines/GearTrain.cs" LinkBase="Machines" />
     <None Include="../MonsterKit/Assets/hunter.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
     <Reference Include="FNA" HintPath="$(FnaPath)" />
   </ItemGroup>
