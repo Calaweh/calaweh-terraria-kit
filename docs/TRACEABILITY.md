@@ -78,4 +78,4 @@
 | T2 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` `tests/client_test.py` | WorldTravel-0.6 | 自动 |
 | T3 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` | WorldTravel-0.6 | 自动 |
 | T4 | `mods/WorldTravel/TravelCommands.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
-| S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断） | — | 未达标（临界） |
+| S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断，很少跑） | — | 未达标（临界） |
