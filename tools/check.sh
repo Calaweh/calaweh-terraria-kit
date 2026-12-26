@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds everything, runs the unit tests, then checks a real server against the performance and network limits.
-# Exit code 0 only when everything passed. Takes about 4 minutes, plus the creation of a world the first time.
+# Exit code 0 only when everything passed. Takes about 8 minutes, plus the creation of a world the first time.
 #
 # usage: check.sh WORK_FOLDER [WORLD.wld]
 # WORK_FOLDER must contain tml-run/, the unpacked tModLoader.zip from its GitHub releases, and SubworldLibrary.tmod from the Steam
@@ -17,7 +17,10 @@ export PATH="$HOME/.dotnet:$PATH" DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" DO
 sources="$work/ModSources"
 mkdir -p "$sources" "$work/save2/Mods"
 echo "<Project><Import Project=\"$work/tml-run/tMLMod.targets\" /></Project>" > "$sources/tModLoader.targets"
-cp -r "$project"/{PerfKit,BigWorld,MonsterKit,MonsterKit.Tests,MonsterKit.Training,WorldTravel} "$project/tools/MonsterProbe" "$sources/"
+cp -r "$project"/{PerfKit,BigWorld,MonsterKit,MonsterKit.Tests,MonsterKit.Training,WorldTravel} "$project/tools/"{MonsterProbe,MachineProbe} "$sources/"
+
+echo "== requirements, code and tests belong together"
+"$python" "$project/tools/trace.py"
 
 echo "== unit tests"
 (cd "$sources/MonsterKit.Tests" && dotnet run -p:FnaPath="$work/tml-run/Libraries/FNA/1.0.0/FNA.dll")
@@ -34,6 +37,7 @@ build MonsterKit
 cp "$work/SubworldLibrary.tmod" "$work/save2/Mods/"
 build WorldTravel -p:SubworldLibraryPath="$work/SubworldLibrary.dll"
 build MonsterProbe -p:MonsterKitPath="$sources/MonsterKit/bin/Debug/net8.0/MonsterKit.dll"
+build MachineProbe -p:WorldTravelPath="$sources/WorldTravel/bin/Debug/net8.0/WorldTravel.dll"
 
 failed=0
 echo "== network simulator"
@@ -47,6 +51,10 @@ echo "== replacing methods while the server runs (needs HotReload.tmod in the wo
 echo "== goblins who attack together"
 "$python" "$project/tools/tactic_test.py" "$work" MageTwins 2 ${world:+--world "$world"} || failed=1
 "$python" "$project/tools/tactic_test.py" "$work" GoblinRaid 5 ${world:+--world "$world"} || failed=1
+echo "== gears and elevator"
+"$python" "$project/tools/machine_test.py" "$work" || failed=1
+echo "== new worlds have boats, the island a pier and treasure"
+"$python" "$project/tools/boat_world_test.py" "$work" || failed=1
 echo "== players who keep moving while they travel"
 "$python" "$project/tools/leave_test.py" "$work" --rounds 2 ${world:+--world "$world"} || failed=1
 if [ -n "${GAME:-}" ]; then
