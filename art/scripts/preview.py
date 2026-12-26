@@ -257,7 +257,7 @@ def main():
             lights.append((x + 0.8, y + 0.7, shades[2], 2.6))
     image = np.array(inside)[..., :3].astype(float)
 
-    boat = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../WorldTravel/Boats/BoatTile.png")).convert("RGBA")
+    boat = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../mods/WorldTravel/Boats/BoatTile.png")).convert("RGBA")
     whole = Image.new("RGBA", (96, 64))
     for i in range(6):
         for j in range(4):

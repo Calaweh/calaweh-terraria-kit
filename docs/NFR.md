@@ -35,7 +35,7 @@ P2、P3、P4 的数字来自最终版 PerfKit 的 3 次运行。
 
 ## 16 名玩家，100 ms 延迟、20 ms 抖动、1% 丢包
 
-`tools/multiplayer_test.py`：16 名模拟玩家随机走动、穿越、断网、退出再加入。每次运行约 330 个动作，没有人掉线或卡住。
+`tests/multiplayer_test.py`：16 名模拟玩家随机走动、穿越、断网、退出再加入。每次运行约 330 个动作，没有人掉线或卡住。
 
 | 编号 | 标准 | 3 次运行 |
 |---|---|---|
@@ -51,7 +51,7 @@ P2、P3、P4 的数字来自最终版 PerfKit 的 3 次运行。
 
 ## 两个真实客户端，20 ms 抖动、1% 丢包
 
-`tools/client_test.py`：两个真实的 tModLoader 自动加入、来回走动，98 只怪物，记录 40 秒。
+`tests/client_test.py`：两个真实的 tModLoader 自动加入、来回走动，98 只怪物，记录 40 秒。
 
 | 检查 | 标准 | 100 ms（2 次） | 200 ms（1 次） |
 |---|---|---|---|
@@ -77,7 +77,7 @@ P2、P3、P4 的数字来自最终版 PerfKit 的 3 次运行。
 
 SubworldLibrary 会提前启动一个备用服务器。如果主服务器在它启动的几秒内关闭，它会一直等待连接，不会退出（约 400 MB 内存）。
 
-`WorldTravel/WorldServers.cs` 让还没有世界的备用服务器随主服务器一起退出，并隐藏所有世界服务器的窗口。对照测试：旧版残留 1 个，新版 0 个。
+`mods/WorldTravel/WorldServers.cs` 让还没有世界的备用服务器随主服务器一起退出，并隐藏所有世界服务器的窗口。对照测试：旧版残留 1 个，新版 0 个。
 
 ## 流量去了哪里
 
@@ -111,6 +111,6 @@ SubworldLibrary 会提前启动一个备用服务器。如果主服务器在它�
 
 ## 复测
 
-`tools/` 里有服务器探针（SrvProbe）和模拟玩家脚本。脚本第一个参数是工作目录，里面需要有 `tml-run/`（解压的 tModLoader）和 `save2/Mods/`（编译好的 mod）。
+`tests/` 里有服务器探针（`probes/SrvProbe`）和模拟玩家脚本。脚本第一个参数是工作目录，里面需要有 `tml-run/`（解压的 tModLoader）和 `save2/Mods/`（编译好的 mod）。
 
 `load_test.py` 的最后一个参数是 PerfKit 的设置（JSON），可以关闭修复做前后对比。`SrvProbe/JitLog.cs` 会列出游戏中途被编译的方法。

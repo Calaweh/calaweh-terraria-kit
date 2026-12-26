@@ -1,6 +1,6 @@
 # 热带小岛：美术与地图设计
 
-概念图：`../island_concept.png`，由 `tools/art/preview.py` 生成。所有图都是自己画的，没有使用 Calamity 或原版的素材。
+概念图：`../art/pictures/island_concept.png`，由 `art/scripts/preview.py` 生成。所有图都是自己画的，没有使用 Calamity 或原版的素材。
 
 ## 五个区域（越深越暗，越奇异）
 
@@ -39,14 +39,14 @@
 
 ## 齿轮和升降台
 
-- 效果图：`../temple_machine.png`。右侧走廊是机关室，中殿最右边是升降井，上面是珍宝阁
+- 效果图：`../art/pictures/temple_machine.png`。右侧走廊是机关室，中殿最右边是升降井，上面是珍宝阁
 - 齿轮半径是整数格，每格 8 个齿，两个齿轮的距离等于半径之和才咬合。画图和代码用同一个数字
 - 每个转动角度单独画一帧，所以像素始终整齐，光始终从左上来
 - 新的移动平台：继承 `Machines/MovingPlatform.cs`，只写 `NextStep()`（下一帧往哪走）；载人和同步已经做好
-- 改图：`tools/art/machines.py WorldTravel [预览.png]`
+- 改图：`art/scripts/machines.py mods/WorldTravel [预览.png]`
 
 ## 怎么加新东西
 
-- 新装饰：在 `tools/art/export.py` 加图，运行 `export.py WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里
-- 新岩石：在 `tools/art/materials.py` 加配色，再在 `Island/Rocks.cs` 加一行
-- 不开游戏看效果：`tools/art/render_world.py`；检查漏水和走不到的地方：`tools/art/check_world.py`
+- 新装饰：在 `art/scripts/export.py` 加图，运行 `export.py mods/WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里
+- 新岩石：在 `art/scripts/materials.py` 加配色，再在 `Island/Rocks.cs` 加一行
+- 不开游戏看效果：`art/scripts/render_world.py`；检查漏水和走不到的地方：`art/scripts/check_world.py`

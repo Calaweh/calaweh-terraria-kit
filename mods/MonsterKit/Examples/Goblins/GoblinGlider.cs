@@ -12,7 +12,7 @@ namespace MonsterKit.Examples.Goblins;
 /// <summary>Circles above the player on patched wings and dives when the others are ready.</summary>
 public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 {
-	// The pictures, in the order in which tools/art/goblin.py draws them.
+	// The pictures, in the order in which art/scripts/goblin.py draws them.
 	private const int HoverFrames = 6, WindupStart = 6, WindupFrames = 4, DiveStart = 10, DiveFrames = 3, RecoverStart = 13, RecoverFrames = 3;
 	private const int HoverTime = 5, WindupTime = 7, DiveTime = 3, RecoverTime = 7; // Updates for each picture.
 	private const int DiveDuration = 38, TrailLength = 6;

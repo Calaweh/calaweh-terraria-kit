@@ -1,0 +1,8 @@
+#!/bin/bash
+# Refuses a new version tag such as WorldTravel-0.7 when no full check of that commit has passed.
+[ "$1" = prepared ] || exit 0
+root=$(git rev-parse --show-toplevel)
+while read -r old new ref; do
+	[[ $ref =~ ^refs/tags/.+-[0-9] && ! $new =~ ^0+$ ]] || continue
+	"${PYTHON:-$root/../../.venv/bin/python3}" "$root/tests/run.py" may-tag "$new" || exit 1
+done

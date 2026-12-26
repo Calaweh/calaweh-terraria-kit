@@ -104,7 +104,7 @@ new MonsterTraits
 - 移动方式：`Movement.Fly`、`Movement.Walk`，或 `Movement.Blink`（传送到位）
 - 有人死了就不等；有人卡住，超过 `GatherLimit` 后其余的先打
 - 每只怪仍然只发 3 个字节的命令。只有服务器决定何时出手
-- 例子：`Examples/Goblins/`。测试：`tools/tactic_test.py`
+- 例子：`Examples/Goblins/`。测试：`tests/tactic_test.py`
 
 其他 mod 在 `build.txt` 里加上 `modReferences = MonsterKit` 就能使用。更多例子见 `Examples/Monsters.cs`。
 
@@ -116,11 +116,6 @@ new MonsterTraits
 
 ## 自动检查
 
-```bash
-tools/check.sh 工作目录
-```
+见 [TESTING.md](TESTING.md)。
 
-依次运行单元测试、编译、启动真实服务器（8 名模拟玩家 + 150 只怪）。任何一项超过上面的目标，退出码就不是 0。
-工作目录里要先有 `tml-run/`，也就是解压后的 tModLoader。
-
-重新训练学习型怪物：在 `MonsterKit.Training/` 运行 `dotnet run -p:FnaPath=... -- ../MonsterKit/Assets/hunter.weights 160`。
+重新训练学习型怪物：在 `tools/MonsterKit.Training/` 运行 `dotnet run -p:FnaPath=... -- ../../mods/MonsterKit/Assets/hunter.weights 160`。
