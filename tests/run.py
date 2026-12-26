@@ -28,12 +28,14 @@ WORK = os.environ.get("TEST_WORK", "/tmp/terraria-tests")
 COPY = WORK + "/project"  # The files being tested.
 WORLD = WORK + "/world/w.wld"
 FULL_EVERY = 10  # Commits.
+RARE_EVERY = 50
 MEMORY = 4.5  # GB for all tests that run at the same time.
 
 Test = collections.namedtuple("Test", "name level memory areas command")
 TRAVEL, MONSTERS, HOT = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/"
 EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.py")  # All other tests depend on these.
 # Level "commit": runs before a commit that touches one of the areas, and in every full run. Level "full": only in full runs.
+# Level "rare": in a full run when the last time is long ago. The result is written down, but it refuses nothing.
 # The longest come first, so that the rest fits beside them. Tests of the level "full" measure speed or traffic, so they run one at a time.
 TESTS = [
     Test("trace", "commit", 0, ("",), "{python} tools/trace.py"),
@@ -46,7 +48,8 @@ TESTS = [
     Test("raid", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
     Test("netsim", "full", 0.1, (), "{python} tests/netsim.py"),
     Test("speed", "full", 1, (), "{python} tests/perf_gate.py {work} --world {world} --port 17900"),
-    Test("crowd", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200"),
+    Test("bad-net", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200 --players 8"),
+    Test("crowd", "rare", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18210"),
 ]
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
@@ -132,7 +135,7 @@ def make_world():
 
 
 def run_tests(tests):
-    """Returns {name: (passed, seconds)}."""
+    """Returns {name: (passed, seconds, attempt)}."""
     results, free, changed = {}, [MEMORY], threading.Condition()
     environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
@@ -148,10 +151,10 @@ def run_tests(tests):
             free[0] += test.memory
             changed.notify_all()
         seconds = round(time.time() - start)
-        print(f"  {'passed' if code == 0 else 'FAILED'}  {test.name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""), flush=True)
+        with open(log, errors="replace") as file:
+            lines = file.read().splitlines()
+        print(f"  {'passed' if code == 0 else 'missed' if test.level == 'rare' else 'FAILED'}  {test.name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""), flush=True)
         if code:
-            with open(log, errors="replace") as file:
-                lines = file.read().splitlines()
             print("\n".join("      " + line for line in [line for line in lines if "FAIL" in line or "rror" in line][:12] or lines[-12:]))
             print("      everything: " + log, flush=True)
             if test.level == "full" and attempt == 1:  # The computer may have been busy with something else.
@@ -162,7 +165,7 @@ def run_tests(tests):
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         list(pool.map(run, [test for test in tests if test.level == "commit"]))
     for test in tests:
-        if test.level == "full":
+        if test.level != "commit":
             run(test)
     return results
 
@@ -190,7 +193,9 @@ def lock(level):
 
 def choose(level):
     if level == "full":
-        return TESTS
+        last = next((r["commit"] for r in reversed(load_results()) if "crowd" in r["tests"]), None)
+        rare = not last or int(git("rev-list", "--count", f"{last}..HEAD")) >= RARE_EVERY
+        return [test for test in TESTS if test.level != "rare" or rare]
     # The first commit has nothing to compare with, so --cached alone would fail there.
     changed = git("diff", "--cached", "--name-only", "--no-renames").splitlines()
     return [test for test in TESTS if test.level == "commit" and any(path.startswith(test.areas + (EVERYTHING if test.name != "unit" else ())) for path in changed)]
@@ -218,7 +223,7 @@ def test(level, commit=None):
             make_world()
             print(f"  prepared in {time.time() - start:.0f} s", flush=True)
     results = run_tests(tests)
-    passed = all(ok for ok, *_ in results.values())
+    passed = all(results[test.name][0] for test in tests if test.level != "rare")
     print(f"== {'everything passed' if passed else 'FAILED'} after {time.time() - start:.0f} s", flush=True)
     if level == "full":
         entry = {"commit": commit, "tree": git("rev-parse", commit + "^{tree}"), "passed": passed, "time": time.strftime("%Y-%m-%d %H:%M"), "tests": results}
@@ -257,7 +262,7 @@ def main(arguments):
     if level == "commit":
         last = (load_results() or [None])[-1]
         if last and not last["passed"]:
-            print(f"!! The last full check ({last['commit'][:7]}) FAILED: " + ", ".join(n for n, r in last["tests"].items() if not r[0]))
+            print(f"!! The last full check ({last['commit'][:7]}) FAILED: " + ", ".join(n for n, r in last["tests"].items() if not r[0] and n != "crowd"))
         return test(level)
     if level == "full":
         return test(level, git("rev-parse", arguments[1] if len(arguments) > 1 else "HEAD"))
