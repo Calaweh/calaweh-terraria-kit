@@ -141,8 +141,8 @@ def main():
         check("P3", "random actions: server update, p99", percentile(updates, 0.99), 12, "ms")
         check("P4", "random actions: slowest", max(updates), 33, "ms")
         trips = [trip for p in players for trip in p.trips] or [TRIP_TIMEOUT]
-        check("T1", f"{len(trips)} trips, median", percentile(trips, 0.5), 2, "s")
-        check("T1", f"{len(trips)} trips, slowest", max(trips), 2, "s")
+        check("T4", f"{len(trips)} trips, median", percentile(trips, 0.5), 2, "s")
+        check("T4", f"{len(trips)} trips, slowest", max(trips), 2, "s")
 
         players = [p for p in players if not p.bot.gone]
         wait_for(lambda: not wrong_views(players), 5)
