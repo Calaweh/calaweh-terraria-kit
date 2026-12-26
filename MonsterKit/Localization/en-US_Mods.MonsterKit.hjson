@@ -1,0 +1,9 @@
+NPCs: {
+	GoblinMage.DisplayName: Goblin Mage
+	MageTwins.DisplayName: Mage Twins
+	GoblinMarksman.DisplayName: Goblin Marksman
+	GoblinGlider.DisplayName: Goblin Glider
+	GoblinRaid.DisplayName: Goblin Raid Leader
+}
+
+Projectiles.HexBolt.DisplayName: Hex Bolt

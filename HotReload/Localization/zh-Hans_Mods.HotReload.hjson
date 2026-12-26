@@ -1,0 +1,6 @@
+Messages: {
+	Updated: 已即时更新（{0} 个方法，{1} 张图片）
+	Reloading: 这次改动需要重载模组。会自动存档，然后回到这里。（{0}）
+	ReloadAtMenu: 这次改动需要重载模组。回到主菜单时会自动进行。（{0}）
+	ServerNeedsRestart: 这次改动需要重启服务器。（{0}）
+}

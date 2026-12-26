@@ -1,0 +1,82 @@
+using System.IO;
+using MonsterKit.Core;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+
+namespace MonsterKit.Game;
+
+/// <summary>Holds the current order of one monster and sends it to the clients. Vanilla monsters never get one.</summary>
+public class CoordinatedNPC : GlobalNPC
+{
+	/// <summary>Decided by the server only.</summary>
+	public Order Order { get; private set; }
+
+	internal Squad Squad;
+	internal JointAttack JointAttack;
+	internal Station Station;
+
+	/// <summary>In place for a joint attack. The movement decides this, on the server.</summary>
+	internal bool Ready;
+
+	/// <summary>Updates since the current order began.</summary>
+	internal int OrderAge { get; private set; } = -1;
+
+	public override bool InstancePerEntity => true;
+
+	public override bool AppliesToEntity(NPC npc, bool lateInstantiation) => lateInstantiation && npc.ModNPC is ICoordinatedMonster;
+
+	public override void SetDefaults(NPC npc)
+	{
+		// This is what a new monster has when its author chose nothing. Vanilla would then slow it down and pick targets too.
+		if (npc.aiStyle == NPCAIStyleID.FaceClosestPlayer)
+			npc.aiStyle = -1;
+	}
+
+	internal void Give(NPC npc, Order order)
+	{
+		if (order == Order)
+			return;
+
+		Change(order);
+		npc.netUpdate = true;
+	}
+
+	private void Change(Order order)
+	{
+		if (order == Order)
+			return;
+		if (order.Role != Role.Windup && order.Role != Role.Strike)
+			Ready = false;
+		Order = order;
+		OrderAge = -1; // PreAI makes it 0 in the first update.
+	}
+
+	public override bool PreAI(NPC npc)
+	{
+		OrderAge++;
+		return true;
+	}
+
+	public override void PostAI(NPC npc)
+	{
+		if (((ICoordinatedMonster)npc.ModNPC).Traits.Attack is not IAttack attack || Main.player[Order.Target] is not { active: true, dead: false } player)
+			return;
+		if (Order.Role == Role.Windup)
+			attack.Windup(npc, player, OrderAge);
+		else if (Order.Role == Role.Strike)
+			attack.Strike(npc, player, OrderAge);
+	}
+
+	public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter writer)
+	{
+		// One byte each is enough: monsters go up to 200 and players up to 255.
+		writer.Write((byte)Order.Role);
+		writer.Write((byte)Order.Target);
+		writer.Write((byte)Order.Place);
+	}
+
+	public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader reader)
+		=> Change(new Order((Role)reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
+}

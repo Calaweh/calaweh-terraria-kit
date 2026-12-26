@@ -1,0 +1,101 @@
+"""Builds a mod and hands it to the running game through the HotReload mod. When the game is closed, the mod is installed in the usual way.
+
+usage: hot.py MOD [MOD ...]      for example: hot.py MonsterKit
+Needs the .NET 8 SDK in ~/.dotnet. The first build after a restart of the computer takes longer, because tModLoader is copied to memory.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import extract_dll
+
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STEAM = os.environ.get("STEAMAPPS", "/mnt/d/Program Files (x86)/Steam/steamapps")
+SAVE = os.environ.get("TML_SAVE", "/mnt/c/Users/YOU/OneDrive/Documents/My Games/Terraria/tModLoader")
+WORK = os.environ.get("HOT_WORK", "/tmp/terraria-hot")
+TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
+WAIT = 15  # Seconds.
+
+
+def prepare():
+    os.makedirs(WORK + "/ModSources", exist_ok=True)
+    os.makedirs(WORK + "/save/Mods", exist_ok=True)
+    game, library = WORK + "/tModLoader", WORK + "/SubworldLibrary.dll"
+    if not os.path.exists(game + "/tModLoader.dll"):
+        partial = game + ".partial"
+        shutil.rmtree(partial, ignore_errors=True)
+        shutil.copytree(STEAM + "/common/tModLoader", partial, ignore=shutil.ignore_patterns("dotnet", "Content", "tModLoader-Logs"))
+        os.rename(partial, game)
+    if not os.path.exists(library):
+        versions = [path for path in glob.glob(STEAM + "/workshop/content/1281930/2785100219/20*/SubworldLibrary.tmod")]
+        extract_dll.main(max(versions, key=lambda path: [int(n) for n in path.split("/")[-2].split(".")]), library)
+    with open(WORK + "/ModSources/tModLoader.targets", "w") as file:
+        file.write(f'<Project><Import Project="{game}/tMLMod.targets" /></Project>\n')
+
+
+def build(name, source):
+    """Returns the finished .tmod file."""
+    target, result = f"{WORK}/ModSources/{name}", f"{WORK}/save/Mods/{name}.tmod"
+    os.makedirs(target, exist_ok=True)
+    for entry in os.listdir(target):  # Keeps bin and obj, which makes the next build faster.
+        if entry not in ("bin", "obj"):
+            path = f"{target}/{entry}"
+            shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+    shutil.copytree(source, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin", "obj"))
+    if os.path.exists(result):
+        os.remove(result)
+    dotnet = os.path.expanduser("~/.dotnet")
+    environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
+    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {WORK}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll"], cwd=target, env=environment, capture_output=True, text=True).stdout
+    if not os.path.exists(result):
+        raise SystemExit("\n".join(sorted({line for line in output.splitlines() if "error" in line.lower()})) or output)
+    return result
+
+
+def game_is_running():
+    return any(line.lower().startswith(("dotnet", "terraria", "tmodloader")) for line in subprocess.run([TASKLIST], capture_output=True, text=True, errors="replace").stdout.splitlines())
+
+
+def publish(built, folder):
+    """Puts the file into the watched folder in one step, and returns the lines with which the running games answer."""
+    name, status = os.path.basename(built), folder + "/status.txt"
+    os.makedirs(folder, exist_ok=True)
+    start = os.path.getsize(status) if os.path.exists(status) else 0
+    shutil.copyfile(built, f"{folder}/{name}.new")
+    os.replace(f"{folder}/{name}.new", f"{folder}/{name}")
+    end = time.time() + WAIT
+    while time.time() < end:
+        time.sleep(0.3)
+        if os.path.exists(status) and os.path.getsize(status) > start:
+            time.sleep(1)  # A world server on the same computer answers too.
+            with open(status, encoding="utf-8") as file:
+                file.seek(start)
+                return [line.rstrip("\n").split("\t") for line in file]
+    return []
+
+
+def main(names):
+    prepare()
+    for name in names:
+        built = build(name, f"{PROJECT}/{name}")
+        shutil.copyfile(built, f"{PROJECT}/{name}.tmod")
+        installed = f"{SAVE}/Mods/{name}.tmod"
+        if not game_is_running() or not os.path.exists(installed):  # A new file is not in use by the game.
+            shutil.copyfile(built, installed)
+            print(f"{name}: installed")
+            continue
+        answers = publish(built, SAVE + "/HotReload")
+        for _, who, _, text in answers:
+            print(f"{who}: {text}")
+        if not answers:
+            print(f"{name}: no answer. Is HotReload enabled, and is the game past its loading screen? The file waits in {SAVE}/HotReload.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    main(sys.argv[1:])

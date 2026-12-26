@@ -1,0 +1,75 @@
+Powers: {
+	god: {
+		On: "God mode is on: nothing can hurt you"
+		Off: "God mode is off"
+	}
+	fast: {
+		On: "Fast running is on"
+		Off: "Fast running is off"
+	}
+	fly: {
+		On: "Flying is on: hold jump to rise"
+		Off: "Flying is off"
+	}
+	dig: {
+		On: "Fast digging is on: one hit for each block your pickaxe can break"
+		Off: "Fast digging is off"
+	}
+	tp: {
+		On: "Teleport is on: middle click in the world, or right click on the large map (M)"
+		Off: "Teleport is off"
+		MapHint: "Right click to teleport here"
+		NoSpace: "No free space here"
+	}
+}
+
+Harbor: {
+	Title: Where do you want to sail?
+	Home: Sail home
+	Stay: Stay here
+	Building: Building boats
+}
+
+Island: {
+	Building: Raising an island from the sea
+}
+
+Subworlds: {
+	Island: {
+		DisplayName: Tropical Island
+	}
+}
+
+Items: {
+	Boat: {
+		DisplayName: Boat
+		Tooltip: Place it on solid ground next to water, then right-click it to sail to another world
+		NeedsWater: The boat needs water nearby.
+	}
+
+	JadeItem: {
+		DisplayName: Jade Moss Stone
+		Tooltip: ""
+	}
+
+	ReefItem: {
+		DisplayName: Coral Stone
+		Tooltip: ""
+	}
+
+	AbyssItem: {
+		DisplayName: Abyss Stone
+		Tooltip: ""
+	}
+
+	TempleItem: {
+		DisplayName: Temple Brick
+		Tooltip: ""
+	}
+}
+
+Tiles: {
+	BoatTile: {
+		MapEntry: Boat
+	}
+}

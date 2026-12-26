@@ -1,0 +1,4 @@
+displayName = HotReload
+author = Calaweh
+version = 0.1
+side = NoSync

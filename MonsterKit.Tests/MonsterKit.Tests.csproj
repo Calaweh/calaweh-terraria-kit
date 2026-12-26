@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs without the game: dotnet run -p:FnaPath=path/to/tModLoader/Libraries/FNA/1.0.0/FNA.dll -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <CorePath Condition="'$(CorePath)' == ''">../MonsterKit/Core</CorePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CorePath)/*.cs" LinkBase="Core" />
+    <Compile Include="../MonsterKit.Training/Arena.cs" />
+    <None Include="../MonsterKit/Assets/hunter.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
+    <Reference Include="FNA" HintPath="$(FnaPath)" />
+  </ItemGroup>
+</Project>

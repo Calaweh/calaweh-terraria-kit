@@ -1,0 +1,4 @@
+displayName = Big World
+author = Calaweh
+version = 0.1
+modReferences = PerfKit

@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
+using ReLogic.Content;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Core;
+
+namespace HotReload;
+
+/// <summary>
+/// Watches the folder tModLoader/HotReload. When a new build of a loaded mod appears there:
+/// changed pictures and the contents of changed methods are replaced at once; for anything else the mods are loaded again,
+/// and in single player the game then returns to the same world and place.
+/// </summary>
+public class HotReload : Mod
+{
+	private const int CheckInterval = 400; // Milliseconds.
+	private const string LastAttempt = "HotReload.LastAttempt";
+
+	private sealed class Watched(Mod mod)
+	{
+		public readonly Mod Mod = mod;
+		public readonly Patches Patches = new(mod.Code);
+		public DateTime Seen;
+		public bool NeedsReload;
+		public HashSet<string> Pictures = [];
+	}
+
+	private readonly Dictionary<string, Watched> mods = [];
+	private volatile bool stopped;
+	private int busy;
+
+	public static string Folder => Path.Combine(Main.SavePath, "HotReload");
+	private static string Pending(string name) => Path.Combine(Folder, name + ".tmod");
+
+	public override void PostSetupContent()
+	{
+		Directory.CreateDirectory(Folder);
+		foreach (Mod mod in ModLoader.Mods.Where(m => m != this && m.Name != "ModLoader" && ModFile.Of(m) != null))
+			mods[mod.Name] = new Watched(mod);
+		AppDomain.CurrentDomain.ProcessExit += InstallOnExit;
+		new Thread(Watch) { IsBackground = true, Name = "HotReload" }.Start();
+	}
+
+	public override void Unload()
+	{
+		stopped = true;
+		AppDomain.CurrentDomain.ProcessExit -= InstallOnExit;
+		foreach (Watched watched in mods.Values)
+			watched.Patches.Remove();
+		mods.Clear();
+	}
+
+	private void Watch()
+	{
+		while (!stopped)
+		{
+			Thread.Sleep(CheckInterval);
+			if (stopped || Interlocked.Exchange(ref busy, 1) == 1)
+				continue;
+			Main.QueueMainThreadAction(() =>
+			{
+				try
+				{
+					if (!stopped)
+						Check();
+				}
+				catch (Exception error)
+				{
+					Logger.Error("Hot reload failed", error);
+				}
+				finally
+				{
+					busy = 0;
+				}
+			});
+		}
+	}
+
+	private void Check()
+	{
+		if (!Main.dedServ && Main.gameMenu && Main.menuMode == 0 && ReturnToWorld.Try())
+			return;
+		foreach (Watched watched in mods.Values)
+		{
+			FileInfo file = new(Pending(watched.Mod.Name));
+			// A build that was installed later in the usual way is newer than the one that waits here.
+			if (!file.Exists || file.LastWriteTimeUtc == watched.Seen || file.LastWriteTimeUtc <= File.GetLastWriteTimeUtc(ModFile.InstalledPath(watched.Mod.Name)))
+				continue;
+			watched.Seen = file.LastWriteTimeUtc;
+			Update(watched);
+		}
+		if (!Main.dedServ && mods.Values.Any(w => w.NeedsReload))
+			ReloadWhenPossible();
+	}
+
+	private void Update(Watched watched)
+	{
+		string name = watched.Mod.Name;
+		string reason;
+		watched.NeedsReload = false;
+		try
+		{
+			TmodFile fresh = ModFile.Create(Pending(name)), running = ModFile.Of(watched.Mod);
+			using (fresh.Open())
+			using (running.Open())
+			{
+				reason = Replace(watched, running, fresh, out int methods, out int pictures);
+				if (reason == null)
+				{
+					Report(name, "Updated", methods, pictures);
+					return;
+				}
+			}
+		}
+		catch (Exception error)
+		{
+			Logger.Error($"{name} could not be changed while running", error);
+			reason = error.GetBaseException().Message;
+		}
+		watched.NeedsReload = true;
+		Logger.Info($"{name} must be loaded again: {reason}");
+		Report(name, Main.dedServ ? "ServerNeedsRestart" : Main.netMode == NetmodeID.SinglePlayer ? "Reloading" : "ReloadAtMenu", reason);
+	}
+
+	/// <returns>Why the mods must be loaded again, or null.</returns>
+	private static string Replace(Watched watched, TmodFile running, TmodFile fresh, out int methods, out int pictures)
+	{
+		methods = pictures = 0;
+		string library = watched.Mod.Name + ".dll";
+		HashSet<string> before = running.GetFileNames().Where(Matters).ToHashSet(), after = fresh.GetFileNames().Where(Matters).ToHashSet();
+		before.SymmetricExceptWith(after);
+		if (before.Count > 0)
+			return before.First();
+		List<string> changed = after.Where(file => !running.GetBytes(file).AsSpan().SequenceEqual(fresh.GetBytes(file))).ToList();
+		string other = changed.FirstOrDefault(file => file != library && !IsPicture(file));
+		if (other != null)
+			return other;
+
+		using ModuleDefinition oldModule = ModuleDefinition.ReadModule(new MemoryStream(running.GetBytes(library)));
+		ModuleDefinition newModule = ModuleDefinition.ReadModule(new MemoryStream(fresh.GetBytes(library)));
+		Comparison comparison = new(oldModule, newModule);
+		if (comparison.ReloadReason != null)
+			return comparison.ReloadReason;
+		watched.Patches.Apply(comparison.Methods);
+		methods = comparison.Changed;
+
+		if (!Main.dedServ)
+		{
+			// Also those that were changed earlier and are now as they were at first.
+			HashSet<string> wanted = changed.Where(IsPicture).ToHashSet();
+			foreach (string picture in wanted.Union(watched.Pictures).ToList())
+				ReplacePicture(watched.Mod, picture, fresh.GetBytes(picture));
+			pictures = wanted.Count;
+			watched.Pictures = wanted;
+		}
+		return null;
+	}
+
+	private static bool IsPicture(string file) => file.EndsWith(".rawimg");
+	private static bool Matters(string file) => file != "Info" && file != "description.txt" && !file.EndsWith(".pdb");
+
+	private static void ReplacePicture(Mod mod, string file, byte[] data)
+	{
+		Asset<Texture2D> asset = mod.Assets.Request<Texture2D>(Path.ChangeExtension(file, null), AssetRequestMode.ImmediateLoad);
+		// tModLoader's own format: version, width, height, then four bytes for each pixel.
+		int width = BitConverter.ToInt32(data, 4), height = BitConverter.ToInt32(data, 8);
+		byte[] pixels = data[12..];
+		if (asset.Value.Width == width && asset.Value.Height == height)
+		{
+			asset.Value.SetData(pixels);
+			return;
+		}
+		Texture2D texture = new(Main.graphics.GraphicsDevice, width, height);
+		texture.SetData(pixels);
+		ModFile.Replace(asset, texture);
+	}
+
+	private void ReloadWhenPossible()
+	{
+		if (Main.gameMenu)
+		{
+			if (Main.menuMode == 0)
+				InstallAndReload();
+			return;
+		}
+		if (Main.netMode != NetmodeID.SinglePlayer)
+			return;
+		ReturnToWorld.Remember();
+		foreach (Watched watched in mods.Values)
+			watched.Patches.Remove();
+		stopped = true; // Nothing else may start until the mods are loaded again.
+		Main.menuMode = 10;
+		Main.gameMenu = true;
+		WorldGen.SaveAndQuit(() => Main.QueueMainThreadAction(InstallAndReload));
+	}
+
+	private void InstallAndReload()
+	{
+		// This survives a reload. Without it, a file that cannot be installed would make the game load the mods again and again.
+		string attempt = string.Join(",", mods.Values.Where(w => w.NeedsReload).Select(w => w.Mod.Name + w.Seen.Ticks));
+		if (AppDomain.CurrentDomain.GetData(LastAttempt) as string == attempt)
+		{
+			Logger.Warn("The new build could not be installed. It is tried again when the game closes.");
+			foreach (Watched watched in mods.Values)
+				watched.NeedsReload = false;
+			return;
+		}
+		AppDomain.CurrentDomain.SetData(LastAttempt, attempt);
+		stopped = true;
+		Install();
+		ModFile.ReloadAllMods();
+	}
+
+	private void InstallOnExit(object sender, EventArgs e) => Install();
+
+	private void Install()
+	{
+		foreach (Watched watched in mods.Values.Where(w => w.Seen != default))
+		{
+			try
+			{
+				ModFile.Close(watched.Mod);
+				File.Copy(Pending(watched.Mod.Name), ModFile.InstalledPath(watched.Mod.Name), overwrite: true);
+			}
+			catch (Exception error) // For example when a world server still uses the file. It is tried again at the next start.
+			{
+				Logger.Warn($"{watched.Mod.Name} could not be installed", error);
+			}
+		}
+	}
+
+	private void Report(string name, string key, params object[] values)
+	{
+		string text = $"{name}: {this.GetLocalization("Messages." + key).Format(values)}";
+		Logger.Info(text);
+		if (Main.dedServ)
+			Console.WriteLine("[HotReload] " + text);
+		else if (!Main.gameMenu)
+			Main.NewText(text, key == "Updated" ? Color.LightGreen : Color.Orange);
+		// tools/hot.py waits for this line.
+		File.AppendAllText(Path.Combine(Folder, "status.txt"), $"{File.GetLastWriteTimeUtc(Pending(name)).Ticks}\t{(Main.dedServ ? "server" : "game")}\t{key}\t{text}\n");
+	}
+}
