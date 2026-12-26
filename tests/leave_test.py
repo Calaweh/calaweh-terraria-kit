@@ -66,6 +66,34 @@ def main():
         successor = Bot(network.port, "Successor")
         check("-", "the successor has another place", successor.id != quitter.id, 0, "")
         check("T3", "successor of a player who quit while travelling: cannot travel", move([successor], 0, home), 0, "")
+
+        # The other world closes when the last player leaves it. Somebody else may be on the way there at that very moment.
+        first, second = successor, bots[0]
+        move(bots, MAIN_WORLD, home)
+        failed = {"sent back": 0, "waits forever": 0}
+        for i in range(6):
+            late = i * 0.12
+            first.travel(MAIN_WORLD)
+            time.sleep(late)
+            second.travel(0)
+            if not wait_for(lambda: second.ready and second.world not in (None, home), 12):
+                failed["waits forever" if second.world is None else "sent back"] += 1
+                print(f"      {late:.2f} s after the last one left: {second.name} is in {second.world}")
+                if second.world is None:
+                    break
+                move([second], 0, home)
+            wait_for(lambda: first.ready and first.world == home, 10)
+            first, second = second, first
+        for result, count in failed.items():
+            check("T5", f"travels while the last one leaves the other world: {result}", count, 0, "")
+
+        # An empty world must still close, because its server needs much memory. The next journey then starts a new server.
+        started = server.output().count("Finding Mods")
+        move(bots + [successor], MAIN_WORLD, home)
+        time.sleep(13)
+        check("T5", "cannot travel to a world that has closed", move([first], 0, home), 0, "")
+        wait_for(lambda: server.output().count("Finding Mods") > started, 5)
+        check("T5", "empty worlds that did not close after 10 s", started + 1 - server.output().count("Finding Mods"), 0, "")
     finally:
         server.stop()
     print(f"{sum(results)} of {len(results)} passed")

@@ -17,7 +17,7 @@
 | `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13、N1–N3、N7、L1、L2） | 任何模组 |
 | `machine` | 齿轮和升降台（L3–L8） | WorldTravel |
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
-| `leave` | 穿越时不掉线（T2、T3） | WorldTravel |
+| `leave` | 穿越时不掉线、不卡住（T2、T3、T5） | WorldTravel |
 | `twins` `raid` | 一起进攻（F13） | MonsterKit |
 | `hot` | 热更新（H1） | HotReload |
 
@@ -31,7 +31,7 @@
 | `bad-net` | 8 人、100 ms 延迟、1% 丢包（P2–P4、T4、F8）。必须通过 |
 | `netsim` | 测试用的网络模拟器本身是否准确 |
 
-这些一次只跑一个，否则会互相影响。失败会重试一次，因为电脑可能正忙；结果里会注明“second try”。
+这些一次只跑一个，否则会互相影响。只有速度和流量没达标才重试一次，因为电脑可能正忙；结果里会注明“second try”。掉线、卡住等问题不重试。
 
 ## 命令
 
