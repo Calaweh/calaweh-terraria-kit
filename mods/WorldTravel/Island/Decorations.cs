@@ -11,7 +11,7 @@ namespace WorldTravel.Island;
 /// <summary>All plants, corals and ruins of the island. A new one needs a line here and a picture in Island/Art.</summary>
 public sealed class Decorations : ILoadable
 {
-	private static readonly Vector3 Coral = new(0.85f, 0.55f, 0.75f), Moss = new(0.22f, 0.85f, 0.7f), Blue = new(0.4f, 0.95f, 1.2f), Violet = new(0.75f, 0.5f, 1.1f);
+	private static readonly Vector3 Coral = new(0.85f, 0.55f, 0.75f), Moss = new(0.36f, 0.86f, 0.8f), Blue = new(0.4f, 0.95f, 1.2f), Violet = new(0.75f, 0.5f, 1.1f);
 
 	public static readonly Decoration
 		FanCoral = new("FanCoral", 5, 4, 4) { Light = Coral * 0.5f },
@@ -22,7 +22,7 @@ public sealed class Decorations : ILoadable
 		TallKelp = new("TallKelp", 2, 7, 4) { Soft = true },
 		SmallMushroom = new("SmallMushroom", 2, 1, 4) { Light = Moss * 0.6f, Soft = true },
 		Mushroom = new("Mushroom", 3, 3, 4) { Light = Moss },
-		GiantMushroom = new("GiantMushroom", 5, 6, 2) { Light = Moss * 1.3f },
+		GiantMushroom = new("GiantMushroom", 5, 6, 4) { Light = Moss * 1.3f },
 		MossTuft = new("MossTuft", 1, 1, 6) { Soft = true },
 		BeachGrass = new("BeachGrass", 1, 1, 4) { Soft = true },
 		Shells = new("Shells", 2, 1, 4) { Soft = true },

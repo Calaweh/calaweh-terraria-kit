@@ -48,5 +48,6 @@
 ## 怎么加新东西
 
 - 新装饰：在 `art/scripts/export.py` 加图，运行 `export.py mods/WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里
+- 石拱门、蘑菇和发光草在 `art/scripts/grove.py`；`grove.py 预览.png` 只画这几张
 - 新岩石：在 `art/scripts/materials.py` 加配色，再在 `Island/Rocks.cs` 加一行
 - 不开游戏看效果：`art/scripts/render_world.py`；检查漏水和走不到的地方：`art/scripts/check_world.py`
