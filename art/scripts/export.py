@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decorations as deco
+import grove
 import temple
 from materials import BLOCK, COATS, MATERIALS, PATTERN, noise, rgb, texture
 
@@ -130,9 +131,16 @@ def wall_texture(name, seed=50):
     return np.dstack([((inside - mean) * 0.6 + mean) * 0.5, np.full(inside.shape[:2], 255)]).astype(np.uint8)
 
 
+def skip(random, count, left):
+    """Leaves out the numbers that pictures now in grove.py used to take, so that the later pictures stay the same."""
+    random.bit_generator.advance(count)
+    random.bit_generator.state = {**random.bit_generator.state, "has_uint32": 1, "uinteger": left}
+    return []
+
+
 def decoration_pictures():
     """name -> (width, height in blocks, hanging, pictures)."""
-    r = np.random.default_rng(12)
+    r, new = np.random.default_rng(12), grove.pictures()
     many = range(4)
     flip = Image.FLIP_TOP_BOTTOM
     return {
@@ -142,15 +150,15 @@ def decoration_pictures():
         "Anemone": (3, 3, False, [deco.anemone(r, CORALS[i]) for i in many]),
         "Kelp": (2, 4, False, [deco.kelp(r, KELP, 32) for _ in many]),
         "TallKelp": (2, 7, False, [deco.kelp(r, KELP, 56) for _ in many]),
-        "SmallMushroom": (2, 1, False, [deco.mushroom(r, MOSS, 7) for _ in many]),
-        "Mushroom": (3, 3, False, [deco.mushroom(r, MOSS, h) for h in (17, 19, 21, 23)]),
-        "GiantMushroom": (5, 6, False, [deco.mushroom(r, MOSS, h) for h in (40, 46)]),
-        "MossTuft": (1, 1, False, [deco.small_tuft(r, COATS["jade"]) for _ in range(6)]),
+        "SmallMushroom": (2, 1, False, new["SmallMushroom"]),
+        "Mushroom": (3, 3, False, new["Mushroom"]),
+        "GiantMushroom": (5, 6, False, new["GiantMushroom"]),
+        "MossTuft": (1, 1, False, new["MossTuft"] + skip(r, 154, 3052476906)),
         "BeachGrass": (1, 1, False, [deco.small_tuft(r, BEACH_GRASS) for _ in many]),
         "Shells": (2, 1, False, [deco.shell_pile(r) for _ in many]),
         "Starfish": (1, 1, False, [deco.starfish(r) for _ in range(2)]),
         "Crystals": (4, 4, False, [deco.crystals(r, CYAN, s) for s in (0.75, 0.9, 0.98)]),
-        "StoneArch": (10, 10, False, [deco.arch(r)]),
+        "StoneArch": (10, 10, False, new["StoneArch"] + skip(r, 177, 1384471781)),
         "Column": (3, 18, False, [deco.column(r, 143) for _ in range(2)]),
         "BrokenColumn": (3, 11, False, [deco.column(r, 87, True) for _ in range(2)]),
         "TempleGate": (10, 12, False, [temple.gate(np.random.default_rng(5), False), temple.gate(np.random.default_rng(6), True)]),

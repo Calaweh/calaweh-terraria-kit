@@ -15,7 +15,7 @@
 | B2 | `mods/WorldTravel/Island/IslandBuilder.cs` `mods/WorldTravel/Island/IslandShape.cs` | `tests/boat_world_test.py` | WorldTravel-0.7 | 自动 |
 | B3 | `mods/WorldTravel/Boats/HarborMenu.cs` `mods/WorldTravel/Boats/BoatTile.cs` | `tests/client_test.py`，人工 26 | WorldTravel-0.6 | 部分 |
 | B4 | `mods/WorldTravel/Boats/Sailor.cs` | `tests/client_test.py`，人工 27 | WorldTravel-0.6 | 部分 |
-| A1 | `mods/WorldTravel/Island/Decorations.cs` `art/scripts/export.py` | 人工 41 | WorldTravel-0.6 | 人工 |
+| A1 | `mods/WorldTravel/Island/Decorations.cs` `art/scripts/export.py` `art/scripts/grove.py` | 人工 41，人工 55 | WorldTravel-0.6 | 人工 |
 | L1 | `mods/WorldTravel/Machines/GearTrain.cs` `mods/WorldTravel/Island/SunkenTemple.cs` | `tests/MonsterKit.Tests/GearTests.cs`，人工 45 | WorldTravel-0.7 | 部分 |
 | L2 | `mods/WorldTravel/Machines/GearTrain.cs` `mods/WorldTravel/Machines/Gears.cs` `art/scripts/machines.py` | `tests/MonsterKit.Tests/GearTests.cs`，人工 45 | WorldTravel-0.7 | 部分 |
 | L3 | `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |

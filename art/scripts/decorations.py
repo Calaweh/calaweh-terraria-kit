@@ -119,23 +119,6 @@ def crystals(random, shades, size=1.0):
     return outline(image, color("#0a1838"))
 
 
-def mushroom(random, shades, height):
-    width = 9 + height // 2
-    image, draw = canvas(width, height)
-    dark, middle, light, glow = map(color, shades)
-    center, cap = width // 2, max(5, height // 3)
-    draw.rectangle([center - 1, cap - 1, center + 1, height], fill=color("#b9d8c4"))
-    draw.line([(center + 1, cap), (center + 1, height)], fill=color("#6c9c93"))
-    draw.pieslice([0, 0, width - 1, cap * 2], 180, 360, fill=middle)
-    draw.arc([1, 1, width - 2, cap * 2], 190, 290, fill=light)
-    draw.line([(1, cap), (width - 2, cap)], fill=dark)
-    for x in range(2, width - 2, 3):
-        draw.point((x, cap + 1), fill=glow)
-    for _ in range(max(2, width // 4)):
-        draw.point((random.integers(3, width - 3), random.integers(2, max(3, cap - 1))), fill=glow)
-    return outline(image)
-
-
 def vine(random, shades, length, flower=None):
     image, draw = canvas(11, length)
     dark, middle, light, _ = map(color, shades)
@@ -243,31 +226,6 @@ def column(random, height, broken=False):
         draw.line([(10, y), (10, y + 6)], fill=glyph)
         draw.point([(9, y + 1), (11, y + 3), (9, y + 5)], fill=glyph)
     return outline(image)
-
-
-def arch(random):
-    """An old gate on the hills with a missing stone, overgrown."""
-    image, draw = canvas(72, 74)
-    shades = [color(c) for c in ("#2b3a3a", "#4d6360", "#6f8a82", "#a3bba8")]
-
-    def stone(x, y, w, h, tone):
-        draw.rectangle([x, y, x + w, y + h], fill=shades[tone], outline=shades[0])
-        draw.line([(x + 1, y + 1), (x + w - 2, y + 1)], fill=shades[3])
-        draw.point([(x + int(random.integers(2, w - 1)), y + int(random.integers(3, h))) for _ in range(3)], fill=shades[0])
-
-    for x in (1, 58):
-        for i, y in enumerate(range(36, 74, 8)):
-            stone(x + (i % 2), y, 11, 7, 1 + (i + x) % 2)
-    for i, angle in enumerate(range(8, 173, 15)):
-        if i == 7:
-            continue
-        a = math.radians(angle)
-        stone(round(35.5 - math.cos(a) * 28.5) - 5, round(35 - math.sin(a) * 28.5) - 5, 10, 10, 1 + i % 2)
-    for _ in range(90):
-        x, y = int(random.integers(0, 72)), int(random.integers(0, 66))
-        if image.getpixel((x, y))[3]:
-            draw.line([(x, y), (x, y + int(random.integers(1, 6)))], fill=color(random.choice(["#2f8a3e", "#58b64c", "#1f5a31"])))
-    return outline(image, color("#141c1e"))
 
 
 def shell_pile(random):

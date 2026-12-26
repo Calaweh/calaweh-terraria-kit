@@ -14,7 +14,7 @@ from export import COLUMNS, PHASES, ROWS, block_sheet, frames
 from materials import rgb
 
 B = 8
-CORAL, MOSS, BLUE, VIOLET = (np.array(c) for c in ((.85, .55, .75), (.22, .85, .7), (.4, .95, 1.2), (.75, .5, 1.1)))
+CORAL, MOSS, BLUE, VIOLET = (np.array(c) for c in ((.85, .55, .75), (.36, .86, .8), (.4, .95, 1.2), (.75, .5, 1.1)))
 LIGHTS = {"FanCoral": CORAL * .5, "TubeCoral": CORAL, "BrainCoral": CORAL * .4, "Anemone": CORAL * .7, "SmallMushroom": MOSS * .6, "Mushroom": MOSS, "GiantMushroom": MOSS * 1.3, "Crystals": BLUE, "HangingCrystals": VIOLET,
           "Column": BLUE * .3, "BrokenColumn": BLUE * .3, "TempleGate": BLUE * .6, "GiantClam": (.9, 1.2, 1.3), "Lantern": BLUE, "LongLantern": BLUE}
 GLOW = {"JadeBlock": (.09, .36, .3), "ReefBlock": (.48, .24, .36), "AbyssBlock": (.07, .24, .38)}

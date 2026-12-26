@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decorations as deco
+import grove
 import temple
 from materials import BLOCK, COATS, noise, paint_blocks, paint_walls, rgb
 
@@ -140,13 +141,13 @@ def main():
         if z == "reef" and random.random() < 0.3:
             put(deco.fan_coral(random, CORALS[random.integers(0, 4)]), x, y + 1, 0.4)
         if z == "moss" and random.random() < 0.22:
-            put(deco.mushroom(random, MOSS, int(random.integers(20, 34))), x, y + 1, 0.4)
+            put(grove.mushroom(random, int(random.integers(4))), x, y + 1, 0.4)
 
     # Big things first, small things in front of them.
     trees = [79, 87.5, 96, 106, 137, 146, 154]
     for x in trees:
         put(deco.tree(random), x, ground[int(x)] + 0.4)
-    put(deco.arch(random), 117.5, ground[118] + 1.2)
+    put(grove.stone_arch(random), 117.5, ground[118] + 1.2)
     for x, tall in ((52, 52), (56.5, 66), (63, 58), (70, 48)):
         put(deco.palm(random, tall), x, ground[int(x)] + 0.3)
 
@@ -183,10 +184,10 @@ def main():
         elif z == "moss":
             if r < 0.2 and free("m", x, 3):
                 tall = int(random.integers(12, 27))
-                put(deco.mushroom(random, MOSS, tall), x, y + 0.2)
+                put(grove.giant_mushroom(random, int(random.integers(4))), x, y + 0.2)
                 lights.append((x, y - tall / 10, "#4be0bd", 6))
             elif r < 0.4:
-                put(deco.mushroom(random, MOSS, int(random.integers(6, 10))), x, y + 0.2)
+                put(grove.small_mushroom(random, int(random.integers(4))), x, y + 0.2)
                 lights.append((x, y - 1, "#4be0bd", 3))
             elif r < 0.75:
                 put(deco.grass_tuft(random, COATS["jade"]), x, y + 0.2)
