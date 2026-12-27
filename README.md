@@ -1,4 +1,4 @@
-# terra-kits
+# calaweh-terraria-kit
 
 Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terraria: huge worlds, multiplayer world travel, monster AI, classes and performance.
 
@@ -99,6 +99,6 @@ python3 tools/hot.py PerfKit BigWorld
 
 ### 版权
 
-美术都是自己画的，不包含 Terraria 或其他模组的素材。目前还没有选择 License，所以默认保留所有权利。
+代码和美术使用 [MIT License](LICENSE)。美术都是自己画的，不包含 Terraria 或其他模组的素材。
 
 这是玩家制作的模组，与 Re-Logic 和 tModLoader 团队无关。
