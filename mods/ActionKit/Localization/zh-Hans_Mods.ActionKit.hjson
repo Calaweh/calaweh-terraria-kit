@@ -1,0 +1,15 @@
+OnlyHost: 只有主机可以这样做。
+
+Configs.ActionConfig: {
+	DisplayName: 规则
+
+	MonstersBreakBlocks: {
+		Label: 特定的怪物会破坏方块
+		Tooltip: 只破坏自然的地面，而且只有专门做成这样的怪物才会。原版怪物永远不会
+	}
+
+	AlsoBuildings: {
+		Label: 也破坏建筑
+		Tooltip: 玩家建造的一切。箱子、祭坛和神庙永远安全
+	}
+}

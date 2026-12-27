@@ -1,0 +1,1 @@
+Building blocks for moves of players and bosses: combos, stages of a fight, warnings, parts of a body, and monsters that break blocks. For other mods; contains no moves of its own.

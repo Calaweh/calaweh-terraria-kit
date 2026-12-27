@@ -18,6 +18,7 @@
 | `icon_PlaceKit.png` | 两座小屋和一盏灯 |
 | `icon_PathKit.png` | 台阶、绳子，一串发光的脚印 |
 | `icon_CrowdKit.png` | 一大群小人影，最前面的一个有颜色 |
+| `icon_ActionKit.png` | 一个小人挥出一道弧光，旁边三个渐亮的影子 |
 | `icon_Infuser.png` | 针筒和红色的光 |
 | `icon_HotReload.png` | 两支绕圈的箭头，中间一团火 |
 

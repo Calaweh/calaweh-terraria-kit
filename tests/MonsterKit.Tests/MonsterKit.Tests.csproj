@@ -17,6 +17,7 @@
     <Compile Include="../../mods/PlaceKit/Core/*.cs" LinkBase="Places" />
     <Compile Include="../../mods/PathKit/Core/*.cs" LinkBase="Ways" />
     <Compile Include="../../mods/CrowdKit/Core/*.cs" LinkBase="Crowds" />
+    <Compile Include="../../mods/ActionKit/Core/*.cs" LinkBase="Actions" />
     <Compile Include="../../tools/MonsterKit.Training/Arena.cs" />
     <Compile Include="../../mods/WorldTravel/Machines/GearTrain.cs" LinkBase="Machines" />
     <None Include="../../mods/MonsterKit/Assets/*.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />

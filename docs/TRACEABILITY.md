@@ -67,37 +67,39 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| R1 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Core/AreaIndex.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.5 | 自动 |
-| R2 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Places/GlobalPlace.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R3 | `mods/PlaceKit/Places/PlaceState.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R4 | `mods/PlaceKit/Places/Place.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R5 | `mods/PlaceKit/Sides/Relations.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R6 | `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R7 | `mods/PlaceKit/Sides/War.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R8 | `mods/PlaceKit/Core/Ledger.cs` `mods/PlaceKit/Sides/Relations.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.5 | 自动 |
-| R9 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.5 | 自动 |
-| R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.5 | 部分 |
-| V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V4 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V5 | `mods/PlaceKit/People/Talk.cs` `mods/PlaceKit/People/Topics.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V6 | `mods/PlaceKit/People/Talk.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V7 | `mods/PlaceKit/People/Bubbles.cs` | 人工 77 | PlaceKit-0.5 | 人工 |
-| V8 | `mods/PlaceKit/People/Population.cs` `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V9 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V10 | `mods/PlaceKit/People/Fighting.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| V11 | `mods/PlaceKit/People/Fighting.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py`，人工 91 | PlaceKit-0.5 | 部分 |
-| J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J4 | `mods/PlaceKit/Events/Goal.cs` `mods/PlaceKit/Events/March.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J5 | `mods/PlaceKit/Events/Attack.cs` `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J6 | `mods/PlaceKit/Events/Happening.cs` `mods/PlaceKit/Events/EventBar.cs` | `tests/place_test.py`，人工 79–80 | PlaceKit-0.5 | 部分 |
-| J7 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J8 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
-| J9 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.5 | 自动 |
+| R1 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Core/AreaIndex.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.6 | 自动 |
+| R2 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Places/GlobalPlace.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R3 | `mods/PlaceKit/Places/PlaceState.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R4 | `mods/PlaceKit/Places/Place.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R5 | `mods/PlaceKit/Sides/Relations.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R6 | `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R7 | `mods/PlaceKit/Sides/War.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R8 | `mods/PlaceKit/Core/Ledger.cs` `mods/PlaceKit/Sides/Relations.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.6 | 自动 |
+| R9 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.6 | 自动 |
+| R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.6 | 部分 |
+| V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V4 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V5 | `mods/PlaceKit/People/Talk.cs` `mods/PlaceKit/People/Topics.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V6 | `mods/PlaceKit/People/Talk.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V7 | `mods/PlaceKit/People/Bubbles.cs` | 人工 77 | PlaceKit-0.6 | 人工 |
+| V8 | `mods/PlaceKit/People/Population.cs` `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V9 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V10 | `mods/PlaceKit/People/Fighting.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| V11 | `mods/PlaceKit/People/Fighting.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py`，人工 91 | PlaceKit-0.6 | 部分 |
+| J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J4 | `mods/PlaceKit/Events/Goal.cs` `mods/PlaceKit/Events/March.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J5 | `mods/PlaceKit/Events/Attack.cs` `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J6 | `mods/PlaceKit/Events/Happening.cs` `mods/PlaceKit/Events/EventBar.cs` | `tests/place_test.py`，人工 79–80 | PlaceKit-0.6 | 部分 |
+| J7 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J8 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J9 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J10 | `mods/PlaceKit/Events/Need.cs` `mods/PlaceKit/Events/Parts.cs` | `tests/place_test.py` | PlaceKit-0.6 | 自动 |
+| J11 | `mods/PlaceKit/Core/Lottery.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/MonsterKit.Tests/PlaceTests.cs` `tests/place_test.py` | PlaceKit-0.6 | 自动 |
 
 ## 职业（[CLASSES.md](CLASSES.md)）
 
@@ -145,18 +147,18 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| Y1 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y2 | `mods/PathKit/Core/Field.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y3 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.2 | 自动 |
-| Y4 | `mods/PathKit/Core/Terrain.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y5 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y6 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y7 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.2 | 自动 |
-| Y8 | `mods/PathKit/Game/Walker.cs` `mods/MonsterKit/Game/Movement.cs` `mods/PlaceKit/Events/March.cs` | `tests/way_test.py`，人工 92 | PathKit-0.2 | 部分 |
-| Y9 | `mods/PathKit/Game/Paths.cs` | `tests/way_test.py` | PathKit-0.2 | 自动 |
-| Y10 | `mods/PathKit/Core/Steps.cs` `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
-| Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.2 | 部分 |
-| Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.2 | 部分 |
+| Y1 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y2 | `mods/PathKit/Core/Field.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y3 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3 | 自动 |
+| Y4 | `mods/PathKit/Core/Terrain.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y5 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y6 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y7 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3 | 自动 |
+| Y8 | `mods/PathKit/Game/Walker.cs` `mods/MonsterKit/Game/Movement.cs` `mods/PlaceKit/Events/March.cs` | `tests/way_test.py`，人工 92 | PathKit-0.3 | 部分 |
+| Y9 | `mods/PathKit/Game/Paths.cs` | `tests/way_test.py` | PathKit-0.3 | 自动 |
+| Y10 | `mods/PathKit/Core/Steps.cs` `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
+| Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.3 | 部分 |
+| Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.3 | 部分 |
 
 ## 性能、网络和穿越（[NFR.md](NFR.md)）
 
@@ -189,25 +191,25 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| D1 | `mods/PlaceKit/Orders/Bag.cs` `mods/PlaceKit/People/Persona.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D2 | `mods/PlaceKit/Orders/Hands.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D3 | `mods/PlaceKit/Orders/Storehouse.cs` `mods/PlaceKit/Orders/Crafts.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D4 | `mods/PlaceKit/Orders/Order.cs` `mods/PlaceKit/Orders/Worker.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D5 | `mods/PlaceKit/Orders/Building.cs` `mods/PlaceKit/Orders/Blueprint.cs` | `tests/work_test.py`，人工 93 | PlaceKit-0.5 | 部分 |
-| D6 | `mods/PlaceKit/Orders/Building.cs` `mods/PlaceKit/Orders/Blueprint.cs` | `tests/work_test.py`，人工 94 | PlaceKit-0.5 | 部分 |
-| D7 | `mods/PlaceKit/Orders/Ground.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D8 | `mods/PlaceKit/Orders/Worker.cs` `mods/PathKit/Core/Steps.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D9 | `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 95 | PlaceKit-0.5 | 部分 |
-| D10 | `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 96 | PlaceKit-0.5 | 部分 |
-| D11 | `mods/PlaceKit/Life/Living.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D12 | `mods/PlaceKit/Life/Living.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D13 | `mods/PlaceKit/Life/Living.cs` `mods/PlaceKit/Orders/Order.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D14 | `mods/PlaceKit/Life/Growth.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D15 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py`，人工 97 | PlaceKit-0.5 | 部分 |
-| D16 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D17 | `mods/PlaceKit/Orders/Worker.cs` `mods/PlaceKit/Orders/Storehouse.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
-| D18 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.5 | 部分 |
-| D19 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.5 | 部分 |
+| D1 | `mods/PlaceKit/Orders/Bag.cs` `mods/PlaceKit/People/Persona.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D2 | `mods/PlaceKit/Orders/Hands.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D3 | `mods/PlaceKit/Orders/Storehouse.cs` `mods/PlaceKit/Orders/Crafts.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D4 | `mods/PlaceKit/Orders/Order.cs` `mods/PlaceKit/Orders/Worker.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D5 | `mods/PlaceKit/Orders/Building.cs` `mods/PlaceKit/Orders/Blueprint.cs` | `tests/work_test.py`，人工 93 | PlaceKit-0.6 | 部分 |
+| D6 | `mods/PlaceKit/Orders/Building.cs` `mods/PlaceKit/Orders/Blueprint.cs` | `tests/work_test.py`，人工 94 | PlaceKit-0.6 | 部分 |
+| D7 | `mods/PlaceKit/Orders/Ground.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D8 | `mods/PlaceKit/Orders/Worker.cs` `mods/PathKit/Core/Steps.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D9 | `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 95 | PlaceKit-0.6 | 部分 |
+| D10 | `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 96 | PlaceKit-0.6 | 部分 |
+| D11 | `mods/PlaceKit/Life/Living.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D12 | `mods/PlaceKit/Life/Living.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D13 | `mods/PlaceKit/Life/Living.cs` `mods/PlaceKit/Orders/Order.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D14 | `mods/PlaceKit/Life/Growth.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D15 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py`，人工 97 | PlaceKit-0.6 | 部分 |
+| D16 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D17 | `mods/PlaceKit/Orders/Worker.cs` `mods/PlaceKit/Orders/Storehouse.cs` | `tests/work_test.py` | PlaceKit-0.6 | 自动 |
+| D18 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.6 | 部分 |
+| D19 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.6 | 部分 |
 
 ## 群众（[CROWD.md](CROWD.md)）
 
@@ -223,3 +225,22 @@
 | X8 | `mods/CrowdKit/Game/Crowds.cs` | `tests/crowd_test.py`，人工 99 | CrowdKit-0.1 | 部分 |
 | X9 | `mods/CrowdKit/Game/Packets.cs` | `tests/crowd_test.py` | CrowdKit-0.1 | 自动 |
 | X10 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` | CrowdKit-0.1 | 自动 |
+
+## 动作（[ACTIONS.md](ACTIONS.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| Z1 | `mods/ActionKit/Core/Move.cs` | `tests/MonsterKit.Tests/ActionTests.cs` | ActionKit-0.1 | 自动 |
+| Z2 | `mods/ActionKit/Core/Performer.cs` | `tests/MonsterKit.Tests/ActionTests.cs` | ActionKit-0.1 | 自动 |
+| Z3 | `mods/ActionKit/Core/Combined.cs` | `tests/MonsterKit.Tests/ActionTests.cs` | ActionKit-0.1 | 自动 |
+| Z4 | `mods/ActionKit/Core/Move.cs` `mods/ActionKit/Game/Actor.cs` | `tests/MonsterKit.Tests/ActionTests.cs` `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z5 | `mods/ActionKit/Core/Performer.cs` | `tests/MonsterKit.Tests/ActionTests.cs` | ActionKit-0.1 | 自动 |
+| Z6 | `mods/ActionKit/Core/Fighter.cs` | `tests/MonsterKit.Tests/ActionTests.cs` | ActionKit-0.1 | 自动 |
+| Z7 | `mods/ActionKit/Core/Fighter.cs` `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Hits.cs` | `tests/MonsterKit.Tests/ActionTests.cs` `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z8 | `mods/ActionKit/Game/Breaking.cs` `mods/ActionKit/Core/Orders.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z9 | `mods/ActionKit/Game/Built.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z10 | `mods/ActionKit/Game/Breaking.cs` `mods/PathKit/Core/Steps.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z11 | `mods/ActionKit/Game/BodyPart.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z12 | `mods/ActionKit/Game/PlayerMoves.cs` `mods/ActionKit/Game/Packets.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z13 | `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |
+| Z14 | `mods/ActionKit/Game/Actor.cs` | `tests/action_test.py` | ActionKit-0.1 | 自动 |

@@ -1,4 +1,4 @@
 displayName = MonsterKit
 author = Calaweh
 version = 0.6
-modReferences = PathKit@0.2
+modReferences = PathKit@0.3
