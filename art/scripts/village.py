@@ -190,24 +190,6 @@ def hive(random):
     return small(12, 17, [(2, 0, 8, 2, "#bd8d3a"), (1, 2, 10, 9, "#dfb657"), *[(1, y, 10, 1, "#a87428") for y in (4, 7, 10)], (2, 2, 2, 8, "#f7de8c"), (5, 8, 2, 2, "#3a2014"), (0, 11, 12, 1, "#956843"), (2, 12, 1, 5, "#6f4932"), (9, 12, 1, 5, "#6f4932")])
 
 
-def sheep(random):
-    d = Drawing(24, 17)
-    yy, xx = np.mgrid[0:17, 0:24]
-    wool = np.zeros((17, 24), bool)
-    for x, y, r in ((8, 7, 4.6), (12, 6, 4.6), (15, 7, 4.2), (6, 8, 3.4), (12, 9, 4)):
-        wool |= np.hypot(xx - x, yy - y) < r
-    for x in (7, 14):
-        d.fill(d.area(x, 11, 2, 5), rgb("#4a3a3c"))
-    d.fill(wool, rgb("#e8e2d4"))
-    d.fill(wool & (yy > 9), rgb("#b8aeb0"))
-    d.fill(wool & (yy < 4), rgb("#ffffff"))
-    d.fill(wool & ((xx * 3 + yy * 5) % 11 == 0), rgb("#cfc6c0"))
-    d.fill(d.area(17, 5, 5, 5), rgb("#5a484a"))
-    d.fill(d.area(17, 5, 5, 1), rgb("#806a68"))
-    d.fill(d.area(20, 6, 1, 1), rgb("#f8f8f8"))
-    return d.picture()
-
-
 def fence(random, length=16):
     return small(length, 9, [(0, 2, length, 2, "#956843"), (0, 2, length, 1, "#bd8f5c"), (0, 6, length, 1, "#6f4932"), *[(x, 0, 2, 9, "#bd8f5c") for x in range(1, length, 7)], *[(x + 1, 0, 1, 9, "#6f4932") for x in range(1, length, 7)]])
 

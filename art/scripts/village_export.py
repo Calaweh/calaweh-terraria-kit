@@ -119,10 +119,8 @@ def turning_sails(frames=12, size=190):
 def things():
     """name -> (width, height in blocks, hanging, pictures). The same sizes are in VillageThings.cs."""
     r = np.random.default_rng(21)
-    sheep = v.sheep(r)
     return {
         "Hive": (2, 3, False, [v.hive(r)]),
-        "Sheep": (3, 2, False, [sheep, sheep.transpose(Image.FLIP_LEFT_RIGHT)]),
         "Well": (5, 5, False, [v.well(r)]),
         "NetRack": (5, 4, False, [v.net_rack(r)]),
         "Cart": (4, 3, False, [v.cart(r)]),

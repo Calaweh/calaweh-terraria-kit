@@ -23,6 +23,12 @@ public abstract class CustomWorld : Subworld
 	/// <summary>Everything counts as a cave from top to bottom: no sky, daylight or rain, and only cave monsters.</summary>
 	public virtual bool AllUnderground => false;
 
+	/// <summary>The people of the main world move into empty houses here, and the travelling merchant comes.</summary>
+	public virtual bool HasTownNPCs => false;
+
+	/// <summary>Whether one of the people of the main world may be here. Only they are asked about, never monsters or people of this world.</summary>
+	public virtual bool Welcomes(NPC guest) => HasTownNPCs;
+
 	/// <summary>Water flows, plants grow, and day and night pass.</summary>
 	public override bool NormalUpdates => true;
 

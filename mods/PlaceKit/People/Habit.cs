@@ -11,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace PlaceKit.People;
 
-public enum Pose { Stand, Sit, Work, Talk, Lie }
+public enum Pose { Stand, Sit, Work, Talk, Lie, Fight }
 
 /// <summary>
 /// One thing that people do, such as working or hiding. The server asks all habits once per second how much somebody wants to do it,
@@ -32,6 +32,9 @@ public abstract class Habit : PlaceContent
 	public virtual float Reach => 10;
 
 	public virtual bool Hurries => false;
+
+	/// <summary>Whoever finds no way for some time is brought there. False when any other place is as good.</summary>
+	public virtual bool HasToArrive => true;
 
 	/// <summary>What it looks like after arriving.</summary>
 	public virtual Pose Pose => Pose.Stand;
@@ -74,6 +77,7 @@ public class Stroll : Habit
 {
 	public override float Wish(Resident who) => 10;
 	public override int Seconds => 14;
+	public override bool HasToArrive => false;
 	public override Point? Goal(Resident who) => Main.rand.NextBool(3) ? null : Nearby(who, 18);
 }
 
@@ -131,14 +135,14 @@ public class Hide : Habit
 /// <summary>Fights whoever is an enemy of the place. Only those who can.</summary>
 public class Defend : Habit
 {
-	private const int Between = 45; // Updates.
+	public const int Between = 45; // Updates.
 
 	public override float Wish(Resident who) => who.Home.State.IsDangerous && Defends(who) && FindEnemy(who) != null ? 110 : 0;
 	public override Point? Goal(Resident who) => FindEnemy(who)?.Bottom.ToTileCoordinates();
 	public override int Seconds => 1;
 	public override float Reach => 44;
 	public override bool Hurries => true;
-	public override Pose Pose => Pose.Work;
+	public override Pose Pose => Pose.Fight;
 
 	private static Entity FindEnemy(Resident who)
 	{

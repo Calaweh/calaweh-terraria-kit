@@ -15,7 +15,6 @@ public sealed class VillageThings : ILoadable
 {
 	public static readonly Decoration
 		Hive = Make("Hive", 2, 3),
-		Sheep = Make("Sheep", 3, 2, 2),
 		Well = Make("Well", 5, 5),
 		NetRack = Make("NetRack", 5, 4),
 		Cart = Make("Cart", 4, 3),
@@ -28,7 +27,7 @@ public sealed class VillageThings : ILoadable
 		Bell = Make("Bell", 3, 3, hangs: true),
 		ClockFace = Make("ClockFace", 5, 5, onWall: true);
 
-	public static readonly Decoration[] All = { Hive, Sheep, Well, NetRack, Cart, Wheat, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace };
+	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace };
 
 	private static Decoration Make(string name, int width, int height, int styles = 1, bool hangs = false, bool onWall = false)
 		=> new("Village" + name, width, height, styles) { Folder = "Villages", Hangs = hangs, OnWall = onWall };

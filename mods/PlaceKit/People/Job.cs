@@ -32,7 +32,7 @@ public abstract class Job : PlaceContent
 	/// <summary>The item in their hand while they work, or 0.</summary>
 	public virtual int Tool => 0;
 
-	/// <summary>Moves the arm at work. Turn it off for fishing or reading.</summary>
+	/// <summary>Uses the tool at work again and again, like a player. Turn it off for what is only held, such as a book. In a fight it is always used.</summary>
 	public virtual bool Swings => true;
 
 	public override void SetStaticDefaults() => (_, _) = (DisplayName, About); // Puts the texts into the language files.

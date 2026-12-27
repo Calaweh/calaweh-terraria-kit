@@ -20,7 +20,7 @@ namespace WorldTravel.Villages;
 public static class CoastBuilder
 {
 	// The game treats the outer 380 columns as sea.
-	private const int Shore = 330, SeaLevel = 220, SeaDepth = 40, SoilDepth = 9, PeakHeight = 75;
+	private const int Shore = 330, SeaLevel = 220, SeaDepth = 40, SoilDepth = 9, SnowDepth = 26, PeakHeight = 60;
 	private const int MineDepth = 34, PocketCount = 90, OreCount = 80;
 
 	private static int[] ground, cover;
@@ -87,11 +87,12 @@ public static class CoastBuilder
 		House((ItemID.CookingPot, null));
 		Leave();
 
-		Wilderness(80, 6);
+		Wilderness(80, 9);
 
 		Enter("Farming", Style.Farming, TileID.Grass, "Farmer", "Guard", "Miller", "Beekeeper", "Farmer", "Guard");
-		Put(null, VillageThings.Sheep);
-		Fence(6);
+		Fence(2);
+		Pasture("sheep", "sheep");
+		Fence(2);
 		House((ItemID.CookingPot, null));
 		Field(6);
 		House((ItemID.Barrel, null), (ItemID.WoodenTable, null));
@@ -99,7 +100,9 @@ public static class CoastBuilder
 		Square(VillageThings.Well);
 		Tree();
 		Hay();
+		Climb(7, 8, here.Cover); // The windmill stands on a hill.
 		Landmark(25, (middle, row) => Landmarks.Windmill(middle, row), "mill");
+		Climb(-7, 8, here.Cover);
 		Field(5);
 		House((ItemID.Sawmill, null));
 		Put("hives", VillageThings.Hive, VillageThings.Hive);
@@ -147,7 +150,9 @@ public static class CoastBuilder
 		Tree();
 		BigTree();
 		Square(VillageThings.Well);
+		Climb(-6, 6, here.Cover); // A hollow in the woods.
 		Put("hunt", ItemID.TargetDummy, ItemID.TargetDummy);
+		Climb(6, 6, here.Cover);
 		House((ItemID.Sawmill, null));
 		Put("woods", VillageThings.LogPile);
 		Tree();
@@ -155,20 +160,20 @@ public static class CoastBuilder
 		Put("garden", VillageThings.Cabbages, VillageThings.Cabbages, ItemID.Sunflower);
 		Leave();
 
-		Wilderness(50, 9);
+		Wilderness(60, 16);
 
 		Enter("Mountain", Style.Mountain, TileID.SnowBlock, "Miner", "Guard", "Smith", "Shepherd", "Guard", "Miner");
 		House((ItemID.Furnace, null), (ItemID.IronAnvil, "forge"));
 		Tree();
-		Stairs(5);
+		Cliff(11);
 		House();
 		Lamp();
 		Square(ItemID.Campfire);
-		Fence(5);
-		Put("pasture", VillageThings.Sheep, VillageThings.Sheep);
-		Fence(5);
+		Fence(2);
+		Pasture("sheep", "sheep", "sheep");
+		Fence(2);
 		House((ItemID.BorealWoodTable, null));
-		Stairs(5);
+		Cliff(9);
 		Tree();
 		Landmark(17, (middle, row) =>
 		{
@@ -216,11 +221,34 @@ public static class CoastBuilder
 		}
 	}
 
-	private static void Stairs(int rows)
+	/// <summary>Straight up by some rows, with a rope that hangs down from a wooden landing.</summary>
+	private static void Cliff(int rows)
 	{
-		Level(1);
-		Climb(rows, rows, TileID.GrayBrick);
-		Level(1);
+		Level(5);
+		int face = x, low = y;
+		y -= rows;
+		int high = y;
+		Level(3);
+		Style style = here.Style;
+		works.Add(() =>
+		{
+			Carpenter.Platform(face - 3, face - 1, high, style.Platform);
+			for (int row = high; row < low; row++)
+				Carpenter.Block(face - 2, row, TileID.Rope);
+			Carpenter.Wall(face - 3, face - 3, high - 2, high - 1, style == Style.Mountain ? ItemID.BorealWoodFence : ItemID.WoodenFence);
+			for (int row = high + 1; row < low; row++) // Posts behind it, so that nobody walks into them.
+				Carpenter.Wall(face - 3, face - 3, row, row, style == Style.Mountain ? ItemID.BorealWoodFence : ItemID.WoodenFence);
+		});
+	}
+
+	/// <summary>Animals live here. They need some space to walk.</summary>
+	private static void Pasture(params string[] kinds)
+	{
+		int left = x;
+		Level(kinds.Length * 6);
+		for (int i = 0; i < kinds.Length; i++)
+			here.Spots.Add(new Spot(kinds[i], new Point(left + 3 + i * 6, y)));
+		here.Spots.Add(new Spot("pasture", new Point(x - 1, y)));
 	}
 
 	private static void Enter(string name, Style style, int coverType, params string[] jobs)
@@ -419,7 +447,7 @@ public static class CoastBuilder
 		double phase = WorldGen.genRand.NextDouble() * 6;
 		for (int i = 1; i <= columns; i++)
 		{
-			double t = i / (double)columns, wave = Math.Sin(t * Math.PI) * (4 * Math.Sin(i / 9.0 + phase) + 2 * Math.Sin(i / 4.3 + phase));
+			double t = i / (double)columns, wave = Math.Sin(t * Math.PI) * (9 * Math.Sin(i / 8.0 + phase) + 3 * Math.Sin(i / 4.3 + phase));
 			int wanted = i > columns - 7 ? start - rise : start - (int)Math.Round(rise * IslandShape.Smooth(t * 1.1) + wave);
 			y = Math.Clamp(wanted, y - 1, y + 1);
 			Level(1, TileID.Grass);
@@ -475,16 +503,16 @@ public static class CoastBuilder
 	private static void FillColumn(int column)
 	{
 		int top = cover[column];
-		bool isSand = top == TileID.Sand, isSnow = top is TileID.SnowBlock or TileID.GrayBrick;
+		bool isSand = top == TileID.Sand, isSnow = top == TileID.SnowBlock;
 		for (int row = ground[column]; row < Main.maxTilesY; row++)
 		{
 			int depth = row - ground[column];
-			bool isSoft = depth < SoilDepth + shape.Noise(column, row, 11) * 10 + shape.Noise(column, row, 4) * 3;
-			int type = depth == 0 ? top : !isSoft ? TileID.Stone : isSand ? TileID.Sand : isSnow ? depth < 4 ? TileID.SnowBlock : TileID.Stone : TileID.Dirt;
+			bool isSoft = depth < (isSnow ? SnowDepth : SoilDepth) + shape.Noise(column, row, 11) * 10 + shape.Noise(column, row, 4) * 3;
+			int type = depth == 0 ? top : !isSoft ? TileID.Stone : isSand ? TileID.Sand : isSnow ? depth < 14 ? TileID.SnowBlock : TileID.IceBlock : TileID.Dirt;
 			Tile tile = Main.tile[column, row];
 			(tile.HasTile, tile.TileType) = (true, (ushort)type);
 			if (depth > 1)
-				tile.WallType = isSoft && !isSand && !isSnow ? WallID.DirtUnsafe : isSand && isSoft ? WallID.HardenedSand : WallID.Stone;
+				tile.WallType = isSoft && isSnow ? WallID.SnowWallUnsafe : isSoft && !isSand ? WallID.DirtUnsafe : isSand && isSoft ? WallID.HardenedSand : WallID.Stone;
 		}
 	}
 

@@ -27,8 +27,7 @@ public class Resident : ModNPC
 	private float lastDistance, walked;
 	private readonly List<Point> doors = new(); // That this one has opened and not closed yet.
 	private Player partner;
-	private int rope = -1; // The column in which they climb.
-	private bool isClimbing, isClimbingDown;
+	private readonly Route route = new();
 
 	/// <summary>Number in the <see cref="Population"/> of the place.</summary>
 	public int PersonaId { get; private set; }
@@ -86,7 +85,7 @@ public class Resident : ModNPC
 		body.PersonaId = persona.Id;
 		npc.GivenName = persona.DisplayName;
 		body.Decide();
-		if (body.Goal is Point goal) // They have been there for a while.
+		if (body.Goal is Point goal && body.Habit.HasToArrive) // They have been there for a while.
 			body.MoveTo(goal);
 		npc.netUpdate = true;
 	}
@@ -160,7 +159,7 @@ public class Resident : ModNPC
 			Think();
 		if (Partner() is Player partner)
 		{
-			NPC.velocity.X *= 0.8f;
+			NPC.velocity = route.IsClimbing ? new Vector2(0, -0.3f) : new Vector2(NPC.velocity.X * 0.8f, NPC.velocity.Y); // Holds the rope.
 			NPC.direction = NPC.spriteDirection = partner.Center.X > NPC.Center.X ? 1 : -1;
 			return;
 		}
@@ -223,6 +222,7 @@ public class Resident : ModNPC
 		(NPC.ai[0], NPC.ai[1], NPC.ai[2]) = (best.Type, goal.X, goal.Y);
 		if (!isNew && best.Seconds == 1)
 			return; // Keeps the rhythm of a fight.
+		lastDistance = float.MaxValue;
 		(HabitTime, HasArrived, still) = (best.Seconds == 1 ? HabitTime : 0, false, 0);
 		NPC.netUpdate |= isNew;
 	}
@@ -237,70 +237,28 @@ public class Resident : ModNPC
 			return;
 		}
 		Vector2 target = goal.ToWorldCoordinates(8, 0);
-		if (Climb(target))
+		float away = target.X - NPC.Center.X, high = Math.Abs(target.Y - NPC.Bottom.Y), speed = habit.Hurries ? Running : Walking;
+		HasArrived = Math.Abs(away) < habit.Reach && high < (route.IsClimbing ? 2 : 40);
+		if (HasArrived)
 		{
-			HasArrived = false;
-			if (Atlas.IsAuthority)
-				HelpIfStuck(goal, Vector2.Distance(target, NPC.Bottom));
-			return;
-		}
-		float away = target.X - NPC.Center.X, distance = Vector2.Distance(target, NPC.Bottom);
-		HasArrived = Math.Abs(away) < habit.Reach && Math.Abs(target.Y - NPC.Bottom.Y) < 40;
-		if (Math.Abs(away) < habit.Reach)
-		{
+			route.Stop();
 			NPC.velocity.X *= 0.7f;
 			if (habit.Reach > 20)
 				NPC.direction = NPC.spriteDirection = away > 0 ? 1 : -1;
+			return;
 		}
-		else
-			Walk(Math.Sign(away), habit.Hurries ? Running : Walking);
-		if (Atlas.IsAuthority && !HasArrived)
-			HelpIfStuck(goal, distance);
+		bool knowsWay = route.Follow(NPC, goal, out int direction);
+		if (!knowsWay)
+			direction = Math.Abs(away) < habit.Reach || !habit.HasToArrive ? 0 : Math.Sign(away);
+		if (direction != 0)
+			Walk(direction, speed);
+		else if (!route.IsClimbing)
+			NPC.velocity.X *= 0.7f;
+		if (Atlas.IsAuthority && habit.HasToArrive)
+			HelpIfStuck(goal, knowsWay ? route.Left * 16 : Vector2.Distance(target, NPC.Bottom));
 	}
 
-	/// <summary>Uses a rope or ladder in the house to get to another floor.</summary>
-	/// <returns>False when there is nothing to climb, or no need.</returns>
-	private bool Climb(Vector2 target)
-	{
-		const int near = 14; // Tiles between the goal and the rope.
-		float up = NPC.Bottom.Y - target.Y;
-		isClimbingDown = false;
-		if (Math.Abs(up) < (isClimbing ? 2 : 40) || Math.Abs(target.X - NPC.Center.X) > near * 32)
-			return isClimbing = false;
-		// Seen from the upper floor, a rope hangs down through it; from the lower one, it hangs right there.
-		int middle = (int)target.X / 16;
-		if (HabitTime % 30 == 0 || rope < 0)
-			rope = FindRope(middle, near, (int)Math.Min(NPC.Bottom.Y, target.Y) / 16 + 1, (int)Math.Max(NPC.Bottom.Y, target.Y) / 16 - 1);
-		if (rope < 0)
-			return isClimbing = false;
-		float away = rope * 16 + 8 - NPC.Center.X;
-		if (Math.Abs(away) > 5 && !isClimbing)
-		{
-			Walk(Math.Sign(away), Habit.Hurries ? Running : Walking);
-			return true;
-		}
-		isClimbing = true;
-		isClimbingDown = up < 0;
-		NPC.velocity = new Vector2(away * 0.2f, up > 0 ? -Math.Min(2, up) - 0.3f : Math.Min(2, -up)); // A little more against the weight.
-		return true;
-	}
-
-	/// <summary>The nearest column with a rope through all these rows, or -1.</summary>
-	private static int FindRope(int middle, int distance, int top, int bottom)
-	{
-		for (int i = 0; i <= distance * 2; i++)
-		{
-			int x = middle + (i % 2 == 0 ? i / 2 : -(i + 1) / 2);
-			bool isThere = top <= bottom && WorldGen.InWorld(x, top, 5);
-			for (int y = top; isThere && y <= bottom; y++)
-				isThere = Main.tile[x, y] is { HasTile: true } tile && Main.tileRope[tile.TileType];
-			if (isThere)
-				return x;
-		}
-		return -1;
-	}
-
-	public override bool? CanFallThroughPlatforms() => isClimbingDown;
+	public override bool? CanFallThroughPlatforms() => route.IsGoingDown;
 
 	private void Walk(int direction, float speed)
 	{
@@ -316,8 +274,9 @@ public class Resident : ModNPC
 	/// <summary>Whoever cannot get to the goal is brought there, if possible while nobody looks.</summary>
 	private void HelpIfStuck(Point goal, float distance)
 	{
-		still = distance < lastDistance - 0.5f ? Math.Max(0, still - 2) : still + 1;
-		lastDistance = distance;
+		still++;
+		if (distance < lastDistance - 0.5f || distance > lastDistance + 80) // Nearer than ever, or on another way.
+			(still, lastDistance) = (0, distance);
 		if (still < StuckAfter || still < StuckAfter * 4 && (IsSeen(NPC.Center) || IsSeen(goal.ToWorldCoordinates())))
 			return;
 		MoveTo(goal);
@@ -339,6 +298,7 @@ public class Resident : ModNPC
 		NPC.Bottom = tile.ToWorldCoordinates(8, 0);
 		NPC.velocity = Vector2.Zero;
 		still = 0;
+		route.Stop();
 	}
 
 	/// <summary>The first tile below that somebody can stand on, or above when this one is solid. The feet stand on its upper edge.</summary>
@@ -401,6 +361,7 @@ public class Resident : ModNPC
 
 	// Drawing.
 
+	/// <summary>Whoever talks to a player puts the tool away.</summary>
 	private Pose PoseNow()
 	{
 		if (IsDown)
@@ -415,7 +376,7 @@ public class Resident : ModNPC
 	public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 	{
 		if (Persona is Persona persona)
-			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null);
+			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime);
 		return false;
 	}
 

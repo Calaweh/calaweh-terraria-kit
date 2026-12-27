@@ -47,7 +47,6 @@ public class Beekeeper : Job
 	public override string Spot => "hives";
 	public override int[] Hats => new int[] { ItemID.BeeHat };
 	public override int Tool => ItemID.BugNet;
-	public override bool Swings => false;
 }
 
 public class Miner : Job
@@ -83,8 +82,7 @@ public class Herbalist : Job
 {
 	public override string Spot => "garden";
 	public override int[] Hats => new int[] { ItemID.MushroomHat };
-	public override int Tool => ItemID.HerbBag;
-	public override bool Swings => false;
+	public override int Tool => ItemID.StaffofRegrowth;
 }
 
 public class Hunter : Job
@@ -102,6 +100,7 @@ public class Baker : Job
 	public override float Ends => 13;
 	public override int[] Hats => new int[] { ItemID.ChefHat };
 	public override int Tool => ItemID.Bowl;
+	public override bool Swings => false;
 }
 
 public class Weaver : Job
@@ -109,6 +108,7 @@ public class Weaver : Job
 	public override string Spot => "loom";
 	public override int[] Hats => new int[] { ItemID.Fez };
 	public override int Tool => ItemID.BlackThread;
+	public override bool Swings => false;
 }
 
 public class Guard : Job
