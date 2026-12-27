@@ -14,7 +14,7 @@ public abstract class JobBubble<TJob> : Remark where TJob : Job
 {
 	public override string Topic => "Bubble";
 	public override int Lines => 3;
-	public override float Weight(Talk talk) => talk.Job is TJob ? 2 : 0;
+	public override float Weight(Talk talk) => talk.Job is TJob && !talk.Place.State.IsDangerous ? 2 : 0;
 }
 
 /// <summary>What people say about the village they live in. One for each tag a village may have.</summary>
@@ -88,15 +88,15 @@ public class VillagerFight : Remark
 {
 	public override string Topic => "Bubble";
 	public override int Lines => 6;
-	public override float Weight(Talk talk) => talk.Resident.Habit is Defend && talk.Job is not (Guard or Hunter) ? 4 : 0;
+	public override float Weight(Talk talk) => talk.Resident.Habit is Defend and not Shoot && talk.Job is not Guard ? 4 : 0;
 }
 
-/// <summary>What a hunter shouts while shooting a bow. Weight is 0 unless a hunter is defending.</summary>
+/// <summary>What people with a bow shout while they shoot.</summary>
 public class HunterShot : Remark
 {
 	public override string Topic => "Bubble";
 	public override int Lines => 3;
-	public override float Weight(Talk talk) => talk.Job is Hunter && talk.Resident.Habit is Defend ? 4 : 0;
+	public override float Weight(Talk talk) => talk.Resident.Habit is Shoot ? 4 : 0;
 }
 
 /// <summary>What people say while they hide at home. Weight is 0 unless they are hiding.</summary>
