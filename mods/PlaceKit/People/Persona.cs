@@ -22,6 +22,9 @@ public sealed class Persona
 	/// <summary>Seconds until somebody who was knocked out comes back.</summary>
 	public int Down { get; internal set; }
 
+	/// <summary>The item they fight with, or 0.</summary>
+	public int Weapon => Job.Weapons is { Length: > 0 } weapons ? weapons[(uint)Seed % weapons.Length] : 0;
+
 	private readonly string job = "", temper = ""; // Names, so that they survive a missing mod.
 
 	/// <summary>A plain resident when its mod is missing.</summary>

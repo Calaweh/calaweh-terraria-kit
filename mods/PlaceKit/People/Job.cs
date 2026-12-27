@@ -1,5 +1,6 @@
 using System;
 using PlaceKit.Places;
+using Terraria.ID;
 using Terraria.Localization;
 
 namespace PlaceKit.People;
@@ -18,9 +19,11 @@ public abstract class Job : PlaceContent
 	public virtual float Begins => 8;
 	public virtual float Ends => 17;
 
-	/// <summary>Protects the place instead of hiding.</summary>
+	/// <summary>Goes to meet the enemy. All others hide, and only fight back when somebody comes close.</summary>
 	public virtual bool Fights => false;
-	public virtual int Damage => 12;
+
+	/// <summary>Items to fight with, one for each person: anything that is swung, or a bow. They hit as hard and as often as for a player, with a short rest. Empty for people who never fight.</summary>
+	public virtual int[] Weapons => new int[] { ItemID.CopperBroadsword };
 
 	/// <summary>Items that they may wear on the head, one for each person. Empty for only their hair.</summary>
 	public virtual int[] Hats => Array.Empty<int>();
@@ -32,7 +35,7 @@ public abstract class Job : PlaceContent
 	/// <summary>The item in their hand while they work, or 0.</summary>
 	public virtual int Tool => 0;
 
-	/// <summary>Uses the tool at work again and again, like a player. Turn it off for what is only held, such as a book. In a fight it is always used.</summary>
+	/// <summary>Uses the tool at work again and again, like a player. Turn it off for what is only held, such as a book.</summary>
 	public virtual bool Swings => true;
 
 	public override void SetStaticDefaults() => (_, _) = (DisplayName, About); // Puts the texts into the language files.
@@ -53,6 +56,9 @@ public abstract class Temper : PlaceContent
 	/// <summary>Defends the place, whatever their job.</summary>
 	public virtual bool IsBrave => false;
 
+	/// <summary>Hides even when an enemy is close, unless it is their job to fight.</summary>
+	public virtual bool IsTimid => false;
+
 	/// <summary>How often they talk to others. 1 is normal.</summary>
 	public virtual float Talks => 1;
 
@@ -67,6 +73,7 @@ public class Friendly : Temper
 public class Shy : Temper
 {
 	public override float Talks => 0.4f;
+	public override bool IsTimid => true;
 }
 
 public class Brave : Temper

@@ -87,7 +87,8 @@
 | V7 | `mods/PlaceKit/People/Bubbles.cs` | 人工 77 | PlaceKit-0.3.2 | 人工 |
 | V8 | `mods/PlaceKit/People/Population.cs` `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
 | V9 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
-| V10 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
+| V10 | `mods/PlaceKit/People/Fighting.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
+| V11 | `mods/PlaceKit/People/Fighting.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py`，人工 91 | PlaceKit-0.3.2 | 部分 |
 | J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
 | J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |
 | J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.3.2 | 自动 |

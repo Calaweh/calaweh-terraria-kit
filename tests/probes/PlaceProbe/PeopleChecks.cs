@@ -158,11 +158,55 @@ public partial class Recorder
 		Member.Join(goblin, Side.Group("raiders"));
 		place.Get<Relations>().Declare(Side.Group("raiders"), lasting: true);
 		Live(place, 30);
-		Say("V3", "people do not hide: " + Doing(), Body(baker).Habit is Hide && Body(old).Habit is Hide && Body(baker).HasArrived);
+		Say("V3", "people do not hide: " + Doing(), Body(old).Habit is Hide && Body(old).HasArrived);
 		Say("V10", "the watch does not fight: " + Doing(), Body(watch).Habit is Defend && goblin.life < goblin.lifeMax);
 		goblin.active = false;
 		Live(place, 2);
 		Say("V10", "the watch fights against nobody: " + Doing(), Body(watch).Habit is Hide);
+
+		// Those who would rather hide.
+		Live(place, 15); // Until he is at home.
+		Body(baker).NPC.life = Body(baker).NPC.lifeMax;
+		goblin = Raider(Body(baker).NPC.Bottom + new Vector2(30, 0));
+		goblin.damage = 0;
+		Live(place, 3);
+		Say("V11", "somebody with an enemy at the bed does not fight back: " + Doing(), Body(baker).Habit is Defend && goblin.life < goblin.lifeMax);
+		Say("V11", "the shy fight: " + Doing(), Body(old).Habit is Hide);
+		Body(baker).NPC.life = 10;
+		Live(place, 2);
+		Say("V11", "somebody who is badly hurt goes on fighting: " + Doing(), Body(baker).Habit is Hide);
+		goblin.active = false;
+		Persona archer = people.Add(Get<Archer>(), temper: Get<Friendly>());
+		Seconds(place, 1);
+		NPC shooter = people.BodyOf(archer);
+		shooter.Bottom = new Vector2(Left + 34, Floor) * 16;
+		goblin = Raider(new Vector2(Left + 50, Floor) * 16);
+		float nearest = float.MaxValue;
+		bool isSafe = true;
+		for (int i = 0; i < 5 * 60; i++)
+		{
+			AsServer(() => shooter.UpdateNPC(shooter.whoAmI));
+			foreach (Projectile arrow in Main.projectile.Where(arrow => arrow.active && arrow.type == ProjectileID.WoodenArrowFriendly))
+			{
+				isSafe &= !arrow.GetGlobalProjectile<Thrown>().CanHitPlayer(arrow, player);
+				AsServer(() => arrow.Update(arrow.whoAmI));
+			}
+			nearest = Math.Min(nearest, shooter.Distance(goblin.Center));
+		}
+		Say("V11", "arrows do not hit: " + Body(archer).Habit.Name, Body(archer).Habit is Shoot && goblin.life < goblin.lifeMax);
+		Say("V11", "the archer walks up to the enemy", nearest > 10 * 16);
+		Say("V11", "arrows can hit players at peace", isSafe);
+		goblin.active = false;
+		people.Remove(archer);
+		Seconds(place, 2);
+
+		NPC Raider(Vector2 ground)
+		{
+			NPC raider = Appear<Attacker>(ground);
+			raider.Bottom = ground;
+			Member.Join(raider, Side.Group("raiders"));
+			return raider;
+		}
 
 		NPC hurt = people.BodyOf(old);
 		hurt.SimpleStrikeNPC(9999, 1);

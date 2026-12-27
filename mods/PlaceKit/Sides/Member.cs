@@ -96,6 +96,7 @@ public class Member : GlobalNPC
 public class Thrown : GlobalProjectile
 {
 	private bool isDirect;
+	private int home; // Number of the place that the archer defends. Told to all players, because each finds out by themselves what hits them.
 
 	public override bool InstancePerEntity => true;
 
@@ -106,10 +107,23 @@ public class Thrown : GlobalProjectile
 	{
 		isDirect = source is EntitySource_ItemUse; // Also with ammunition.
 		if (source is EntitySource_Parent { Entity: NPC npc })
-			Side = Sides.Side.Of(npc);
+			(Side, home) = (Sides.Side.Of(npc), npc.GetGlobalNPC<Member>().Home?.Id ?? 0);
 		else if (source is EntitySource_Parent { Entity: Projectile parent })
 			Side = parent.GetGlobalProjectile<Thrown>().Side;
 	}
+
+	/// <summary>Arrows of residents fly past everybody who is not at war with them.</summary>
+	public override bool CanHitPlayer(Projectile projectile, Player target) => home == 0 || Atlas.ById(home) is Place place && War.IsAtWar(target, place);
+
+	public override void SendExtraAI(Projectile projectile, BitWriter bitWriter, BinaryWriter binaryWriter)
+	{
+		bitWriter.WriteBit(home != 0);
+		if (home != 0)
+			binaryWriter.Write7BitEncodedInt(home);
+	}
+
+	public override void ReceiveExtraAI(Projectile projectile, BitReader bitReader, BinaryReader binaryReader)
+		=> home = bitReader.ReadBit() ? binaryReader.Read7BitEncodedInt() : 0;
 
 	internal Attack KindOf(Projectile projectile)
 	{
