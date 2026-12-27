@@ -21,12 +21,22 @@ public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 	// The middle of the body in a picture that faces left.
 	private static readonly Vector2 Body = new(32, 43);
 
-	private static readonly MonsterTraits Alone = new() { Attack = new Dive(speed: 13, DiveDuration), Tactic = new Tactic(new Timing(), new Station(-170, -230)) };
+	private static Brain brain;
+	private static readonly MonsterTraits Alone = new()
+	{
+		Attack = new Dive(speed: 13, DiveDuration),
+		Tactic = new Tactic(new Timing(), new Station(-170, -230)),
+		Together = new Together(GoblinTeam.Raid, GoblinTeam.Glider) { Flock = new FlockRules(), Brain = () => brain },
+	};
 	public override MonsterTraits Traits => Alone;
 	public override string Texture => "MonsterKit/Examples/Goblins/GoblinGlider";
 
 	private CoordinatedNPC Coordinated => NPC.GetGlobalNPC<CoordinatedNPC>();
 	private bool IsDiving => Coordinated.Order.Role == Role.Strike && Coordinated.OrderAge <= DiveDuration;
+
+	// Trained for the speed and acceleration in AI, see MonsterKit.Training.
+	public override void Load() => brain = Brain.FromBytes(Mod.GetFileBytes("Assets/glider.weights"));
+	public override void Unload() => brain = null;
 
 	public override void SetStaticDefaults()
 	{

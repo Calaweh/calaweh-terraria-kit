@@ -16,6 +16,25 @@ public class CoordinatedNPC : GlobalNPC
 	/// <summary>Who this monster belongs to. Used by the server only, except for <see cref="Ready"/>.</summary>
 	internal readonly Member Member = new();
 
+	private MonsterTraits own, current;
+	private Strategy currentStrategy, sent;
+
+	/// <summary>The logic that the monster uses now.</summary>
+	public Strategy Strategy => Member.Strategy;
+
+	/// <summary>What the monster is made of now. Its own <see cref="ICoordinatedMonster.Traits"/> say what it is by itself.</summary>
+	public MonsterTraits TraitsNow(NPC npc)
+	{
+		MonsterTraits traits = ((ICoordinatedMonster)npc.ModNPC).Traits;
+		if (!ReferenceEquals(traits, own) || currentStrategy != Member.Strategy) // Only a change creates something new.
+		{
+			own = traits;
+			currentStrategy = Member.Strategy;
+			current = traits.With(currentStrategy);
+		}
+		return current;
+	}
+
 	/// <summary>In place for a joint attack.</summary>
 	internal bool Ready
 	{
@@ -39,9 +58,10 @@ public class CoordinatedNPC : GlobalNPC
 
 	internal void Give(NPC npc, Order order)
 	{
-		if (order == Order)
+		if (order == Order && Strategy == sent)
 			return;
 
+		sent = Strategy;
 		Change(order);
 		npc.netUpdate = true;
 	}
@@ -64,7 +84,7 @@ public class CoordinatedNPC : GlobalNPC
 
 	public override void PostAI(NPC npc)
 	{
-		if (((ICoordinatedMonster)npc.ModNPC).Traits.Attack is not IAttack attack || Main.player[Order.Target] is not { active: true, dead: false } player)
+		if (TraitsNow(npc).Attack is not IAttack attack || Main.player[Order.Target] is not { active: true, dead: false } player)
 			return;
 		if (Order.Role == Role.Windup)
 			attack.Windup(npc, player, OrderAge);
@@ -75,11 +95,15 @@ public class CoordinatedNPC : GlobalNPC
 	public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter writer)
 	{
 		// One byte each is enough: monsters go up to 200 and players up to 255.
+		writer.Write((byte)Strategy);
 		writer.Write((byte)Order.Role);
 		writer.Write((byte)Order.Target);
 		writer.Write((byte)Order.Place);
 	}
 
 	public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader reader)
-		=> Change(new Order((Role)reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
+	{
+		Member.Strategy = (Strategy)reader.ReadByte();
+		Change(new Order((Role)reader.ReadByte(), reader.ReadByte(), reader.ReadByte()));
+	}
 }

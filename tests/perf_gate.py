@@ -12,8 +12,8 @@ from harness import Bot, Server
 
 PLAYERS = 8
 MONSTERS = 150
-# Captains bring 6 followers and pack hunters 5, so this adds up to 150.
-GROUPS = {"Loner": 16, "Captain": 5, "Soldier": 25, "Swarmer": 40, "Hunter": 10, "PackHunter": 4}
+# Captains bring 6 followers and pack hunters 5, so this adds up to 150. The goblins form teams by themselves.
+GROUPS = {"Loner": 16, "Captain": 5, "Soldier": 25, "Swarmer": 20, "Hunter": 10, "PackHunter": 4, "GoblinMage": 6, "GoblinMarksman": 4, "GoblinGlider": 10}
 
 results = []
 
@@ -41,16 +41,16 @@ def measure(server, bots, seconds):
 
 
 def server_orders(server):
-    """slot -> (name, order)"""
+    """slot -> (name, (logic, role, target, place))"""
     rows = [line.split() for line in server.ask(".dump", ".orders").split("\n") if line]
-    return {int(row[0]): (row[1], tuple(int(v) for v in row[2:5])) for row in rows}
+    return {int(row[0]): (row[1], tuple(int(v) for v in row[2:6])) for row in rows}
 
 
 def differences(server, bots):
     """Monsters for which a player was last told something else than what the server has now."""
     orders = server_orders(server)
-    # The order is the end of the monster packet: role, target, place.
-    return sum(tuple(bot.monsters.get(slot, b"")[-3:]) != order for bot in bots for slot, (_, order) in orders.items())
+    # This is the end of the monster packet: logic, role, target, place.
+    return sum(tuple(bot.monsters.get(slot, b"")[-4:]) != order for bot in bots for slot, (_, order) in orders.items())
 
 
 def lasting_differences(server, bots, seconds=5):
@@ -126,9 +126,9 @@ def main():
         time.sleep(1)
         orders = server_orders(server)
         recruits = [order for name, order in orders.values() if name == "Recruit"]
-        lost = sum(role == 1 and orders.get(target, ("",))[0] != "Recruit" for role, target, _ in recruits)
+        lost = sum(role == 1 and orders.get(target, ("",))[0] != "Recruit" for _, role, target, _ in recruits)
         check("F2", f"recruits without a living leader ({len(captains)} captains killed)", lost, 0, "")
-        check("F2", "squads that did not get exactly one new leader", abs(sum(role == 0 for role, _, _ in recruits) - len(captains)), 0, "")
+        check("F2", "squads that did not get exactly one new leader", abs(sum(role == 0 for _, role, _, _ in recruits) - len(captains)), 0, "")
         check("F8", "orders seen differently after that", lasting_differences(server, bots), 0, "")
         check("-", "players who lost the connection", sum(bot.gone for bot in bots), 0, "")
     finally:

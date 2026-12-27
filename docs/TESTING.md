@@ -14,12 +14,13 @@
 | 测试 | 查什么 | 改到这些才跑 |
 |---|---|---|
 | `trace` | 每条需求都有代码和测试（G3） | 总是 |
-| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13、F14、N1–N3、N7、L1、L2、K2–K5、K7） | 任何模组 |
+| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13–F16、N1–N3、N7、L1、L2、K2–K5、K7） | 任何模组 |
 | `machine` | 齿轮和升降台（L3–L8） | WorldTravel |
 | `height` | 没有太空和地狱的世界，以及不受影响的世界（W1–W4） | WorldTravel |
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
 | `leave` | 穿越时不掉线、不卡住（T2、T3、T5） | WorldTravel |
 | `twins` `raid` `warned` | 一起进攻（F13）；目标在警告时离开（F14） | MonsterKit |
+| `groups` | 分开生成的怪物组队、切换逻辑（F15）；玩家一直跑也会被攻击（F16） | MonsterKit |
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |
 | `hot` | 热更新（H1） | HotReload |
 | `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |

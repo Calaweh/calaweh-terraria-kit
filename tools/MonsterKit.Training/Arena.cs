@@ -10,8 +10,10 @@ namespace MonsterKit.Training;
 /// </summary>
 public static class Arena
 {
-	public const float MaxSpeed = 6;
-	public const float Acceleration = 0.25f;
+	/// <summary>How the monster moves. A brain only suits the body that it was trained with.</summary>
+	public readonly record struct Body(float MaxSpeed, float Acceleration);
+
+	public static readonly Body Hunter = new(6, 0.25f), Glider = new(7, 0.3f);
 
 	private const int Updates = 900;
 	private const int ShotInterval = 40;
@@ -29,15 +31,16 @@ public static class Arena
 	public readonly record struct Result(double Touches, double TimesShot, double Distance)
 	{
 		/// <summary>Distance counts, because otherwise staying away and never being shot is the best plan.</summary>
-		public double Score => Touches - 0.3 * TimesShot - Distance / 200;
+		/// <param name="caution">How bad it is to be shot, compared with how good it is to touch the player. With 1 or more it stays away.</param>
+		public double Score(double caution) => Touches - caution * TimesShot - Distance / 200;
 	}
 
-	public static Result Play(Pilot pilot, int firstSeed, int fights)
+	public static Result Play(Pilot pilot, Body body, int firstSeed, int fights)
 	{
 		double touches = 0, shot = 0, distance = 0;
 		for (int i = 0; i < fights; i++)
 		{
-			Result result = Fight(pilot, new Random(firstSeed + i));
+			Result result = Fight(pilot, body, new Random(firstSeed + i));
 			touches += result.Touches;
 			shot += result.TimesShot;
 			distance += result.Distance;
@@ -45,7 +48,7 @@ public static class Arena
 		return new Result(touches / fights, shot / fights, distance / fights);
 	}
 
-	private static Result Fight(Pilot pilot, Random random)
+	private static Result Fight(Pilot pilot, Body body, Random random)
 	{
 		Vector2 player = Vector2.Zero, playerVelocity = Vector2.Zero;
 		float angle = random.NextSingle() * MathF.PI;
@@ -102,9 +105,9 @@ public static class Arena
 				}
 			}
 
-			velocity += pilot(new Senses(velocity, player - monster, playerVelocity, nearest, nearestVelocity)) * Acceleration;
-			if (velocity.Length() > MaxSpeed)
-				velocity *= MaxSpeed / velocity.Length();
+			velocity += pilot(new Senses(velocity, player - monster, playerVelocity, nearest, nearestVelocity)) * body.Acceleration;
+			if (velocity.Length() > body.MaxSpeed)
+				velocity *= body.MaxSpeed / velocity.Length();
 			monster += velocity;
 			if (monster.Y > 0)
 			{

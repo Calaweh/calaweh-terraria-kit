@@ -19,6 +19,7 @@ public class MonsterProbe : Mod
 /// <summary>
 /// Controlled through files next to $PROBE, so a script can drive it:
 /// .measure exists = keep times, removed = write .times; .kill = kill all captains; .dump = write all orders to .orders;
+/// .spawn = place monsters, each line NAME X Y in pixels from the first player; .slay = kill one of each NAME;
 /// .foreign = check a monster of another mod and all vanilla monsters.
 /// </summary>
 public class Probe : ModSystem
@@ -86,6 +87,16 @@ public class Probe : ModSystem
 			}
 		}
 
+		foreach (string line in Lines(".spawn"))
+		{
+			string[] words = line.Split(' ');
+			Player player = Main.player.First(p => p.active);
+			int type = ModContent.GetContent<ModNPC>().First(n => n.Name == words[0]).Type;
+			NPC.NewNPC(null, (int)player.Center.X + int.Parse(words[1]), (int)player.Center.Y + int.Parse(words[2]), type);
+		}
+		foreach (string name in Lines(".slay"))
+			Main.npc.FirstOrDefault(n => n.active && n.ModNPC?.Name == name)?.StrikeInstantKill();
+
 		if (Take(".foreign"))
 			foreignCheck = Main.GameUpdateCount + 60;
 		if (foreignCheck == Main.GameUpdateCount + 60)
@@ -107,9 +118,20 @@ public class Probe : ModSystem
 		if (Take(".dump"))
 			Write(".orders", string.Join("\n", Main.npc.Where(n => n.active && n.ModNPC is ICoordinatedMonster).Select(n =>
 			{
-				var order = n.GetGlobalNPC<CoordinatedNPC>().Order;
-				return $"{n.whoAmI} {n.ModNPC.Name} {(int)order.Role} {order.Target} {order.Place} {n.Center.X:F0} {n.Center.Y:F0}";
+				var monster = n.GetGlobalNPC<CoordinatedNPC>();
+				var order = monster.Order;
+				return $"{n.whoAmI} {n.ModNPC.Name} {(int)monster.Strategy} {(int)order.Role} {order.Target} {order.Place} {n.Center.X:F0} {n.Center.Y:F0}";
 			})));
+	}
+
+	// Written under another name first by the script, so the file is always complete.
+	private static string[] Lines(string name)
+	{
+		if (!File.Exists(Base + name))
+			return Array.Empty<string>();
+		string[] lines = File.ReadAllLines(Base + name);
+		File.Delete(Base + name);
+		return lines;
 	}
 
 	private static bool Take(string name)

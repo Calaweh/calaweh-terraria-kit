@@ -11,8 +11,8 @@ public static class Movement
 {
 	private const float BulletSight = 400;
 	private const float ReadyDistance = 48; // This close to its station a monster counts as ready.
-	private const float ShotRange = 640, ShortestShot = 120;
-	private const int WalkPatience = 180; // After this long on foot, any place with a clear shot will do.
+	private const float ShortestShot = 120;
+	private const int Patience = 110; // After this long any place from where it can hit the player will do. Less than Timing.GatherLimit.
 	private const int BlinkDelay = 40, BlinkSearch = 7, BlinkHeight = 24;
 
 	/// <summary>For monsters that fly or swim.</summary>
@@ -22,7 +22,7 @@ public static class Movement
 		if (IsLeftToAttack(npc, monster))
 			return;
 		if (StationOf(monster) is Vector2 station)
-			monster.Ready = Vector2.Distance(npc.Center, station) < ReadyDistance;
+			monster.Ready = Vector2.Distance(npc.Center, station) < ReadyDistance || monster.OrderAge > Patience && CanHit(npc, npc.Center, Main.player[monster.Order.Target]);
 
 		Vector2 change = WantedChange(npc, maxSpeed, acceleration) + FlockForce(npc);
 		npc.velocity = Steering.Limit(npc.velocity + change, maxSpeed);
@@ -41,7 +41,7 @@ public static class Movement
 		if (StationOf(monster) is Vector2 station)
 		{
 			bool arrived = Math.Abs(npc.Center.X - station.X) < ReadyDistance;
-			monster.Ready = npc.velocity.Y == 0 && (arrived || monster.OrderAge > WalkPatience) && HasClearShot(npc.Center, Main.player[monster.Order.Target]);
+			monster.Ready = npc.velocity.Y == 0 && (arrived || monster.OrderAge > Patience) && CanHit(npc, npc.Center, Main.player[monster.Order.Target]);
 		}
 
 		float change = WantedChange(npc, maxSpeed, acceleration).X + FlockForce(npc).X;
@@ -58,13 +58,14 @@ public static class Movement
 	{
 		CoordinatedNPC monster = npc.GetGlobalNPC<CoordinatedNPC>();
 		npc.velocity.X *= 0.8f;
-		if (StationOf(monster) is not Vector2 station)
+		Player player = Main.player[monster.Order.Role == Role.Follow ? npc.target : monster.Order.Target];
+		bool gathers = StationOf(monster) != null;
+		if ((StationOf(monster) ?? PlaceToKeepUp(npc, monster, player)) is not Vector2 station)
 			return;
 
-		Player player = Main.player[monster.Order.Target];
 		npc.direction = npc.spriteDirection = player.Center.X >= npc.Center.X ? 1 : -1;
-		if (monster.Ready && !HasClearShot(npc.Center, player))
-			monster.Ready = false; // The player has moved away.
+		if (gathers) // The player may have moved away, or closer to where it stands.
+			monster.Ready = (monster.Ready || monster.OrderAge > Patience) && CanHit(npc, npc.Center, player);
 		if (monster.Ready || monster.OrderAge % BlinkDelay != BlinkDelay - 1)
 		{
 			if (!monster.Ready && !Main.dedServ)
@@ -77,7 +78,7 @@ public static class Movement
 			npc.Teleport(place, TeleportationStyleID.RodOfDiscord);
 			npc.velocity = Vector2.Zero;
 			npc.netUpdate = true;
-			monster.Ready = true;
+			monster.Ready = gathers;
 		}
 	}
 
@@ -93,7 +94,7 @@ public static class Movement
 				int y = feet + (j % 2 == 0 ? j / 2 : -(j + 1) / 2);
 				place = new Vector2(x * 16 + 8 - npc.width / 2f, y * 16 - npc.height);
 				if (WorldGen.InWorld(x, y, 45) && WorldGen.SolidOrSlopedTile(x, y) && !Collision.SolidCollision(place, npc.width, npc.height)
-					&& HasClearShot(place + npc.Size / 2, player))
+					&& CanHit(npc, place + npc.Size / 2, player))
 					return true;
 			}
 		}
@@ -101,8 +102,14 @@ public static class Movement
 		return false;
 	}
 
-	private static bool HasClearShot(Vector2 from, Player player)
-		=> Vector2.Distance(from, player.Center) is > ShortestShot and < ShotRange && Collision.CanHitLine(from, 1, 1, player.Center, 1, 1);
+	/// <summary>Where to go when it fell behind while others attack, or null.</summary>
+	private static Vector2? PlaceToKeepUp(NPC npc, CoordinatedNPC monster, Player player)
+		=> monster.Order.Role is Role.Surround or Role.Follow && player is { active: true, dead: false } && !CanHit(npc, npc.Center, player)
+			? player.Center + Formation.AroundPlayer(monster.Order.Place)
+			: null;
+
+	private static bool CanHit(NPC npc, Vector2 from, Player player)
+		=> Vector2.Distance(from, player.Center) is > ShortestShot and float distance && distance < (TraitsOf(npc).Attack?.Range ?? float.MaxValue) && Collision.CanHitLine(from, 1, 1, player.Center, 1, 1);
 
 	/// <summary>Where the monster should wait now, or null when it has no such order.</summary>
 	private static Vector2? StationOf(CoordinatedNPC monster)
@@ -112,7 +119,9 @@ public static class Movement
 
 	/// <summary>During a strike the attack moves the monster.</summary>
 	private static bool IsLeftToAttack(NPC npc, CoordinatedNPC monster, bool whileWindup = false)
-		=> (monster.Order.Role == Role.Strike || whileWindup) && ((ICoordinatedMonster)npc.ModNPC).Traits.Attack != null;
+		=> (monster.Order.Role == Role.Strike || whileWindup) && TraitsOf(npc).Attack != null;
+
+	private static MonsterTraits TraitsOf(NPC npc) => npc.GetGlobalNPC<CoordinatedNPC>().TraitsNow(npc);
 
 	private static Vector2 WantedChange(NPC npc, float maxSpeed, float acceleration)
 	{
@@ -141,7 +150,7 @@ public static class Movement
 
 	private static Vector2 Hunt(NPC npc, Player player, float maxSpeed, float acceleration)
 	{
-		if (((ICoordinatedMonster)npc.ModNPC).Traits.Brain?.Invoke() is Brain brain)
+		if (TraitsOf(npc).Brain?.Invoke() is Brain brain)
 		{
 			Projectile bullet = NearestBullet(npc);
 			return brain.Decide(new Senses(npc.velocity, player.Center - npc.Center, player.velocity,
@@ -154,7 +163,7 @@ public static class Movement
 	private static Vector2 FlockForce(NPC npc)
 	{
 		int index = Coordination.IndexOf(npc);
-		return index >= 0 && ((ICoordinatedMonster)npc.ModNPC).Traits.Flock is FlockRules rules
+		return index >= 0 && TraitsOf(npc).Flock is FlockRules rules
 			? Flock.Steer(Coordination.Snapshot, index, rules)
 			: Vector2.Zero;
 	}

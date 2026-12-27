@@ -14,13 +14,20 @@ public class MonstersCommand : ModCommand
 {
 	public override string Command => "monsters";
 	public override CommandType Type => CommandType.World | CommandType.Console;
-	public override string Usage => "/monsters <name> [count]";
+	public override string Usage => "/monsters <name> [count], or /monsters ai";
 	public override string Description => "Spawns MonsterKit example monsters";
 
 	public override void Action(CommandCaller caller, string input, string[] args)
 	{
 		if (caller.CommandType != CommandType.Console && Main.netMode == NetmodeID.Server && !ModContent.GetInstance<MonsterKitConfig>().PlayersMaySpawnMonsters)
 			throw new UsageException("The server does not allow players to spawn monsters.");
+
+		if (args.FirstOrDefault() == "ai") // Shows which logic each monster uses now.
+		{
+			var now = Main.npc.Where(n => n.active && n.ModNPC is ICoordinatedMonster).GroupBy(n => (n.ModNPC.Name, n.GetGlobalNPC<CoordinatedNPC>().Strategy));
+			caller.Reply(string.Join(", ", now.Select(g => $"{g.Count()} {g.Key.Name}: {g.Key.Strategy}").DefaultIfEmpty("No monsters")));
+			return;
+		}
 
 		var examples = Mod.GetContent<ExampleMonster>().ToArray();
 		ExampleMonster chosen = examples.FirstOrDefault(m => m.Name.Equals(args.FirstOrDefault(), StringComparison.OrdinalIgnoreCase));

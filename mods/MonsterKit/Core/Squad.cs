@@ -14,16 +14,24 @@ public enum LeaderLost : byte
 /// <summary>One monster leads the others. The first to join is the leader.</summary>
 public sealed class Squad(LeaderLost whenLeaderLost)
 {
-	// In order of joining. A place is never reused, so a death does not move the other members.
+	// In order of joining. Everyone keeps their place, so a death does not move the other members.
 	private readonly List<(MonsterKey Key, int Place)> members = new();
-	private int nextPlace;
 
+	public int Count => members.Count;
 	public MonsterKey? Leader => members.Count > 0 ? members[0].Key : null;
 
 	public void Join(MonsterKey monster)
 	{
 		if (Find(monster) < 0)
-			members.Add((monster, nextPlace++));
+			members.Add((monster, FreePlace()));
+	}
+
+	/// <summary>Goes its own way. If it was the leader, the next one takes over.</summary>
+	public void Leave(MonsterKey monster)
+	{
+		int i = Find(monster);
+		if (i >= 0)
+			members.RemoveAt(i);
 	}
 
 	/// <summary>Removes the dead and replaces a lost leader. Call once per update.</summary>
@@ -48,6 +56,14 @@ public sealed class Squad(LeaderLost whenLeaderLost)
 	}
 
 	public bool Has(MonsterKey monster) => Find(monster) >= 0;
+
+	private int FreePlace()
+	{
+		int place = 0;
+		while (members.Exists(member => member.Place == place))
+			place++;
+		return place;
+	}
 
 	private int Find(MonsterKey monster)
 	{
