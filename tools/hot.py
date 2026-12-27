@@ -28,7 +28,7 @@ TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
 CMD = "/mnt/c/Windows/System32/cmd.exe"
 GAME = "steam://rungameid/1281930"  # tModLoader. Steam checks as always whether you own the game.
 WAIT = 15  # Seconds.
-NEEDS = {"BigWorld": ("PerfKit",), "MonsterProbe": ("MonsterKit",), "MachineProbe": ("WorldTravel",), "HeightProbe": ("WorldTravel",), "ClassProbe": ("ClassKit",), "Infuser": ("ClassKit",), "SeatProbe": ("ClassKit", "Infuser"), "PlaceProbe": ("PlaceKit",), "WorldTravel": ("PlaceKit",), "VillageProbe": ("WorldTravel", "PlaceKit")}  # Compiled first.
+NEEDS = {"BigWorld": ("PerfKit",), "MonsterKit": ("PathKit",), "PlaceKit": ("PathKit",), "MonsterProbe": ("PathKit", "MonsterKit"), "MachineProbe": ("PathKit", "PlaceKit", "WorldTravel"), "HeightProbe": ("PathKit", "PlaceKit", "WorldTravel"), "ClassProbe": ("ClassKit",), "Infuser": ("ClassKit",), "SeatProbe": ("ClassKit", "Infuser"), "PlaceProbe": ("PathKit", "PlaceKit"), "WorldTravel": ("PathKit", "PlaceKit"), "VillageProbe": ("PathKit", "PlaceKit", "WorldTravel")}  # Compiled first.
 
 
 def prepare():

@@ -1,0 +1,53 @@
+using PathKit.Core;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace PathKit.Game;
+
+/// <summary>The one planner for the world that is loaded. Every computer finds the ways by itself, so nothing is sent.</summary>
+public sealed class Paths : ModSystem
+{
+	/// <summary>For finding ways, in milliseconds per update. More walkers wait longer, but the game stays smooth.</summary>
+	public static double Budget { get; set; } = 0.5;
+
+	/// <summary>Null before the first world.</summary>
+	public static Planner Planner { get; private set; }
+
+	public override void PostSetupContent() => Planner.WarmUp();
+
+	public override void ClearWorld() => Planner = null; // The next world may have another size.
+
+	public override void Unload() => Planner = null;
+
+	public override void PreUpdateNPCs() => Planner?.Update(Budget);
+
+	internal static Planner GetPlanner() => Planner ??= new Planner(new Terrain(Main.maxTilesX, Main.maxTilesY, Read));
+
+	private static Cell Read(int x, int y)
+	{
+		Tile tile = Main.tile[x, y];
+		if (!tile.HasUnactuatedTile)
+			return Cell.Air;
+		Cell cell = Main.tileRope[tile.TileType] ? Cell.Rope : Cell.Air;
+		if (!Main.tileSolid[tile.TileType])
+			return cell;
+		if (Main.tileSolidTop[tile.TileType])
+			return cell | Cell.Platform;
+		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : Cell.Air);
+	}
+}
+
+/// <summary>Gives every NPC a <see cref="Walker"/> as soon as it asks for one.</summary>
+internal sealed class Walkers : GlobalNPC
+{
+	private Walker walker;
+
+	public override bool InstancePerEntity => true;
+
+	public Walker Get() => walker ??= new Walker();
+
+	public override bool? CanFallThroughPlatforms(NPC npc) => walker is { IsGoingDown: true } ? true : null;
+
+	public override void OnKill(NPC npc) => walker?.Stop();
+}

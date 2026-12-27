@@ -127,7 +127,7 @@ Together = new Together(Hunt, "bat") { Flock = new FlockRules(), Brain = () => b
 
 ## 不做
 
-修改原版怪物或 Boss；跨世界指挥；边玩边学习。寻路第一版也不做，先看地面怪物卡住的情况。
+修改原版怪物或 Boss；跨世界指挥；边玩边学习。地面怪物从 0.6 版起用 [PathKit](PATHS.md) 找路。
 
 ## 添加新怪物
 

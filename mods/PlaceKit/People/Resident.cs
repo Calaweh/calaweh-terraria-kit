@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using PathKit.Game;
 using PlaceKit.Events;
 using PlaceKit.Places;
 using PlaceKit.Sides;
@@ -27,7 +28,6 @@ public class Resident : ModNPC
 	private float lastDistance, walked;
 	private readonly List<Point> doors = new(); // That this one has opened and not closed yet.
 	private Player partner;
-	private readonly Route route = new();
 
 	/// <summary>Number in the <see cref="Population"/> of the place.</summary>
 	public int PersonaId { get; private set; }
@@ -165,7 +165,7 @@ public class Resident : ModNPC
 			Think();
 		if (Partner() is Player partner)
 		{
-			NPC.velocity = route.IsClimbing ? new Vector2(0, -0.3f) : new Vector2(NPC.velocity.X * 0.8f, NPC.velocity.Y); // Holds the rope.
+			NPC.velocity = Walker.Of(NPC).IsClimbing ? new Vector2(0, -0.3f) : new Vector2(NPC.velocity.X * 0.8f, NPC.velocity.Y); // Holds the rope.
 			NPC.direction = NPC.spriteDirection = partner.Center.X > NPC.Center.X ? 1 : -1;
 			return;
 		}
@@ -243,28 +243,30 @@ public class Resident : ModNPC
 			return;
 		}
 		Vector2 target = goal.ToWorldCoordinates(8, 0);
+		Walker walker = Walker.Of(NPC);
 		float away = target.X - NPC.Center.X, high = Math.Abs(target.Y - NPC.Bottom.Y), speed = habit.Hurries ? Running : Walking;
-		HasArrived = Math.Abs(away) < habit.Reach && high < (route.IsClimbing ? 2 : 40);
+		HasArrived = Math.Abs(away) < habit.Reach && high < (walker.IsClimbing ? 2 : 40);
 		if (HasArrived)
 		{
-			route.Stop();
+			walker.Stop();
 			NPC.velocity.X *= 0.7f;
 			if (habit.Reach > 20)
 				NPC.direction = NPC.spriteDirection = away > 0 ? 1 : -1;
 			return;
 		}
-		bool knowsWay = route.Follow(NPC, goal, out int direction);
+		bool knowsWay = walker.Follow(NPC, goal, out int direction);
 		if (!knowsWay)
 			direction = Math.Abs(away) < habit.Reach || !habit.HasToArrive ? 0 : Math.Sign(away);
 		if (direction != 0)
 			Walk(direction, speed);
-		else if (!route.IsClimbing)
+		else if (!walker.IsClimbing)
 			NPC.velocity.X *= 0.7f;
-		if (Atlas.IsAuthority && habit.HasToArrive)
-			HelpIfStuck(goal, knowsWay ? route.Left * 16 : Vector2.Distance(target, NPC.Bottom));
+		bool waits = knowsWay && walker.Left == 0; // For the answer.
+		if (Atlas.IsAuthority && habit.HasToArrive && !waits)
+			HelpIfStuck(goal, knowsWay ? walker.Left * 16 : Vector2.Distance(target, NPC.Bottom));
 	}
 
-	public override bool? CanFallThroughPlatforms() => route.IsGoingDown;
+	public override bool? CanFallThroughPlatforms() => Walker.Of(NPC).IsGoingDown;
 
 	private void Walk(int direction, float speed)
 	{
@@ -304,7 +306,7 @@ public class Resident : ModNPC
 		NPC.Bottom = tile.ToWorldCoordinates(8, 0);
 		NPC.velocity = Vector2.Zero;
 		still = 0;
-		route.Stop();
+		Walker.Of(NPC).Stop();
 	}
 
 	/// <summary>The first tile below that somebody can stand on, or above when this one is solid. The feet stand on its upper edge.</summary>

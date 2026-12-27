@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-MODS = ["PlaceKit", "SubworldLibrary", "WorldTravel", "VillageProbe"]
+MODS = ["PathKit", "PlaceKit", "SubworldLibrary", "WorldTravel", "VillageProbe"]
 COAST = 1  # Its number among the worlds, in the order of their names.
 
 

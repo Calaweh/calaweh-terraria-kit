@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using MonsterKit.Core;
+using PathKit.Game;
 using Terraria;
 using Terraria.ID;
 
@@ -13,6 +14,8 @@ public static class Movement
 	private const float ReadyDistance = 48; // This close to its station a monster counts as ready.
 	private const float ShortestShot = 120;
 	private const int Patience = 110; // After this long any place from where it can hit the player will do. Less than Timing.GatherLimit.
+	private const float Near = 160, SameFloor = 48;
+	private const int Together = 6; // Tiles: goals so close to each other share one way.
 	private const int BlinkDelay = 40, BlinkSearch = 7, BlinkHeight = 24;
 
 	/// <summary>For monsters that fly or swim.</summary>
@@ -29,7 +32,7 @@ public static class Movement
 		npc.direction = npc.spriteDirection = npc.velocity.X >= 0 ? 1 : -1;
 	}
 
-	/// <summary>For monsters on the ground. They jump over obstacles but do not search for a path.</summary>
+	/// <summary>For monsters on the ground. They find the way over steps, ropes and platforms, and jump over what is left.</summary>
 	public static void Walk(NPC npc, float maxSpeed, float acceleration, float jumpSpeed = 7)
 	{
 		CoordinatedNPC monster = npc.GetGlobalNPC<CoordinatedNPC>();
@@ -44,7 +47,19 @@ public static class Movement
 			monster.Ready = npc.velocity.Y == 0 && (arrived || monster.OrderAge > Patience) && CanHit(npc, npc.Center, Main.player[monster.Order.Target]);
 		}
 
-		float change = WantedChange(npc, maxSpeed, acceleration).X + FlockForce(npc).X;
+		Walker walker = Walker.Of(npc);
+		float change = WantedChange(npc, maxSpeed, acceleration).X;
+		if (PlaceOf(npc, monster.Order) is not Vector2 place || !walker.IsClimbing && IsStraightOn(npc, place))
+			walker.Stop();
+		else if (walker.Follow(npc, place.ToTileCoordinates(), out int direction, Together))
+		{
+			if (walker.IsClimbing)
+				return;
+			change = direction * acceleration;
+			if (direction == 0)
+				npc.velocity.X *= 0.8f;
+		}
+		change += FlockForce(npc).X;
 		npc.velocity.X = Math.Clamp(npc.velocity.X + change, -maxSpeed, maxSpeed);
 		npc.direction = npc.spriteDirection = npc.velocity.X >= 0 ? 1 : -1;
 
@@ -126,27 +141,41 @@ public static class Movement
 	private static Vector2 WantedChange(NPC npc, float maxSpeed, float acceleration)
 	{
 		Order order = npc.GetGlobalNPC<CoordinatedNPC>().Order;
-		switch (order.Role)
-		{
-			case Role.Follow when Main.npc[order.Target] is { active: true } leader:
-				return Steering.Arrive(leader.Center + Formation.BehindLeader(order.Place, leader.direction) - npc.Center, leader.velocity, npc.velocity, maxSpeed, acceleration);
-
-			case Role.Surround when Main.player[order.Target] is { active: true, dead: false } player:
-				return Steering.Arrive(player.Center + Formation.AroundPlayer(order.Place) - npc.Center, player.velocity, npc.velocity, maxSpeed, acceleration);
-
-			case Role.Gather or Role.Windup or Role.Rest when Main.player[order.Target] is { active: true, dead: false } player && StationList.Get(order.Place) is Station station:
-				return Steering.Arrive(player.Center + station.Offset - npc.Center, player.velocity, npc.velocity, maxSpeed, acceleration);
-
-			case Role.Attack or Role.Strike when Main.player[order.Target] is { active: true, dead: false } player:
-				return Hunt(npc, player, maxSpeed, acceleration);
-		}
-
-		if (npc.HasValidTarget)
-			return Hunt(npc, Main.player[npc.target], maxSpeed, acceleration);
+		if (PostOf(order) is (Vector2 place, Vector2 velocity))
+			return Steering.Arrive(place - npc.Center, velocity, npc.velocity, maxSpeed, acceleration);
+		if (PreyOf(npc, order) is Player player)
+			return Hunt(npc, player, maxSpeed, acceleration);
 
 		npc.EncourageDespawn(60);
 		return Vector2.Zero;
 	}
+
+	/// <summary>The place that an order gives to this monster, and how fast it moves. Null when it hunts.</summary>
+	private static (Vector2 Place, Vector2 Velocity)? PostOf(Order order)
+	{
+		if (order.Role == Role.Follow)
+			return Main.npc[order.Target] is { active: true } leader ? (leader.Center + Formation.BehindLeader(order.Place, leader.direction), leader.velocity) : null;
+		if (Main.player[order.Target] is not { active: true, dead: false } player)
+			return null;
+		return order.Role switch
+		{
+			Role.Surround => (player.Center + Formation.AroundPlayer(order.Place), player.velocity),
+			Role.Gather or Role.Windup or Role.Rest when StationList.Get(order.Place) is Station station => (player.Center + station.Offset, player.velocity),
+			_ => null,
+		};
+	}
+
+	private static Player PreyOf(NPC npc, Order order)
+	{
+		if (order.Role is Role.Attack or Role.Strike && Main.player[order.Target] is { active: true, dead: false } player)
+			return player;
+		return npc.HasValidTarget ? Main.player[npc.target] : null;
+	}
+
+	private static Vector2? PlaceOf(NPC npc, Order order) => PostOf(order)?.Place ?? PreyOf(npc, order)?.Center;
+
+	private static bool IsStraightOn(NPC npc, Vector2 place)
+		=> Math.Abs(place.X - npc.Center.X) < Near && Math.Abs(place.Y - npc.Center.Y) < SameFloor && Collision.CanHitLine(npc.Center, 1, 1, place, 1, 1);
 
 	private static Vector2 Hunt(NPC npc, Player player, float maxSpeed, float acceleration)
 	{

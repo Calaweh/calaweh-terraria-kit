@@ -2,6 +2,13 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
+## PathKit 0.1、PlaceKit 0.4、MonsterKit 0.6、WorldTravel 0.9.3（2026-12-28）
+
+- 新的小工具 PathKit：全图共用一个找路系统，很多人去同一个地方时只算一次（Y1–Y9）
+- 居民和攻打村庄的敌人换成 PathKit，走法不变（U5）
+- MonsterKit 的地面怪物会找路：上绳子、穿平台、绕过悬崖（Y8）。以前只会朝玩家直走
+- PlaceKit 和 MonsterKit 现在需要 PathKit，要一起启用
+
 ## WorldTravel 0.9.2、PlaceKit 0.3.2（2026-12-27）
 
 - 居民自己找路：上下楼、爬绳子、穿过楼板、绕过悬崖；攻打村庄的敌人也一样（U5）
