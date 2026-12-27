@@ -2,8 +2,11 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
-## PathKit 0.2、PlaceKit 0.5、WorldTravel 0.10（2026-12-28）
+## CrowdKit 0.1、PathKit 0.2、PlaceKit 0.5、WorldTravel 0.10、MonsterKit 0.6（2026-12-28）
 
+- 新模组 CrowdKit：几千只怪同时走来，靠近玩家的变成真怪。`/crowd 5000`（X1–X10）
+- 原版城镇 NPC 会找路回家，也会散步；僵尸等地面怪物也可以，默认关闭（Y11、Y12）
+- 和 PathKit 0.1、PlaceKit 0.4、WorldTravel 0.9.3 一起发布：那几个版本没有单独装进游戏
 - 居民有自己的背包、仓库和工作单，按镐力挖东西（D1–D4）
 - 会修房子，也会从地基盖起新房；不碰玩家放的方块（D5–D8）
 - 可以请他们挖矿、砍树、一起打怪、守住一个地方（D9、D10）

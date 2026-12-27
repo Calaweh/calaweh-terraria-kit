@@ -116,6 +116,27 @@ public class Sleep : Habit
 	public override Pose Pose => Pose.Lie;
 }
 
+/// <summary>One guard of each place walks from one post to the other all night, with a light.</summary>
+public class Patrol : Habit
+{
+	public override float Wish(Resident who)
+	{
+		if (Hour is < 21.5f and > 5.5f || !who.Persona.Job.Fights || who.Home.SpotsOf(who.Persona.Job.Spot).Take(2).Count() < 2)
+			return 0;
+		Persona first = who.Home.Get<Population>().All.FirstOrDefault(other => other.Job.Fights && other.Down == 0 && !other.IsAway);
+		return first == who.Persona ? 55 : 0;
+	}
+
+	public override int Seconds => 60;
+	public override bool HasToArrive => false;
+
+	public override Point? Goal(Resident who)
+	{
+		List<Spot> posts = who.Home.SpotsOf(who.Persona.Job.Spot).ToList();
+		return posts[(int)(Main.GameUpdateCount / 3600 % (uint)posts.Count)].Tile;
+	}
+}
+
 /// <summary>Goes home when it rains.</summary>
 public class Shelter : Habit
 {

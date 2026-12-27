@@ -30,7 +30,7 @@ public static class Program
 		var tests = Assembly.GetExecutingAssembly().GetTypes()
 			.SelectMany(type => type.GetMethods(BindingFlags.Static | BindingFlags.Public))
 			.Select(method => (method, test: method.GetCustomAttribute<TestAttribute>()))
-			.Where(t => t.test != null)
+			.Where(t => t.test != null && (args.Length == 0 || args.Any(start => t.test.Requirement.StartsWith(start)))) // For example: dotnet run -- X Y1
 			.OrderBy(t => t.test.Requirement, StringComparer.Ordinal)
 			.ToArray();
 

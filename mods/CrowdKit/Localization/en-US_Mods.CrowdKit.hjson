@@ -1,0 +1,22 @@
+OnlyHost: Only the host can do this.
+Killed: "{0} was run over by a crowd."
+
+Command: {
+	Description: "Lets a crowd of monsters come from both sides: /crowd 5000 GoblinPeon"
+	Unknown: "There is no such monster, or it does not walk."
+	Here: "{0} x {1} are coming. /crowd clear removes them."
+}
+
+Configs.CrowdConfig: {
+	DisplayName: Rules
+
+	MostRealOnes: {
+		Label: Real monsters at the same time
+		Tooltip: The closest of a crowd become real monsters. The game has room for 200 in all
+	}
+
+	DropsLoot: {
+		Label: The crowd drops loot
+		Tooltip: The same as from real ones
+	}
+}

@@ -1,0 +1,15 @@
+OnlyHost: 只有主机可以改这个。
+
+Configs.PathConfig: {
+	DisplayName: 原版 NPC 的走法
+
+	TownPeopleFindWays: {
+		Label: 城镇居民会找路
+		Tooltip: 向导等人会爬绳子，自己走回家，偶尔出去散步
+	}
+
+	MonstersFindWays: {
+		Label: 地面怪物会找路
+		Tooltip: 僵尸、骷髅等会绕过障碍，也会爬绳子。游戏会变难。Boss 不变
+	}
+}

@@ -5,7 +5,7 @@
 | 级别 | 什么时候跑 | 内容 | 失败时 |
 |---|---|---|---|
 | 每次提交 | `git commit` 时自动 | 需求表、单元测试，以及和改动有关的最重要的功能测试 | 提交被拒绝 |
-| 一批 | 几次提交以后一起：`tests/run.py later`；完整检查也包括它们 | 较慢的功能测试：`machine` `height` `raided` `hot` `added` `leave` `warned` `groups` | 先修好，再做别的 |
+| 一批 | 几次提交以后一起：`tests/run.py later`；完整检查也包括它们 | 较慢的功能测试：`machine` `height` `raided` `hot` `added` `leave` `warned` `groups` `work` `crowds` | 先修好，再做别的 |
 | 完整 | 每 10 次提交，自动在后台；给版本打标签前必须通过 | 上面全部，加速度、流量、8 人差网络 | 下次提交时显示警告，并在提交后重跑 |
 | 很少 | 约每 50 次提交，接在完整检查后面 | `crowd`：16 人、差网络（S1）；`gen`：大世界生成的时间和结果（G1、G2） | 只记录，不拦下任何东西 |
 | 人工 | 大版本以前 | 两个真实游戏客户端、大世界测量、[MANUAL_TEST.md](MANUAL_TEST.md) | 写进清单 |
@@ -19,7 +19,7 @@
 | 测试 | 查什么 | 改到这些才跑 |
 |---|---|---|
 | `trace` | 每条需求都有代码和测试（G3） | 总是 |
-| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13–F16、N1–N3、N7、L1、L2、K2–K5、K7、Y1–Y7、Q2、Q5、R1、R8、R9） | 任何模组 |
+| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13–F16、N1–N3、N7、L1、L2、K2–K5、K7、Y1–Y7、Y10、X1–X7、X10、Q2、Q5、R1、R8、R9） | 任何模组 |
 | `machine` | 齿轮和升降台（L3–L8） | WorldTravel |
 | `height` | 没有太空和地狱的世界，以及不受影响的世界（W1–W4） | WorldTravel |
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
@@ -29,9 +29,11 @@
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |
 | `seats` | 注射椅：坐下、注射、药剂、天赋树、配件，多人（Q1–Q7、Q9） | Infuser、ClassKit |
 | `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，事件和攻打，多人（R1–R11、V1–V10、J1–J9） | PlaceKit |
-| `ways` | 100 只怪从唯一的绳子爬上悬崖找玩家，绳子断了知道走不到，找路的时间（Y3、Y7–Y9） | PathKit、MonsterKit |
+| `ways` | 100 只怪从唯一的绳子爬上悬崖找玩家，绳子断了知道走不到，找路的时间（Y3、Y7–Y9）；向导和僵尸爬绳子，开关打开和关闭（Y11、Y12） | PathKit、MonsterKit |
 | `villages` | 生成村庄海岸，检查能不能走遍、房子和床，等一个晚上，再重启一次（U1、U3–U6、U8、Y8） | WorldTravel、PlaceKit、PathKit |
 | `raided` | 同一张地图，等一次攻打和一次庆典（U7） | WorldTravel、PlaceKit |
+| `work` | 居民的背包、挖掘、修理、建造、委托、种植、商队、速度，分五台服务器跑（D1–D19） | PlaceKit、PathKit |
+| `crowds` | 5000 只哥布林追一名玩家：速度、流量、打击、变成真怪再变回去（X1、X2、X6–X9） | CrowdKit、PathKit |
 | `hot` | 热更新和重做 `Load`（H1、H3） | HotReload |
 | `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |
 

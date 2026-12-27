@@ -1,0 +1,15 @@
+OnlyHost: Only the host can change this.
+
+Configs.PathConfig: {
+	DisplayName: Ways of the game's own NPCs
+
+	TownPeopleFindWays: {
+		Label: Town people find their way
+		Tooltip: The Guide and all others climb ropes, go home by themselves and take a walk now and then
+	}
+
+	MonstersFindWays: {
+		Label: Ground monsters find their way
+		Tooltip: Zombies, skeletons and others walk around obstacles and climb ropes. The game becomes harder. Bosses do not change
+	}
+}

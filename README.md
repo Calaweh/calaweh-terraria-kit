@@ -12,7 +12,7 @@ Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terr
 
 ## English
 
-Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
+Ten mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
 
 | Mod | What it does | Needs |
 |---|---|---|
@@ -22,7 +22,8 @@ Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are
 | MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | PathKit |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
 | PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep, talk, build, repair, plant, trade and can be hired, and for events such as attacks and festivals. Contains no village of its own | PathKit |
-| PathKit | One system that finds the way on the ground for everybody: steps, ropes, platforms and doors. Many with the same goal share one way | – |
+| PathKit | One system that finds the way on the ground for everybody: steps, ropes, platforms and doors. Many with the same goal share one way. The game's own town people use it too, and its ground monsters when you switch it on | – |
+| CrowdKit | Thousands of monsters at once: light ones far away, real ones near the players. `/crowd 5000` shows it | PathKit |
 | Infuser | A chair that injects adrenaline and talents, and improves with parts found in the world | ClassKit |
 | HotReload | For mod makers: updates a mod while the game is running | – |
 
@@ -36,7 +37,7 @@ Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are
 
 ## 中文
 
-九个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
+十个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
 
 | 模组 | 用途 | 需要 |
 |---|---|---|
@@ -46,7 +47,8 @@ Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are
 | MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | PathKit |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
 | PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉、聊天、盖房、修理、种植、运货，也可以请他们做事；攻打、节日等事件 | PathKit |
-| PathKit | 地面上的找路系统，大家共用：台阶、绳子、平台和门；很多人去同一个地方只算一次 | – |
+| PathKit | 地面上的找路系统，大家共用：台阶、绳子、平台和门；很多人去同一个地方只算一次。原版城镇 NPC 也会用，地面怪物可以打开 | – |
+| CrowdKit | 几千只怪同时出现：远处的很轻，靠近玩家的变成真怪。`/crowd 5000` 看效果 | PathKit |
 | Infuser | 注射椅：坐下注射，得到肾上腺素条和天赋树，用找到的配件升级 | ClassKit |
 | HotReload | 游戏运行时更新模组，给开发者用 | – |
 
@@ -57,6 +59,7 @@ Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are
 | `/travel`、`/travel village`、`/home` | 去小岛、去村庄海岸、回主世界 | WorldTravel |
 | `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
 | `/monsters` | 召唤示范怪物 | MonsterKit |
+| `/crowd 5000 [怪物名]`、`/crowd clear` | 一大群怪从两边走来（只限主机） | CrowdKit |
 | `/build` | 选择职业和天赋 | ClassKit |
 | `/chair` | 试用注射椅 | Infuser |
 | `/place` | 标记地点（只限主机） | PlaceKit |

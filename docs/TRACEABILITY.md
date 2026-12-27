@@ -154,6 +154,9 @@
 | Y7 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.2 | 自动 |
 | Y8 | `mods/PathKit/Game/Walker.cs` `mods/MonsterKit/Game/Movement.cs` `mods/PlaceKit/Events/March.cs` | `tests/way_test.py`，人工 92 | PathKit-0.2 | 部分 |
 | Y9 | `mods/PathKit/Game/Paths.cs` | `tests/way_test.py` | PathKit-0.2 | 自动 |
+| Y10 | `mods/PathKit/Core/Steps.cs` `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.2 | 自动 |
+| Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.2 | 部分 |
+| Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.2 | 部分 |
 
 ## 性能、网络和穿越（[NFR.md](NFR.md)）
 
@@ -205,3 +208,18 @@
 | D17 | `mods/PlaceKit/Orders/Worker.cs` `mods/PlaceKit/Orders/Storehouse.cs` | `tests/work_test.py` | PlaceKit-0.5 | 自动 |
 | D18 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.5 | 部分 |
 | D19 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 98 | PlaceKit-0.5 | 部分 |
+
+## 群众（[CROWD.md](CROWD.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| X1 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` `tests/crowd_test.py`，人工 99 | CrowdKit-0.1 | 部分 |
+| X2 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` `tests/crowd_test.py` | CrowdKit-0.1 | 自动 |
+| X3 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs`，人工 99 | CrowdKit-0.1 | 部分 |
+| X4 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` | CrowdKit-0.1 | 自动 |
+| X5 | `mods/CrowdKit/Core/Corrections.cs` | `tests/MonsterKit.Tests/HerdTests.cs` | CrowdKit-0.1 | 自动 |
+| X6 | `mods/CrowdKit/Core/Corrections.cs` | `tests/MonsterKit.Tests/HerdTests.cs` `tests/crowd_test.py` | CrowdKit-0.1 | 自动 |
+| X7 | `mods/CrowdKit/Game/Fighting.cs` | `tests/MonsterKit.Tests/HerdTests.cs` `tests/crowd_test.py`，人工 99 | CrowdKit-0.1 | 部分 |
+| X8 | `mods/CrowdKit/Game/Crowds.cs` | `tests/crowd_test.py`，人工 99 | CrowdKit-0.1 | 部分 |
+| X9 | `mods/CrowdKit/Game/Packets.cs` | `tests/crowd_test.py` | CrowdKit-0.1 | 自动 |
+| X10 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` | CrowdKit-0.1 | 自动 |

@@ -37,9 +37,21 @@ public sealed class Paths : ModSystem
 		return false;
 	}
 
+	/// <summary>What the planner knows about the ground, for mods that find ways by themselves.</summary>
+	public static Terrain Ground
+	{
+		get
+		{
+			GetPlanner();
+			return ground;
+		}
+	}
+
+	private static Terrain ground;
+
 	public override void PreUpdateNPCs() => Planner?.Update(Budget);
 
-	internal static Planner GetPlanner() => Planner ??= new Planner(new Terrain(Main.maxTilesX, Main.maxTilesY, Read));
+	internal static Planner GetPlanner() => Planner ??= new Planner(ground = new Terrain(Main.maxTilesX, Main.maxTilesY, Read));
 
 	private static Cell Read(int x, int y)
 	{
