@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.People;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -10,11 +11,11 @@ namespace PlaceKit.Places;
 /// <summary>Lets the host mark places by hand. Runs on the server.</summary>
 public class PlaceCommand : ModCommand
 {
-	private const int Radius = 40, Largest = 400;
+	private const int Radius = 40, Largest = 400, MostPeople = 50;
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -65,7 +66,13 @@ public class PlaceCommand : ModCommand
 				Atlas.SetState(here, chosen);
 				Reply("State", here.DisplayName, chosen.DisplayName);
 				break;
-			case "remove" or "state":
+			case "people" when here != null && args.Length > 1 && int.TryParse(args[1], out int count):
+				var people = here.Get<Population>();
+				for (int i = 0; i < count && people.All.Count < MostPeople; i++)
+					people.Add((Job)Main.rand.Next(PlaceContent.All<Job>().ToArray()));
+				Reply("People", people.All.Count, here.DisplayName);
+				break;
+			case "remove" or "state" or "people" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

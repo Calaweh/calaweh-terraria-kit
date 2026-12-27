@@ -22,6 +22,7 @@ Command: {
 	Removed: "已移除地点：{0}"
 	State: "{0}：{1}"
 	States: "可以用的状态：{0}"
+	People: "{1}现在住着 {0} 个人"
 	Nowhere: 你现在不在任何地点里。
 	Count: "共 {0} 个地点"
 }
@@ -53,4 +54,202 @@ Configs.PlaceKitConfig: {
 		Label: 居民会真正死亡
 		Tooltip: 关闭时，居民只会被打倒，第二天恢复
 	}
+}
+
+People.Resident.DisplayName: 居民
+
+Jobs.Resting: {
+	DisplayName: 居民
+	About: 我这辈子干的活够多了，现在就看看云。
+}
+
+Tempers: {
+	Friendly.DisplayName: 热情
+	Shy.DisplayName: 害羞
+	Brave.DisplayName: 勇敢
+}
+
+Talk: {
+	Yes: 确定
+	No: 算了
+	Other: "换个话题（{0}/{1}）"
+	Relieved: 那就好，刚才吓了我一跳。
+}
+
+Topics: {
+	AskWork.Title: 你是做什么的？
+	AskPlace.Title: 这里过得怎么样？
+
+	AskPeople: {
+		Title: 这里还住着谁？
+		About: "{0}？就是那个{1}。依我看，人挺{2}的。"
+	}
+
+	Fight: {
+		Title: 攻打这里
+		Question: "你真的要和{Place}开战吗？这里所有人都会变成你的敌人。再按一次就开始。"
+	}
+
+	Apologize: {
+		Title: 道歉
+		Question: "想和好？那就赔 {0}。"
+		TooPoor: 你连赔偿的钱都不够。
+	}
+}
+
+Remarks: {
+	FirstMeeting: {
+		Line1: "生面孔啊！我叫{Name}，欢迎来到{Place}。"
+		Line2: "你好，外乡人。我是{Name}。什么风把你吹来了？"
+		Line3: "哦，有客人。我是{Name}，这里的{Job}。"
+	}
+
+	Known: {
+		Line1: "你好，{Player}，又来啦。"
+		Line2: "你是{Player}，对吧？我记名字很准的。"
+		Line3: "又回{Place}了？我就知道这里不错。"
+	}
+
+	OldFriend: {
+		Line1: "{Player}！见到你真高兴，老朋友。"
+		Line2: 我刚才还想起你呢，最近好吗？
+		Line3: "{Player}，你都快算是我们这里的人了。"
+	}
+
+	GoodMorning: {
+		Line1: "早上好，{Player}，睡得好吗？"
+		Line2: 起这么早？那今天可以做很多事。
+	}
+
+	LateAtNight: {
+		Line1: 很晚了，我们都该睡了。
+		Line2: 出门小心，夜里可不只有猫头鹰。
+	}
+
+	InTheRain: {
+		Line1: 这什么天气！快到屋檐下来。
+		Line2: 田里需要雨水，我的鞋可不需要。
+	}
+
+	InDanger: {
+		Line1: 现在别聊了！这里很危险！
+		Line2: 快躲起来，要不就来帮忙！
+		Line3: 他们来了！小心！
+	}
+
+	AfterDanger: {
+		Line1: 刚才真糟糕。不过我们会重新修好的。
+		Line2: 大家都在帮忙收拾，会好起来的。
+	}
+
+	Angry: {
+		Line1: 我和你没什么好说的，原因你清楚。
+		Line2: 你还敢回来？
+		Line3: 走开。你做过的事我们还记得。
+	}
+
+	AtWar: {
+		Line1: 别来烦我们！
+		Line2: 先把武器放下，再来谈。
+	}
+
+	PlaceIsNice: {
+		Line1: 很安静，安静就好。
+		Line2: "在{Place}，谁都认识谁。这有好处，也有坏处。"
+		Line3: 白天很长，傍晚很舒服，还要什么呢？
+	}
+
+	PlaceIsUnsafe: {
+		Line1: 以前更好。现在大家都有点紧张。
+		Line2: 等这里平静了再问我吧。
+	}
+
+	FightAnswer: {
+		Line1: 你会后悔的！
+		Line2: 拿起武器！有人攻打我们！
+	}
+
+	ApologyAnswer: {
+		Line1: 好吧，这件事就算过去了。
+		Line2: 肯道歉也需要勇气。行，说定了。
+	}
+
+	SmallTalk: {
+		Line1: 你也听说了吗？
+		Line2: 昨天的汤更好喝。
+		Line3: 我腰疼，看来要下雨。
+		Line4: 你看见我左脚的鞋了吗？
+		Line5: 哈哈，这个好笑！
+		Line6: 傍晚见。
+		Line7: 什么都越来越贵了。
+		Line8: 路过的旅人越来越怪了。
+	}
+
+	RainTalk: {
+		Line1: 我家屋顶又漏了。
+		Line2: 至少今天不用浇水。
+	}
+
+	Help: {
+		Line1: 救命！
+		Line2: 快进屋！
+		Line3: 他们来了！
+	}
+
+	Careful: {
+		Line1: 喂，小心点！
+		Line2: 看着点，别乱挥！
+		Line3: 请把那个收起来！
+	}
+}
+
+Names: {
+	N1: 阿禾
+	N2: 石头
+	N3: 小满
+	N4: 老周
+	N5: 春桃
+	N6: 大山
+	N7: 秋月
+	N8: 阿福
+	N9: 小雨
+	N10: 铁柱
+	N11: 云娘
+	N12: 长顺
+	N13: 青青
+	N14: 阿海
+	N15: 桂花
+	N16: 老木
+	N17: 梅子
+	N18: 小虎
+	N19: 阿莲
+	N20: 根生
+	N21: 小雪
+	N22: 水生
+	N23: 阿朵
+	N24: 老秦
+	N25: 杏儿
+	N26: 阿牛
+	N27: 兰芝
+	N28: 冬生
+	N29: 小鱼
+	N30: 满仓
+	N31: 阿秀
+	N32: 老何
+	N33: 竹青
+	N34: 大川
+	N35: 巧儿
+	N36: 阿诚
+	N37: 小荷
+	N38: 老吴
+	N39: 月牙
+	N40: 顺子
+	N41: 阿桑
+	N42: 小麦
+	N43: 老叶
+	N44: 灵儿
+	N45: 阿宽
+	N46: 小枣
+	N47: 福婶
+	N48: 老姜
 }
