@@ -80,7 +80,7 @@ public class Living : PlaceData
 
 	private void Live(Persona who, Population people)
 	{
-		var body = people.BodyOf(who)?.ModNPC as Resident;
+		var body = people.IsShown || who.IsAway ? people.BodyOf(who)?.ModNPC as Resident : null; // Looking for a body that is not there takes long.
 		bool sleeps = body == null ? Habit.Hour is > 21.5f or < 5.5f : body.Habit is Sleep && body.HasArrived;
 		who.Food = Math.Clamp(who.Food - Hunger, 0, 100);
 		who.Energy = Math.Clamp(who.Energy + (sleeps ? Sleep : body is { Habit: Rest, HasArrived: true } ? Sleep / 2 : -Tiredness), 0, 100);
@@ -89,8 +89,8 @@ public class Living : PlaceData
 		bool works = body == null ? Habit.Hour > who.Job.Begins && Habit.Hour < who.Job.Ends && who.Order == null : body.Habit is Work && body.HasArrived;
 		if (works)
 			Make(who, body, 1);
-		if (body == null && who.Food < 40)
-			Eat(who, Place.Get<Storehouse>());
+		if (body == null && who.Food < 40 && who.HungryUntil <= Main.GameUpdateCount && !Eat(who, Place.Get<Storehouse>()))
+			who.HungryUntil = Main.GameUpdateCount + 60 * 30; // Nothing there. They look again later.
 		int goods = body == null ? 0 : who.Bag.Count(item => !Bag.IsGear(item));
 		if (goods >= CarryAtOnce || goods > 0 && !works && Habit.Hour > who.Job.Ends)
 		{

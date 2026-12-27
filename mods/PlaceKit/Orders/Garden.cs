@@ -160,7 +160,7 @@ public class Garden : PlaceData
 		if (Place.Get<Population>().All.Count == 0)
 			return;
 		Grow();
-		if (++time % LookEvery != 0 || !Place.State.IsNormal)
+		if (++time % (Place.Get<Population>().IsShown ? LookEvery : LookEvery * 4) != 0 || !Place.State.IsNormal)
 			return;
 		Look();
 		var store = Place.Get<Storehouse>();

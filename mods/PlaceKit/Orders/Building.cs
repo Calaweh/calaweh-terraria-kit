@@ -80,7 +80,7 @@ public class Buildings : PlaceData
 
 	public override void UpdateSecond()
 	{
-		if (++time % LookEvery != 0 || !PlaceKitConfig.Rules.PeopleRepair || Place.Get<Population>().All.Count == 0 || Place.State.IsDangerous)
+		if (++time % (Place.Get<Population>().IsShown ? LookEvery : LookEvery * 4) != 0 || !PlaceKitConfig.Rules.PeopleRepair || Place.Get<Population>().All.Count == 0 || Place.State.IsDangerous)
 			return;
 		LookOnce();
 		var board = Place.Get<Board>();
