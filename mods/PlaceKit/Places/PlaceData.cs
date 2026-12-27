@@ -20,6 +20,9 @@ public abstract class PlaceData : PlaceContent
 	/// <summary>Replaces everything with what <see cref="Save"/> wrote.</summary>
 	public virtual void Load(TagCompound tag) { }
 
+	/// <summary>What players are told: usually the same. Leave it empty when only the server needs it.</summary>
+	public virtual void Send(TagCompound tag) => Save(tag);
+
 	/// <summary>Once per second, only where the world is calculated: in single player or on the server.</summary>
 	public virtual void UpdateSecond() { }
 

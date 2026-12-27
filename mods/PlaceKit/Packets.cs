@@ -1,8 +1,14 @@
 using System.IO;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using PlaceKit.Life;
+using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Sides;
+using PlaceKit.Orders;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
@@ -11,7 +17,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said }
 
 	// From the server.
 
@@ -19,7 +25,7 @@ internal static class Packets
 	{
 		if (Start(Kind.Place, place, NetmodeID.Server) is not ModPacket packet)
 			return;
-		TagIO.Write(place.Save(), packet);
+		TagIO.Write(place.Save(toPlayers: true), packet);
 		packet.Send(to);
 	}
 
@@ -39,14 +45,84 @@ internal static class Packets
 			return;
 		packet.Write7BitEncodedInt(data.Number);
 		var tag = new TagCompound();
-		data.Save(tag);
+		data.Send(tag);
 		TagIO.Write(tag, packet);
 		packet.Send();
 	}
 
 	public static void SendPay(Place place, Player player) => Start(Kind.Pay, place, NetmodeID.Server)?.Send(player.whoAmI);
 
+	/// <summary>The answer to a question. Money that goes back comes with it.</summary>
+	private static void SendSaid(Place place, NetworkText text, int back, int to)
+	{
+		if (Start(Kind.Said, place, NetmodeID.Server) is not ModPacket packet)
+			return;
+		text.Serialize(packet);
+		packet.Write7BitEncodedInt(back);
+		packet.Send(to);
+	}
+
+	/// <summary>A line in the chat for everybody near.</summary>
+	/// <param name="more">Texts or keys of the language files. The name of the place is {0}.</param>
+	public static void Tell(Place place, string key, params string[] more)
+	{
+		if (WorldGen.gen)
+			return;
+		foreach (Player player in Main.ActivePlayers)
+		{
+			if (place.DistanceTo(player.Center) < Events.Happening.Near)
+				Tell(player, key, more.Prepend(place.Name).ToArray());
+		}
+	}
+
+	public static void Tell(Player player, string key, params string[] values)
+	{
+		if (Main.netMode == NetmodeID.SinglePlayer && Main.dedServ)
+			return; // Only in tests.
+		NetworkText text = NetworkText.FromKey(key, values.Select(value => (object)(Language.Exists(value) ? NetworkText.FromKey(value) : NetworkText.FromLiteral(value))).ToArray());
+		if (Main.netMode == NetmodeID.Server)
+			Terraria.Chat.ChatHelper.SendChatMessageToClient(text, Color.LightGoldenrodYellow, player.whoAmI);
+		else
+			Main.NewText(text.ToString(), Color.LightGoldenrodYellow);
+	}
+
 	// From a player.
+
+	/// <summary>A player has put a tile there.</summary>
+	public static void SendBuilt(int x, int y)
+	{
+		if (Atlas.Nearest(new Vector2(x, y) * 16, distance: 20) is not Place place || Start(Kind.Built, place, NetmodeID.MultiplayerClient) is not ModPacket packet)
+			return;
+		packet.Write7BitEncodedInt(x);
+		packet.Write7BitEncodedInt(y);
+		packet.Send();
+	}
+
+	public static void SendAsk(Talk talk, Topic topic, int price)
+	{
+		if (Start(Kind.Ask, talk.Place, NetmodeID.MultiplayerClient) is not ModPacket packet)
+			return;
+		packet.Write7BitEncodedInt(talk.Persona.Id);
+		packet.Write7BitEncodedInt(topic.Type);
+		packet.Write7BitEncodedInt(price);
+		packet.Send();
+	}
+
+	private static void Serve(Place place, Player player, int persona, int number, int price)
+	{
+		if (PlaceContent.Get<Topic>(number) is not ServerTopic topic || place.Get<Population>().ById(persona) is not Persona who || place.Get<Population>().BodyOf(who)?.ModNPC is not Resident body)
+			return;
+		if (player.dead || player.Distance(body.NPC.Center) > 600 || price < 0)
+			return;
+		var talk = new Talk(player, body, 1);
+		if (!topic.Fits(talk) || price < topic.PriceFor(talk) * 9 / 10) // The other computer may know the prices a moment later.
+		{
+			SendSaid(place, NetworkText.FromKey("Mods.PlaceKit.Hired.Busy"), price, player.whoAmI);
+			return;
+		}
+		NetworkText said = topic.Serve(talk, price, out bool works);
+		SendSaid(place, said, works ? 0 : price, player.whoAmI);
+	}
 
 	public static void SendDeclare(Place place) => Start(Kind.Declare, place, NetmodeID.MultiplayerClient)?.Send();
 	public static void SendApologize(Place place) => Start(Kind.Apologize, place, NetmodeID.MultiplayerClient)?.Send();
@@ -68,7 +144,7 @@ internal static class Packets
 		int id = reader.Read7BitEncodedInt();
 		Place place = Atlas.ById(id);
 		bool isServer = Main.netMode == NetmodeID.Server;
-		if (isServer != (kind is Kind.Declare or Kind.Apologize))
+		if (isServer != (kind is Kind.Declare or Kind.Apologize or Kind.Built or Kind.Ask))
 			return; // Players cannot send what only the server decides.
 		switch (kind)
 		{
@@ -95,6 +171,20 @@ internal static class Packets
 				break;
 			case Kind.Apologize when place != null:
 				War.AcceptApology(place, Main.player[whoAmI]);
+				break;
+			case Kind.Built when place != null:
+				(int x, int y) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+				if (WorldGen.InWorld(x, y, 10) && Main.player[whoAmI].Distance(new Vector2(x, y) * 16) < 2000)
+					Ground.Note(x, y);
+				break;
+			case Kind.Ask when place != null:
+				Serve(place, Main.player[whoAmI], reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+				break;
+			case Kind.Said:
+				NetworkText said = NetworkText.Deserialize(reader);
+				ServerTopic.PayBack(reader.Read7BitEncodedInt());
+				if (Main.LocalPlayer.talkNPC >= 0)
+					Main.npcChatText = said.ToString();
 				break;
 			case Kind.Pay:
 				Main.LocalPlayer.BuyItem(War.Price);

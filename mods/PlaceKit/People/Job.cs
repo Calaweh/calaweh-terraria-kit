@@ -1,4 +1,5 @@
 using System;
+using PlaceKit.Life;
 using PlaceKit.Places;
 using Terraria.ID;
 using Terraria.Localization;
@@ -37,6 +38,20 @@ public abstract class Job : PlaceContent
 
 	/// <summary>Uses the tool at work again and again, like a player. Turn it off for what is only held, such as a book.</summary>
 	public virtual bool Swings => true;
+
+	/// <summary>More items they have from the beginning. Everybody has a weapon and a pickaxe.</summary>
+	public virtual int[] Gear => Array.Empty<int>();
+
+	public virtual int Pickaxe => ItemID.CopperPickaxe;
+
+	/// <summary>The first who build and repair.</summary>
+	public virtual bool Builds => false;
+
+	/// <summary>The first who plant trees and tend the herbs.</summary>
+	public virtual bool Gardens => false;
+
+	/// <summary>What they make while they work, one after the other.</summary>
+	public virtual Product[] Products => Array.Empty<Product>();
 
 	public override void SetStaticDefaults() => (_, _) = (DisplayName, About); // Puts the texts into the language files.
 }

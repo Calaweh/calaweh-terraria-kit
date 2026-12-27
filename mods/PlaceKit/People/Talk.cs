@@ -27,9 +27,9 @@ public sealed record Talk(Player Player, Resident Resident, int TimesMet)
 	public bool IsAtWar => War.IsAtWar(Player, Place);
 	public bool IsAngry => !IsAtWar && Place.Get<Relations>().HoldsGrudge(Side.Of(Player));
 
-	/// <summary>Fills {Player}, {Place}, {Name} and {Job}.</summary>
-	public string Fill(LocalizedText text)
-		=> text.FormatWith(new { Player = Player.name, Place = Place.DisplayName, Name = Persona.DisplayName, Job = Job.DisplayName.Value });
+	/// <summary>Fills {Player}, {Place}, {Name}, {Job} and, where something is for sale, {Price}.</summary>
+	public string Fill(LocalizedText text, int price = 0)
+		=> text.FormatWith(new { Player = Player.name, Place = Place.DisplayName, Name = Persona.DisplayName, Job = Job.DisplayName.Value, Price = price > 0 ? Main.ValueToCoins(price) : "" });
 }
 
 /// <summary>Something that people say. Who says it, and when, is decided by <see cref="Weight"/>. The texts stand in the language files.</summary>
@@ -78,6 +78,9 @@ public abstract class Topic : PlaceContent
 
 	/// <summary>Not null: this is asked first, and only a second click does it.</summary>
 	public virtual LocalizedText Question => null;
+
+	/// <summary>In copper, for the question.</summary>
+	public virtual int PriceFor(Talk talk) => 0;
 
 	/// <summary>Runs on the computer of the player and returns what the other one says.</summary>
 	public virtual string Answer(Talk talk) => Remark.Pick(Name, talk) ?? "...";
@@ -131,7 +134,7 @@ internal static class Conversation
 		}
 		else if (topic.Question is LocalizedText question && !asksAgain)
 		{
-			Main.npcChatText = talk.Fill(question);
+			Main.npcChatText = talk.Fill(question, topic.PriceFor(talk));
 			asksAgain = true;
 		}
 		else

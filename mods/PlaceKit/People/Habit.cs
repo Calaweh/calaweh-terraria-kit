@@ -126,7 +126,7 @@ public class Shelter : Habit
 /// <summary>Runs home and hides while the place is in danger.</summary>
 public class Hide : Habit
 {
-	public override float Wish(Resident who) => who.Home.State.IsDangerous ? 100 : 0;
+	public override float Wish(Resident who) => who.Home.State.IsDangerous && !who.Persona.IsAway && !who.Persona.IsHired ? 100 : 0;
 	public override Point? Goal(Resident who) => Bed(who);
 	public override bool Hurries => true;
 	public override Pose Pose => Pose.Sit;

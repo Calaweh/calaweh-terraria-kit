@@ -36,6 +36,25 @@ public class PlaceKitConfig : ModConfig
 	[DefaultValue(false)]
 	public bool PeopleCanDie;
 
+	// People dig through natural ground when there is no other way, and when somebody pays them for it.
+	[DefaultValue(true)]
+	public bool PeopleMayDig;
+
+	// People repair their buildings, with material out of their storehouse.
+	[DefaultValue(true)]
+	public bool PeopleRepair;
+
+	[DefaultValue(true)]
+	public bool PeopleCanBeHired;
+
+	// Places with enough food and material build new houses, and somebody moves in.
+	[DefaultValue(true)]
+	public bool PlacesGrow;
+
+	// Places send goods to each other, and guards to friends in danger.
+	[DefaultValue(true)]
+	public bool PlacesTrade;
+
 	public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
 	{
 		if (NetMessage.DoesPlayerSlotCountAsAHost(whoAmI))

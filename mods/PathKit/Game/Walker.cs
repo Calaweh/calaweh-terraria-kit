@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using PathKit.Core;
 using Terraria;
+using Terraria.ModLoader;
 
 namespace PathKit.Game;
 
@@ -77,10 +78,12 @@ public sealed class Walker
 		lost++;
 		Step step = steps[next];
 		float away = step.Spot.X * 16 + 8 - npc.Center.X;
-		if (step.How == How.Walk)
+		if (step.How is How.Walk or How.Dig)
 		{
 			IsClimbing = false;
 			bool isOverEdge = step.Spot.Y * 16 - npc.Bottom.Y > 8; // Still on the last block with a heel: a bit further, and they come down.
+			if (InTheWay(npc) != null)
+				return true; // They stand still until it is gone.
 			direction = Math.Abs(away) >= 4 ? Math.Sign(away) : isOverEdge ? npc.direction : 0;
 			return true;
 		}
@@ -102,6 +105,25 @@ public sealed class Walker
 		(IsClimbing, IsGoingDown) = (true, up < 0);
 		npc.velocity = new Vector2(away * 0.2f, up > 0 ? -Math.Min(ClimbSpeed, up) - Weight : Math.Min(ClimbSpeed, -up));
 		return true;
+	}
+
+	/// <summary>The next tile that a digger has to remove to go on, from the top. Null when the way is free.</summary>
+	public Point? InTheWay(NPC npc)
+	{
+		if (next >= steps.Count || steps[next] is not { How: How.Dig } step)
+			return null;
+		Body body = Body ?? BodyOf(npc);
+		int feet = (int)Math.Round(npc.Bottom.Y / 16), middle = (int)(npc.Center.X / 16);
+		int top = Math.Min(feet, step.Spot.Y) - body.Height;
+		for (int y = top; y < step.Spot.Y; y++)
+		{
+			for (int x = Math.Min(middle, step.Spot.X) - body.Side; x <= Math.Max(middle, step.Spot.X) + body.Side; x++)
+			{
+				if ((x == step.Spot.X || y < feet) && Main.tile[x, y] is { HasUnactuatedTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0)
+					return new Point(x, y);
+			}
+		}
+		return null;
 	}
 
 	/// <summary>Asks for the way when it is needed, and takes the answer when it is there. Until then the old way is good enough.</summary>

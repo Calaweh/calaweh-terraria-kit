@@ -48,6 +48,19 @@ public static class War
 
 	public static int Price => (int)System.Math.Min(int.MaxValue, Item.buyPrice(silver: 1) * (long)PlaceKitConfig.Rules.ApologySilver);
 
+	/// <summary>Near the place, or near somebody who lives there and is on the way.</summary>
+	internal static bool IsNear(Player player, Place place)
+	{
+		if (place.DistanceTo(player.Center) <= Reach)
+			return true;
+		foreach (NPC npc in Main.ActiveNPCs)
+		{
+			if (npc.GetGlobalNPC<Member>().Home == place && player.Distance(npc.Center) < Reach * 16)
+				return true;
+		}
+		return false;
+	}
+
 	// Where the world is calculated.
 
 	internal static bool Declare(Place place, Player player)
@@ -57,7 +70,7 @@ public static class War
 			Say(player, "Forbidden", place);
 			return false;
 		}
-		if (player.dead || place.DistanceTo(player.Center) > Reach || IsAtWar(player, place))
+		if (player.dead || !IsNear(player, place) || IsAtWar(player, place))
 			return false;
 		place.Get<Relations>().Declare(Side.Of(player));
 		if (place.State.IsNormal)

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace PathKit.Core;
 
-/// <summary>All that matters about a tile to somebody who walks.</summary>
+/// <summary>All that matters about a tile to somebody who walks. Soft: a wall that diggers may remove.</summary>
 [Flags]
-public enum Cell : byte { Air = 0, Wall = 1, Platform = 2, Rope = 4, Door = 8 }
+public enum Cell : byte { Air = 0, Wall = 1, Platform = 2, Rope = 4, Door = 8, Soft = 16 }
 
 /// <summary>
 /// A copy of the parts of the map that somebody walks through, in squares. It looks at them again and again, a few in every update,

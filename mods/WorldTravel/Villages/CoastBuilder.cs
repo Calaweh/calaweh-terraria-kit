@@ -27,6 +27,13 @@ public static class CoastBuilder
 	private static int x, y; // The next column, and the first row of its earth.
 	private static IslandShape shape;
 	private static Village here;
+	private const int PlotWidth = 16;
+
+	private static readonly int[] boxes =
+	{
+		ItemID.DayBloomPlanterBox, ItemID.MoonglowPlanterBox, ItemID.BlinkrootPlanterBox, ItemID.CorruptPlanterBox, ItemID.WaterleafPlanterBox, ItemID.FireBlossomPlanterBox, ItemID.ShiverthornPlanterBox,
+	};
+
 	private static List<Village> villages;
 	private static List<Action> works, plants;
 	private static List<(int Left, int Right, int Level)> waters;
@@ -79,6 +86,8 @@ public static class CoastBuilder
 		Palm();
 		Lamp();
 		Square(VillageThings.Well);
+		Store();
+		Plot();
 		House((ItemID.WoodenCrate, null), (ItemID.Barrel, null));
 		Put("nets", VillageThings.NetRack);
 		Palm();
@@ -98,6 +107,8 @@ public static class CoastBuilder
 		House((ItemID.Barrel, null), (ItemID.WoodenTable, null));
 		Lamp();
 		Square(VillageThings.Well);
+		Store();
+		Plot();
 		Tree();
 		Hay();
 		Climb(7, 8, here.Cover); // The windmill stands on a hill.
@@ -128,6 +139,8 @@ public static class CoastBuilder
 		Landmark(15, (middle, row) => Landmarks.ClockTower(middle, row));
 		here.Spots.Add(new Spot("treasure", new Point(x - 7, y)));
 		Square(VillageThings.Fountain);
+		Store();
+		Plot();
 		Lamp();
 		House((ItemID.RichMahoganyBookcase, "books"), (ItemID.RichMahoganyBookcase, "books"));
 		Put(null, VillageThings.Stall, VillageThings.Stall);
@@ -146,10 +159,13 @@ public static class CoastBuilder
 		Tree();
 		House();
 		Put("garden", VillageThings.Cabbages, ItemID.Sunflower, VillageThings.Cabbages);
+		Herbs();
 		Lamp();
 		Tree();
 		BigTree();
 		Square(VillageThings.Well);
+		Store();
+		Plot();
 		Climb(-6, 6, here.Cover); // A hollow in the woods.
 		Put("hunt", ItemID.TargetDummy, ItemID.TargetDummy);
 		Climb(6, 6, here.Cover);
@@ -169,6 +185,8 @@ public static class CoastBuilder
 		House();
 		Lamp();
 		Square(ItemID.Campfire);
+		Store();
+		Plot();
 		Fence(2);
 		Pasture("sheep", "sheep", "sheep");
 		Fence(2);
@@ -359,6 +377,58 @@ public static class CoastBuilder
 		here.Spots.Add(new Spot("square", new Point(x + middle.Width / 2, y)));
 		Put(null, middle);
 		Level(4);
+	}
+
+	/// <summary>The chest of the village under a small roof.</summary>
+	private static void Store()
+	{
+		Village village = here;
+		Level(1);
+		int left = x, row = y;
+		Level(6);
+		Level(1);
+		village.Spots.Add(new Spot("store", new Point(left + 2, row)));
+		works.Add(() =>
+		{
+			Style style = village.Style;
+			for (int up = 1; up <= 4; up++)
+			{
+				Carpenter.Post(left, row - up, style.Beam);
+				Carpenter.Post(left + 5, row - up, style.Beam);
+			}
+			Carpenter.Wall(left + 1, left + 4, row - 4, row - 1, style.Wall);
+			Carpenter.Platform(left - 1, left + 6, row - 5, style.Platform);
+			Carpenter.Furnish(left + 4, row - 1, ItemID.WoodenCrate);
+			int chest = WorldGen.PlaceChest(left + 2, row - 1);
+			Try(chest >= 0);
+			int slot = 0;
+			if (chest < 0)
+				return;
+			foreach (Item item in Supplies.For(style))
+				Main.chest[chest].item[slot++] = item;
+		});
+	}
+
+	/// <summary>Free ground for one more house.</summary>
+	private static void Plot()
+	{
+		for (int i = 0; i < 2; i++)
+			Level(PlotWidth, here.Cover == TileID.StoneSlab ? TileID.Grass : here.Cover);
+	}
+
+	/// <summary>The planter boxes that the Dryad sells, one for each herb.</summary>
+	private static void Herbs()
+	{
+		Level(1);
+		int left = x, row = y;
+		Level(boxes.Length * 2);
+		here.Spots.Add(new Spot("garden", new Point(left + boxes.Length, row)));
+		Level(1);
+		works.Add(() =>
+		{
+			for (int i = 0; i < boxes.Length * 2; i++)
+				Try(WorldGen.PlaceTile(left + i, row - 1, TileID.PlanterBox, true, true, style: ContentSamples.ItemsByType[boxes[i / 2]].placeStyle));
+		});
 	}
 
 	private static void Field(int plants)

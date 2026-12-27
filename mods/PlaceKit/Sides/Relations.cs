@@ -80,7 +80,7 @@ public class Relations : PlaceData
 			Sync();
 	}
 
-	private bool IsNear(string side) => Side.Player(side) is Player player && !player.dead && Place.DistanceTo(player.Center) < War.Reach;
+	private bool IsNear(string side) => Side.Player(side) is Player player && !player.dead && War.IsNear(player, Place);
 
 	public override void Save(TagCompound tag)
 	{

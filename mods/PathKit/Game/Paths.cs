@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using PathKit.Core;
 using Terraria;
 using Terraria.ID;
@@ -11,6 +13,11 @@ public sealed class Paths : ModSystem
 	/// <summary>For finding ways, in milliseconds per update. More walkers wait longer, but the game stays smooth.</summary>
 	public static double Budget { get; set; } = 0.5;
 
+	/// <summary>Which walls diggers may remove. Mods with diggers add their rules; one yes is enough. It is asked very often.</summary>
+	public static void AddDiggers(Func<int, int, bool> mayDig) => rules = rules.Append(mayDig).ToArray();
+
+	private static Func<int, int, bool>[] rules = Array.Empty<Func<int, int, bool>>();
+
 	/// <summary>Null before the first world.</summary>
 	public static Planner Planner { get; private set; }
 
@@ -18,7 +25,17 @@ public sealed class Paths : ModSystem
 
 	public override void ClearWorld() => Planner = null; // The next world may have another size.
 
-	public override void Unload() => Planner = null;
+	public override void Unload() => (Planner, rules) = (null, Array.Empty<Func<int, int, bool>>());
+
+	public static bool IsSoft(int x, int y)
+	{
+		foreach (Func<int, int, bool> rule in rules)
+		{
+			if (rule(x, y))
+				return true;
+		}
+		return false;
+	}
 
 	public override void PreUpdateNPCs() => Planner?.Update(Budget);
 
@@ -34,7 +51,7 @@ public sealed class Paths : ModSystem
 			return cell;
 		if (Main.tileSolidTop[tile.TileType])
 			return cell | Cell.Platform;
-		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : Cell.Air);
+		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : IsSoft(x, y) ? Cell.Soft : Cell.Air);
 	}
 }
 

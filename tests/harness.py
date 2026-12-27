@@ -32,7 +32,7 @@ signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # A test that is stoppe
 class Server:
     """`work` holds tml-run/ (unpacked tModLoader) and save2/Mods/ (compiled mods)."""
 
-    def __init__(self, work, world, port, mods, configs, size=1, seed="monsterkit"):
+    def __init__(self, work, world, port, mods, configs, size=1, seed="monsterkit", variables=None):
         self.port = port
         self.folder = f"{work}/gate-{port}"
         os.makedirs(self.folder + "/save/Mods", exist_ok=True)
@@ -58,7 +58,7 @@ class Server:
         self.log = self.folder + "/out.txt"
         # World servers find each other through files here, so two tests at the same time need different folders. It must be a short path.
         self.temporary = tempfile.mkdtemp(prefix="wt", dir="/tmp")
-        environment = dict(os.environ, PROBE=self.probe, TMPDIR=self.temporary, DOTNET_GCHeapHardLimit="0xC0000000")
+        environment = dict(os.environ, PROBE=self.probe, TMPDIR=self.temporary, DOTNET_GCHeapHardLimit="0xC0000000", **(variables or {}))
         self.process = subprocess.Popen(
             ["dotnet", "tModLoader.dll", "-server", "-config", self.folder + "/server.txt", "-tmlsavedirectory", self.folder + "/save"],
             cwd=work + "/tml-run", env=environment, stdin=subprocess.PIPE, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT)

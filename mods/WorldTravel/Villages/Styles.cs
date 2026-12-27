@@ -26,6 +26,10 @@ public sealed record Style
 	/// <summary>A layer of snow on the roof.</summary>
 	public bool Snow { get; init; }
 
+	/// <summary>The style of a village by its tag, or null.</summary>
+	public static Style Of(PlaceKit.Places.Place place)
+		=> place.Is("fishing") ? Fishing : place.Is("farming") ? Farming : place.Is("market") ? Market : place.Is("forest") ? Forest : place.Is("mountain") ? Mountain : null;
+
 	public static readonly Style
 		Fishing = new()
 		{

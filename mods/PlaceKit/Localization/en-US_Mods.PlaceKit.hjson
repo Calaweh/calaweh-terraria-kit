@@ -26,6 +26,13 @@ Command: {
 	Events: "Events that fit here: {0}"
 	Nowhere: You are not in any place.
 	Count: "{0} places"
+	PlanBegins: "First corner noted. Go to the opposite corner and type /place plan end"
+	PlanSize: "{0} x {1} does not work: each side needs 4 to {2} tiles"
+	PlanDone: "Plan saved: {0} parts, {1} beds. New houses will look like this"
+	HouseBegins: "People begin to build"
+	HouseNowhere: "Not possible: no plan, no flat free ground, or a house is being built already"
+	NoTrade: "There are no goods to spare, or nobody has time"
+	Orders: "{0} things to do"
 }
 
 Configs.PlaceKitConfig: {
@@ -55,6 +62,31 @@ Configs.PlaceKitConfig: {
 		Label: People can really die
 		Tooltip: When off, people are only knocked out until the next day
 	}
+
+	PeopleMayDig: {
+		Label: "People may dig"
+		Tooltip: "Through natural ground when there is no other way. They close it again. Also for digging ore when hired"
+	}
+
+	PeopleRepair: {
+		Label: "People repair their buildings"
+		Tooltip: "With material out of the storehouse"
+	}
+
+	PeopleCanBeHired: {
+		Label: "People can be hired"
+		Tooltip: "For ore, wood, fighting and guarding"
+	}
+
+	PlacesGrow: {
+		Label: "Places grow"
+		Tooltip: "With enough food and material they build a house, and somebody moves in"
+	}
+
+	PlacesTrade: {
+		Label: "Places trade"
+		Tooltip: "They send goods to each other, and guards to friends in danger"
+	}
 }
 
 People.Resident.DisplayName: Resident
@@ -78,6 +110,48 @@ Talk: {
 }
 
 Topics: {
+	HireDigger: {
+		Title: "Dig ore for me"
+		Question: "Digging around here, thirty pieces, for {Price}. Hold an ore in your hand and I only look for that. Click again to agree."
+	}
+
+	HireWoodcutter: {
+		Title: "Fell trees for me"
+		Question: "I fell the trees around here for {Price}, and you get the wood. Click again to agree."
+	}
+
+	HireFighter: {
+		Title: "Come and fight with me"
+		Question: "I fight at your side for ten minutes, for {Price}. Click again to agree."
+	}
+
+	HireGuard: {
+		Title: "Guard this point"
+		Question: "I guard the point where you stand for ten minutes, for {Price}. Click again to agree."
+	}
+
+	Dismiss: {
+		Title: "You can go home"
+	}
+
+	AskOrders: {
+		Title: "What are you all working on?"
+	}
+
+	AskBag: {
+		Title: "What do you carry?"
+	}
+
+	GiveItem: {
+		Title: "Give what I hold"
+		Question: "You want to give me what you are holding? Click again to do it."
+	}
+
+	AskHouse: {
+		Title: "Build one more house"
+		Question: "A new house for {Price}. The material comes from the storehouse. Click again to begin."
+	}
+
 	AskWork.Title: What do you do?
 	AskPlace.Title: How is life here?
 
@@ -99,6 +173,21 @@ Topics: {
 }
 
 Remarks: {
+	Hungry: {
+		Line1: "I am so hungry. Is there anything left in the storehouse?"
+		Line2: "I have not had a warm meal today."
+	}
+
+	Tired: {
+		Line1: "I am tired. Let me sit for a while."
+		Line2: "Too much work today. I can hardly keep my eyes open."
+	}
+
+	NeedMaterial: {
+		Line1: "We are short of material. If you have some to spare, just put it into the chest."
+		Line2: "We would like to repair the house, but there is no material."
+	}
+
 	FirstMeeting: {
 		Line1: "A new face! I am {Name}. Welcome to {Place}."
 		Line2: "Hello, stranger. My name is {Name}. What brings you here?"
@@ -259,4 +348,50 @@ EventBar: {
 	Wave: "Wave {0} of {1}"
 	Left: From the left
 	Right: From the right
+}
+
+Orders: {
+	Build.DisplayName: "building or repairing"
+	Stow.DisplayName: "carrying things to the storehouse"
+	Tend.DisplayName: "tending trees and herbs"
+	Thin.DisplayName: "felling a tree for wood"
+	DigOre.DisplayName: "digging ore"
+	FellTrees.DisplayName: "felling trees"
+	Escort.DisplayName: "going along as a fighter"
+	HoldPoint.DisplayName: "guarding a point"
+	Caravan.DisplayName: "carrying goods"
+	Aid.DisplayName: "coming to help"
+}
+
+Hired: {
+	TooPoor: "You do not have enough money."
+	Dislikes: "I have not forgotten what you did. Ask somebody else."
+	Busy: "I am working for somebody else."
+	NoTool: "I do not have the tool for that. You could give me one."
+	Afraid: "Fighting? No, not me."
+	Agrees: "Agreed. I am on my way."
+	OfAnother: "You are not the one who hired me."
+	Goodbye: "Very well, I am going home."
+	NoOrders: "Nothing to do at the moment."
+	Line: "{0} {1}: {2}"
+	LineMissing: "{0} {1}: we need {2}"
+	Bag: "I carry: {0}"
+	EmptyBag: "Nothing at all."
+	Thanks: "For me? Thank you so much!"
+	Builds: "Good, we begin right away. If material is missing, put it into the storehouse."
+	NoSite: "Not now: there is no flat free ground, or we are building one already."
+	Done: "{0} is done: {1}"
+	Failed: "{0} could not finish: {1}. Some of the money is back"
+}
+
+Growth: {
+	Arrived: "{1} has moved to {0}"
+	Begins: "{0} begins to build a house"
+}
+
+Trade: {
+	Leaves: "Somebody leaves {0} with goods for {1}"
+	Help: "{1} sends help to {0}"
+	Arrives: "Goods from {1} have arrived in {0}"
+	Thanks: "{1} thanks you for coming along"
 }
