@@ -2,6 +2,13 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
+## Infuser 0.1（2026-12-27）
+
+- 新模组：注射椅。需要 ClassKit 0.2，说明在 [INFUSER.md](INFUSER.md)
+- 三级椅子，坐下后展开、束缚、注射、爆发、松开；肾上腺素条、八个天赋、两种配件（Q1–Q7、Q9）
+- 闪电、发光的眼睛、震动和声音（Q8）。画面还没有在真实游戏里看过（人工 65–73）
+- ClassKit 0.2 加了 `BuildPlayer.Lock`，用来收回已经解锁的东西
+
 ## HotReload 0.4、ClassKit 0.2（2026-12-27）
 
 - `Load`、`OnModLoad`、`PostSetupContent` 可以在游戏运行时重做（H3）：先执行旧的 `Unload`，撤销它对原版代码的修改，再执行新的。新的出错时，旧的会全部恢复

@@ -30,7 +30,7 @@ jobs:
       matrix:
         include:
           - { name: logic, tests: trace unit } # Alone, because it measures time.
-          - { name: tools, tests: classes hot added }
+          - { name: tools, tests: classes seats hot added }
           - { name: worlds, tests: machine height boats }
           - { name: fights, tests: twins raid warned groups leave }
     name: ${{ matrix.name }}

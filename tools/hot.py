@@ -28,7 +28,7 @@ TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
 CMD = "/mnt/c/Windows/System32/cmd.exe"
 GAME = "steam://rungameid/1281930"  # tModLoader. Steam checks as always whether you own the game.
 WAIT = 15  # Seconds.
-NEEDS = {"BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit"}  # Compiled first.
+NEEDS = {"BigWorld": ("PerfKit",), "MonsterProbe": ("MonsterKit",), "MachineProbe": ("WorldTravel",), "HeightProbe": ("WorldTravel",), "ClassProbe": ("ClassKit",), "Infuser": ("ClassKit",), "SeatProbe": ("ClassKit", "Infuser")}  # Compiled first.
 
 
 def prepare():
@@ -69,7 +69,7 @@ def build(name, source, place=WORK):
     dotnet = os.path.expanduser("~/.dotnet")
     environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
     environment["LD_LIBRARY_PATH"] = WORK + "/tModLoader/Libraries/Native/Linux"  # As its own start script does. Needed to convert pictures.
-    needs = [f"-p:{NEEDS[name]}Path={WORK}/ModSources/{NEEDS[name]}/bin/Debug/net8.0/{NEEDS[name]}.dll"] if name in NEEDS else []
+    needs = [f"-p:{need}Path={WORK}/ModSources/{need}/bin/Debug/net8.0/{need}.dll" for need in NEEDS.get(name, ())]
     output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {place}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
     if not os.path.exists(result):
         raise SystemExit("\n".join(sorted({line for line in output.splitlines() if "error" in line.lower()})) or output)
@@ -100,8 +100,8 @@ def publish(built, folder):
 
 def deliver(name):
     """Compiles the mod and gives it to the game, or installs it when the game is closed."""
-    if name in NEEDS:
-        build(NEEDS[name], f"{PROJECT}/mods/{NEEDS[name]}")
+    for need in NEEDS.get(name, ()):
+        build(need, f"{PROJECT}/mods/{need}")
     built = build(name, f"{PROJECT}/mods/{name}")
     os.makedirs(PROJECT + "/build", exist_ok=True)
     shutil.copyfile(built, f"{PROJECT}/build/{name}.tmod")

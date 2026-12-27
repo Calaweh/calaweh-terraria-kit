@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="$(CorePath)/*.cs" LinkBase="Core" />
     <Compile Include="../../mods/ClassKit/Core/*.cs" LinkBase="Classes" />
+    <Compile Include="../../mods/Infuser/Core/*.cs" LinkBase="Seats" />
     <Compile Include="../../tools/MonsterKit.Training/Arena.cs" />
     <Compile Include="../../mods/WorldTravel/Machines/GearTrain.cs" LinkBase="Machines" />
     <None Include="../../mods/MonsterKit/Assets/*.weights" CopyToOutputDirectory="PreserveNewest" LinkBase="." />

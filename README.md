@@ -12,7 +12,7 @@ Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terr
 
 ## English
 
-Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
+Seven mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
 
 | Mod | What it does | Needs |
 |---|---|---|
@@ -21,19 +21,20 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 | WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
 | MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | – |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
+| Infuser | A chair that injects adrenaline and talents, and improves with parts found in the world | ClassKit |
 | HotReload | For mod makers: updates a mod while the game is running | – |
 
 **Known limits**
 
 - Above 10000×3000, world generation takes longer and memory use grows. Our measurements were made at 10000×3000.
 - Multiplayer is tested automatically with 8 simulated players. With 16 players, speed is at the edge of our targets.
-- ClassKit has been tested on real servers with simulated players, but not yet with real game clients.
+- ClassKit and Infuser have been tested on real servers with simulated players, but not yet with real game clients.
 
 **Build:** see [编译](#编译). Everything else in `docs/` is written in Chinese.
 
 ## 中文
 
-六个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
+七个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
 
 | 模组 | 用途 | 需要 |
 |---|---|---|
@@ -42,6 +43,7 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 | WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
 | MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | – |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
+| Infuser | 注射椅：坐下注射，得到肾上腺素条和天赋树，用找到的配件升级 | ClassKit |
 | HotReload | 游戏运行时更新模组，给开发者用 | – |
 
 ### 聊天命令
@@ -52,6 +54,7 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 | `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
 | `/monsters` | 召唤示范怪物 | MonsterKit |
 | `/build` | 选择职业和天赋 | ClassKit |
+| `/chair` | 试用注射椅 | Infuser |
 | `/revealmap` | 点亮整张地图（只限单人） | BigWorld |
 
 ### 编译
@@ -91,7 +94,7 @@ python3 tools/hot.py --start --watch
 | 想知道 | 看 |
 |---|---|
 | 接下来做什么 | [PLAN.md](docs/PLAN.md) |
-| 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[CLASSES.md](docs/CLASSES.md)、[NFR.md](docs/NFR.md) |
+| 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[CLASSES.md](docs/CLASSES.md)、[INFUSER.md](docs/INFUSER.md)、[NFR.md](docs/NFR.md) |
 | 哪段代码、哪个测试对应哪条需求 | [TRACEABILITY.md](docs/TRACEABILITY.md) |
 | 每个版本改了什么 | [CHANGELOG.md](docs/CHANGELOG.md) |
 | 要亲手测什么 | [MANUAL_TEST.md](docs/MANUAL_TEST.md) |
