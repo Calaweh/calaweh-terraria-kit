@@ -27,7 +27,7 @@ public class Growth : PlaceData
 		if (!PlaceKitConfig.Rules.PlacesGrow || people.All.Count == 0 || !Place.State.IsNormal)
 			return;
 		int beds = Place.SpotsOf("bed").Count();
-		if (people.All.Count < beds && sinceHouse > 0 && people.All.Count < MostPeople)
+		if (people.All.Count < beds && people.All.Count < MostPeople && HasFood(people.All.Count))
 		{
 			if (++sinceArrival < ArrivesAfter)
 				return;
@@ -50,7 +50,7 @@ public class Growth : PlaceData
 		var board = Place.Get<Board>();
 		if (board.All.Any(order => order is Build { AddsSpots: true }))
 			return false;
-		if (!isWanted && (people.All.Count >= MostPeople || store.Count(Living.IsFood) < people.All.Count * FoodPerPerson))
+		if (!isWanted && (people.All.Count >= MostPeople || !HasFood(people.All.Count)))
 			return false;
 		Blueprint plan = Place.Get<Buildings>().Library.LastOrDefault() ?? PlaceContent.All<Design>().Cast<Design>().FirstOrDefault(design => design.Fits(Place))?.Draw(Place);
 		if (plan == null || !isWanted && !IsEnough(plan, store) || Place.Get<Buildings>().FindSite(plan) is not Point site)
@@ -61,6 +61,8 @@ public class Growth : PlaceData
 		Packets.Tell(Place, "Mods.PlaceKit.Growth.Begins");
 		return true;
 	}
+
+	private bool HasFood(int people) => Place.Get<Storehouse>().Count(Living.IsFood) >= people * FoodPerPerson;
 
 	private static bool IsEnough(Blueprint plan, Storehouse store)
 	{
