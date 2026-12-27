@@ -61,6 +61,7 @@ def build(name, source, place=WORK):
         os.remove(result)
     dotnet = os.path.expanduser("~/.dotnet")
     environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
+    environment["LD_LIBRARY_PATH"] = WORK + "/tModLoader/Libraries/Native/Linux"  # As its own start script does. Needed to convert pictures.
     needs = [f"-p:{NEEDS[name]}Path={WORK}/ModSources/{NEEDS[name]}/bin/Debug/net8.0/{NEEDS[name]}.dll"] if name in NEEDS else []
     output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {place}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
     if not os.path.exists(result):
