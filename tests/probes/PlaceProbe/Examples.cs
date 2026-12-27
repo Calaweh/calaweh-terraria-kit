@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Events;
 using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
@@ -109,4 +112,47 @@ public class AskBread : Topic
 {
 	public override float Order => 5;
 	public override bool Fits(Talk talk) => base.Fits(talk) && talk.Job is Baker;
+}
+
+// Events.
+
+/// <summary>Walks and fights. Used by the attack.</summary>
+public class Raider : Attacker
+{
+	public override void SetDefaults()
+	{
+		base.SetDefaults();
+		(NPC.lifeMax, NPC.noGravity, NPC.damage) = (60, false, 60);
+	}
+
+	public override void AI() => March.Walk(NPC, 2);
+}
+
+/// <summary>For all camps and villages. The second wave is made by a function, as with a team of MonsterKit.</summary>
+public class Raid : AttackEvent
+{
+	public static Func<Goal> Goals = () => new Beat();
+	public static int Seconds = 2;
+	public static bool Deadly;
+	public static readonly List<string> Ends = new();
+
+	public override bool Fits(Place place) => place.Is("camp") || place.Is("village");
+	public override int Warning => Seconds;
+	public override int Rest => 100;
+	public override bool PeopleCanDie => Deadly;
+	public override Goal Goal(Place place) => Goals();
+	public override IReadOnlyList<Wave> Waves(Place place) => new[] { Wave.Of<Raider>(2), new Wave(start => Enumerable.Range(0, 3).Select(_ => NPC.NewNPCDirect(null, (int)start.X, (int)start.Y, ModContent.NPCType<Raider>())).ToList()) };
+	public override void OnEnd(Place place, bool? won) => Ends.Add($"{won}");
+}
+
+/// <summary>Nobody fights. For one place only.</summary>
+public class Festival : PlaceEvent
+{
+	public static float Chance;
+
+	public override bool Fits(Place place) => place.Key == "test/hamlet";
+	public override float ChancePerDay(Place place) => Chance;
+	public override int Rest => 50;
+	public override bool Gathers => true;
+	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[] { new Lasting(10), new Lasting(90) };
 }

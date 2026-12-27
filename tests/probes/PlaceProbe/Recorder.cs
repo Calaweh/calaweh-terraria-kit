@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.Xna.Framework;
 using PlaceKit;
+using PlaceKit.Events;
 using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Sides;
@@ -23,6 +24,7 @@ public partial class Recorder : ModSystem
 	private static readonly string Folder = Environment.GetEnvironmentVariable("PLACES");
 	private readonly List<string> lines = new();
 	private bool isDone;
+	private const int One = 0, Two = 1; // Players of the checks.
 
 	private static T Get<T>() where T : class => ModContent.GetInstance<T>();
 
@@ -38,6 +40,9 @@ public partial class Recorder : ModSystem
 	public override void PostUpdateEverything()
 	{
 		if (Folder == null)
+			return;
+		// The server marks everybody without a connection as gone, so the checks need the places of two real players.
+		if (!isDone && Main.player.Count(player => player.active) < 2)
 			return;
 		if (!isDone)
 		{
@@ -59,6 +64,7 @@ public partial class Recorder : ModSystem
 		{
 			places = Atlas.All.ToDictionary(place => place.Key, place => new { place.Id, state = place.State.Name, enemies = place.Get<Relations>().Enemies, angry = Main.player.Where(p => p.active && place.Get<Relations>().HoldsGrudge(Side.Of(p))).Select(p => p.name) }),
 			people = Main.npc.Where(npc => npc.active && npc.ModNPC is Person and not Attacker).ToDictionary(npc => npc.whoAmI, npc => npc.life),
+			happening = Atlas.Find("PlaceProbe/Camp")?.Get<Happening>() is { Event: PlaceEvent what } now ? $"{what.Name} {now.PhaseNumber} {now.Count.Now}" : "",
 			residents = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident).ToDictionary(npc => npc.whoAmI, npc => npc.life),
 			down = Atlas.All.Sum(place => place.Get<Population>().All.Count(persona => persona.Down > 0)),
 			here = Main.player.Where(p => p.active).ToDictionary(p => p.name, p => p.GetModPlayer<PlacePlayer>().Here?.Key),
@@ -80,6 +86,13 @@ public partial class Recorder : ModSystem
 				break;
 			case "party":
 				Atlas.SetState<Party>(camp);
+				break;
+			case "raid":
+				(Raid.Goals, Raid.Seconds) = (() => new Beat(), 2);
+				camp.Get<Happening>().Start<Raid>();
+				break;
+			case "stop":
+				camp.Get<Happening>().Stop();
 				break;
 			case "add":
 				Atlas.Add(new Place("PlaceProbe/New") { Name = "New", Area = new Rectangle(100, 100, 20, 20) });
@@ -103,12 +116,13 @@ public partial class Recorder : ModSystem
 		try
 		{
 			for (int i = 0; i < Main.maxPlayers; i++)
-				Main.player[i] = new Player { whoAmI = i, active = i < 2, statLife = 100, name = "Owner" + i };
-			(Main.myPlayer, Main.netMode) = (0, NetmodeID.SinglePlayer);
+				Main.player[i] = new Player { whoAmI = i, active = i is One or Two, statLife = 100, name = "Owner" + (i - One) };
+			(Main.myPlayer, Main.netMode) = (One, NetmodeID.SinglePlayer);
 			CheckPlaces();
 			CheckRelations();
 			CheckAttacks();
 			CheckPeople();
+			CheckEvents();
 		}
 		catch (Exception e)
 		{
@@ -149,7 +163,7 @@ public partial class Recorder : ModSystem
 		Say("R1", "the same key can be used twice", New("town", 1, 1, 5) == null);
 
 		Listener.Heard.Clear();
-		Player player = Main.player[0];
+		Player player = Main.player[One];
 		foreach (int x in new[] { 510, 525, 700 })
 		{
 			player.Center = new Vector2(x, 225) * 16;
@@ -213,7 +227,7 @@ public partial class Recorder : ModSystem
 	{
 		Place town = Atlas.Find("test/town"), far = Atlas.Find("test/far");
 		Relations relations = town.Get<Relations>();
-		(Player one, Player two) = (Main.player[0], Main.player[1]);
+		(Player one, Player two) = (Main.player[One], Main.player[Two]);
 		one.Center = two.Center = town.Center;
 
 		Say("R5", "there is war without a reason", !War.IsAtWar(one, town) && !Side.AreEnemies(Side.Of(one), Side.Of(town)) && !Side.AreEnemies(Side.Of(far), Side.Of(town)));
@@ -255,7 +269,7 @@ public partial class Recorder : ModSystem
 	private void CheckAttacks()
 	{
 		Place town = Atlas.Find("test/town"), far = Atlas.Find("test/far");
-		(Player one, Player two) = (Main.player[0], Main.player[1]);
+		(Player one, Player two) = (Main.player[One], Main.player[Two]);
 		NPC person = Appear<Person>(town.Center), other = Appear<Person>(town.Center);
 		Member.Join(person, town);
 		Member.Join(other, far);
@@ -300,9 +314,9 @@ public partial class Recorder : ModSystem
 		Say("R9", "a minion does not attack a marked target", Shoot(one, ProjectileID.BabySlime, person) > 0);
 		one.MinionAttackTargetNPC = -1;
 		Say("R6", "somebody of another place is hurt", Shoot(one, ProjectileID.WoodenArrowFriendly, other) == 0 && Swing(one, other) == false);
-		(Main.myPlayer, bool friendIsSafe) = (1, Swing(two, person) == false);
+		(Main.myPlayer, bool friendIsSafe) = (Two, Swing(two, person) == false);
 		Say("R6", "a friend of the attacker can hurt too", friendIsSafe && Shoot(two, ProjectileID.WoodenArrowFriendly, person) == 0);
-		Main.myPlayer = 0;
+		Main.myPlayer = One;
 
 		// Monsters.
 		NPC wild = Appear<Attacker>(town.Center), goblin = Appear<Attacker>(town.Center), bandit = Appear<Attacker>(town.Center);

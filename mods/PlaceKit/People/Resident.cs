@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using PlaceKit.Events;
 using PlaceKit.Places;
 using PlaceKit.Sides;
 using Terraria;
@@ -23,7 +25,7 @@ public class Resident : ModNPC
 
 	private int thought, still, hop;
 	private float lastDistance, walked;
-	private Point? door;
+	private readonly List<Point> doors = new(); // That this one has opened and not closed yet.
 	private Player partner;
 
 	/// <summary>Number in the <see cref="Population"/> of the place.</summary>
@@ -107,7 +109,7 @@ public class Resident : ModNPC
 
 	public override bool CheckDead()
 	{
-		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null)
+		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null || Home.Get<Happening>().Event is { PeopleCanDie: true })
 		{
 			if (Atlas.IsAuthority && Persona is Persona dead)
 				Home.Get<Population>().Remove(dead);
@@ -194,7 +196,7 @@ public class Resident : ModNPC
 		}
 		if ((thought + NPC.whoAmI) % Regular == 0)
 			NPC.netUpdate = true;
-		CloseDoorBehind();
+		CloseDoorsBehind();
 	}
 
 	/// <summary>Chooses what to do now.</summary>
@@ -308,23 +310,34 @@ public class Resident : ModNPC
 
 	private void OpenDoorAhead(int direction)
 	{
-		int x = (int)((direction > 0 ? NPC.position.X + NPC.width + 6 : NPC.position.X - 6) / 16), y = (int)((NPC.Bottom.Y - 8) / 16);
-		if (!WorldGen.InWorld(x, y, 5) || Main.tile[x, y] is not { HasTile: true } tile || TileLoader.OpenDoorID(tile) < 0)
-			return;
-		if (!WorldGen.OpenDoor(x, y, direction))
-			return;
-		door = new Point(x, y);
-		if (Main.netMode == NetmodeID.Server)
-			NetMessage.SendData(MessageID.ToggleDoorState, -1, -1, null, 0, x, y, direction);
+		if (OpenDoor(NPC, direction) is Point door)
+			doors.Add(door);
 	}
 
-	private void CloseDoorBehind()
+	/// <summary>Opens the door in front of somebody. Only where the world is calculated.</summary>
+	/// <returns>Where it is, or null when there is none.</returns>
+	internal static Point? OpenDoor(NPC npc, int direction)
 	{
-		if (door is not Point open || Math.Abs(open.X * 16 + 8 - NPC.Center.X) < 40)
-			return;
-		if (Main.tile[open.X, open.Y] is { HasTile: true } tile && TileLoader.CloseDoorID(tile) >= 0 && WorldGen.CloseDoor(open.X, open.Y) && Main.netMode == NetmodeID.Server)
-			NetMessage.SendData(MessageID.ToggleDoorState, -1, -1, null, 1, open.X, open.Y, 0);
-		door = null; // When somebody stands in it, the next one closes it.
+		int x = (int)((direction > 0 ? npc.position.X + npc.width + 6 : npc.position.X - 6) / 16), y = (int)((npc.Bottom.Y - 8) / 16);
+		if (!WorldGen.InWorld(x, y, 5) || Main.tile[x, y] is not { HasTile: true } tile || TileLoader.OpenDoorID(tile) < 0 || !WorldGen.OpenDoor(x, y, direction))
+			return null;
+		if (Main.netMode == NetmodeID.Server)
+			NetMessage.SendData(MessageID.ToggleDoorState, -1, -1, null, 0, x, y, direction);
+		return new Point(x, y);
+	}
+
+	private void CloseDoorsBehind() => doors.RemoveAll(door => Math.Abs(door.X * 16 + 8 - NPC.Center.X) >= 40 && CloseDoor(door));
+
+	/// <returns>False when somebody stands in it. Then it is tried again.</returns>
+	private static bool CloseDoor(Point door)
+	{
+		if (Main.tile[door.X, door.Y] is not { HasTile: true } tile || TileLoader.CloseDoorID(tile) < 0)
+			return true; // Closed by somebody else, or gone.
+		if (!WorldGen.CloseDoor(door.X, door.Y))
+			return false;
+		if (Main.netMode == NetmodeID.Server)
+			NetMessage.SendData(MessageID.ToggleDoorState, -1, -1, null, 1, door.X, door.Y, 0);
+		return true;
 	}
 
 	// Talking.

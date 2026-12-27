@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PlaceKit.Events;
 using PlaceKit.Places;
 using PlaceKit.Sides;
 using Terraria;
@@ -20,6 +21,8 @@ public sealed record Talk(Player Player, Resident Resident, int TimesMet)
 	public Job Job => Persona.Job;
 	public Temper Temper => Persona.Temper;
 	public float Hour => Habit.Hour;
+	/// <summary>What is going on here, or null.</summary>
+	public PlaceEvent Event => Place.Get<Happening>().Event;
 	public bool IsRaining => Main.raining;
 	public bool IsAtWar => War.IsAtWar(Player, Place);
 	public bool IsAngry => !IsAtWar && Place.Get<Relations>().HoldsGrudge(Side.Of(Player));
