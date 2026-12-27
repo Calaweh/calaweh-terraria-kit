@@ -1,0 +1,1 @@
+Tools for places with a name, an area and a state, for who may hurt whom there, for people who live there and for events. Contains no village of its own.

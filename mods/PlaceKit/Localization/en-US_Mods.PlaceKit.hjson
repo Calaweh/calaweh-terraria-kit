@@ -1,0 +1,56 @@
+OnlyHost: Only the host can change this.
+Keybinds.Attack.DisplayName: "Hold: attack the place of the person under the mouse"
+
+PlaceStates: {
+	Calm.DisplayName: calm
+	Alert.DisplayName: alert
+	Attacked.DisplayName: attacked
+	Occupied.DisplayName: occupied
+	Rebuilding.DisplayName: rebuilding
+}
+
+War: {
+	Declared: "{0} is your enemy now. Stay away for a while or apologize to make peace."
+	Peace: "You made peace with {0}."
+	Forbidden: People may not be attacked in this world.
+	Hold: "Hold to attack {0}  {1:P0}"
+}
+
+Command: {
+	Description: "Marks places: add, change the state, remove, list"
+	Added: "Added: {0}"
+	Removed: "Removed: {0}"
+	State: "{0}: {1}"
+	States: "States: {0}"
+	Nowhere: You are not in any place.
+	Count: "{0} places"
+}
+
+Configs.PlaceKitConfig: {
+	DisplayName: Rules
+
+	PlayersMayAttack: {
+		Label: Players may attack people
+		Tooltip: When off, nobody can start a war
+	}
+
+	PeaceAfter: {
+		Label: Seconds of absence until peace
+		Tooltip: Counted while the attacker is away from the place
+	}
+
+	GrudgeSeconds: {
+		Label: Seconds of anger afterwards
+		Tooltip: A day of the game has 1440 seconds
+	}
+
+	ApologySilver: {
+		Label: Price of an apology in silver
+		Tooltip: 100 silver are 1 gold
+	}
+
+	PeopleCanDie: {
+		Label: People can really die
+		Tooltip: When off, people are only knocked out until the next day
+	}
+}

@@ -1,0 +1,36 @@
+using Terraria;
+
+namespace PlaceKit.Places;
+
+/// <summary>Hears what happens at all places. There is one object for all of them.</summary>
+public abstract class GlobalPlace : PlaceContent
+{
+	/// <summary>On all computers, also for every place when a world is loaded.</summary>
+	public virtual void OnAdded(Place place) { }
+
+	/// <inheritdoc cref="OnAdded"/>
+	public virtual void OnRemoved(Place place) { }
+
+	/// <summary>On all computers.</summary>
+	public virtual void OnStateChanged(Place place, PlaceState before) { }
+
+	/// <summary>On all computers, when a player comes in. Places inside each other count as different ones.</summary>
+	public virtual void OnEntered(Place place, Player player) { }
+
+	/// <inheritdoc cref="OnEntered"/>
+	public virtual void OnLeft(Place place, Player player) { }
+
+	/// <summary>Once per second, only where the world is calculated.</summary>
+	public virtual void UpdateSecond(Place place) { }
+}
+
+/// <summary>A place that code puts into a world, for example into one that another part of the mod built.</summary>
+public abstract class WorldPlace : PlaceContent
+{
+	/// <summary>Asked when a world has been loaded and does not have this place yet.</summary>
+	/// <returns>Null when this world does not get it.</returns>
+	public abstract Place Create();
+
+	/// <summary>Start of the key for <see cref="Create"/>.</summary>
+	protected string Key => FullName;
+}
