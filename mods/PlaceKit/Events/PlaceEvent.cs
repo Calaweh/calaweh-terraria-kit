@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using PlaceKit.Places;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace PlaceKit.Events;
 
@@ -21,10 +22,15 @@ public abstract class PlaceEvent : PlaceContent
 	public virtual LocalizedText Won => Text(nameof(Won), () => "{0}: +");
 	public virtual LocalizedText Lost => Text(nameof(Lost), () => "{0}: -");
 
-	/// <summary>Whether it can happen here, for example <c>place.Is("village")</c> or only one certain place.</summary>
-	public abstract bool Fits(Place place);
+	/// <summary>What has to be true before it begins, for example <c>Need.Tag("village") &amp; Need.Night</c>.</summary>
+	public virtual Need Needs => null;
 
-	/// <summary>How often it begins by itself during a day, while a player is near and nothing else happens. 0 for only when code starts it.</summary>
+	/// <summary>Whether it can happen here. Either write this, or give it <see cref="Needs"/>.</summary>
+	public virtual bool Fits(Place place) => (needs ??= Needs)?.IsTrue(place) == true;
+
+	private Need needs;
+
+	/// <summary>How often it begins by itself during a day, while a player is near and nothing else happens. 0 for only when code starts it. A change is noticed within ten seconds.</summary>
 	public virtual float ChancePerDay(Place place) => 0;
 
 	/// <summary>Seconds afterwards in which nothing begins by itself here. A day has 1440.</summary>
@@ -43,6 +49,9 @@ public abstract class PlaceEvent : PlaceContent
 
 	/// <summary>Makes this event worse than usual: whoever falls does not come back.</summary>
 	public virtual bool PeopleCanDie => false;
+
+	/// <summary>What it leaves behind when it was won or lost, for example a reward.</summary>
+	public virtual IReadOnlyList<Ending> Endings => System.Array.Empty<Ending>();
 
 	/// <summary>Only where the world is calculated.</summary>
 	public virtual void OnBegin(Place place) { }
@@ -81,6 +90,25 @@ public abstract class Phase
 
 	/// <summary>Always called, also when the event is stopped.</summary>
 	public virtual void End() { }
+
+	/// <summary>How far it is, for when the world is closed in the meantime. The time is kept anyway.</summary>
+	public virtual void Save(TagCompound tag) { }
+
+	/// <summary>Called before <see cref="Begin"/>, when it goes on after that.</summary>
+	public virtual void Load(TagCompound tag) { }
+
+	internal TagCompound Keep()
+	{
+		var tag = new TagCompound { ["time"] = Time };
+		Save(tag);
+		return tag;
+	}
+
+	internal void Restore(TagCompound tag)
+	{
+		Time = tag.GetInt("time");
+		Load(tag);
+	}
 }
 
 /// <summary>Only waits: a warning before an attack, or the time that a festival lasts.</summary>

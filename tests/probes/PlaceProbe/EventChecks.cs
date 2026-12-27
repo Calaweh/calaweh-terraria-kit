@@ -214,6 +214,14 @@ public partial class Recorder
 		Helper(place.Center);
 		Seconds(place, 2);
 		Say("J7", "an event does not go on after loading", happening.Count == (1, 2) && Raiders(place).Count == 2 && place.State is Attacked);
+		BeatAll(place);
+		Seconds(place, 7);
+		happening.Save(tag = new TagCompound());
+		tag = TagIO.Clone(tag);
+		BeatAll(place);
+		happening.Load(tag);
+		Seconds(place, 2);
+		Say("J7", "beaten waves come again after loading", happening.Count == (2, 2) && Raiders(place).Count == 3);
 		happening.Stop();
 		tag["event"] = "GoneMod/Storm";
 		happening.Load(tag);
@@ -250,6 +258,8 @@ public partial class Recorder
 		Say("J9", "an attack, time per second", cost, 0.2, "ms");
 		happening.Stop();
 
+		CheckParts(place, happening);
+
 		// Events with mistakes.
 		foreach (bool isEmpty in new[] { true, false })
 		{
@@ -275,5 +285,57 @@ public partial class Recorder
 		Atlas.Remove(place);
 		Say("J3", "attackers stay when their place is removed", raiders.Count > 0 && raiders.All(npc => !npc.active));
 		(Main.dayTime, Main.time, Main.raining) = (day, time, rain);
+	}
+
+	/// <summary>Conditions, parts and results that are put together.</summary>
+	private void CheckParts(Place place, Happening happening)
+	{
+		Need hamlet = Need.Only("test/hamlet");
+		Say("J10", "conditions", (hamlet & !Need.Tag("nothing")).IsTrue(place) && !(hamlet & Need.Tag("nothing")).IsTrue(place) && (Need.Tag("nothing") | hamlet).IsTrue(place) && Need.Day.IsTrue(place) != Need.Night.IsTrue(place));
+		Say("J10", "an event begins although its needs are not there", !(Visit.Open = false) && !happening.Start<Visit>());
+		Visit.Diary.Clear();
+		(Visit.Open, Visit.HasCome) = (true, false);
+		happening.Start<Visit>();
+		Seconds(place, 4);
+		Say("J10", "it does not wait: " + string.Join(" ", Visit.Diary), happening.PhaseNumber == 1 && Visit.Diary.SequenceEqual(new[] { "lamp" }));
+		var tag = new TagCompound();
+		happening.Save(tag);
+		tag = TagIO.Clone(tag);
+		happening.Load(tag);
+		Visit.HasCome = true;
+		Seconds(place, 1);
+		Say("J10", "the next part does not begin", happening.PhaseNumber == 2);
+		Seconds(place, 4);
+		happening.Save(tag = new TagCompound());
+		happening.Load(TagIO.Clone(tag));
+		var sent = new TagCompound();
+		happening.Send(sent);
+		Say("J7", "players are told what only the server needs", tag.ContainsKey("part") && !sent.ContainsKey("part"));
+		Seconds(place, 3);
+		Say("J10", "two parts at the same time: " + string.Join(" ", Visit.Diary), happening.PhaseNumber == 2 && Visit.Diary.SequenceEqual(new[] { "lamp", "bell" }));
+		Seconds(place, 3); // 4 seconds before loading and 6 after it.
+		Say("J7", "the time before loading does not count", happening.Event == null);
+		Say("J10", "the results: " + string.Join(" ", Visit.Diary), Visit.Diary.SequenceEqual(new[] { "lamp", "bell", "gift", "always" }));
+
+		(Visit.HasCome, Visit.Open) = (false, true);
+		Visit.Diary.Clear();
+		happening.Start<Visit>();
+		Seconds(place, 22);
+		Say("J10", "nobody comes: " + string.Join(" ", Visit.Diary), happening.Event == null && Visit.Diary.SequenceEqual(new[] { "lamp", "always" }));
+		Atlas.SetState<Calm>(place);
+		happening.Start<Visit>();
+		happening.Stop();
+		Say("J10", "an event that is stopped has a result", Visit.Diary.Count == 3);
+
+		Seconds(place, 1500); // The rest is over.
+		double idle = Enumerable.Range(0, 30).Min(_ =>
+		{
+			long begin = Stopwatch.GetTimestamp();
+			for (int i = 0; i < 1000; i++)
+				happening.UpdateSecond();
+			return Stopwatch.GetElapsedTime(begin).TotalMilliseconds;
+		});
+		Say("J11", "a place where nothing happens, 1000 times", idle, 1, "ms");
+		Say("J11", "something began in the meantime", happening.Event == null);
 	}
 }

@@ -62,4 +62,35 @@ public static class PlaceTests
 			Check.Equal(attack is Attack.Swing or Attack.Shot, AttackRules.IsMeant(attack, isMarked: false), attack.ToString());
 		}
 	}
+
+	[Test("J11")]
+	public static void A_lottery_is_fair_and_costs_the_same_for_many()
+	{
+		var lottery = new Lottery<int>();
+		Check.True(!lottery.Draw(0, out _), "an empty one draws something");
+		lottery.Add(1, 0.1);
+		lottery.Add(2, 0);
+		lottery.Add(3, 0.3);
+		var random = new Random(5);
+		var counts = new int[4];
+		for (int i = 0; i < 100_000; i++)
+			counts[lottery.Draw(random.NextDouble(), out int what) ? what : 0]++;
+		Check.True(Math.Abs(counts[0] - 60_000) < 900 && Math.Abs(counts[1] - 10_000) < 500 && counts[2] == 0 && Math.Abs(counts[3] - 30_000) < 800, string.Join(" ", counts));
+		lottery.Add(4, 1);
+		Check.True(Enumerable.Range(0, 1000).All(i => lottery.Draw(i / 1000.0, out _)), "nothing happens although it is certain");
+
+		lottery.Clear();
+		for (int i = 0; i < 10_000; i++)
+			lottery.Add(i, 0.00001);
+		Check.True(lottery.Draw(0, out int first) && first == 0 && lottery.Draw(0.0999999, out int last) && last == 9999 && !lottery.Draw(0.2, out _), "the ends of a large one");
+		double best = double.MaxValue;
+		for (int round = 0; round < 20; round++)
+		{
+			long start = System.Diagnostics.Stopwatch.GetTimestamp();
+			for (int i = 0; i < 1000; i++)
+				lottery.Draw(i / 10_000.0, out _);
+			best = Math.Min(best, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+		}
+		Check.True(best < 1, $"{best:F3} ms for 1000 draws from 10000");
+	}
 }

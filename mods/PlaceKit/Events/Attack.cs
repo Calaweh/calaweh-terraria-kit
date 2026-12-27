@@ -8,6 +8,7 @@ using PlaceKit.Sides;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 
 namespace PlaceKit.Events;
 
@@ -132,6 +133,11 @@ public sealed class Assault(AttackEvent attack, IReadOnlyList<Wave> waves, Goal 
 			Resident.Vanish(npc);
 		attackers.Clear();
 	}
+
+	/// <summary>The waves that are beaten stay beaten. The present one comes again.</summary>
+	public override void Save(TagCompound tag) => tag["beaten"] = attackers.Count > 0 ? wave - 1 : wave;
+
+	public override void Load(TagCompound tag) => wave = Math.Clamp(tag.GetInt("beaten"), 0, waves.Count);
 
 	/// <summary>Everybody who protects the place and can still stand: players, guards and brave people.</summary>
 	public IEnumerable<Entity> Defenders()

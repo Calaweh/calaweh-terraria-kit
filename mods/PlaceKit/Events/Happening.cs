@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Core;
 using PlaceKit.Places;
 using Terraria;
 using Terraria.Chat;
@@ -33,6 +34,9 @@ public class Happening : PlaceData
 	private Phase phase;
 	private int rest, alone;
 	private bool isBroken; // Its mod is not there anymore.
+	private TagCompound kept; // How far the part was when the world was closed.
+	private Lottery<PlaceEvent> lottery;
+	private int counted; // Seconds until the chances are added up again.
 
 	/// <summary>The running part, only where the world is calculated.</summary>
 	public Phase Phase => phase;
@@ -78,6 +82,9 @@ public class Happening : PlaceData
 		PhaseNumber = number;
 		phase = phases[number];
 		(phase.Happening, phase.Time) = (this, 0);
+		if (kept != null)
+			phase.Restore(kept);
+		kept = null;
 		phase.Begin();
 		SetState();
 		Look();
@@ -94,7 +101,7 @@ public class Happening : PlaceData
 		if (!Atlas.IsAuthority || Event is not PlaceEvent over)
 			return;
 		phase?.End();
-		(Event, phase, phases, rest) = (null, null, null, over.Rest);
+		(Event, phase, phases, kept, rest) = (null, null, null, null, over.Rest);
 		(PhaseNumber, Progress, Count, Direction) = (0, 0, (0, 0), 0);
 		if (won is bool result)
 			Tell(result ? over.Won : over.Lost);
@@ -103,6 +110,13 @@ public class Happening : PlaceData
 			Atlas.SetState(Place, next);
 		Sync();
 		over.OnEnd(Place, won);
+		if (won == null)
+			return;
+		foreach (Ending ending in over.Endings)
+		{
+			if (ending.When == null || ending.When == won)
+				ending.Do(Place);
+		}
 	}
 
 	public override void UpdateSecond()
@@ -112,25 +126,23 @@ public class Happening : PlaceData
 			isBroken = false;
 			Atlas.SetState<Calm>(Place);
 		}
-		bool isAnybodyNear = false;
-		foreach (Player player in Main.ActivePlayers)
-			isAnybodyNear |= Place.DistanceTo(player.Center) < Near;
-
 		if (Event == null)
 		{
+			counted--;
 			if (rest > 0)
 				rest--;
-			else if (isAnybodyNear && Place.State.IsNormal)
+			else if (Place.State.IsNormal && IsAnybodyNear())
 				Roll();
 			return;
 		}
+		bool isAnybodyNear = IsAnybodyNear();
 		alone = isAnybodyNear ? 0 : alone + 1;
 		if (alone >= GiveUpAfter)
 		{
 			Stop();
 			return;
 		}
-		if (phase == null) // The world was closed in the meantime. This part begins again.
+		if (phase == null) // The world was closed in the meantime. This part goes on.
 		{
 			phases = Event.Phases(Place);
 			Enter(Math.Min(PhaseNumber, phases.Count - 1));
@@ -160,14 +172,34 @@ public class Happening : PlaceData
 		}
 	}
 
+	private bool IsAnybodyNear()
+	{
+		foreach (Player player in Main.ActivePlayers)
+		{
+			if (Place.DistanceTo(player.Center) < Near)
+				return true;
+		}
+		return false;
+	}
+
+	/// <summary>One number by chance each second, no matter how many events there are.</summary>
 	private void Roll()
 	{
-		foreach (PlaceContent content in PlaceContent.All<PlaceEvent>())
+		const int countAgain = 10, day = 1440; // Seconds.
+		lottery ??= new();
+		if (counted <= 0)
 		{
-			var what = (PlaceEvent)content;
-			if (what.Fits(Place) && Main.rand.NextFloat() < what.ChancePerDay(Place) / 1440 && Start(what))
-				return;
+			counted = countAgain;
+			lottery.Clear();
+			foreach (PlaceContent content in PlaceContent.All<PlaceEvent>())
+			{
+				var what = (PlaceEvent)content;
+				if (what.ChancePerDay(Place) is > 0 and float chance && what.Fits(Place))
+					lottery.Add(what, chance / day);
+			}
 		}
+		if (lottery.Draw(Main.rand.NextDouble(), out PlaceEvent drawn))
+			Start(drawn); // It looks again whether it still fits.
 	}
 
 	/// <returns>True when players would see a difference.</returns>
@@ -210,6 +242,14 @@ public class Happening : PlaceData
 			(tag["count"], tag["of"]) = Count;
 		if (Direction != 0)
 			tag["from"] = Direction;
+		if ((phase?.Keep() ?? kept) is TagCompound now)
+			tag["part"] = now;
+	}
+
+	public override void Send(TagCompound tag)
+	{
+		Save(tag);
+		tag.Remove("part"); // Only the server goes on with it.
 	}
 
 	public override void Load(TagCompound tag)
@@ -217,6 +257,7 @@ public class Happening : PlaceData
 		string name = tag.GetString("event");
 		Event = PlaceContent.Find<PlaceEvent>(name);
 		(phase, phases) = (null, null); // Made again when it goes on.
+		kept = Event != null && tag.ContainsKey("part") ? tag.GetCompound("part") : null;
 		isBroken = Event == null && name != "";
 		(PhaseNumber, Progress, rest) = (tag.GetInt("phase"), tag.GetFloat("progress"), tag.GetInt("rest"));
 		(Count, Direction) = ((tag.GetInt("count"), tag.GetInt("of")), tag.GetInt("from"));

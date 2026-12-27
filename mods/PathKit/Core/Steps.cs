@@ -18,7 +18,8 @@ public readonly record struct Step(Spot Spot, How How);
 /// <param name="Jump">The highest wall in rows that they jump on. One row is a step.</param>
 /// <param name="Fall">The deepest edge in rows that they walk over.</param>
 /// <param name="Digs">The price of digging through one soft tile; one tile of walking costs 2. So they walk around a hill when that is shorter. 0 for never.</param>
-public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true, int Digs = 0)
+/// <param name="DigsIn">Which walls it may remove: <see cref="Cell.Soft"/> or <see cref="Cell.Weak"/>.</param>
+public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true, int Digs = 0, Cell DigsIn = Cell.Soft)
 {
 	public static readonly Body Player = new(0, 3);
 }
@@ -80,7 +81,7 @@ public readonly struct Steps(Terrain terrain, Body body)
 			{
 				if (!IsWall(column, y))
 					continue;
-				if ((terrain[column, y] & Cell.Soft) == 0)
+				if ((terrain[column, y] & body.DigsIn) == 0)
 					return -1;
 				count++;
 			}

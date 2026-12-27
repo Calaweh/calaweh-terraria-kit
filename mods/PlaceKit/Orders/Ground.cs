@@ -22,7 +22,6 @@ public class Ground : PlaceData
 	private const int DiggingFor = 600; // Updates after the last question of a digger.
 
 	private static readonly Dictionary<Order, Rectangle> given = new();
-	private static bool[] natural;
 	private static uint lastDigger;
 
 	private readonly HashSet<Point> players = new(); // Tiles that players have put here.
@@ -32,28 +31,10 @@ public class Ground : PlaceData
 	public bool IsFromPlayer(int x, int y) => players.Contains(new Point(x, y));
 
 	/// <summary>Ground, plants and ore, but nothing that somebody has built.</summary>
-	public static bool IsNatural(int type) => (natural ??= FindNatural())[type];
+	public static bool IsNatural(int type) => Nature.Is(type);
 
 	/// <summary>Walls that the world was made with.</summary>
 	public static bool IsNaturalWall(int type) => type == 0 || !Main.wallHouse[type];
-
-	private static bool[] FindNatural()
-	{
-		var found = new bool[TileLoader.TileCount];
-		foreach (bool[] set in new[] { TileID.Sets.Ore, TileID.Sets.Grass, TileID.Sets.Snow, TileID.Sets.IsATreeTrunk, TileID.Sets.Leaves, 
-			TileID.Sets.Conversion.Stone, TileID.Sets.Conversion.Sand, TileID.Sets.Conversion.Sandstone, TileID.Sets.Conversion.HardenedSand, TileID.Sets.Conversion.Ice, TileID.Sets.Conversion.Moss, TileID.Sets.Conversion.Dirt, Main.tileCut })
-		{
-			for (int i = 0; i < found.Length && i < set.Length; i++)
-				found[i] |= set[i];
-		}
-		foreach (int type in new int[] { TileID.Dirt, TileID.Stone, TileID.ClayBlock, TileID.Mud, TileID.Ash, TileID.Silt, TileID.Slush, TileID.Marble, TileID.Granite, TileID.Obsidian, TileID.Cobweb, TileID.Sand, TileID.SnowBlock,
-			TileID.IceBlock, TileID.Hive, TileID.Cactus, TileID.Pots, TileID.Stalactite, TileID.SmallPiles, TileID.LargePiles, TileID.LargePiles2, TileID.Vines, TileID.JungleVines, TileID.Plants, TileID.Plants2, TileID.Saplings, TileID.Sunflower,
-			TileID.LongMoss, TileID.Coral, TileID.BeachPiles, TileID.DesertFossil, TileID.FossilOre, TileID.Sapphire, TileID.Ruby, TileID.Emerald, TileID.Topaz, TileID.Amethyst, TileID.Diamond, TileID.ExposedGems, TileID.MushroomPlants, TileID.OasisPlants })
-			found[type] = true;
-		foreach (int type in new int[] { TileID.DemonAltar, TileID.ShadowOrbs, TileID.Heart, TileID.LihzahrdBrick })
-			found[type] = false;
-		return found;
-	}
 
 	/// <summary>Whether somebody of this place may remove the tile.</summary>
 	public static bool MayDig(Place place, int x, int y)
@@ -93,7 +74,6 @@ public class Ground : PlaceData
 	public override void Unload()
 	{
 		given.Clear();
-		natural = null;
 		Hands.Unload();
 	}
 

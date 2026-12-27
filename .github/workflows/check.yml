@@ -31,7 +31,7 @@ jobs:
         include:
           - { name: logic, tests: trace unit } # Alone, because it measures time.
           - { name: tools, tests: classes seats hot added villages raided }
-          - { name: worlds, tests: machine height boats work crowds }
+          - { name: worlds, tests: machine height boats work crowds actions }
           - { name: fights, tests: ways places twins raid warned groups leave }
     name: ${{ matrix.name }}
     steps:

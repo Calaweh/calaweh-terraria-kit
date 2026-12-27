@@ -28,6 +28,7 @@ public sealed class Walker
 	private Question question = new();
 	private Planner planner;
 	private Spot goal;
+	private int heading = 1; // Where it walked last.
 	private int next, beyond, age = AgainWithoutWay, lost;
 	private bool isNew;
 
@@ -84,7 +85,9 @@ public sealed class Walker
 			bool isOverEdge = step.Spot.Y * 16 - npc.Bottom.Y > 8; // Still on the last block with a heel: a bit further, and they come down.
 			if (InTheWay(npc) != null)
 				return true; // They stand still until it is gone.
-			direction = Math.Abs(away) >= 4 ? Math.Sign(away) : isOverEdge ? npc.direction : 0;
+			if (Math.Abs(away) >= (isOverEdge ? 16 : 4)) // Nobody turns round while they step down.
+				heading = Math.Sign(away);
+			direction = Math.Abs(away) >= 4 || isOverEdge ? heading : 0;
 			return true;
 		}
 		if (Math.Abs(away) > 5 && !IsClimbing)

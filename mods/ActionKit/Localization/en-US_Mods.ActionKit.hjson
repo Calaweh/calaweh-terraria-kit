@@ -1,0 +1,15 @@
+OnlyHost: Only the host can do this.
+
+Configs.ActionConfig: {
+	DisplayName: Rules
+
+	MonstersBreakBlocks: {
+		Label: Certain monsters break blocks
+		Tooltip: Only natural ground, and only monsters that were made for it. Vanilla monsters never do
+	}
+
+	AlsoBuildings: {
+		Label: They also break buildings
+		Tooltip: Everything that players have built. Chests, altars and temples are always safe
+	}
+}

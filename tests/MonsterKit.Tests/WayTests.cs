@@ -331,6 +331,24 @@ public static class WayTests
 	}
 
 	[Test("Y10")]
+	public static void Monsters_and_people_have_different_soft_ground()
+	{
+		Body person = Body.Player with { Digs = 6 }, monster = person with { DigsIn = Cell.Weak };
+		Map hill = new(Hill), other = new(Hill);
+		for (int x = 0; x < other.Cells.GetLength(0); x++)
+		{
+			for (int y = 0; y < other.Cells.GetLength(1); y++)
+			{
+				if ((other.Cells[x, y] & Cell.Soft) != 0)
+					other.Cells[x, y] = Cell.Wall | Cell.Weak;
+			}
+		}
+		Check.Equal(Answer.Nearest, hill.Ask(monster).Answer, "a monster digs where only people may");
+		Check.Equal(Answer.Nearest, other.Ask(person).Answer, "somebody digs where only monsters may");
+		Check.Equal(Answer.Found, other.Ask(monster).Answer, "a monster does not dig");
+	}
+
+	[Test("Y10")]
 	public static void Digging_is_the_same_from_both_ends()
 	{
 		var found = new List<(Step Step, int Price)>();

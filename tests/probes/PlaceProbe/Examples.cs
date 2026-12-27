@@ -181,3 +181,21 @@ public class Festival : PlaceEvent
 	public override bool Gathers => true;
 	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[] { new Lasting(10), new Lasting(90) };
 }
+
+/// <summary>Put together from parts, without a class for each of them.</summary>
+public class Visit : PlaceEvent
+{
+	public static bool Open, HasCome;
+	public static readonly List<string> Diary = new();
+
+	public override Need Needs => Need.Only("test/hamlet") & Need.That(_ => Open);
+
+	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[]
+	{
+		new Do(_ => Diary.Add("lamp")),
+		new Until(Need.That(_ => HasCome), seconds: 20),
+		new AtOnce(new Lasting(10), new Do(_ => Diary.Add("bell"))),
+	};
+
+	public override IReadOnlyList<Ending> Endings => new[] { Ending.Won(_ => Diary.Add("gift")), Ending.Always(_ => Diary.Add("always")) };
+}

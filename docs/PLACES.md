@@ -44,9 +44,11 @@ PlaceKit 只是工具，里面**没有任何村庄、居民或事件**。最底�
 | J4 | 目标可以换 | 打倒守卫、占住一个点、偷走东西带出去、撑过时间；都能自己再加 |
 | J5 | 后果可以选 | 默认只会被打倒，房子不坏；某个事件可以自己改成会真正死亡 |
 | J6 | 看得到进度 | 名字、进度、第几波、方向；多人一致；中途加入的人也知道 |
-| J7 | 保存 | 中途关掉世界，回来后从这个阶段的开头继续；模组不见了就平静地结束 |
+| J7 | 保存 | 中途关掉世界，回来后继续：时间照算，打完的波次不会再来，正在打的那一波重来；模组不见了就平静地结束 |
 | J8 | 自己开始和放弃 | 按每天的机会开始，只在有玩家在附近时；之后休息一段时间；所有人离开 60 秒就结束，不算输赢 |
 | J9 | 不占资源 | 攻打时每秒 ≤ 0.2 ms；每位玩家每秒的消息 ≤ 1.5 条 |
+| J10 | 像积木一样拼 | 条件、阶段和结果各自独立，可以共用和组合，不用为每一段写一个类 |
+| J11 | 没事时几乎不花时间 | 没有事件的地点每次 ≤ 1 微秒；有一万种事件时，抽签的时间也一样 |
 
 外观由游戏自己画，和人体模型用的是同一种方法。模组里没有原版图片。
 
@@ -107,6 +109,26 @@ public class Harvest : PlaceEvent
 	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[] { new Lasting(300) };
 }
 ```
+
+用积木拼一个事件：
+
+```csharp
+public class Visit : PlaceEvent
+{
+	public override Need Needs => Need.Tag("village") & Need.Night & !Need.Rain;
+
+	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[]
+	{
+		new Do(LightLamps),                                     // 做一次
+		new Until(Need.That(GuestIsHere), seconds: 120),        // 等，太久就算输
+		new AtOnce(new Lasting(60), new Dance()),               // 同时进行
+	};
+
+	public override IReadOnlyList<Ending> Endings => new[] { Ending.Won(GiveGift), Ending.Always(PutOutLamps) };
+}
+```
+
+自己写的 `Phase` 要在关掉世界后接着做，就写 `Save` 和 `Load`。经过的时间会自动保存。
 
 写一个类，继承下面之一，就会自动出现，不用登记：
 

@@ -14,9 +14,10 @@ public sealed class Paths : ModSystem
 	public static double Budget { get; set; } = 0.5;
 
 	/// <summary>Which walls diggers may remove. Mods with diggers add their rules; one yes is enough. It is asked very often.</summary>
-	public static void AddDiggers(Func<int, int, bool> mayDig) => rules = rules.Append(mayDig).ToArray();
+	/// <param name="kind">Whose rule it is: <see cref="Cell.Soft"/> for people, <see cref="Cell.Weak"/> for monsters. They do not use the walls of the others.</param>
+	public static void AddDiggers(Func<int, int, bool> mayDig, Cell kind = Cell.Soft) => rules = rules.Append((mayDig, kind)).ToArray();
 
-	private static Func<int, int, bool>[] rules = Array.Empty<Func<int, int, bool>>();
+	private static (Func<int, int, bool> MayDig, Cell Kind)[] rules = Array.Empty<(Func<int, int, bool>, Cell)>();
 
 	/// <summary>Null before the first world.</summary>
 	public static Planner Planner { get; private set; }
@@ -25,16 +26,17 @@ public sealed class Paths : ModSystem
 
 	public override void ClearWorld() => Planner = null; // The next world may have another size.
 
-	public override void Unload() => (Planner, rules) = (null, Array.Empty<Func<int, int, bool>>());
+	public override void Unload() => (Planner, rules) = (null, Array.Empty<(Func<int, int, bool>, Cell)>());
 
-	public static bool IsSoft(int x, int y)
+	private static Cell WhoMayDig(int x, int y)
 	{
-		foreach (Func<int, int, bool> rule in rules)
+		Cell kinds = Cell.Air;
+		foreach ((Func<int, int, bool> mayDig, Cell kind) in rules)
 		{
-			if (rule(x, y))
-				return true;
+			if ((kinds & kind) == 0 && mayDig(x, y))
+				kinds |= kind;
 		}
-		return false;
+		return kinds;
 	}
 
 	/// <summary>What the planner knows about the ground, for mods that find ways by themselves.</summary>
@@ -63,7 +65,7 @@ public sealed class Paths : ModSystem
 			return cell;
 		if (Main.tileSolidTop[tile.TileType])
 			return cell | Cell.Platform;
-		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : IsSoft(x, y) ? Cell.Soft : Cell.Air);
+		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : WhoMayDig(x, y));
 	}
 }
 
