@@ -1,0 +1,143 @@
+"""PlaceKit on a real server: places, their states, who may hurt whom, and what other players hear.
+
+A probe (tests/probes/PlaceProbe) checks the rules with real weapons inside the server. Then simulated players join, attack and leave.
+usage: place_test.py WORK_FOLDER [--world W.wld] [--port 18340]
+"""
+import argparse
+import json
+import os
+import shutil
+import struct
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from harness import Bot, Server, wait_for
+from perf_gate import check, results
+
+MODS = ["PlaceKit", "PlaceProbe"]
+PLACE, REMOVED, STATE, DATA, DECLARE, APOLOGIZE = range(6)
+CAMP = "PlaceProbe/Camp"
+
+
+class Visitor(Bot):
+    def __init__(self, port, name):
+        self.heard = []  # (kind, id of the place, rest)
+        super().__init__(port, name)
+
+    def handle_mod_packet(self, body):
+        if self.mods and self.mods[body[0]] == "PlaceKit":
+            self.heard.append((body[1], body[2], body[3:]))
+        else:
+            super().handle_mod_packet(body)
+
+    def say(self, kind, place, rest=b""):
+        self.send(250, bytes([self.mods.index("PlaceKit"), kind, place]) + rest)
+
+    def strike(self, slot, damage=50):
+        self.send(28, struct.pack("<hBBBbfB", slot, damage, damage, 0, 1, 0, 0))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("work")
+    parser.add_argument("--port", type=int, default=18340)
+    parser.add_argument("--world", help="a small world that has been opened before")
+    options = parser.parse_args()
+    shutil.rmtree(f"{options.work}/gate-{options.port}", ignore_errors=True)
+    folder = os.path.abspath(f"{options.work}/places-{options.port}")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    os.environ["PLACES"] = folder
+
+    def state():
+        with open(folder + "/state.json") as file:
+            return json.load(file)
+
+    def camp():
+        return state()["places"][CAMP]
+
+    def order(text):
+        with open(folder + "/order.new", "w") as file:
+            file.write(text)
+        os.rename(folder + "/order.new", folder + "/order.txt")
+        wait_for(lambda: not os.path.exists(folder + "/order.txt"), 5)
+
+    def expect(requirement, what, condition, seconds=5):
+        """`what` describes the mistake."""
+        check(requirement, what, 0 if wait_for(condition, seconds) else 1, 0, "")
+
+    server = Server(options.work, options.world, options.port, MODS, {})
+    try:
+        ann, ben = Visitor(server.port, "Ann"), Visitor(server.port, "Ben")
+        wait_for(lambda: os.path.exists(folder + "/owner.txt"), 20)
+        with open(folder + "/owner.txt") as file:
+            lines = [line.rstrip("\n").split("|") for line in file]
+        for requirement, what, value, limit, unit in lines:
+            check(requirement, what, float(value), float(limit), unit)
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"):
+            check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
+
+        number = camp()["Id"]
+        expect("R4", "a player who joins does not hear of the places", lambda: all(any(kind == PLACE and CAMP.encode() in rest for kind, _, rest in bot.heard) for bot in (ann, ben)))
+        expect("R4", "the server does not know who is where", lambda: state()["here"] == {"Ann": CAMP, "Ben": CAMP})
+        order("person")
+        expect("R6", "nobody lives there", lambda: len(state()["people"]) == 1)
+        slot, life = next((int(slot), life) for slot, life in state()["people"].items())
+
+        def health():
+            return state()["people"][str(slot)]
+
+        for bot in (ann, ben):
+            bot.heard.clear()
+        time.sleep(4)
+        check("R4", "messages while nothing happens, in 4 s", len(ann.heard) + len(ben.heard), 0, "")
+
+        # A game that was changed to hit anybody.
+        ann.strike(slot)
+        time.sleep(1)
+        check("R11", "damage to people from a player who did not declare war", life - health(), 0, "")
+        for kind in (REMOVED, STATE):
+            ben.say(kind, number, b"\1")
+        ben.say(DECLARE, 99)
+        time.sleep(0.5)
+        check("R11", "a player can change a place", int(CAMP not in state()["places"] or camp()["state"] != "Calm"), 0, "")
+
+        ann.say(DECLARE, number)
+        expect("R7", "the server does not know of the war", lambda: camp()["enemies"] == ["player/Ann"])
+        expect("R7", "the others do not hear of the war", lambda: any(kind == DATA and b"player/Ann" in rest for kind, _, rest in ben.heard))
+        expect("R3", "the others do not hear that the state changed", lambda: any(kind == STATE for kind, _, _ in ben.heard))
+        ann.strike(slot)
+        expect("R9", "an enemy cannot hurt", lambda: health() < life, 3)
+        now = health()
+        ben.strike(slot)
+        time.sleep(1)
+        check("R11", "damage from a friend of the attacker", now - health(), 0, "")
+        ann.say(APOLOGIZE, number)
+        expect("R8", "an apology does not end the war", lambda: camp()["enemies"] == [] and camp()["angry"] == [])
+
+        ben.say(DECLARE, number)
+        expect("R7", "a second war cannot begin", lambda: camp()["enemies"] == ["player/Ben"])
+        order("patience 10")
+        ben.leave()
+        expect("R8", "the war with a player who left does not end", lambda: camp()["enemies"] == [], 14)
+        order("forbid")
+        ann.say(DECLARE, number)
+        time.sleep(1)
+        check("R11", "war although the host forbids it", len(camp()["enemies"]), 0, "")
+
+        ann.heard.clear()
+        order("add")
+        expect("R2", "a player does not hear of a new place", lambda: any(kind == PLACE and b"PlaceProbe/New" in rest for kind, _, rest in ann.heard))
+        order("remove")
+        expect("R2", "a player does not hear that a place is gone", lambda: any(kind == REMOVED for kind, _, _ in ann.heard))
+        errors = sum(server.output().replace("Exception normal", "").count(word) for word in ("Exception", "Index was", "Object reference"))
+    finally:
+        server.stop()
+    check("R4", "errors in the server log", errors, 0, "")
+    print(f"{sum(results)} of {len(results)} passed")
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

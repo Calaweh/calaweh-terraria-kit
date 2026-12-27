@@ -1,0 +1,56 @@
+OnlyHost: 只有主机能修改。
+Keybinds.Attack.DisplayName: 按住：攻击鼠标指着的居民所在的地方
+
+PlaceStates: {
+	Calm.DisplayName: 平静
+	Alert.DisplayName: 警戒
+	Attacked.DisplayName: 被攻打
+	Occupied.DisplayName: 被占领
+	Rebuilding.DisplayName: 重建中
+}
+
+War: {
+	Declared: "{0}现在是你的敌人。离开一段时间或道歉赔钱，就会恢复和平。"
+	Peace: "你和{0}和好了。"
+	Forbidden: 这个世界不允许攻击居民。
+	Hold: "按住：攻打{0}  {1:P0}"
+}
+
+Command: {
+	Description: 标记地点：新增、改变状态、移除、列出
+	Added: "已新增地点：{0}"
+	Removed: "已移除地点：{0}"
+	State: "{0}：{1}"
+	States: "可以用的状态：{0}"
+	Nowhere: 你现在不在任何地点里。
+	Count: "共 {0} 个地点"
+}
+
+Configs.PlaceKitConfig: {
+	DisplayName: 规则
+
+	PlayersMayAttack: {
+		Label: 玩家可以攻击居民
+		Tooltip: 关闭后，任何人都不能宣战
+	}
+
+	PeaceAfter: {
+		Label: 离开多少秒后恢复和平
+		Tooltip: 宣战的玩家离开这个地方后开始计算
+	}
+
+	GrudgeSeconds: {
+		Label: 记仇多少秒
+		Tooltip: 游戏里的一天是 1440 秒
+	}
+
+	ApologySilver: {
+		Label: 道歉要赔多少银币
+		Tooltip: 100 银币是 1 金币
+	}
+
+	PeopleCanDie: {
+		Label: 居民会真正死亡
+		Tooltip: 关闭时，居民只会被打倒，第二天恢复
+	}
+}
