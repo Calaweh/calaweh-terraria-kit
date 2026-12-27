@@ -1,3 +1,8 @@
+Travel: {
+	Unknown: "没有这个世界。可以去：{0}"
+	Here: "你已经在{0}"
+}
+
 Powers: {
 	god: {
 		On: "无敌已开启"

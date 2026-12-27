@@ -1,3 +1,8 @@
+Travel: {
+	Unknown: "No such world. You can go to: {0}"
+	Here: "You are already at {0}"
+}
+
 Powers: {
 	god: {
 		On: "God mode is on: nothing can hurt you"

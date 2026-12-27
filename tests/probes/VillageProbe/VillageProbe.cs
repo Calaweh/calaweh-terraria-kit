@@ -157,6 +157,8 @@ public class Recorder : ModSystem
 
 	private void LookAround()
 	{
+		Say("C2", "/travel does not find the villages", new[] { "village", "VILLAGECOAST", "coast" }.All(word => WorldTravel.TravelCommand.Find(word) == ModContent.GetInstance<WorldTravel.Villages.VillageCoast>()) ? 0 : 1);
+		Say("C2", "/travel does not find the island, or finds a world that is not there", WorldTravel.TravelCommand.Find("island") == ModContent.GetInstance<WorldTravel.Island.Island>() && WorldTravel.TravelCommand.Find("moon") == null ? 0 : 1);
 		Say("U1", "villages missing", 5 - Atlas.All.Count(place => place.Is("village")));
 		Say("U1", "columns that cannot be walked from the pier to the last village", CannotWalk(out int stop));
 		Say("info", "walked to", stop);
