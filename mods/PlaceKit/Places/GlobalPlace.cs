@@ -23,6 +23,9 @@ public abstract class GlobalPlace : PlaceContent
 	/// <summary>A place has got its first storehouse. Whoever made the place can put something into it.</summary>
 	public virtual void OnFirstStorehouse(Place place, Orders.Storehouse store) { }
 
+	/// <summary>Draws something behind a resident of any place, such as what they push. Only on computers with a screen.</summary>
+	public virtual void DrawBehind(People.Resident who, Microsoft.Xna.Framework.Graphics.SpriteBatch batch, Microsoft.Xna.Framework.Vector2 screen) { }
+
 	/// <summary>Once per second, only where the world is calculated.</summary>
 	public virtual void UpdateSecond(Place place) { }
 }

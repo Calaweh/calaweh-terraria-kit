@@ -14,6 +14,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import village as v
+import village_props as props
 from export import decoration_sheet, save
 from materials import rgb
 
@@ -132,6 +133,10 @@ def things():
         "Stall": (6, 5, False, stalls()),
         "Bell": (3, 3, True, [bell(r)]),
         "ClockFace": (5, 5, True, [clock_face()]),
+        "NoticeBoard": (3, 3, False, [props.notice_board()]),
+        "StoreSign": (2, 2, True, [props.store_sign()]),
+        "Trestle": (3, 3, False, [props.trestle()]),
+        "ToolRack": (3, 2, True, [props.tool_rack()]),
     }
 
 
@@ -141,6 +146,7 @@ def main():
         save(decoration_sheet(width, height, hanging, pictures), f"{folder}/Village{name}.png")
         print(f"{name} {width} {height} {len(pictures)}")
     save(turning_sails(), f"{folder}/Sails.png")
+    save(props.trade_cart(), f"{folder}/TradeCart.png")
 
 
 if __name__ == "__main__":

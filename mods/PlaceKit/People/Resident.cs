@@ -62,6 +62,9 @@ public class Resident : ModNPC
 	/// <summary>The item they work with right now, or 0.</summary>
 	public int Hand { get; private set; }
 
+	/// <summary>Brings goods to another place at the moment.</summary>
+	public bool HasGoods { get; private set; }
+
 	/// <summary>Only where the world is calculated.</summary>
 	public Worker Worker => worker ??= new Worker(this);
 
@@ -123,12 +126,14 @@ public class Resident : ModNPC
 		writer.Write7BitEncodedInt(PersonaId);
 		writer.Write7BitEncodedInt(Hand);
 		writer.Write(NPC.direction > 0);
+		writer.Write(HasGoods);
 	}
 
 	public override void ReceiveExtraAI(BinaryReader reader)
 	{
 		(PersonaId, Hand) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
 		bool isRight = reader.ReadBoolean();
+		HasGoods = reader.ReadBoolean();
 		if (Hand > 0)
 			NPC.direction = NPC.spriteDirection = isRight ? 1 : -1;
 	}
@@ -200,7 +205,12 @@ public class Resident : ModNPC
 			return;
 		}
 		if (Atlas.IsAuthority)
+		{
 			Worker.Update(Habit is Labour);
+			bool hasGoods = persona.Order is Life.Caravan { Count: > 0 };
+			NPC.netUpdate |= hasGoods != HasGoods;
+			HasGoods = hasGoods;
+		}
 		Go();
 		if (HasArrived)
 			Habit?.Act(this);
@@ -442,7 +452,10 @@ public class Resident : ModNPC
 	public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 	{
 		if (Persona is Persona persona)
+		{
+			Atlas.ForGlobals(global => global.DrawBehind(this, spriteBatch, screenPos));
 			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime, Aim, Hand);
+		}
 		return false;
 	}
 
