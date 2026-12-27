@@ -12,16 +12,23 @@ internal sealed class Comparison
 {
 	// These have already run, so a new version of them would change nothing until the mods are loaded again.
 	private static readonly HashSet<string> LoadingMethods = [
-		"Load", "IsLoadingEnabled", "AutoStaticDefaults", "SetupContent", "PostSetupContent", "OnModLoad", "Register",
-		"AddRecipes", "AddRecipeGroups", "PostAddRecipes", "PostSetupRecipes", "ModifyTypeSets", "ResizeArrays",
+		"Load", "IsLoadingEnabled", "AutoStaticDefaults", "SetupContent", "PostSetupContent", "OnModLoad", "Register", "ModifyTypeSets", "ResizeArrays",
 	];
+	private static readonly HashSet<string> RecipeMethods = ["AddRecipes", "AddRecipeGroups", "PostAddRecipes", "PostSetupRecipes"];
 	private const string StaticDefaults = "SetStaticDefaults", StaticConstructor = ".cctor";
 
-	// tModLoader calls these directly. For its other classes it remembers while loading which of them override something.
+	// Classes of which new ones can join while the game runs, see Slots and Others.
+	private static readonly HashSet<string> Joining = [.. new[] { "NPC", "Item", "Projectile", "Tile", "Wall", "Buff", "Dust", "System", "Player", "Command" }.Select(n => "Terraria.ModLoader.Mod" + n)];
+	private static readonly HashSet<string> LoadingOnly = ["AddBossHeadTexture", "AddNPCHeadTexture", "AddEquipTexture", "AddContent", "RegisterKeybind", "AddMusicBox"];
+
+	// tModLoader calls these directly. For some others it notes at its start which of them override something; Others corrects these notes.
 	private static readonly HashSet<string> AskedDirectly = [
 		"System.Object", "Terraria.ModLoader.ModNPC", "Terraria.ModLoader.ModItem", "Terraria.ModLoader.ModProjectile", "Terraria.ModLoader.ModTile", "Terraria.ModLoader.ModWall",
 		"Terraria.ModLoader.ModBuff", "Terraria.ModLoader.ModDust", "Terraria.ModLoader.ModType", "Terraria.ModLoader.ModTexturedType",
+		"Terraria.ModLoader.ModSystem", "Terraria.ModLoader.ModPlayer",
 	];
+	private static readonly HashSet<string> Global = ["Terraria.ModLoader.GlobalNPC", "Terraria.ModLoader.GlobalItem", "Terraria.ModLoader.GlobalProjectile"];
+	private static readonly HashSet<string> NotedElsewhere = ["SetDefaults", "AppliesToEntity", "NewInstance", "Clone", "get_InstancePerEntity", "get_CloneNewInstances"];
 
 	// The runtime copies methods up to about this size into the methods that call them.
 	private const int LargestInlined = 100;
@@ -45,6 +52,12 @@ internal sealed class Comparison
 	/// <summary>Added to existing classes. Also static fields that start with another value than before: they are replaced by new ones.</summary>
 	public List<FieldDefinition> NewFields { get; } = [];
 	public List<(MethodDefinition Constructor, List<Instruction> Instructions)> Initializers { get; } = [];
+
+	/// <summary>Those of the new classes that tModLoader has to know.</summary>
+	public List<TypeDefinition> NewContent { get; } = [];
+
+	/// <summary>Recipes have to be made again.</summary>
+	public bool Recipes { get; private set; }
 
 	/// <summary>Classes whose SetStaticDefaults has to run again.</summary>
 	public List<string> StaticDefaultsOf { get; } = [];
@@ -73,9 +86,12 @@ internal sealed class Comparison
 		HashSet<string> renewed = [];
 		ReloadReason = CompareStaticFields(renewed)
 			?? changed.FirstOrDefault(name => IsGeneric(after[name]))
-			?? WithCallees(after.Values.Where(RunsWhileLoading).Select(m => m.FullName)).FirstOrDefault(name => changed.Contains(name) || newMethods.Contains(name));
+			?? WithCallees(after.Values.Where(m => RunsWhileLoading(m) && !added.Contains(m.DeclaringType.FullName)).Select(m => m.FullName), whileLoading: true).FirstOrDefault(name => changed.Contains(name) || newMethods.Contains(name))
+			?? NewContent.FirstOrDefault(NeedsLoading)?.FullName;
 		if (ReloadReason != null)
 			return;
+		Recipes = NewMethods.Concat(RemovedOverrides).Any(m => RecipeMethods.Contains(m.Name))
+			|| WithCallees(after.Values.Where(m => RecipeMethods.Contains(m.Name)).Select(m => m.FullName)).Any(name => changed.Contains(name) || newMethods.Contains(name));
 
 		HashSet<string> readers = after.Values.Where(m => before.ContainsKey(m.FullName) && m.Name != StaticConstructor && Fields(m).Any(renewed.Contains)).Select(m => m.FullName).ToHashSet();
 		ReloadReason = readers.FirstOrDefault(name => IsGeneric(after[name]));
@@ -103,8 +119,14 @@ internal sealed class Comparison
 			if (!old.TryGetValue(type.FullName, out TypeDefinition known))
 			{
 				added.Add(type.FullName);
-				if (IsContent(type) || type.HasGenericParameters && type.IsNested && type.DeclaringType.HasGenericParameters)
+				if (type.HasGenericParameters && type.IsNested && type.DeclaringType.HasGenericParameters)
 					return type.FullName;
+				if (IsContent(type) && !type.IsAbstract)
+				{
+					if (type.IsValueType || !Ancestors(type).Any(t => Joining.Contains(t.FullName)) || Ancestors(type).Prepend(type).Any(t => t.CustomAttributes.Any(a => a.AttributeType.Name is "AutoloadHead" or "AutoloadBossHead" or "AutoloadEquip")))
+						return type.FullName;
+					NewContent.Add(type);
+				}
 				if (type.DeclaringType == null || !added.Contains(type.DeclaringType.FullName))
 					NewTypes.Add(type);
 				continue;
@@ -155,7 +177,7 @@ internal sealed class Comparison
 				return method.FullName;
 			if (replaces)
 			{
-				if (!AskedDirectly.Contains(FirstOutside(type)))
+				if (!CanJoin(method))
 					return method.FullName;
 				NewOverrides.Add(method);
 			}
@@ -165,7 +187,7 @@ internal sealed class Comparison
 		HashSet<string> left = type.Methods.Select(m => m.FullName).ToHashSet();
 		foreach (MethodDefinition removed in old.Methods.Where(m => !left.Contains(m.FullName) && m.IsVirtual))
 		{
-			if (!removed.IsReuseSlot || IsGeneric(removed) || LoadingMethods.Contains(removed.Name) || !AskedDirectly.Contains(FirstOutside(type)))
+			if (!removed.IsReuseSlot || IsGeneric(removed) || LoadingMethods.Contains(removed.Name) || !CanJoin(removed))
 				return removed.FullName;
 			RemovedOverrides.Add(removed);
 		}
@@ -250,29 +272,48 @@ internal sealed class Comparison
 
 	private static string FirstOutside(TypeDefinition type) => Ancestors(type).First(t => t.Module != type.Module).FullName;
 
+	private static bool CanJoin(MethodDefinition method)
+	{
+		string outside = FirstOutside(method.DeclaringType);
+		return AskedDirectly.Contains(outside) || Global.Contains(outside) && !NotedElsewhere.Contains(method.Name);
+	}
+
+	/// <summary>Does it add heads, armour pictures or keys? tModLoader counts them only once.</summary>
+	private bool NeedsLoading(TypeDefinition type) => type.Methods.SelectMany(Calls).Any(name => LoadingOnly.Any(l => name.Contains("::" + l + "(")));
+
 	private static bool IsGeneric(MethodDefinition method) => method.HasGenericParameters || method.DeclaringType.HasGenericParameters;
 
 	private static bool RunsWhileLoading(MethodDefinition method) =>
-		LoadingMethods.Contains(method.Name) || method.IsConstructor && !method.IsStatic && IsContent(method.DeclaringType);
+		LoadingMethods.Contains(method.Name) || method.IsConstructor && !method.IsStatic && IsContent(method.DeclaringType) && !IsMadeOften(method.DeclaringType);
+
+	// Every monster and projectile is made by the constructor. Of other classes there is one object from the start, or copies of it.
+	private static bool IsMadeOften(TypeDefinition type) => FirstOutside(type) is "Terraria.ModLoader.ModNPC" or "Terraria.ModLoader.ModProjectile"
+		&& !Ancestors(type).Prepend(type).TakeWhile(t => t.Module == type.Module).Any(t => t.Methods.Any(m => m.Name == "get_CloneNewInstances"));
 
 	// tModLoader makes one object of each of these while loading.
 	private static bool IsContent(TypeDefinition type) => Ancestors(type).Prepend(type).Any(t => t.FullName == "Terraria.ModLoader.Mod" || t.Interfaces.Any(i => i.InterfaceType.Name == "ILoadable"));
 
 	private static IEnumerable<MethodDefinition> AllMethods(ModuleDefinition module) => module.GetTypes().SelectMany(type => type.Methods);
 
-	private static IEnumerable<string> Calls(MethodDefinition method) => !method.HasBody ? [] :
-		method.Body.Instructions.Where(i => i.OpCode.FlowControl == FlowControl.Call || i.OpCode == OpCodes.Ldftn).Select(i => i.Operand).OfType<MethodReference>().Select(m => m.GetElementMethod().FullName);
+	private static IEnumerable<string> Calls(MethodDefinition method) => Calls(method, false);
+
+	private static IEnumerable<string> Calls(MethodDefinition method, bool whileLoading) => !method.HasBody ? [] :
+		method.Body.Instructions.Where(i => i.OpCode.FlowControl == FlowControl.Call || i.OpCode == OpCodes.Ldftn && !(whileLoading && RunsLater(i))).Select(i => i.Operand).OfType<MethodReference>().Select(m => m.GetElementMethod().FullName);
+
+	// A method that is handed to an event of the game or tModLoader, not to a function such as Select. One that rewrites code runs at once.
+	private static bool RunsLater(Instruction instruction) => instruction.Next is { OpCode.Code: Code.Newobj, Operand: MethodReference { DeclaringType: var type } }
+		&& !type.Namespace.StartsWith("System") && ((MethodReference)instruction.Operand).Parameters.All(p => p.ParameterType.Name != "ILContext");
 
 	private static IEnumerable<string> Fields(MethodDefinition method) => !method.HasBody ? [] : Fields(method.Body.Instructions);
 	private static IEnumerable<string> Fields(IEnumerable<Instruction> instructions) => instructions.Select(i => i.Operand).OfType<FieldReference>().Select(f => f.FullName);
 
-	private HashSet<string> WithCallees(IEnumerable<string> start)
+	private HashSet<string> WithCallees(IEnumerable<string> start, bool whileLoading = false)
 	{
 		HashSet<string> found = start.ToHashSet();
 		Queue<string> open = new(found);
 		while (open.TryDequeue(out string name))
 		{
-			foreach (string callee in Calls(after[name]).Where(after.ContainsKey).Where(found.Add))
+			foreach (string callee in Calls(after[name], whileLoading).Where(after.ContainsKey).Where(found.Add))
 				open.Enqueue(callee);
 		}
 		return found;

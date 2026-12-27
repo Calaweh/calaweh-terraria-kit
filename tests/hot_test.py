@@ -54,8 +54,10 @@ VERSIONS = {
     "additions": (ADDED, "Updated", (10, 9, 7, 6), (5, 0, 1, 11, 31, 9, 3, MORE, 25, 1)),
     "additions and body": (dict(ADDED, tiny=3, level=12), "Updated", (30, 27, 7, 6), (5, 0, 1, 12, 32, 9, 4, MORE, 25, 1)),
     "load": (dict(load=5, member="private static int made = Printed(); private static int Printed() => 1;"), "Updated", (10, 9, 7, 6, 5), FIRST),
-    "new content": ({"class": 'public class Another : ModItem { public override string Texture => "Terraria/Images/Item_1"; }'}, "ServerNeedsRestart", None, None),
-    "loading method": (dict(member="public override void Load() => count = 0;"), "ServerNeedsRestart", None, None),
+    "event": (dict(event=4), "Updated", (10, 9, 7, 6, 1, 4), FIRST),
+    "new item": ({"class": 'public class Another : ModItem { public override string Texture => "Terraria/Images/Item_1"; }'}, "Updated", (10, 9, 7, 6, 1, 1), FIRST),
+    "new prefix": ({"class": "public class Quick : ModPrefix;"}, "ServerNeedsRestart", None, None),
+    "loading method": (dict(loading=2), "ServerNeedsRestart", None, None),
     "first": ({}, "Updated", (10, 9, 7, 6), FIRST),
 }
 

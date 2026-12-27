@@ -447,6 +447,8 @@ internal sealed class Supplement
 
 	private Type Loaded(string type) => loaded.GetType(type.Replace('/', '+'), throwOnError: true);
 
+	public IEnumerable<Type> Content => plan.NewContent.Select(t => Loaded(t.FullName));
+
 	/// <summary>The new contents of a method.</summary>
 	public MethodInfo Find(MethodDefinition method) => Loaded(method.DeclaringType.FullName).GetMethod(methods[method.FullName].Name);
 

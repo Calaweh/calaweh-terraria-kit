@@ -16,6 +16,21 @@ public class Printer : ModSystem
 	private readonly Dictionary<string, List<int>> memory = new();
 	private int count; // Must go on when methods are replaced.
 
+	private static int fromEvent;
+	private static int size;
+
+	public override void Load()
+	{
+		size = /*loading*/1/**/;
+		On_WorldGen.UpdateWorld += OnUpdateWorld; // Itself it runs only once, but what it registers can change.
+	}
+
+	private static void OnUpdateWorld(On_WorldGen.orig_UpdateWorld orig)
+	{
+		orig();
+		fromEvent = /*event*/1/**/ * size;
+	}
+
 	private static int Tiny() => /*tiny*/1/**/;
 	private static int CallsTiny() => Tiny() * 10;
 
@@ -71,7 +86,7 @@ public class Printer : ModSystem
 			int total = 0;
 			int result = Complicated(ref total, "a", 1, 2, -3);
 			Console.WriteLine("EXTRA " + string.Join(" ", Extra()));
-			Console.WriteLine($"HOT {count} {CallsTiny()} {sum / 2000} {result} {total} {AtLoad}");
+			Console.WriteLine($"HOT {count} {CallsTiny()} {sum / 2000} {result} {total} {AtLoad} {fromEvent}");
 		}
 	}
 }
@@ -87,6 +102,21 @@ public class Thing : ModItem
 	/*removed*/public override bool CanShoot(Player player) => false;/**/
 
 	/*override*/
+}
+
+/// <summary>Exist from the start and override nothing. added_test.py gives them overrides while the server runs.</summary>
+public class Watcher : GlobalNPC
+{
+	public static int Seen;
+
+	/*watcher*/
+}
+
+public class Guest : ModPlayer
+{
+	public int Count;
+
+	/*guest*/
 }
 
 /*class*/

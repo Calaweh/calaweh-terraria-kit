@@ -64,6 +64,12 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 python3 tools/hot.py PerfKit BigWorld
 ```
 
+边玩边改：下面这条命令会启动游戏，直接进入上次的世界。之后每次保存代码或图片，改动会自动进入游戏，新怪物、物品和方块也可以。联机时，每位玩家都要启用 HotReload。
+
+```bash
+python3 tools/hot.py --start --watch
+```
+
 没有 Steam 时，也可以只编译：`tools/download.py` 从 GitHub 下载 tModLoader 和 Subworld Library，然后 `tools/build.py BigWorld` 把模组放进 `build/`。
 
 游戏关着时，它会编译并装进 `Mods` 文件夹；游戏开着并启用了 HotReload 时，直接更新运行中的游戏。
