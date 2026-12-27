@@ -6,7 +6,8 @@ namespace PathKit.Core;
 /// <summary>A place to stand or hang: the column of the middle of the body, and the row under the feet.</summary>
 public readonly record struct Spot(int X, int Y);
 
-public enum How : byte { Walk, Climb, Drop }
+/// <summary>Dig: walk, but something may be in the way that has to be removed first.</summary>
+public enum How : byte { Walk, Climb, Drop, Dig }
 
 /// <param name="How">How to get there from the step before.</param>
 public readonly record struct Step(Spot Spot, How How);
@@ -16,7 +17,8 @@ public readonly record struct Step(Spot Spot, How How);
 /// <param name="Height">In rows.</param>
 /// <param name="Jump">The highest wall in rows that they jump on. One row is a step.</param>
 /// <param name="Fall">The deepest edge in rows that they walk over.</param>
-public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true)
+/// <param name="Digs">The price of digging through one soft tile; one tile of walking costs 2. So they walk around a hill when that is shorter. 0 for never.</param>
+public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true, int Digs = 0)
 {
 	public static readonly Body Player = new(0, 3);
 }
@@ -64,6 +66,57 @@ public readonly struct Steps(Terrain terrain, Body body)
 	}
 
 	public bool CanStand(Spot spot) => HasGround(spot.X, spot.Y) && IsFree(spot.X, spot.Y);
+
+	/// <summary>Also inside of soft ground, for somebody who digs.</summary>
+	public bool CanBe(Spot spot) => CanStand(spot) || body.Digs > 0 && HasGround(spot.X, spot.Y) && CountSoft(spot.X, spot.Y - body.Height, spot.Y - 1) >= 0;
+
+	/// <returns>How many tiles have to be removed, or -1 when something is in the way that must stay.</returns>
+	private int CountSoft(int x, int top, int bottom)
+	{
+		int count = 0;
+		for (int column = x - body.Side; column <= x + body.Side; column++)
+		{
+			for (int y = top; y <= bottom; y++)
+			{
+				if (!IsWall(column, y))
+					continue;
+				if ((terrain[column, y] & Cell.Soft) == 0)
+					return -1;
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/// <summary>Whether the body fits all the way to a place beside this one, up first and then to the side, or to the side and then down.</summary>
+	public bool IsOpen(Spot from, Spot to)
+	{
+		for (int row = from.Y; row > to.Y; row--)
+		{
+			if (!IsFree(from.X, row - 1))
+				return false;
+		}
+		for (int row = Math.Min(from.Y, to.Y); row <= to.Y; row++)
+		{
+			if (!IsFree(to.X, row))
+				return false;
+		}
+		return true;
+	}
+
+	/// <summary>One column to the side and at most one row up or down, through soft ground.</summary>
+	private bool TryDig(Spot from, Spot to, out int price)
+	{
+		price = 0;
+		if (!CanBe(to))
+			return false;
+		int top = Math.Min(from.Y, to.Y) - body.Height; // Whoever goes up needs room over the head first, and whoever goes down takes the head along.
+		int there = CountSoft(to.X, top, to.Y - 1), above = to.Y < from.Y ? CountSoft(from.X, top, top) : 0;
+		if (there < 0 || above < 0)
+			return false;
+		price = Walking + 1 + (there + above) * body.Digs;
+		return true;
+	}
 
 	public bool CanHang(Spot spot) => body.Climbs && (IsRope(spot.X, spot.Y) || IsRope(spot.X, spot.Y - 1) || IsRope(spot.X, spot.Y - 2)) && IsFree(spot.X, spot.Y, Math.Max(1, body.Side));
 
@@ -121,6 +174,12 @@ public readonly struct Steps(Terrain terrain, Body body)
 			if (TryDrop(spot, out Spot below, out int fall))
 				found.Add((new Step(below, How.Drop), fall));
 		}
+		for (int i = 0; i < 6 && body.Digs > 0 && CanBe(spot); i++)
+		{
+			var to = new Spot(spot.X + i % 2 * 2 - 1, spot.Y + i / 2 - 1);
+			if (TryDig(spot, to, out int price))
+				found.Add((new Step(to, How.Dig), price));
+		}
 		if (!CanHang(spot))
 			return;
 		for (int row = spot.Y - 1; row <= spot.Y + 1; row += 2)
@@ -155,6 +214,12 @@ public readonly struct Steps(Terrain terrain, Body body)
 					found.Add((new Step(from, How.Drop), price));
 			}
 		}
+		for (int i = 0; i < 6 && body.Digs > 0 && CanBe(spot); i++)
+		{
+			var from = new Spot(spot.X + i % 2 * 2 - 1, spot.Y + i / 2 - 1);
+			if (CanBe(from) && TryDig(from, spot, out int price))
+				found.Add((new Step(from, How.Dig), price));
+		}
 		if (!CanHang(spot))
 			return;
 		for (int row = spot.Y - 1; row <= spot.Y + 1; row += 2)
@@ -172,7 +237,7 @@ public readonly struct Steps(Terrain terrain, Body body)
 			for (int i = 0; i < 3; i++)
 			{
 				var place = new Spot(spot.X + (i == 0 ? 0 : i * 2 - 3), y);
-				if (terrain.Contains(place.X, y) && (CanStand(place) || i == 0 && y == spot.Y && CanHang(place)))
+				if (terrain.Contains(place.X, y) && (CanBe(place) || i == 0 && y == spot.Y && CanHang(place)))
 					return place;
 			}
 		}

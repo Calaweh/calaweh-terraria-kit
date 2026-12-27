@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Core;
+using PlaceKit.Life;
 using PlaceKit.Places;
 using PlaceKit.Sides;
+using PlaceKit.Orders;
 using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -26,6 +28,9 @@ public class Population : PlaceData
 	private int nextId = 1; // Never used twice.
 
 	public IReadOnlyList<Persona> All => all;
+
+	/// <summary>A player is near, and people have bodies.</summary>
+	public bool IsShown => isShown;
 
 	public Persona ById(int id) => byId.GetValueOrDefault(id);
 
@@ -66,6 +71,8 @@ public class Population : PlaceData
 			Job = job,
 			Temper = temper ?? (Temper)Main.rand.Next(PlaceContent.All<Temper>().ToArray()),
 		};
+		added.Home = Place;
+		added.TakeGear();
 		all.Add(added);
 		byId[added.Id] = added;
 		SyncIfOpen();
@@ -76,6 +83,7 @@ public class Population : PlaceData
 	{
 		if (!Atlas.IsAuthority || !all.Contains(persona))
 			return;
+		Place.Get<Board>().Leave(persona);
 		Resident.Vanish(BodyOf(persona));
 		all.Remove(persona);
 		byId.Remove(persona.Id);
@@ -85,6 +93,7 @@ public class Population : PlaceData
 	internal void KnockOut(Persona persona)
 	{
 		persona.Down = DownFor;
+		Place.Get<Board>().Leave(persona);
 		SyncIfOpen();
 	}
 
@@ -106,7 +115,10 @@ public class Population : PlaceData
 		if (nearest > HideBeyond && !isShown)
 		{
 			foreach (Persona persona in all)
+			{
 				woke |= persona.Down > 0 && --persona.Down == 0;
+				HideFarOne(persona);
+			}
 			if (woke)
 				Sync();
 			return;
@@ -116,6 +128,8 @@ public class Population : PlaceData
 		{
 			if (persona.Down > 0 && --persona.Down == 0)
 				woke = true;
+			if (HideFarOne(persona))
+				continue;
 			if (nearest > HideBeyond)
 				Resident.Vanish(BodyOf(persona));
 			else if (nearest < ShowWithin && persona.Down == 0 && BodyOf(persona) == null)
@@ -123,6 +137,23 @@ public class Population : PlaceData
 		}
 		if (woke)
 			Sync();
+	}
+
+	/// <summary>Those who are away have a body as long as a player is near them, wherever that is.</summary>
+	/// <returns>True for them.</returns>
+	private bool HideFarOne(Persona persona)
+	{
+		if (!persona.IsAway)
+			return false;
+		if (BodyOf(persona) is not NPC body)
+			return persona.Order is not Commission; // A journey brings its own body when somebody comes near.
+		foreach (Player player in Main.ActivePlayers)
+		{
+			if (player.Distance(body.Center) < HideBeyond * 16)
+				return true;
+		}
+		Resident.Vanish(body);
+		return true;
 	}
 
 	// Saving.
@@ -135,13 +166,20 @@ public class Population : PlaceData
 			tag["next"] = nextId;
 	}
 
+	public override void Send(TagCompound tag)
+	{
+		if (all.Count > 0)
+			tag["people"] = all.Select(persona => persona.Send()).ToList();
+		tag["next"] = nextId;
+	}
+
 	public override void Load(TagCompound tag)
 	{
 		all.Clear();
 		all.AddRange(tag.GetList<TagCompound>("people").Select(saved => new Persona(saved)));
 		byId.Clear();
 		foreach (Persona persona in all)
-			byId[persona.Id] = persona;
+			(byId[persona.Id], persona.Home) = (persona, Place);
 		nextId = Math.Max(tag.GetInt("next"), all.Count == 0 ? 1 : all.Max(persona => persona.Id) + 1);
 	}
 }

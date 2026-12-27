@@ -169,3 +169,21 @@ public class Careful : Remark
 {
 	public override string Topic => "Startled";
 }
+
+public class Hungry : Remark
+{
+	public override int Lines => 2;
+	public override float Weight(Talk talk) => talk.Persona.Trouble.HasFlag(Trouble.Hungry) ? 6 : 0;
+}
+
+public class Tired : Remark
+{
+	public override int Lines => 2;
+	public override float Weight(Talk talk) => talk.Persona.Trouble.HasFlag(Trouble.Tired) ? 6 : 0;
+}
+
+public class NeedMaterial : Remark
+{
+	public override int Lines => 2;
+	public override float Weight(Talk talk) => talk.Persona.Trouble.HasFlag(Trouble.NoMaterial) ? 5 : 0;
+}

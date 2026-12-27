@@ -43,7 +43,7 @@ public sealed class Field
 	public Field(Terrain terrain, Body body, Spot goal)
 	{
 		(this.terrain, Body, Goal, steps) = (terrain, body, goal, new Steps(terrain, body));
-		if (!steps.CanStand(goal) && !steps.CanHang(goal))
+		if (!steps.CanBe(goal) && !steps.CanHang(goal))
 			return;
 		At(goal).Price = 1;
 		open.Enqueue(goal, 1);
@@ -96,6 +96,20 @@ public sealed class Field
 
 	/// <summary>The price of the way from here, or null when it is not known yet.</summary>
 	public int? PriceFrom(Spot spot) => terrain.Contains(spot.X, spot.Y) && squares.ContainsKey(terrain.NumberOf(spot.X, spot.Y)) && At(spot) is { IsDone: true } sign ? sign.Price - 1 : null;
+
+	/// <summary>Where to go from here, for somebody who walks right behind the field, such as a crowd.</summary>
+	/// <param name="price">Of the whole way.</param>
+	public bool TryNext(Spot spot, out Step next, out int price)
+	{
+		(next, price) = (default, 0);
+		if (!terrain.Contains(spot.X, spot.Y) || !squares.ContainsKey(terrain.NumberOf(spot.X, spot.Y)))
+			return false;
+		Sign sign = At(spot);
+		if (!sign.IsDone)
+			return false;
+		(next, price) = (new Step(new Spot(spot.X + sign.X, spot.Y + sign.Y), sign.How), sign.Price - 1);
+		return true;
+	}
 
 	/// <summary>The next steps from here to the goal, without the place itself.</summary>
 	public void Read(Spot from, int count, List<Step> way)

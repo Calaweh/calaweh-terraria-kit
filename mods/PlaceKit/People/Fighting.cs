@@ -15,13 +15,14 @@ namespace PlaceKit.People;
 public class Defend : Habit
 {
 	private const int Rest = 14; // Updates between two blows.
-	private const int Sight = 60 * 16, Close = 9 * 16;
+	private const int Sight = 60 * 16, Close = 9 * 16, HiredSight = 28 * 16;
 
 	public override float Wish(Resident who)
 	{
-		if (!who.Home.State.IsDangerous || who.Weapon is not Item weapon || !Uses(weapon) || FindEnemy(who) is not Entity enemy)
+		bool isHired = who.Persona.IsHired || who.Persona.Order?.Helps != null;
+		if (!who.Home.State.IsDangerous && !isHired || who.Weapon is not Item weapon || !Uses(weapon) || FindEnemy(who) is not Entity enemy)
 			return 0;
-		if (Defends(who))
+		if (isHired || Defends(who))
 			return 110;
 		bool isClose = enemy.Distance(who.NPC.Center) < NearEnough;
 		return isClose && !who.Persona.Temper.IsTimid && who.NPC.life > who.NPC.lifeMax / 2 ? 105 : 0;
@@ -49,16 +50,26 @@ public class Defend : Habit
 		Entity nearest = null;
 		float best = Sight;
 		foreach (NPC npc in Main.ActiveNPCs)
-			Offer(npc, !npc.friendly && !npc.dontTakeDamage && Side.AreEnemies(who.Side, Side.Of(npc)));
+			Offer(npc, IsEnemy(who, npc));
 		foreach (Player player in Main.ActivePlayers)
 			Offer(player, !player.dead && War.IsAtWar(player, who.Home));
 		return nearest;
 
 		void Offer(Entity entity, bool isEnemy)
 		{
-			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && who.Home.DistanceTo(entity.Center) < 10)
+			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? who.Home).DistanceTo(entity.Center) < 10))
 				(nearest, best) = (entity, distance);
 		}
+	}
+
+	private static Place Helped(Resident who) => who.Persona.Order?.Helps is string key ? Atlas.Find(key) : null;
+
+	private static bool IsEnemy(Resident who, NPC npc)
+	{
+		if (npc.friendly || npc.dontTakeDamage || npc.CountsAsACritter)
+			return false;
+		string side = Side.Of(npc);
+		return Side.AreEnemies(who.Side, side) || who.Persona.IsHired && !npc.immortal || Helped(who) is Place friend && Side.AreEnemies(Side.Of(friend), side);
 	}
 
 	public override void Act(Resident who)
@@ -72,7 +83,7 @@ public class Defend : Habit
 		{
 			foreach (NPC enemy in Main.ActiveNPCs)
 			{
-				if (!enemy.friendly && !enemy.dontTakeDamage && enemy.Hitbox.Intersects(reach) && Side.AreEnemies(who.Side, Side.Of(enemy)))
+				if (enemy.Hitbox.Intersects(reach) && IsEnemy(who, enemy))
 					enemy.SimpleStrikeNPC(weapon.damage, npc.direction, knockBack: weapon.knockBack);
 			}
 		}

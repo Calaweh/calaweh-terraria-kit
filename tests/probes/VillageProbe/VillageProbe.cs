@@ -211,6 +211,23 @@ public class Recorder : ModSystem
 			IReadOnlyList<Persona> people = place.Get<Population>().All;
 			List<Spot> beds = place.SpotsOf("bed").ToList();
 			Say("info", place.Key, $"{place.Area}, {people.Count} people, {beds.Count} beds, jobs {string.Join(" ", people.Select(who => who.Job.Name))}");
+			var store = place.Get<PlaceKit.Orders.Storehouse>();
+			Say("D3", $"{place.Name}: no storehouse with supplies", store.Items.Count() > 10 ? 0 : 1);
+			PlaceKit.Orders.Blueprint plan = ModContent.GetInstance<WorldTravel.Villages.Cottage>().Draw(place);
+			WorldTravel.Villages.Style style = WorldTravel.Villages.Style.Of(place);
+			int[] things = { style.Bed, style.Door, style.Table, style.Platform };
+			plan.Put(style.Platform, 5, plan.Height - 1);
+			int[] drawn = { plan.ItemFor(7, plan.Height - 1, false), plan.ItemFor(1, plan.Height - 1, false), plan.ItemFor(3, plan.Height - 1, false), plan.ItemFor(5, plan.Height - 1, false) };
+			Say("D6", $"{place.Name}: furniture of the cottage that is something else: {string.Join(" ", drawn)}, not {string.Join(" ", things)}", things.Zip(drawn).Count(pair => pair.First != pair.Second));
+			Say("D6", $"{place.Name}: no ground for a new house", place.Get<PlaceKit.Orders.Buildings>().FindSite(ModContent.GetInstance<WorldTravel.Villages.Cottage>().Draw(place)) == null ? 1 : 0);
+			if (place.Is("forest"))
+			{
+				var garden = place.Get<PlaceKit.Orders.Garden>();
+				garden.Look();
+				Say("D19", "planter boxes that are missing", 14 - garden.Boxes.Count);
+				Say("D19", "herbs without a box of their own", 7 - garden.Boxes.Select(PlaceKit.Orders.Garden.SeedFor).Distinct().Count());
+				Say("D18", "no trees that belong to the village", garden.Trees.Count > 2 ? 0 : 1);
+			}
 			Say("U4", $"{place.Name}: people without a bed of their own", people.Count - people.Where(who => who.Bed >= 0).Select(who => beds[who.Bed]).Distinct().Count());
 			if (place.SpotsOf("mine").Any())
 				Say("U10", "places in the mountains that do not look like snow", place.Spots.Count(spot => SnowAround(spot.Tile) < SceneMetrics.SnowTileThreshold));

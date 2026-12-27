@@ -20,6 +20,9 @@ public abstract class GlobalPlace : PlaceContent
 	/// <inheritdoc cref="OnEntered"/>
 	public virtual void OnLeft(Place place, Player player) { }
 
+	/// <summary>A place has got its first storehouse. Whoever made the place can put something into it.</summary>
+	public virtual void OnFirstStorehouse(Place place, Orders.Storehouse store) { }
+
 	/// <summary>Once per second, only where the world is calculated.</summary>
 	public virtual void UpdateSecond(Place place) { }
 }

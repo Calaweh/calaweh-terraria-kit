@@ -48,6 +48,11 @@ public sealed class Planner(Terrain terrain)
 	private readonly List<(Step Step, int Price)> found = new();
 	private int now;
 
+	// The search of FindNearest that is going on.
+	private Question searching;
+	private Spot searchingFrom, searchingTo, best;
+	private int nearest, looked;
+
 	public int Fields => fields.Count;
 	public int Waiting => waiting.Count;
 
@@ -127,11 +132,11 @@ public sealed class Planner(Terrain terrain)
 		{
 			if (waiting.Count == 0)
 				break;
-			Question question = waiting[0];
+			Question question = searching is { IsWaiting: true } ? searching : waiting[0];
 			if (Work(question))
 			{
 				question.IsWaiting = false;
-				waiting.RemoveAt(0);
+				waiting.Remove(question);
 			}
 		}
 		while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < milliseconds);
@@ -151,8 +156,7 @@ public sealed class Planner(Terrain terrain)
 			field.Grow(Slice);
 			return TryAnswer(question, field);
 		}
-		FindNearest(question);
-		return true;
+		return FindNearest(question);
 	}
 
 	/// <summary>Finds some ways on a small map, so that the first one in the game is not slow.</summary>
@@ -169,19 +173,23 @@ public sealed class Planner(Terrain terrain)
 		}
 	}
 
-	/// <summary>The goal cannot be reached: the way to the place that is closest to it.</summary>
-	private void FindNearest(Question question)
+	/// <summary>The goal cannot be reached: looks for the way to the place that is closest to it, a part at a time.</summary>
+	/// <returns>True when it is found.</returns>
+	private bool FindNearest(Question question)
 	{
 		var steps = new Steps(terrain, question.Body);
-		open.Clear();
-		known.Clear();
-		(Spot best, int nearest) = (question.From, int.MaxValue);
-		known[question.From] = (new Step(question.From, How.Walk), 0);
-		open.Enqueue(question.From, 0);
-		for (int looked = 0; looked < NearestLimit && open.TryDequeue(out Spot spot, out _); looked++)
+		if (searching != question || searchingFrom != question.From || searchingTo != question.To)
+		{
+			(searching, searchingFrom, searchingTo, best, nearest, looked) = (question, question.From, question.To, question.From, int.MaxValue, 0);
+			open.Clear();
+			known.Clear();
+			known[question.From] = (new Step(question.From, How.Walk), 0);
+			open.Enqueue(question.From, 0);
+		}
+		for (int i = 0; i < Slice && looked < NearestLimit && open.TryDequeue(out Spot spot, out _); i++, looked++)
 		{
 			int far = Distance(spot, question.To);
-			if (far < nearest && steps.CanStand(spot))
+			if (far < nearest && steps.CanBe(spot))
 				(best, nearest) = (spot, far);
 			(Step before, int price) = known[spot];
 			steps.From(spot, before.How, found);
@@ -193,11 +201,15 @@ public sealed class Planner(Terrain terrain)
 				open.Enqueue(step.Spot, price + more + Distance(step.Spot, question.To));
 			}
 		}
+		if (looked < NearestLimit && open.Count > 0)
+			return false;
+		searching = null;
 		question.Way.Clear();
 		for (Spot spot = best; spot != question.From; spot = known[spot].Before.Spot)
 			question.Way.Add(new Step(spot, known[spot].Before.How));
 		question.Way.Reverse();
 		(question.Answer, question.Length) = (Answer.Nearest, question.Way.Count);
+		return true;
 	}
 
 	private static int Distance(Spot a, Spot b) => 2 * Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);

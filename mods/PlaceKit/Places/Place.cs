@@ -88,13 +88,17 @@ public sealed class Place
 		return found;
 	}
 
-	internal TagCompound Save()
+	/// <param name="toPlayers">For a message instead of the world file.</param>
+	internal TagCompound Save(bool toPlayers = false)
 	{
 		var all = (TagCompound)unread.Clone();
 		foreach ((int type, PlaceData kept) in data)
 		{
 			var one = new TagCompound();
-			kept.Save(one);
+			if (toPlayers)
+				kept.Send(one);
+			else
+				kept.Save(one);
 			if (one.Count > 0)
 				all[PlaceContent.Get<PlaceData>(type).FullName] = one;
 		}

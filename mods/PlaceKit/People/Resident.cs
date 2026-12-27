@@ -6,8 +6,10 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using PathKit.Game;
 using PlaceKit.Events;
+using PlaceKit.Life;
 using PlaceKit.Places;
 using PlaceKit.Sides;
+using PlaceKit.Orders;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -28,6 +30,7 @@ public class Resident : ModNPC
 	private float lastDistance, walked;
 	private readonly List<Point> doors = new(); // That this one has opened and not closed yet.
 	private Player partner;
+	private Worker worker;
 
 	/// <summary>Number in the <see cref="Population"/> of the place.</summary>
 	public int PersonaId { get; private set; }
@@ -56,6 +59,15 @@ public class Resident : ModNPC
 	public Vector2 Aim { get; internal set; }
 	public bool HasArrived { get; private set; }
 
+	/// <summary>The item they work with right now, or 0.</summary>
+	public int Hand { get; private set; }
+
+	/// <summary>Only where the world is calculated.</summary>
+	public Worker Worker => worker ??= new Worker(this);
+
+	internal bool HasNoGoal => Goal == null;
+	internal int GoalX => Goal?.X ?? 0;
+
 	public override string Texture => "Terraria/Images/NPC_" + NPCID.Guide;
 	public override string LocalizationCategory => "People";
 
@@ -79,10 +91,11 @@ public class Resident : ModNPC
 
 	// Coming and going. Only where the world is calculated.
 
-	internal static void Appear(Place place, Persona persona)
+	/// <param name="where">Null for their bed.</param>
+	internal static void Appear(Place place, Persona persona, Point? where = null)
 	{
 		Point start = place.SpotsOf("bed").Select(spot => (Point?)spot.Tile).ElementAtOrDefault(persona.Bed) ?? place.Area.Center;
-		start = GroundAt(start) ?? start;
+		start = where ?? GroundAt(start) ?? start;
 		NPC npc = NPC.NewNPCDirect(null, start.X * 16 + 8, start.Y * 16, ModContent.NPCType<Resident>());
 		if (npc.whoAmI == Main.maxNPCs)
 			return;
@@ -91,7 +104,7 @@ public class Resident : ModNPC
 		body.PersonaId = persona.Id;
 		npc.GivenName = persona.DisplayName;
 		body.Decide();
-		if (body.Goal is Point goal && body.Habit.HasToArrive) // They have been there for a while.
+		if (where == null && body.Goal is Point goal && body.Habit.HasToArrive) // They have been there for a while.
 			body.MoveTo(goal);
 		npc.netUpdate = true;
 	}
@@ -105,8 +118,20 @@ public class Resident : ModNPC
 			NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, npc.whoAmI);
 	}
 
-	public override void SendExtraAI(BinaryWriter writer) => writer.Write7BitEncodedInt(PersonaId);
-	public override void ReceiveExtraAI(BinaryReader reader) => PersonaId = reader.Read7BitEncodedInt();
+	public override void SendExtraAI(BinaryWriter writer)
+	{
+		writer.Write7BitEncodedInt(PersonaId);
+		writer.Write7BitEncodedInt(Hand);
+		writer.Write(NPC.direction > 0);
+	}
+
+	public override void ReceiveExtraAI(BinaryReader reader)
+	{
+		(PersonaId, Hand) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+		bool isRight = reader.ReadBoolean();
+		if (Hand > 0)
+			NPC.direction = NPC.spriteDirection = isRight ? 1 : -1;
+	}
 
 	public override bool CheckActive() => false;
 	public override bool NeedSaving() => false; // The place remembers them.
@@ -116,6 +141,8 @@ public class Resident : ModNPC
 
 	public override bool CheckDead()
 	{
+		if (!IsDown && Atlas.IsAuthority && Persona?.Order is Caravan load)
+			load.Drop(NPC.Center);
 		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null || Home.Get<Happening>().Event is { PeopleCanDie: true })
 		{
 			if (Atlas.IsAuthority && Persona is Persona dead)
@@ -165,10 +192,13 @@ public class Resident : ModNPC
 			Think();
 		if (Partner() is Player partner)
 		{
+			Hand = 0;
 			NPC.velocity = Walker.Of(NPC).IsClimbing ? new Vector2(0, -0.3f) : new Vector2(NPC.velocity.X * 0.8f, NPC.velocity.Y); // Holds the rope.
 			NPC.direction = NPC.spriteDirection = partner.Center.X > NPC.Center.X ? 1 : -1;
 			return;
 		}
+		if (Atlas.IsAuthority)
+			Worker.Update(Habit is Labour);
 		Go();
 		if (HasArrived)
 			Habit?.Act(this);
@@ -204,6 +234,30 @@ public class Resident : ModNPC
 		if ((thought + NPC.whoAmI) % Regular == 0)
 			NPC.netUpdate = true;
 		CloseDoorsBehind();
+	}
+
+	/// <summary>For somebody at work: where to go next, or null to stay.</summary>
+	internal void GoTo(Point? feet)
+	{
+		Point goal = feet ?? Point.Zero;
+		if (goal == (Goal ?? Point.Zero))
+			return;
+		(NPC.ai[1], NPC.ai[2]) = (goal.X, goal.Y);
+		(HabitTime, HasArrived, still, lastDistance) = (0, false, 0, float.MaxValue);
+		if (feet == null)
+			Walker.Of(NPC).Stop();
+		NPC.netUpdate = true;
+	}
+
+	/// <summary>Shows a tool in the hand. 0 puts it away.</summary>
+	internal void Use(int item, int direction)
+	{
+		if (Hand == item && (item == 0 || direction == NPC.direction))
+			return;
+		Hand = item;
+		if (item > 0)
+			NPC.direction = NPC.spriteDirection = direction;
+		NPC.netUpdate = true;
 	}
 
 	/// <summary>Chooses what to do now.</summary>
@@ -244,7 +298,7 @@ public class Resident : ModNPC
 		}
 		Vector2 target = goal.ToWorldCoordinates(8, 0);
 		Walker walker = Walker.Of(NPC);
-		float away = target.X - NPC.Center.X, high = Math.Abs(target.Y - NPC.Bottom.Y), speed = habit.Hurries ? Running : Walking;
+		float away = target.X - NPC.Center.X, high = Math.Abs(target.Y - NPC.Bottom.Y), speed = habit.Hurries || Persona.IsHired || Persona.Order is { Hurries: true } ? Running : Walking;
 		HasArrived = Math.Abs(away) < habit.Reach && high < (walker.IsClimbing ? 2 : 40);
 		if (HasArrived)
 		{
@@ -301,7 +355,7 @@ public class Resident : ModNPC
 		return false;
 	}
 
-	private void MoveTo(Point tile)
+	internal void MoveTo(Point tile)
 	{
 		NPC.Bottom = tile.ToWorldCoordinates(8, 0);
 		NPC.velocity = Vector2.Zero;
@@ -376,6 +430,8 @@ public class Resident : ModNPC
 			return Pose.Lie;
 		if (Partner() != null)
 			return Main.GameUpdateCount / 30 % 3 == 0 ? Pose.Talk : Pose.Stand;
+		if (Hand > 0)
+			return Pose.Work;
 		return HasArrived && Habit != null ? Habit.Pose : Pose.Stand;
 	}
 
@@ -384,7 +440,7 @@ public class Resident : ModNPC
 	public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 	{
 		if (Persona is Persona persona)
-			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime, Aim);
+			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime, Aim, Hand);
 		return false;
 	}
 

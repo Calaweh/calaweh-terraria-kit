@@ -36,6 +36,7 @@ public sealed class Look
 	private readonly Player model;
 	private readonly Job job;
 	private readonly Item tool, weapon, nothing = new();
+	private Item hand = new();
 
 	private Look(Persona persona)
 	{
@@ -72,7 +73,7 @@ public sealed class Look
 
 	public static Look Of(Persona persona)
 	{
-		if (known.TryGetValue(persona, out Look look) && look.job == persona.Job)
+		if (known.TryGetValue(persona, out Look look) && look.job == persona.Job && look.weapon.type == persona.Weapon)
 			return look;
 		known.AddOrUpdate(persona, look = new Look(persona));
 		return look;
@@ -81,7 +82,8 @@ public sealed class Look
 	/// <param name="walked">Grows while they walk, null when they stand.</param>
 	/// <param name="time">Updates since they began to do this.</param>
 	/// <param name="aim">Where they shoot.</param>
-	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked, int time, Vector2 aim)
+	/// <param name="hand">The item they work with, or 0 for the tool of their job.</param>
+	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked, int time, Vector2 aim, int hand = 0)
 	{
 		int legs = walked is float way ? FirstStep + (int)(way / 8) % Steps : 0;
 		bool lies = pose == Pose.Lie;
@@ -94,6 +96,7 @@ public sealed class Look
 		int arms = pose switch
 		{
 			Pose.Fight => Use(weapon, true, time, aim),
+			Pose.Work when hand > 0 => Use(this.hand.type == hand ? this.hand : this.hand = InHand(hand), true, (int)(Main.GameUpdateCount % 100000) + npc.whoAmI * 17, Vector2.Zero),
 			Pose.Work => Use(tool, job.Swings, (int)(Main.GameUpdateCount % 100000) + npc.whoAmI * 17, Vector2.Zero),
 			_ => Use(nothing, false, 0, Vector2.Zero),
 		} ?? (pose == Pose.Talk ? 3 : legs);

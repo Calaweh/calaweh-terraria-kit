@@ -27,7 +27,8 @@ if (walker.Follow(NPC, goal, out int direction) && !walker.IsClimbing)
 - `goal` 是想站的那一格，或者它上面的空中。返回 `false` 表示没有路，或已经走完
 - 爬绳子和穿平台由 `Walker` 自己做。开门，以及撞到东西时跳起来，由怪物自己做
 - 很多怪追同一个会动的目标时，加 `tolerance: 6`，它们就共用一张图
-- `walker.IsBlocked`：走不到，只能去最近的地方。以后“拆开挡路的东西”就从这里开始
+- `walker.IsBlocked`：走不到，只能去最近的地方
+- 挖路：身体的 `Digs` 是挖一格的代价，大于 0 才会挖；哪一格可以挖由 `Paths.AddDiggers(...)` 决定，默认哪里都不行。`Walker.InTheWay(npc)` 是现在要挖的那一格，挖的动作由使用者自己做
 - 特别的身体：`walker.Body = new Body(Side: 1, Height: 4, Climbs: false)`
 
 ## 怎样做到的
@@ -46,4 +47,4 @@ if (walker.Follow(NPC, goal, out int direction) && !walker.IsClimbing)
 
 - 分两层的区域图：一张路线图最多长到 4 万格，再远就只走到最近的地方。现在的村庄和攻打用不到
 - 互相让路，等做群众层时一起做
-- 飞行和挖墙
+- 飞行

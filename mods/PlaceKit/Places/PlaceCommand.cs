@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Events;
+using PlaceKit.Life;
+using PlaceKit.Orders;
 using PlaceKit.People;
 using Terraria;
 using Terraria.ID;
@@ -12,11 +14,13 @@ namespace PlaceKit.Places;
 /// <summary>Lets the host mark places by hand. Runs on the server.</summary>
 public class PlaceCommand : ModCommand
 {
-	private const int Radius = 40, Largest = 400, MostPeople = 50;
+	private const int Radius = 40, Largest = 400, MostPeople = 50, MostPlan = 60;
+
+	private static Point? corner;
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | house | orders | trade | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -80,7 +84,44 @@ public class PlaceCommand : ModCommand
 				else if (PlaceContent.All<PlaceEvent>().FirstOrDefault(what => what.Name.Equals(args[1], StringComparison.OrdinalIgnoreCase)) is not PlaceEvent wanted || !happening.Start(wanted))
 					Reply("Events", string.Join(", ", PlaceContent.All<PlaceEvent>().Where(what => ((PlaceEvent)what).Fits(here)).Select(what => what.Name)));
 				break;
-			case "remove" or "state" or "people" or "event" when here == null:
+			case "plan" when here != null && args.Length > 1 && args[1] == "start":
+				corner = FeetOf(player);
+				Reply("PlanBegins");
+				break;
+			case "plan" when here != null && corner is Point first:
+				Point second = FeetOf(player);
+				var area = new Rectangle(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Abs(first.X - second.X) + 1, Math.Abs(first.Y - second.Y) + 1);
+				if (area.Width > MostPlan || area.Height > MostPlan || area.Width < 4 || area.Height < 4)
+				{
+					Reply("PlanSize", area.Width, area.Height, MostPlan);
+					break;
+				}
+				Blueprint plan = Blueprint.Take(area, clears: true);
+				for (int x = 0; x < plan.Width; x++)
+				{
+					for (int y = 0; y < plan.Height; y++)
+					{
+						if (plan[x, y].Tile >= 0 && TileID.Sets.CanBeSleptIn[plan[x, y].Tile] && plan.CornerOf(x, y) is Rectangle bed && bed.Location == new Point(x, y))
+							plan.Spots.Add(new Spot("bed", new Point(x + 1, bed.Bottom)));
+					}
+				}
+				here.Get<Buildings>().Library.Add(plan);
+				corner = null;
+				Reply("PlanDone", plan.Count, plan.Spots.Count);
+				break;
+			case "house" when here != null:
+				Reply(here.Get<Growth>().TryBuild(isWanted: true) ? "HouseBegins" : "HouseNowhere");
+				break;
+			case "trade" when here != null:
+				if (here.Get<Trade>().Send() == null)
+					Reply("NoTrade");
+				break;
+			case "orders" when here != null:
+				foreach (Order order in here.Get<Board>().All)
+					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
+				Reply("Orders", here.Get<Board>().All.Count());
+				break;
+			case "remove" or "state" or "people" or "event" or "plan" or "house" or "trade" or "orders" when here == null:
 				Reply("Nowhere");
 				break;
 			default:
@@ -88,4 +129,7 @@ public class PlaceCommand : ModCommand
 				break;
 		}
 	}
+
+	/// <summary>The lowest tile in which the player stands.</summary>
+	private static Point FeetOf(Player player) => (player.Bottom - new Vector2(0, 8)).ToTileCoordinates();
 }
