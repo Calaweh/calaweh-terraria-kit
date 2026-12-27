@@ -56,7 +56,7 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 
 目前只在 Windows 的 WSL2 里试过。需要 Steam 版 tModLoader、已订阅的 Subworld Library、Python 3，以及装在 `~/.dotnet` 的 .NET 8 SDK。
 
-先把 `STEAMAPPS` 设为 Steam 的 `steamapps` 文件夹，`TML_SAVE` 设为 tModLoader 的存档文件夹（里面有 `Mods`），然后运行：
+先把 `STEAMAPPS` 设为 Steam 的 `steamapps` 文件夹。存档文件夹会自动寻找；找不到时，把 `TML_SAVE` 设为里面有 `Mods` 的那个文件夹。然后运行：
 
 ```bash
 python3 tools/hot.py PerfKit BigWorld

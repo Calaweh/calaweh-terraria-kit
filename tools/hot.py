@@ -15,7 +15,9 @@ import extract_dll
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEAM = os.environ.get("STEAMAPPS", "/mnt/d/Program Files (x86)/Steam/steamapps")
-SAVE = os.environ.get("TML_SAVE", "/mnt/c/Users/YOU/OneDrive/Documents/My Games/Terraria/tModLoader")
+SAVE = os.environ.get("TML_SAVE") or max(
+    (folder for documents in ("Documents", "OneDrive/Documents") for folder in glob.glob(f"/mnt/c/Users/*/{documents}/My Games/Terraria/tModLoader")),
+    key=os.path.getmtime, default="")  # The folder that was used last.
 WORK = os.environ.get("HOT_WORK", "/tmp/terraria-hot")
 TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
 WAIT = 15  # Seconds.
@@ -83,6 +85,8 @@ def publish(built, folder):
 
 
 def main(names):
+    if not os.path.isdir(SAVE + "/Mods"):
+        raise SystemExit("The save folder of tModLoader was not found. Set TML_SAVE to the folder that contains Mods.")
     prepare()
     for name in names:
         if name in NEEDS:
