@@ -1,17 +1,70 @@
-# terraria-big-world
+# terra-kits
 
-tModLoader 模组合集。
+Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terraria: huge worlds, multiplayer world travel, monster AI, classes and performance.
 
-| 模组 | 用途 |
-|---|---|
-| BigWorld | 生成更大的世界 |
-| PerfKit | 减少服务器卡顿 |
-| WorldTravel | 坐船去热带小岛，海底神殿、机关、命令开关 |
-| MonsterKit | 怪物的协作逻辑和一起进攻 |
-| ClassKit | 职业、天赋、能量条和共鸣的通用工具 |
-| HotReload | 游戏运行时更新模组 |
+[English](#english) · [中文](#中文)
 
-## 文件夹
+![海底神殿的预览图 / Preview of the undersea temple](art/pictures/temple_machine.png)
+
+*预览图由 `art/scripts/` 里的程序生成，不是游戏截图。 / A preview made by the programs in `art/scripts/`, not a screenshot.*
+
+## English
+
+Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
+
+| Mod | What it does | Needs |
+|---|---|---|
+| BigWorld | Worlds larger than Large (8400×2400): 10000×3000 by default, up to 16800×3450 in the settings | PerfKit |
+| PerfKit | Fewer stutters on multiplayer servers | – |
+| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
+| MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Vanilla monsters stay unchanged | – |
+| ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
+| HotReload | For mod makers: updates a mod while the game is running | – |
+
+**Known limits**
+
+- Above 10000×3000, world generation takes longer and memory use grows. Our measurements were made at 10000×3000.
+- Multiplayer is tested automatically with 8 simulated players. With 16 players, speed is at the edge of our targets.
+- ClassKit has been tested on real servers with simulated players, but not yet with real game clients.
+
+**Build:** see [编译](#编译). Everything else in `docs/` is written in Chinese.
+
+## 中文
+
+六个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
+
+| 模组 | 用途 | 需要 |
+|---|---|---|
+| BigWorld | 生成比“大”（8400×2400）更大的世界：默认 10000×3000，设置里最大 16800×3450 | PerfKit |
+| PerfKit | 减少服务器卡顿 | – |
+| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
+| MonsterKit | 怪物的协作逻辑和一起进攻，不修改原版怪物 | – |
+| ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
+| HotReload | 游戏运行时更新模组，给开发者用 | – |
+
+### 聊天命令
+
+| 命令 | 作用 | 模组 |
+|---|---|---|
+| `/travel`、`/home` | 去小岛、回主世界 | WorldTravel |
+| `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
+| `/monsters` | 召唤示范怪物 | MonsterKit |
+| `/build` | 选择职业和天赋 | ClassKit |
+| `/revealmap` | 点亮整张地图（只限单人） | BigWorld |
+
+### 编译
+
+目前只在 Windows 的 WSL2 里试过。需要 Steam 版 tModLoader、已订阅的 Subworld Library、Python 3，以及装在 `~/.dotnet` 的 .NET 8 SDK。
+
+先把 `STEAMAPPS` 设为 Steam 的 `steamapps` 文件夹，`TML_SAVE` 设为 tModLoader 的存档文件夹（里面有 `Mods`），然后运行：
+
+```bash
+python3 tools/hot.py PerfKit BigWorld
+```
+
+游戏关着时，它会编译并装进 `Mods` 文件夹；游戏开着并启用了 HotReload 时，直接更新运行中的游戏。
+
+### 文件夹
 
 | 文件夹 | 内容 |
 |---|---|
@@ -23,7 +76,7 @@ tModLoader 模组合集。
 | `tools/` | 热更新、需求检查、git 自动检查、训练程序 |
 | `build/` | 编译好的 `.tmod`，不进 git |
 
-## 文档
+### 文档
 
 | 想知道 | 看 |
 |---|---|
@@ -35,11 +88,17 @@ tModLoader 模组合集。
 | 美术和地图 | [ART.md](docs/ART.md) |
 | 其他模组的做法 | [RESEARCH.md](docs/RESEARCH.md) |
 
-## 每次更新
+### 每次更新
 
 1. 新功能先在需求文档加编号，再写代码和测试（测试里写上编号）
 2. 更新 `docs/TRACEABILITY.md` 和 `docs/CHANGELOG.md`，改 `build.txt` 的版本号
 3. 提交，说明最后写 `Refs: L4, L6`（与需求无关写 `Refs: none`）。重要的测试会自动运行，不通过就不能提交
 4. 交付以前运行 `tests/run.py full`，再打标签，例如 `git tag WorldTravel-0.8`
 
-git 只在这台电脑上，没有上传。重新克隆后运行一次 `git config core.hooksPath tools/git-hooks`，自动检查才会生效。
+重新克隆后运行一次 `git config core.hooksPath tools/git-hooks`，自动检查才会生效。检查使用的 Python 可以用环境变量 `PYTHON` 指定。
+
+### 版权
+
+美术都是自己画的，不包含 Terraria 或其他模组的素材。目前还没有选择 License，所以默认保留所有权利。
+
+这是玩家制作的模组，与 Re-Logic 和 tModLoader 团队无关。
