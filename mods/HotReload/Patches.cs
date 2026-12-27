@@ -15,15 +15,27 @@ internal sealed class Patches(Assembly running)
 {
 	private const BindingFlags All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-	private List<(Action Apply, IDisposable Hook)> hooks = [];
+	private List<(Action Apply, Action Undo, IDisposable Hook)> hooks = [];
 
 	/// <summary>Added overrides: the class that gets them and the inherited method.</summary>
 	public List<(Type Owner, MethodInfo Method)> Overrides { get; private set; } = [];
 
-	/// <summary>Replaces everything that an earlier call has done.</summary>
+	private List<(Action Apply, Action Undo, IDisposable Hook)> formerHooks = [];
+	private List<(Type, MethodInfo)> formerOverrides = [];
+
+	/// <summary>Replaces everything that an earlier call has done. <see cref="Keep"/> or <see cref="Revert"/> must follow.</summary>
+	/// <param name="supplement">Null when everything is to be as it was at first.</param>
 	public void Apply(Comparison plan, Supplement supplement)
 	{
-		List<(Action, IDisposable)> added = [];
+		formerHooks = hooks;
+		formerOverrides = Overrides;
+		if (supplement == null)
+		{
+			formerHooks.ForEach(h => h.Undo());
+			(hooks, Overrides) = ([], []);
+			return;
+		}
+		List<(Action, Action, IDisposable)> added = [];
 		List<(Type, MethodInfo)> overrides = [];
 		try
 		{
@@ -33,13 +45,16 @@ internal sealed class Patches(Assembly running)
 				Lead(Running(removed), supplement.Find(removed));
 			foreach (MethodDefinition method in plan.NewOverrides)
 				Insert(method, supplement);
-			Remove(); // All new contents are complete at this point, except for errors found by the runtime.
-			foreach ((Action apply, _) in added)
+			// All new contents are complete at this point, except for errors found by the runtime.
+			hooks.ForEach(h => h.Undo());
+			foreach ((Action apply, _, _) in added)
 				apply();
 		}
 		catch
 		{
-			added.ForEach(a => a.Item2.Dispose());
+			added.ForEach(a => a.Item3.Dispose());
+			hooks = [];
+			Revert();
 			throw;
 		}
 		hooks = added;
@@ -49,7 +64,7 @@ internal sealed class Patches(Assembly running)
 		{
 			PlatformTriple.Current.TryDisableInlining(old);
 			Hook hook = new(old, fresh, applyByDefault: false);
-			added.Add((hook.Apply, hook));
+			added.Add((hook.Apply, hook.Undo, hook));
 		}
 
 		// The class itself cannot get another method, so the one that it inherits asks first whether the object is of this class.
@@ -78,11 +93,25 @@ internal sealed class Patches(Assembly running)
 				c.EmitCall(fresh).EmitRet();
 				c.MarkLabel(original);
 			}, applyByDefault: false);
-			added.Add((hook.Apply, hook));
+			added.Add((hook.Apply, hook.Undo, hook));
 		}
 	}
 
 	private MethodBase Running(MethodDefinition method) => running.ManifestModule.ResolveMethod(method.MetadataToken.ToInt32());
+
+	public void Keep()
+	{
+		formerHooks.ForEach(h => h.Hook.Dispose());
+		formerHooks = [];
+	}
+
+	/// <summary>Back to what was there before the last <see cref="Apply"/>.</summary>
+	public void Revert()
+	{
+		hooks.ForEach(h => h.Hook.Dispose());
+		(hooks, Overrides, formerHooks) = (formerHooks, formerOverrides, []);
+		hooks.ForEach(h => h.Apply());
+	}
 
 	public void Remove()
 	{

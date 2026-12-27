@@ -32,7 +32,9 @@ public class HotReload : Mod
 		public readonly Patches Patches = new(mod.Code);
 		public DateTime Seen;
 		public bool NeedsReload;
-		public HashSet<string> Pictures = [], Texts = [], Defaults = [];
+		public HashSet<string> Pictures = [], Texts = [], Defaults = [], Assets = [];
+		public Comparison Last; // What runs now. Null when the mod is as it was loaded.
+		public Supplement Supplement;
 		public bool Recipes, Notes;
 		public IDisposable Source; // Keeps the file open in which the mod now finds its pictures.
 	}
@@ -70,6 +72,7 @@ public class HotReload : Mod
 			watched.Source?.Dispose();
 		}
 		mods.Clear();
+		Rerun.UndoAll();
 		DeleteCopies(Copies);
 	}
 
@@ -174,11 +177,11 @@ public class HotReload : Mod
 		methods = added = pictures = 0;
 		string library = watched.Mod.Name + ".dll";
 		HashSet<string> before = running.GetFileNames().Where(Matters).ToHashSet(), after = fresh.GetFileNames().Where(Matters).ToHashSet();
-		string different = before.Except(after).Concat(after.Except(before)).FirstOrDefault(file => !IsPicture(file) && !IsText(file) && !IsSound(file));
+		string different = before.Except(after).Concat(after.Except(before)).FirstOrDefault(file => !IsPicture(file) && !IsText(file) && !IsAsset(file));
 		if (different != null)
 			return different;
 		List<string> changed = after.Where(file => !before.Contains(file) || !running.GetBytes(file).AsSpan().SequenceEqual(fresh.GetBytes(file))).ToList();
-		string other = changed.FirstOrDefault(file => file != library && !IsPicture(file) && !IsText(file) && before.Contains(file));
+		string other = changed.FirstOrDefault(file => file != library && !IsPicture(file) && !IsText(file) && (!IsAsset(file) || IsMusic(file)));
 		if (other != null)
 			return other;
 
@@ -186,19 +189,15 @@ public class HotReload : Mod
 		ReaderParameters parameters = new() { AssemblyResolver = libraries };
 		using ModuleDefinition oldModule = ModuleDefinition.ReadModule(new MemoryStream(running.GetBytes(library)), parameters);
 		using ModuleDefinition newModule = ModuleDefinition.ReadModule(new MemoryStream(fresh.GetBytes(library)), parameters);
-		Comparison comparison = new(oldModule, newModule);
+		Comparison comparison = new(oldModule, newModule, watched.Last);
 		if (comparison.ReloadReason != null)
 			return comparison.ReloadReason;
 		Supplement supplement = null;
-		if (comparison.Nothing)
-			watched.Patches.Remove();
-		else
+		if (!comparison.Nothing)
 		{
 			supplement = new Supplement(comparison, newModule);
 			supplement.Load(watched.Mod.Code);
-			watched.Patches.Apply(comparison, supplement);
 		}
-		bool notes = watched.Patches.Overrides.Count > 0;
 
 		HashSet<string> texts = changed.Where(IsText).ToHashSet();
 		if (texts.Count + watched.Texts.Count > 0)
@@ -206,7 +205,8 @@ public class HotReload : Mod
 		watched.Texts = texts;
 		if (!Main.dedServ)
 			ModFile.LookIn(watched.Mod, fresh);
-		bool items = supplement != null && Slots.Fill(watched.Mod, supplement.Content);
+		bool items = ReplaceCode(watched, comparison, supplement);
+		bool notes = watched.Patches.Overrides.Count > 0;
 		if (notes || watched.Notes)
 			Others.UpdateNotes(mods.Values.SelectMany(w => w.Patches.Overrides).ToList());
 		watched.Notes = notes;
@@ -229,11 +229,81 @@ public class HotReload : Mod
 				ReplacePicture(watched.Mod, picture, fresh.GetBytes(picture));
 			pictures = wanted.Count;
 			watched.Pictures = wanted;
+			HashSet<string> assets = changed.Where(IsAsset).ToHashSet();
+			foreach (string asset in assets.Union(watched.Assets).ToList())
+				ModFile.ReplaceLoaded(watched.Mod, asset);
+			pictures += assets.Count;
+			watched.Assets = assets;
 		}
 		foreach (ModSystem system in watched.Mod.GetContent<ModSystem>())
 			system.GetType().GetMethod("HotReloaded", Type.EmptyTypes)?.Invoke(system, null);
 		return null;
 	}
+
+	/// <summary>Either everything of this happens, or nothing.</summary>
+	/// <returns>True when recipes have to be made again.</returns>
+	private bool ReplaceCode(Watched watched, Comparison comparison, Supplement supplement)
+	{
+		Mod mod = watched.Mod;
+		// In the order in which tModLoader loads them.
+		List<object> again = [.. mod.GetContent().Append<object>(mod).Where(c => c.GetType().Assembly == mod.Code && comparison.LoadAgain.Contains(NameOf(c.GetType())))];
+		List<object> unloaded = [];
+		bool replaced = false, items = false;
+		try
+		{
+			foreach (object content in again.AsEnumerable().Reverse())
+			{
+				unloaded.Insert(0, content);
+				Unload(content, watched.Last?.Loading ?? comparison.FirstLoading, comparison.Loading, watched.Supplement);
+			}
+			watched.Patches.Apply(comparison, supplement);
+			replaced = true;
+			foreach (string type in comparison.Renewed.Keys.Select(t => t.FullName))
+			{
+				foreach (object content in Others.Single(mod).Where(c => Family(c.GetType()).Contains(type)))
+					supplement.RenewFields(type, content);
+			}
+			Rerun.WithKeysAndHeads(() => again.ForEach(content => Rerun.Load(mod, content)));
+			items = supplement != null && Slots.Fill(mod, supplement.Content);
+			again.ForEach(content => Rerun.Finish(mod, content));
+		}
+		catch (Exception error)
+		{
+			Logger.Warn($"{mod.Name}: the former version comes back, because the new one failed", error);
+			if (replaced)
+			{
+				foreach (object content in unloaded.AsEnumerable().Reverse())
+					Try(() => Unload(content, comparison.Loading, comparison.Loading, supplement));
+				watched.Patches.Revert();
+			}
+			unloaded.ForEach(content => Try(() => Rerun.Load(mod, content)));
+			unloaded.ForEach(content => Try(() => Rerun.Finish(mod, content)));
+			throw;
+		}
+		watched.Patches.Keep();
+		(watched.Last, watched.Supplement) = (comparison, supplement);
+		return items;
+
+		void Unload(object content, Dictionary<string, LoadingCode> old, Dictionary<string, LoadingCode> next, Supplement additions)
+		{
+			string type = NameOf(content.GetType());
+			Rerun.Unload(mod, content, old[type], comparison.FirstLoading[type], next[type], field => additions?.FindField(field.DeclaringType.FullName, field.Name));
+		}
+
+		void Try(Action action)
+		{
+			try
+			{
+				action();
+			}
+			catch (Exception error)
+			{
+				Logger.Error($"{mod.Name}: part of the former version did not come back", error);
+			}
+		}
+	}
+
+	private static string NameOf(Type type) => type.FullName.Replace('+', '/');
 
 	private static void MakeRecipes()
 	{
@@ -246,13 +316,15 @@ public class HotReload : Mod
 	private static IEnumerable<string> Family(Type type)
 	{
 		for (; type != null; type = type.BaseType)
-			yield return type.FullName.Replace('+', '/');
+			yield return NameOf(type);
 	}
 
 	private static bool IsText(string file) => file.EndsWith(".hjson");
 	private static bool IsSound(string file) => file.EndsWith(".ogg") || file.EndsWith(".wav") || file.EndsWith(".mp3");
+	private static bool IsAsset(string file) => IsSound(file) || file.EndsWith(".fxc") || file.EndsWith(".xnb");
+	private static bool IsMusic(string file) => IsSound(file) && (file.StartsWith("Music/") || file.Contains("/Music/")); // It gets a number while tModLoader starts.
 	private static bool IsPicture(string file) => file.EndsWith(".rawimg");
-	private static bool Matters(string file) => file != "Info" && file != "description.txt" && !file.EndsWith(".pdb");
+	private static bool Matters(string file) => file != "Info" && file != "description.txt" && !file.EndsWith(".pdb") && !file.EndsWith(".fx");
 
 	private static void ReplacePicture(Mod mod, string file, byte[] data)
 	{

@@ -74,6 +74,29 @@ public class BuildPlayer : ModPlayer
 		(calmTime, age) = (0, 0);
 	}
 
+	/// <summary>A perk is new or has a new version while the game runs.</summary>
+	internal void Join(Perk perk, Perk former)
+	{
+		int first = gauges.Length;
+		Array.Resize(ref gauges, Perks.All.Count);
+		for (int i = first; i < gauges.Length; i++)
+			gauges[i] = Perks.All[i] is Meter ? new Gauge() : null;
+		Array.Resize(ref strengths, Perks.All.Count);
+		Array.Resize(ref bondTimes, Perks.Bonds.Count);
+		collector = new BondCollector(Perks.Bonds.Count);
+		active.Clear(); // Collected again in every update.
+		Exchange(classes);
+		Exchange(talents);
+		Exchange(meters);
+
+		void Exchange<T>(List<T> list) where T : Perk
+		{
+			int place = former is T old ? list.IndexOf(old) : -1;
+			if (place >= 0)
+				list[place] = perk as T;
+		}
+	}
+
 	// Asking.
 
 	/// <summary>0 when it does not work for this player at the moment.</summary>

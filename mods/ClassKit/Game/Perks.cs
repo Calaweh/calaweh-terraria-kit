@@ -39,6 +39,23 @@ public static class Perks
 		return all.Count - 1;
 	}
 
+	/// <summary>The same while the game runs.</summary>
+	/// <param name="former">Null, or another version of the same class.</param>
+	internal static int Join(Perk perk, Perk former)
+	{
+		int type = former?.Type ?? Add(perk);
+		if (former != null)
+		{
+			all[type] = perk;
+			if (perk is CharacterClass characterClass)
+				classes[characterClass.Number = ((CharacterClass)former).Number] = characterClass;
+			else if (perk is Bond bond)
+				bonds[bond.Number = ((Bond)former).Number] = bond;
+		}
+		ConnectClasses();
+		return type;
+	}
+
 	internal static void ConnectClasses()
 		=> Table = new BondTable(classes.Count, bonds.Count, (bond, giver, receiver) => bonds[bond].Connects(classes[giver], classes[receiver]));
 

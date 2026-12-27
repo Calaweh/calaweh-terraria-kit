@@ -18,16 +18,28 @@ from perf_gate import check, results
 PROBES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "probes")
 OVERRIDES = {"watcher": "public override void PostAI(NPC npc) => Seen++;", "guest": "public override void PostUpdate() => Count++;"}
 FIRST = dict(tile="True", statue="True", solid="True", merge="True", drop="True", wall="True", stack="7", written="42", value="70", wood="2", life="1000", half="True", strength="3",
-             loot="1", buffed="True", stone="True", name="True", visitor="True", **{"global": "True"}, guest="True")
-CHANGED = dict(life=600, strength=4, value=90, wood=5, solid="false", said=2)
-SECOND = dict(FIRST, life="600", strength="4", value="90", wood="5", solid="False")
+             loot="1", buffed="True", stone="True", name="True", visitor="True", **{"global": "True"}, guest="True", cost="2", perks="4/1/1", gauge="True", head="True", key="True", updates="1")
+CHANGED = dict(life=600, strength=4, value=90, wood=5, solid="false", said=2, cost=3)
+SECOND = dict(FIRST, life="600", strength="4", value="90", wood="5", solid="False", cost="3")
 VERSIONS = {"first": {}, "second": CHANGED}
+hot.NEEDS["HotProbe"] = "ClassKit"
 
 
 def make(name):
     folder = f"{hot.WORK}/versions/added-{name}/HotProbe"
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(PROBES + "/HotProbe", folder)
+    for path, before, after in ((folder + "/HotProbe.csproj", "</Project>", '<ItemGroup><Reference Include="$(ClassKitPath)" /></ItemGroup></Project>'), (folder + "/build.txt", "version", "modReferences = ClassKit\nversion")):
+        with open(path) as file:
+            text = file.read()
+        with open(path, "w") as file:
+            file.write(text.replace(before, after))
+    place = f"{hot.WORK}/versions/added-{name}/place"
+    hot.write_targets(place)
+    os.makedirs(place + "/save/Mods", exist_ok=True)
+    shutil.copyfile(f"{hot.WORK}/save/Mods/ClassKit.tmod", place + "/save/Mods/ClassKit.tmod")
+    if name == "base":  # The mod as it is before anything is added.
+        return hot.build("HotProbe", folder, place)
     with open(folder + "/HotProbe.cs") as file:
         text = file.read()
     for mark, value in OVERRIDES.items():
@@ -42,8 +54,6 @@ def make(name):
         assert count == 1, mark
     with open(folder + "/Added.cs", "w") as file:
         file.write(text)
-    place = f"{hot.WORK}/versions/added-{name}/place"
-    hot.write_targets(place)
     return hot.build("HotProbe", folder, place)
 
 
@@ -82,12 +92,13 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work + "/save2/Mods")
     os.symlink(options.work + "/tml-run", work + "/tml-run")
-    shutil.copyfile(f"{options.work}/save2/Mods/HotReload.tmod", work + "/save2/Mods/HotReload.tmod")
-    shutil.copyfile(f"{options.work}/save2/Mods/HotProbe.tmod", work + "/save2/Mods/HotProbe.tmod")
+    for mod in ("HotReload", "ClassKit"):
+        shutil.copyfile(f"{options.work}/save2/Mods/{mod}.tmod", f"{work}/save2/Mods/{mod}.tmod")
 
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         builds = pool.map(make, VERSIONS)
-        servers = pool.map(lambda port: Server(work, options.world, port, ["HotReload", "HotProbe"], {}), (options.port, options.port + 1))
+        shutil.copyfile(make("base"), work + "/save2/Mods/HotProbe.tmod")
+        servers = pool.map(lambda port: Server(work, options.world, port, ["HotReload", "ClassKit", "HotProbe"], {}), (options.port, options.port + 1))
         files, (server, late) = dict(zip(VERSIONS, builds)), servers
     try:
         bot, _ = Bot(options.port, "Watcher"), Bot(options.port + 1, "Watcher")  # An empty server stands still.
@@ -116,7 +127,7 @@ def main():
     os.makedirs(saved)
     for extension in ("wld", "twld"):
         shutil.copyfile(f"{server.folder}/worlds/w.{extension}", f"{saved}/w.{extension}")
-    final = Server(work, saved + "/w.wld", options.port + 2, ["HotProbe"], {})
+    final = Server(work, saved + "/w.wld", options.port + 2, ["ClassKit", "HotProbe"], {})
     try:
         Bot(options.port + 2, "Watcher")
         real = compare(final, "after a normal start", SECOND)

@@ -52,6 +52,23 @@ internal static class Slots
 	public static bool Fill(Mod mod, IEnumerable<Type> types)
 	{
 		List<(ModType Content, ModType Former)> all = [];
+		List<Type> wanted = types.ToList();
+		if (wanted.Count == 0)
+			return false;
+		Rerun.WithKeysAndHeads(() => TakePlaces(mod, wanted, all), heads: wanted.Any(t => t.IsAssignableTo(typeof(ModNPC))));
+		if (all.Count == 0)
+			return false;
+
+		foreach ((ModType content, ModType former) in all.Where(p => KindOf(p.Content) == null))
+			Others.Add(content, former);
+		SetUp(all.ConvertAll(p => p.Content));
+		foreach ((ModType content, ModType former) in all.Where(p => p.Former != null))
+			Living.Renew(content);
+		return all.Any(p => p.Content is ModItem);
+	}
+
+	private static void TakePlaces(Mod mod, List<Type> types, List<(ModType Content, ModType Former)> all)
+	{
 		Hidden.Set(typeof(Mod), "loading", true, mod);
 		try
 		{
@@ -65,26 +82,23 @@ internal static class Slots
 				Hidden.Set(typeof(ModType), "Mod", mod, content);
 				Hidden.Call(type, "InitTemplateInstance", content);
 				ModType former = mod.GetContent().OfType<ModType>().FirstOrDefault(c => c.GetType().FullName == type.FullName);
-				content.Load();
+				if (former != null)
+					Rerun.Unload(former);
+				Rerun.Record(content, content.Load);
 				if (KindOf(content) is { } kind)
 					TakePlace(kind, content, former);
 				Remember(mod, content, former);
 				all.Add((content, former));
+				if (content is ModNPC npc && type.GetCustomAttribute<AutoloadHead>() != null)
+					mod.AddNPCHeadTexture(npc.Type, npc.HeadTexture);
+				if (content is ModNPC boss && type.GetCustomAttribute<AutoloadBossHead>() != null)
+					mod.AddBossHeadTexture(boss.BossHeadTexture, boss.Type);
 			}
 		}
 		finally
 		{
 			Hidden.Set(typeof(Mod), "loading", false, mod);
 		}
-		if (all.Count == 0)
-			return false;
-
-		foreach ((ModType content, ModType former) in all.Where(p => KindOf(p.Content) == null))
-			Others.Add(content, former);
-		SetUp(all.ConvertAll(p => p.Content));
-		foreach ((ModType content, ModType former) in all.Where(p => p.Former != null))
-			Living.Renew(content);
-		return all.Any(p => p.Content is ModItem);
 	}
 
 	private static void TakePlace(Kind kind, ModType content, ModType former)
@@ -117,18 +131,23 @@ internal static class Slots
 				break;
 		}
 
-		Type lookup = typeof(ModTypeLookup<>).MakeGenericType(kind.Base);
-		Hidden.Get<IDictionary>(lookup, "dict")[content.FullName] = content;
-		IDictionary byMod = Hidden.Get<IDictionary>(lookup, "tieredDict");
-		if (!byMod.Contains(content.Mod.Name))
-			byMod[content.Mod.Name] = Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(string), kind.Base));
-		((IDictionary)byMod[content.Mod.Name])[content.Name] = content;
-
+		EnterName(kind.Base, content);
 		if (kind.Search.ContainsId(number))
 			kind.Search.Remove(number);
 		if (content is ModDust)
 			kind.Search.Add(content.FullName, number); // The others do this in SetupContent.
 		Clean(kind, number);
+	}
+
+	/// <summary>ModContent.Find and similar functions look here.</summary>
+	public static void EnterName(Type kind, ModType content)
+	{
+		Type lookup = typeof(ModTypeLookup<>).MakeGenericType(kind);
+		Hidden.Get<IDictionary>(lookup, "dict")[content.FullName] = content;
+		IDictionary byMod = Hidden.Get<IDictionary>(lookup, "tieredDict");
+		if (!byMod.Contains(content.Mod.Name))
+			byMod[content.Mod.Name] = Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(typeof(string), kind));
+		((IDictionary)byMod[content.Mod.Name])[content.Name] = content;
 	}
 
 	/// <summary>Follows from the name, so that a server and its players choose the same number without a message.</summary>

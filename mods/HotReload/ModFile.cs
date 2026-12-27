@@ -1,9 +1,16 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using ReLogic.Content.Sources;
+using ReLogic.Utilities;
+using Terraria;
+using Terraria.Graphics.Effects;
+using Terraria.Graphics.Shaders;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Assets;
@@ -29,6 +36,37 @@ internal static class ModFile
 		TModContentSource source = new(fresh);
 		typeof(Mod).GetProperty("RootContentSource", All).SetValue(mod, source);
 		typeof(AssetRepository).GetProperty("_sources", All).SetValue(mod.Assets, new IContentSource[] { source });
+	}
+
+	/// <summary>Sounds and effects. What was never used is not loaded, so it will come from the new build anyway.</summary>
+	public static void ReplaceLoaded(Mod mod, string file)
+	{
+		string name = Path.ChangeExtension(file, null);
+		IAsset asset = Hidden.Get<IDictionary>(typeof(AssetRepository), "_assets", mod.Assets).Values.Cast<IAsset>().FirstOrDefault(a => a.Name.Replace('\\', '/') == name && a.IsLoaded);
+		if (asset == null)
+			return;
+		typeof(ModFile).GetMethod(nameof(ReplaceLoadedAsset), All).MakeGenericMethod(asset.GetType().GetGenericArguments()).Invoke(null, BindingFlags.DoNotWrapExceptions, null, [mod, asset], null);
+	}
+
+	private static void ReplaceLoadedAsset<T>(Mod mod, Asset<T> asset) where T : class
+	{
+		// Reads it with the usual readers but without the store of the mod, which would give the old one.
+		AssetRepository reader = new(Main.instance.Services.Get<AssetReaderCollection>(), [mod.RootContentSource]);
+		T old = asset.Value, fresh = reader.Request<T>(asset.Name, AssetRequestMode.ImmediateLoad).Value;
+		if (old is Effect)
+			Hidden.Set(typeof(Asset<T>), "ownValue", null, asset); // Otherwise it is destroyed, and some mods still draw with it.
+		typeof(Asset<T>).GetMethod("SubmitLoadedContent", All).Invoke(asset, [fresh, asset.Source]);
+		if (old is not Effect effect)
+			return;
+		IEnumerable<ShaderData> shaders = GameShaders.Misc.Values.Cast<ShaderData>()
+			.Concat(Hidden.Get<IEnumerable<ShaderData>>(typeof(ArmorShaderDataSet), "_shaderData", GameShaders.Armor))
+			.Concat(Hidden.Get<IEnumerable<ShaderData>>(typeof(HairShaderDataSet), "_shaderData", GameShaders.Hair))
+			.Concat(Hidden.Get<IDictionary>(typeof(EffectManager<Filter>), "_effects", Filters.Scene).Values.Cast<Filter>().Select(f => f.GetShader()));
+		foreach (ShaderData shader in shaders)
+		{
+			if (Hidden.Get<Ref<Effect>>(typeof(ShaderData), "_shader", shader) is { } holder && holder.Value == effect)
+				holder.Value = fresh as Effect;
+		}
 	}
 
 	/// <summary>Lets go of the mod's file, as tModLoader does before it builds a mod.</summary>
