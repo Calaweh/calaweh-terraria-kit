@@ -385,8 +385,9 @@ public static class CoastBuilder
 		Village village = here;
 		Level(1);
 		int left = x, row = y;
-		Level(6);
-		Level(1);
+		Level(10);
+		int board = x + 1;
+		Level(5);
 		village.Spots.Add(new Spot("store", new Point(left + 2, row)));
 		works.Add(() =>
 		{
@@ -394,11 +395,14 @@ public static class CoastBuilder
 			for (int up = 1; up <= 4; up++)
 			{
 				Carpenter.Post(left, row - up, style.Beam);
-				Carpenter.Post(left + 5, row - up, style.Beam);
+				Carpenter.Post(left + 9, row - up, style.Beam);
 			}
-			Carpenter.Wall(left + 1, left + 4, row - 4, row - 1, style.Wall);
-			Carpenter.Platform(left - 1, left + 6, row - 5, style.Platform);
+			Carpenter.Wall(left + 1, left + 8, row - 4, row - 1, style.Wall);
+			Carpenter.Platform(left - 1, left + 10, row - 5, style.Platform);
 			Carpenter.Furnish(left + 4, row - 1, ItemID.WoodenCrate);
+			Try(VillageThings.StoreSign.TryPlace(left + 2, row - 3, 0));
+			Try(VillageThings.ToolRack.TryPlace(left + 6, row - 3, 0));
+			Try(VillageThings.NoticeBoard.TryPlace(board, row - 1, 0));
 			int chest = WorldGen.PlaceChest(left + 2, row - 1);
 			Try(chest >= 0);
 			int slot = 0;
@@ -409,9 +413,12 @@ public static class CoastBuilder
 		});
 	}
 
-	/// <summary>Free ground for one more house.</summary>
+	/// <summary>Free ground for one more house, and a trestle next to it.</summary>
 	private static void Plot()
 	{
+		int left = x + 1, row = y;
+		Level(4);
+		works.Add(() => Try(VillageThings.Trestle.TryPlace(left, row - 1, 0)));
 		for (int i = 0; i < 2; i++)
 			Level(PlotWidth, here.Cover == TileID.StoneSlab ? TileID.Grass : here.Cover);
 	}
