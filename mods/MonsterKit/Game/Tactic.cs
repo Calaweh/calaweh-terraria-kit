@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using MonsterKit.Core;
 using Terraria;
@@ -24,6 +23,9 @@ public sealed class Tactic(Timing timing, params Station[] stations)
 {
 	public Timing Timing => timing;
 	public IReadOnlyList<Station> Stations => stations;
+
+	/// <summary>The number of the station of one member, or -1 when there are more members than stations.</summary>
+	internal int StationFor(int member) => member < stations.Length ? stations[member].Number : -1;
 }
 
 /// <summary>Numbers all stations. All computers load the same mods in the same order, so the numbers agree.</summary>
@@ -53,44 +55,4 @@ internal sealed class StationList : ModSystem
 	}
 
 	public override void Unload() => All.Clear();
-}
-
-/// <summary>One squad that carries out a tactic. Exists on the server only.</summary>
-internal sealed class JointAttack(Tactic tactic)
-{
-	private readonly Maneuver maneuver = new(tactic.Timing);
-	private readonly List<NPC> members = new();
-	private readonly List<(MonsterKey, bool)> state = new();
-	private int target = -1;
-
-	public Station StationFor(int member) => member < tactic.Stations.Count ? tactic.Stations[member] : null;
-
-	/// <summary>Call for every living member, then <see cref="Update"/>.</summary>
-	public void Report(NPC npc, MonsterKey key, bool ready)
-	{
-		members.Add(npc);
-		state.Add((key, ready));
-	}
-
-	public void Update()
-	{
-		if (members.Count > 0)
-		{
-			if (target < 0 || Main.player[target] is not { active: true, dead: false })
-				target = FindPlayer(members[0]);
-			if (target >= 0)
-				maneuver.Update(CollectionsMarshal.AsSpan(state));
-		}
-		members.Clear();
-		state.Clear();
-	}
-
-	public Order OrderFor(MonsterKey monster, Station station)
-		=> target < 0 || station == null ? default : new Order(maneuver.RoleOf(monster), target, station.Number);
-
-	private static int FindPlayer(NPC npc)
-	{
-		int player = Player.FindClosest(npc.position, npc.width, npc.height);
-		return Main.player[player] is { active: true, dead: false } ? player : -1;
-	}
 }

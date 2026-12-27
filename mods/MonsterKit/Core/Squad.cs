@@ -47,6 +47,8 @@ public sealed class Squad(LeaderLost whenLeaderLost)
 		return i <= 0 ? default : new Order(Role.Follow, members[0].Key.Slot, members[i].Place);
 	}
 
+	public bool Has(MonsterKey monster) => Find(monster) >= 0;
+
 	private int Find(MonsterKey monster)
 	{
 		for (int i = 0; i < members.Count; i++)

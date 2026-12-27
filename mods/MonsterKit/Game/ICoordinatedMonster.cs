@@ -20,11 +20,14 @@ public interface ICoordinatedMonster
 	MonsterTraits Traits { get; }
 }
 
-/// <summary>What a kind of monster listens to. Leave everything out for a monster that acts alone.</summary>
+/// <summary>
+/// What a kind of monster is made of. Four independent questions, so every answer goes with every other.
+/// Leave everything out for a monster that acts alone and runs straight at the nearest player.
+/// </summary>
 public sealed record MonsterTraits
 {
-	/// <summary>Monsters of the same type with these rules influence each other.</summary>
-	public FlockRules? Flock { get; init; }
+	// 1. Who commands it? With several, the first of these that has something to say: its squad's tactic, the director's
+	// attack order, its leader, the director. See Commander.
 
 	/// <summary>The director decides who attacks and who surrounds.</summary>
 	public bool ObeysDirector { get; init; }
@@ -38,16 +41,39 @@ public sealed record MonsterTraits
 	/// <summary>Followers of different types. Replaces <see cref="Followers"/> and <see cref="FollowerType"/>.</summary>
 	public Func<int>[] Party { get; init; }
 
+	public LeaderLost WhenLeaderLost { get; init; }
+
 	/// <summary>The squad attacks together in this way. Without followers the monster carries it out alone.</summary>
 	public Tactic Tactic { get; init; }
 
-	/// <summary>What this monster itself does when a tactic says strike.</summary>
+	// 2. Do its neighbours influence it?
+
+	/// <summary>Monsters of the same type with these rules influence each other.</summary>
+	public FlockRules? Flock { get; init; }
+
+	// 3. How does it go for a player?
+
+	/// <summary>A trained brain instead of the straight way.</summary>
+	public Func<Brain> Brain { get; init; }
+
+	// 4. What does it do when a tactic says strike?
+
+	/// <summary>Without one it goes for the player, as always.</summary>
 	public IAttack Attack { get; init; }
 
-	internal int FollowerCount => Party?.Length ?? Followers;
+	internal int FollowerCount => Party?.Length ?? (FollowerType == null ? 0 : Followers);
 
-	public LeaderLost WhenLeaderLost { get; init; }
-
-	/// <summary>A trained brain that moves this monster whenever it goes for a player.</summary>
-	public Func<Brain> Brain { get; init; }
+	/// <summary>What the author of this monster probably did not mean, or null.</summary>
+	internal string Mistake()
+	{
+		if (Followers > 0 && Party == null && FollowerType == null)
+			return "Followers needs a FollowerType. It appears without followers.";
+		if (Party != null && (Followers > 0 || FollowerType != null))
+			return "Party replaces Followers and FollowerType, which do nothing here.";
+		if (Tactic is { Stations.Count: 0 })
+			return "its Tactic has no stations, so nobody takes part.";
+		if (Tactic != null && Tactic.Stations.Count > FollowerCount + 1)
+			return $"its Tactic has {Tactic.Stations.Count} stations for {FollowerCount + 1} monsters.";
+		return null;
+	}
 }

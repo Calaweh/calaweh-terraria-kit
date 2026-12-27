@@ -7,7 +7,7 @@ namespace MonsterKit.Core;
 /// <param name="interval">Updates between decisions.</param>
 public sealed class Director(int attackersPerPlayer, int interval = 30)
 {
-	private const int MaxMonsters = 200;
+	public const int MaxMonsters = 200;
 	private const int MaxPlayers = 256;
 
 	// Indexed by monster slot.
@@ -26,9 +26,11 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 	/// <summary>Call every update; it decides only once per interval.</summary>
 	public void Update(ReadOnlySpan<MonsterState> monsters, ReadOnlySpan<PlayerState> players)
 	{
+		// A monster without an order hunts on its own, which would be one attacker too many. So these do not wait.
 		CancelOrdersAgainstAbsentPlayers(players);
+		bool urgent = players.Length > 0 && AnyoneWithoutOrder(monsters);
 
-		if (untilDecision-- > 0)
+		if (untilDecision-- > 0 && !urgent)
 			return;
 
 		untilDecision = interval - 1;
@@ -49,6 +51,16 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 			if (!online[orders[i].Target])
 				orders[i] = default;
 		}
+	}
+
+	private bool AnyoneWithoutOrder(ReadOnlySpan<MonsterState> monsters)
+	{
+		foreach (ref readonly MonsterState monster in monsters)
+		{
+			if (OrderFor(monster.Key).Role == Role.Free)
+				return true;
+		}
+		return false;
 	}
 
 	private void ForgetDead(ReadOnlySpan<MonsterState> monsters)

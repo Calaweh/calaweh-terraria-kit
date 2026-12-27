@@ -13,12 +13,15 @@ public class CoordinatedNPC : GlobalNPC
 	/// <summary>Decided by the server only.</summary>
 	public Order Order { get; private set; }
 
-	internal Squad Squad;
-	internal JointAttack JointAttack;
-	internal Station Station;
+	/// <summary>Who this monster belongs to. Used by the server only, except for <see cref="Ready"/>.</summary>
+	internal readonly Member Member = new();
 
-	/// <summary>In place for a joint attack. The movement decides this, on the server.</summary>
-	internal bool Ready;
+	/// <summary>In place for a joint attack.</summary>
+	internal bool Ready
+	{
+		get => Member.Ready;
+		set => Member.Ready = value;
+	}
 
 	/// <summary>Updates since the current order began.</summary>
 	internal int OrderAge { get; private set; } = -1;

@@ -5,6 +5,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
+    <!-- The model checker makes many short-lived copies on all threads. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <CorePath Condition="'$(CorePath)' == ''">../../mods/MonsterKit/Core</CorePath>
   </PropertyGroup>
   <ItemGroup>

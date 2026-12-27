@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using MonsterKit.Core;
 using Terraria;
 using Terraria.ID;
@@ -13,10 +12,9 @@ public class Coordination : ModSystem
 	private static readonly MonsterState[] States = new MonsterState[Main.maxNPCs];
 	private static readonly NPC[] Npcs = new NPC[Main.maxNPCs];
 	private static readonly int[] IndexOfSlot = new int[Main.maxNPCs];
-	private static readonly MonsterState[] Directed = new MonsterState[Main.maxNPCs];
+	private static readonly Member[] Members = new Member[Main.maxNPCs];
+	private static readonly Order[] Orders = new Order[Main.maxNPCs];
 	private static readonly PlayerState[] Players = new PlayerState[Main.maxPlayers];
-	private static readonly List<Squad> Squads = new();
-	private static readonly HashSet<JointAttack> Joint = new();
 
 	// The object changes when the game reuses a slot, which tells a new monster from the old one.
 	private static readonly ModNPC[] Known = new ModNPC[Main.maxNPCs];
@@ -25,7 +23,7 @@ public class Coordination : ModSystem
 	// Players who have finished joining, by index.
 	private static readonly bool[] Joined = new bool[Main.maxPlayers];
 
-	private static Director director;
+	private static Commander commander;
 
 	public static int Count { get; private set; }
 
@@ -44,6 +42,12 @@ public class Coordination : ModSystem
 
 	public override void PostSetupContent()
 	{
+		foreach (ModNPC monster in ModContent.GetContent<ModNPC>())
+		{
+			if (monster is ICoordinatedMonster { Traits: MonsterTraits traits } && traits.Mistake() is string mistake)
+				Mod.Logger.Warn($"{monster.FullName}: {mistake}");
+		}
+
 		// Vanilla sends monsters near a player up to twice per second, but never those that stand still. See Sync.Interval instead.
 		foreach (ModNPC monster in ModContent.GetContent<ModNPC>())
 		{
@@ -55,39 +59,34 @@ public class Coordination : ModSystem
 	public override void ClearWorld()
 	{
 		Count = 0;
-		Squads.Clear();
 		Array.Clear(Known);
 		Array.Clear(Npcs);
+		Array.Clear(Members);
 		Array.Clear(Joined);
-		director = new Director(ModContent.GetInstance<MonsterKitConfig>().AttackersPerPlayer);
+		commander = new Commander(ModContent.GetInstance<MonsterKitConfig>().AttackersPerPlayer);
 	}
 
 	public override void Unload()
 	{
-		Squads.Clear();
-		Joint.Clear();
 		Array.Clear(Known);
 		Array.Clear(Npcs);
-		director = null;
+		Array.Clear(Members);
+		commander = null;
 	}
 
 	public override void PreUpdateNPCs()
 	{
 		TakeSnapshot();
-		if (Main.netMode == NetmodeID.MultiplayerClient || (Count == 0 && Squads.Count == 0))
+		if (Main.netMode == NetmodeID.MultiplayerClient || (Count == 0 && !commander.HasSquads))
 			return;
 
 		StartSquads();
-		UpdateSquads();
-		UpdateJointAttacks();
-		UpdateDirector();
+		commander.Update(Snapshot, Members.AsSpan(0, Count), Players.AsSpan(0, FindPlayers()), Orders);
 
 		for (int i = 0; i < Count; i++)
 		{
 			CoordinatedNPC monster = Npcs[i].GetGlobalNPC<CoordinatedNPC>();
-			Order squadOrder = monster.Squad?.OrderFor(States[i].Key) ?? default;
-			Order joint = monster.JointAttack?.OrderFor(States[i].Key, monster.Station) ?? default;
-			monster.Give(Npcs[i], joint.Role != Role.Free ? joint : Order.Combine(director.OrderFor(States[i].Key), squadOrder));
+			monster.Give(Npcs[i], Orders[i]);
 
 			// The slot spreads the monsters over the interval. The regular message also reaches players who missed an order.
 			bool review = (Main.GameUpdateCount + Npcs[i].whoAmI) % Sync.Interval == 0;
@@ -152,8 +151,10 @@ public class Coordination : ModSystem
 		}
 
 		var key = new MonsterKey(slot, Spawns[slot]);
-		int flock = ((ICoordinatedMonster)npc.ModNPC).Traits.Flock == null ? 0 : npc.type;
-		States[Count] = new MonsterState(key, npc.Center, npc.velocity, flock);
+		MonsterTraits traits = ((ICoordinatedMonster)npc.ModNPC).Traits;
+		States[Count] = new MonsterState(key, npc.Center, npc.velocity, traits.Flock == null ? 0 : npc.type);
+		Members[Count] = npc.GetGlobalNPC<CoordinatedNPC>().Member;
+		Members[Count].InPool = traits.ObeysDirector;
 		Npcs[Count] = npc;
 		IndexOfSlot[slot] = Count++;
 		return key;
@@ -166,18 +167,18 @@ public class Coordination : ModSystem
 		{
 			NPC leader = Npcs[i];
 			MonsterTraits traits = ((ICoordinatedMonster)leader.ModNPC).Traits;
-			CoordinatedNPC monster = leader.GetGlobalNPC<CoordinatedNPC>();
-			if (traits.FollowerCount == 0 && traits.Tactic == null || monster.Squad != null)
+			Member member = Members[i];
+			if (traits.FollowerCount == 0 && traits.Tactic == null || member.Squad != null)
 				continue;
 
 			var squad = new Squad(traits.WhenLeaderLost);
 			squad.Join(States[i].Key);
-			monster.Squad = squad;
-			Squads.Add(squad);
+			member.Squad = squad;
+			commander.Add(squad);
 			if (traits.Tactic != null)
 			{
-				monster.JointAttack = new JointAttack(traits.Tactic);
-				monster.Station = monster.JointAttack.StationFor(0);
+				member.JointAttack = new JointAttack(traits.Tactic.Timing);
+				member.Station = traits.Tactic.StationFor(0);
 			}
 
 			for (int n = 0; n < traits.FollowerCount && HasRoom; n++)
@@ -186,50 +187,17 @@ public class Coordination : ModSystem
 				if (slot >= Main.maxNPCs)
 					break;
 
-				NPC follower = Main.npc[slot];
-				CoordinatedNPC member = follower.GetGlobalNPC<CoordinatedNPC>();
-				member.Squad = squad;
-				member.JointAttack = monster.JointAttack;
-				member.Station = monster.JointAttack?.StationFor(n + 1);
-				squad.Join(Add(follower));
+				squad.Join(Add(Main.npc[slot]));
+				Member follower = Members[Count - 1];
+				follower.Squad = squad;
+				follower.JointAttack = member.JointAttack;
+				follower.Station = traits.Tactic?.StationFor(n + 1) ?? -1;
 			}
 		}
 	}
 
-	private static void UpdateSquads()
+	private static int FindPlayers()
 	{
-		for (int i = Squads.Count - 1; i >= 0; i--)
-		{
-			Squads[i].Update(Snapshot);
-			if (Squads[i].Leader == null)
-				Squads.RemoveAt(i);
-		}
-	}
-
-	private static void UpdateJointAttacks()
-	{
-		Joint.Clear();
-		for (int i = 0; i < Count; i++)
-		{
-			CoordinatedNPC monster = Npcs[i].GetGlobalNPC<CoordinatedNPC>();
-			if (monster.JointAttack == null || monster.Station == null)
-				continue;
-			monster.JointAttack.Report(Npcs[i], States[i].Key, monster.Ready);
-			Joint.Add(monster.JointAttack);
-		}
-		foreach (JointAttack attack in Joint)
-			attack.Update();
-	}
-
-	private static void UpdateDirector()
-	{
-		int monsters = 0;
-		for (int i = 0; i < Count; i++)
-		{
-			if (((ICoordinatedMonster)Npcs[i].ModNPC).Traits.ObeysDirector)
-				Directed[monsters++] = States[i];
-		}
-
 		int players = 0;
 		for (int i = 0; i < Main.maxPlayers; i++)
 		{
@@ -237,7 +205,6 @@ public class Coordination : ModSystem
 			if (player.active && !player.dead)
 				Players[players++] = new PlayerState(i, player.Center);
 		}
-
-		director.Update(Directed.AsSpan(0, monsters), Players.AsSpan(0, players));
+		return players;
 	}
 }
