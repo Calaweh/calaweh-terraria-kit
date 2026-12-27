@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Events;
 using PlaceKit.People;
 using Terraria;
 using Terraria.ID;
@@ -15,7 +16,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -72,7 +73,14 @@ public class PlaceCommand : ModCommand
 					people.Add((Job)Main.rand.Next(PlaceContent.All<Job>().ToArray()));
 				Reply("People", people.All.Count, here.DisplayName);
 				break;
-			case "remove" or "state" or "people" when here == null:
+			case "event" when here != null:
+				Happening happening = here.Get<Happening>();
+				if (args.Length == 1)
+					happening.Stop();
+				else if (PlaceContent.All<PlaceEvent>().FirstOrDefault(what => what.Name.Equals(args[1], StringComparison.OrdinalIgnoreCase)) is not PlaceEvent wanted || !happening.Start(wanted))
+					Reply("Events", string.Join(", ", PlaceContent.All<PlaceEvent>().Where(what => ((PlaceEvent)what).Fits(here)).Select(what => what.Name)));
+				break;
+			case "remove" or "state" or "people" or "event" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

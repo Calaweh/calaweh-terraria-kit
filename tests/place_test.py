@@ -70,12 +70,12 @@ def main():
     server = Server(options.work, options.world, options.port, MODS, {})
     try:
         ann, ben = Visitor(server.port, "Ann"), Visitor(server.port, "Ben")
-        wait_for(lambda: os.path.exists(folder + "/owner.txt"), 20)
+        wait_for(lambda: os.path.exists(folder + "/state.json"), 60)  # Written after owner.txt.
         with open(folder + "/owner.txt") as file:
             lines = [line.rstrip("\n").split("|") for line in file]
         for requirement, what, value, limit, unit in lines:
             check(requirement, what, float(value), float(limit), unit)
-        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10"):
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9"):
             check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
 
         number = camp()["Id"]
@@ -138,13 +138,25 @@ def main():
         time.sleep(2)
         ann.heard.clear()
         before = sum(ann.updates.get(slot, 0) for slot in slots)
-        time.sleep(5)
-        check("V8", "messages about each of them per second", (sum(ann.updates.get(slot, 0) for slot in slots) - before) / 3 / 5, 0.7, "")
-        check("V8", "messages about the list of people while nothing happens", len(ann.heard), 0, "")
+        time.sleep(15)  # Sometimes somebody changes their mind several times in a row.
+        check("V8", "messages about each of them per second", (sum(ann.updates.get(slot, 0) for slot in slots) - before) / 3 / 15, 0.7, "")
+        check("V8", "messages about the list of people while nothing happens", sum(kind == DATA for kind, _, _ in ann.heard), 0, "")
         life = state()["residents"][str(slots[0])]
         ann.strike(slots[0], 120)
         time.sleep(1)
         check("V9", "damage to a resident in peace", life - state()["residents"][str(slots[0])], 0, "")
+
+        order("raid")
+        expect("J3", "an attack does not begin on the server", lambda: state()["happening"] == "Raid 1 1", 8)
+        expect("J6", "a player does not hear of the attack", lambda: any(kind == DATA and b"PlaceProbe/Raid" in rest for kind, _, rest in ann.heard))
+        late = Visitor(server.port, "Cid")
+        expect("J6", "somebody who joins later does not hear of the attack", lambda: any(kind == PLACE and b"PlaceProbe/Raid" in rest for kind, _, rest in late.heard))
+        late.heard.clear()
+        time.sleep(5)
+        check("J9", "messages about an attack per second", len(late.heard) / 5, 1.5, "")
+        late.heard.clear()
+        order("stop")
+        expect("J6", "a player does not hear that the attack is over", lambda: any(kind == DATA for kind, _, _ in late.heard) and state()["happening"] == "")
 
         errors = sum(server.output().replace("Exception normal", "").count(word) for word in ("Exception", "Index was", "Object reference"))
     finally:

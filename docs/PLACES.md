@@ -33,6 +33,20 @@ PlaceKit 只是工具，里面**没有任何村庄、居民或事件**。最底�
 | V9 | 只会被打倒 | 半天后回来；规则打开后才会真正死亡 |
 | V10 | 保护自己 | 守卫和勇敢的人对抗敌人，其他人躲起来 |
 
+## 事件
+
+| 编号 | 需求 | 怎样算完成 |
+|---|---|---|
+| J1 | 事件 | 说明能在哪些地点发生、分几个阶段、怎样算赢和输、结束后地点变成什么状态；同一地点一次只有一个 |
+| J2 | 不只是攻打 | 节日、来访和攻打用同一套；节日时居民会聚到广场 |
+| J3 | 攻打 | 先警告，再一波一波来；目标是任何地点，按标签选或只选一处；结束后攻击方不再是敌人 |
+| J4 | 目标可以换 | 打倒守卫、占住一个点、偷走东西带出去、撑过时间；都能自己再加 |
+| J5 | 后果可以选 | 默认只会被打倒，房子不坏；某个事件可以自己改成会真正死亡 |
+| J6 | 看得到进度 | 名字、进度、第几波、方向；多人一致；中途加入的人也知道 |
+| J7 | 保存 | 中途关掉世界，回来后从这个阶段的开头继续；模组不见了就平静地结束 |
+| J8 | 自己开始和放弃 | 按每天的机会开始，只在有玩家在附近时；之后休息一段时间；所有人离开 60 秒就结束，不算输赢 |
+| J9 | 不占资源 | 攻打时每秒 ≤ 0.2 ms；每位玩家每秒的消息 ≤ 1.5 条 |
+
 外观由游戏自己画，和人体模型用的是同一种方法。模组里没有原版图片。
 
 ## 怎样用
@@ -64,6 +78,35 @@ people.Add(ModContent.GetInstance<Fisher>());      // 名字、性格和外观�
 
 地点里叫 `"bed"` 的点是床，`"square"` 是聚会的地方，职业的 `Spot`（例如 `"dock"`）是干活的地方。
 
+一次攻打：
+
+```csharp
+public class GoblinRaid : AttackEvent
+{
+	public override bool Fits(Place place) => place.Is("village");          // 或 place.Key == "MyMod/harbor"
+	public override float ChancePerDay(Place place) => 0.2f;
+	public override Goal Goal(Place place) => new Steal("treasure");        // 或 Beat、Hold、Survive
+	public override IReadOnlyList<Wave> Waves(Place place) => new[]
+	{
+		Wave.Of((NPCID.GoblinPeon, 4), (NPCID.GoblinArcher, 2)),
+		new Wave(start => MyTeam.Spawn(start)),                             // 例如 MonsterKit 的一整支队伍
+	};
+}
+```
+
+原版怪物会照常追玩家，不一定走向目标。自己写的怪物可以在 `AI` 里调用 `March.Walk(NPC, speed)`，或用 `March.GoalOf(NPC)` 读目标。
+
+一个节日：
+
+```csharp
+public class Harvest : PlaceEvent
+{
+	public override bool Fits(Place place) => place.Is("village");
+	public override bool Gathers => true;
+	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[] { new Lasting(300) };
+}
+```
+
 写一个类，继承下面之一，就会自动出现，不用登记：
 
 | 类 | 用来做 |
@@ -77,10 +120,12 @@ people.Add(ModContent.GetInstance<Fisher>());      // 名字、性格和外观�
 | `Habit` | 一种行为。`Wish` 说有多想做，最想做的那一种会赢 |
 | `Topic` | 对话里的一个话题 |
 | `Remark` | 会说的一组话。`Weight` 决定什么时候说；文字写在语言文件里 |
+| `PlaceEvent` | 一种事件，由几个 `Phase` 组成 |
+| `AttackEvent` | 一种攻打，由几波 `Wave` 和一个 `Goal` 组成 |
 
 内置状态：平静、警戒（30 秒）、被攻打、被占领、重建中（半天）。
 
-命令（只有主机）：`/place add 名字 [半径] [标签…]`、`/place state <状态>`、`/place people 数量`、`/place remove`、`/place list`。
+命令（只有主机）：`/place add 名字 [半径] [标签…]`、`/place state <状态>`、`/place people 数量`、`/place event [名字]`（不写名字就停止）、`/place remove`、`/place list`。
 
 规则在模组设置里，由服务器决定：能不能攻击居民、多久恢复和平、记仇多久、道歉的价格、会不会真正死亡。
 
@@ -91,4 +136,5 @@ people.Add(ModContent.GetInstance<Fisher>());      // 名字、性格和外观�
 | `Core/` | 纯逻辑，不启动游戏就能测试 | – |
 | `Places/` | 地点 | `Core` |
 | `Sides/` | 敌我关系 | `Places` |
-| `People/` | 居民 | `Places`、`Sides` |
+| `People/` | 居民 | `Places`、`Sides`；会看有没有事件 |
+| `Events/` | 事件 | 上面全部 |

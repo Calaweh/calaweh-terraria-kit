@@ -23,7 +23,7 @@
 | `groups` | 分开生成的怪物组队、切换逻辑（F15）；玩家一直跑也会被攻击（F16） | MonsterKit |
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |
 | `seats` | 注射椅：坐下、注射、药剂、天赋树、配件，多人（Q1–Q7、Q9） | Infuser、ClassKit |
-| `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，多人（R1–R11、V1–V10） | PlaceKit |
+| `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，事件和攻打，多人（R1–R11、V1–V10、J1–J9） | PlaceKit |
 | `hot` | 热更新和重做 `Load`（H1、H3） | HotReload |
 | `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |
 

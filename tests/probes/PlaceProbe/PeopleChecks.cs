@@ -72,13 +72,21 @@ public partial class Recorder
 
 	private static IEnumerable<Resident> Bodies(Place place) => place.Get<Population>().All.Select(persona => place.Get<Population>().BodyOf(persona)?.ModNPC as Resident).Where(body => body != null);
 
+	/// <summary>Damage draws numbers, and a server has no letters for them unless it knows that it is one.</summary>
+	private static void AsServer(Action action)
+	{
+		int mode = Main.netMode;
+		Main.netMode = NetmodeID.Server;
+		action();
+		Main.netMode = mode;
+	}
+
 	/// <summary>Lets the people live for some seconds. The time of day stands still.</summary>
 	private static void Live(Place place, int seconds)
 	{
 		for (int i = 0; i < seconds * 60; i++)
 		{
-			foreach (Resident body in Bodies(place).ToList())
-				body.NPC.UpdateNPC(body.NPC.whoAmI);
+			AsServer(() => Bodies(place).ToList().ForEach(body => body.NPC.UpdateNPC(body.NPC.whoAmI)));
 			if (i % 60 == 0)
 				Atlas.UpdateSecond(place);
 		}
@@ -88,10 +96,10 @@ public partial class Recorder
 	{
 		Place place = Build();
 		var people = place.Get<Population>();
-		Player player = Main.player[0];
+		Player player = Main.player[One];
 		(bool day, double time, bool rain) = (Main.dayTime, Main.time, Main.raining);
 		player.Center = new Vector2(100, 100) * 16;
-		Main.player[1].Center = player.Center;
+		Main.player[Two].Center = player.Center;
 		Main.netMode = NetmodeID.Server; // Numbers over the heads need letters, which a server does not have.
 		Main.raining = false;
 

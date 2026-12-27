@@ -23,6 +23,7 @@ Command: {
 	State: "{0}: {1}"
 	States: "States: {0}"
 	People: "{0} people live in {1}"
+	Events: "Events that fit here: {0}"
 	Nowhere: You are not in any place.
 	Count: "{0} places"
 }
@@ -252,4 +253,10 @@ Names: {
 	N46: Wanda
 	N47: Alma
 	N48: Bodo
+}
+
+EventBar: {
+	Wave: "Wave {0} of {1}"
+	Left: From the left
+	Right: From the right
 }

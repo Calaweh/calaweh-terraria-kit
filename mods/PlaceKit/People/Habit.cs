@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Events;
 using PlaceKit.Places;
 using PlaceKit.Sides;
 using Terraria;
@@ -79,7 +80,15 @@ public class Stroll : Habit
 /// <summary>Meets the others at noon and in the evening.</summary>
 public class Meet : Habit
 {
-	public override float Wish(Resident who) => Hour is > 12 and < 13 or > 18 and < 21 && who.Home.SpotsOf("square").Any() ? 25 + who.Persona.Id % 3 : 0;
+	public override float Wish(Resident who)
+	{
+		if (!who.Home.SpotsOf("square").Any())
+			return 0;
+		if (who.Home.Get<Happening>().Event is { Gathers: true })
+			return 60; // A festival, also at night and in the rain.
+		return Hour is > 12 and < 13 or > 18 and < 21 ? 25 + who.Persona.Id % 3 : 0;
+	}
+
 	public override int Seconds => 40;
 
 	public override Point? Goal(Resident who)

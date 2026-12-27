@@ -23,6 +23,7 @@ Command: {
 	State: "{0}：{1}"
 	States: "可以用的状态：{0}"
 	People: "{1}现在住着 {0} 个人"
+	Events: "这里可以用的事件：{0}"
 	Nowhere: 你现在不在任何地点里。
 	Count: "共 {0} 个地点"
 }
@@ -92,7 +93,7 @@ Topics: {
 
 	Apologize: {
 		Title: 道歉
-		Question: "想和好？那就赔 {0}。"
+		Question: "想和好？那就赔 {0}，算是补偿。"
 		TooPoor: 你连赔偿的钱都不够。
 	}
 }
@@ -107,7 +108,7 @@ Remarks: {
 	Known: {
 		Line1: "你好，{Player}，又来啦。"
 		Line2: "你是{Player}，对吧？我记名字很准的。"
-		Line3: "又回{Place}了？我就知道这里不错。"
+		Line3: "又回{Place}了？这儿不错，我知道的。"
 	}
 
 	OldFriend: {
@@ -187,7 +188,7 @@ Remarks: {
 
 	RainTalk: {
 		Line1: 我家屋顶又漏了。
-		Line2: 至少今天不用浇水。
+		Line2: 至少不用浇水了。
 	}
 
 	Help: {
@@ -252,4 +253,10 @@ Names: {
 	N46: 小枣
 	N47: 福婶
 	N48: 老姜
+}
+
+EventBar: {
+	Wave: "第 {0} 波，共 {1} 波"
+	Left: 从左边来
+	Right: 从右边来
 }
