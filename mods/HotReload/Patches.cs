@@ -17,10 +17,14 @@ internal sealed class Patches(Assembly running)
 
 	private List<(Action Apply, IDisposable Hook)> hooks = [];
 
+	/// <summary>Added overrides: the class that gets them and the inherited method.</summary>
+	public List<(Type Owner, MethodInfo Method)> Overrides { get; private set; } = [];
+
 	/// <summary>Replaces everything that an earlier call has done.</summary>
 	public void Apply(Comparison plan, Supplement supplement)
 	{
 		List<(Action, IDisposable)> added = [];
+		List<(Type, MethodInfo)> overrides = [];
 		try
 		{
 			foreach (MethodDefinition method in plan.Methods.Where(m => m.HasBody))
@@ -39,6 +43,7 @@ internal sealed class Patches(Assembly running)
 			throw;
 		}
 		hooks = added;
+		Overrides = overrides;
 
 		void Lead(MethodBase old, MethodInfo fresh)
 		{
@@ -57,6 +62,7 @@ internal sealed class Patches(Assembly running)
 			MethodInfo inherited = null;
 			for (Type type = owner.BaseType; inherited == null; type = type.BaseType)
 				inherited = (type ?? throw new MissingMethodException(method.FullName)).GetMethod(method.Name, All, parameters);
+			overrides.Add((owner, inherited));
 			PlatformTriple.Current.TryDisableInlining(inherited);
 			ILHook hook = new(inherited, il =>
 			{
@@ -82,5 +88,6 @@ internal sealed class Patches(Assembly running)
 	{
 		hooks.ForEach(h => h.Hook.Dispose());
 		hooks = [];
+		Overrides = [];
 	}
 }

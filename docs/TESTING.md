@@ -22,6 +22,7 @@
 | `twins` `raid` `warned` | 一起进攻（F13）；目标在警告时离开（F14） | MonsterKit |
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |
 | `hot` | 热更新（H1） | HotReload |
+| `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |
 
 改到 PerfKit、BigWorld 或测试框架时，功能测试全部跑，因为大家都依赖它们。只改文档时只跑 `trace`。
 
