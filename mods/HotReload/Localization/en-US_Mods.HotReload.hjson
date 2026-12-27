@@ -1,5 +1,5 @@
 Messages: {
-	Updated: "updated without a reload ({0} methods, {1} pictures)"
+	Updated: "updated without a reload ({0} methods changed, {2} things added, {1} pictures)"
 	Reloading: "this change needs a reload. Your game is saved and you come back to this place. ({0})"
 	ReloadAtMenu: "this change needs a reload. It happens by itself when you go to the main menu. ({0})"
 	ServerNeedsRestart: "this change needs a restart of the server. ({0})"

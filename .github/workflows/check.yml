@@ -1,0 +1,81 @@
+# Runs the tests on the computers of GitHub (free for public projects), with tModLoader and Subworld Library from their public pages.
+# A tag such as MonsterKit-0.4 also prepares a release with that mod. It stays a draft until a person publishes it.
+name: check
+
+on:
+  push:
+    branches: [main]
+    tags: ["*-[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  DOTNET_INSTALL_DIR: /home/runner/.dotnet
+  TEST_WORK: /tmp/terraria-tests
+  HOT_WORK: /tmp/terraria-tests
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: logic, tests: trace unit classes hot }
+          - { name: worlds, tests: machine height boats }
+          - { name: fights, tests: twins raid warned leave }
+    name: ${{ matrix.name }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - &dotnet
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { dotnet-version: 8.0.x }
+      - &cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /tmp/terraria-tests/tModLoader
+            /tmp/terraria-tests/SubworldLibrary.dll
+            /tmp/terraria-tests/save/Mods/SubworldLibrary.tmod
+          key: game-${{ hashFiles('tools/download.py') }}
+      - &download
+        run: python3 tools/download.py
+      - run: python3 tests/run.py only ${{ matrix.tests }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ matrix.name }}
+          path: |
+            /tmp/terraria-tests/logs
+            /tmp/terraria-tests/gate-*/out.txt
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - *checkout
+      - *dotnet
+      - *cache
+      - *download
+      - env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mod="${TAG%-*}"
+          python3 tools/build.py "$mod"
+          gh release create "$TAG" "build/$mod.tmod" --draft --verify-tag --title "$mod ${TAG##*-}" --notes "See docs/CHANGELOG.md."

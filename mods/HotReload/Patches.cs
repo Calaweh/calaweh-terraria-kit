@@ -7,107 +7,80 @@ using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.Core.Platforms;
 using MonoMod.RuntimeDetour;
-using MonoMod.Utils;
 
 namespace HotReload;
 
-/// <summary>Runs the contents of new methods in place of those of a running mod. Objects, fields and settings stay as they are.</summary>
+/// <summary>Leads the methods of a running mod to their new contents. Objects, fields and settings stay as they are.</summary>
 internal sealed class Patches(Assembly running)
 {
-	private readonly Resolver resolver = new(running);
-	private List<ILHook> hooks = [];
+	private const BindingFlags All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-	/// <summary>Replaces these methods. Methods replaced earlier that are not in the list get their first contents back.</summary>
-	public void Apply(IReadOnlyList<MethodDefinition> methods)
+	private List<(Action Apply, IDisposable Hook)> hooks = [];
+
+	/// <summary>Replaces everything that an earlier call has done.</summary>
+	public void Apply(Comparison plan, Supplement supplement)
 	{
-		List<(MethodBase Old, MethodDefinition New)> pairs = methods.Where(m => m.HasBody).Select(m => (resolver.Method(m), m)).ToList();
-		foreach ((MethodBase old, _) in pairs)
-			PlatformTriple.Current.TryDisableInlining(old);
-
-		List<ILHook> added = [];
+		List<(Action, IDisposable)> added = [];
 		try
 		{
-			foreach ((MethodBase old, MethodDefinition fresh) in pairs)
-				added.Add(new ILHook(old, il => Replace(il, fresh), applyByDefault: false));
+			foreach (MethodDefinition method in plan.Methods.Where(m => m.HasBody))
+				Lead(Running(plan.Running(method)), supplement.Find(method));
+			foreach (MethodDefinition removed in plan.RemovedOverrides)
+				Lead(Running(removed), supplement.Find(removed));
+			foreach (MethodDefinition method in plan.NewOverrides)
+				Insert(method, supplement);
 			Remove(); // All new contents are complete at this point, except for errors found by the runtime.
-			foreach (ILHook hook in added)
-				hook.Apply();
+			foreach ((Action apply, _) in added)
+				apply();
 		}
 		catch
 		{
-			added.ForEach(hook => hook.Dispose());
+			added.ForEach(a => a.Item2.Dispose());
 			throw;
 		}
 		hooks = added;
+
+		void Lead(MethodBase old, MethodInfo fresh)
+		{
+			PlatformTriple.Current.TryDisableInlining(old);
+			Hook hook = new(old, fresh, applyByDefault: false);
+			added.Add((hook.Apply, hook));
+		}
+
+		// The class itself cannot get another method, so the one that it inherits asks first whether the object is of this class.
+		void Insert(MethodDefinition method, Supplement from)
+		{
+			MethodInfo fresh = from.Find(method);
+			FieldInfo flag = from.FindFlag(method);
+			Type owner = running.GetType(method.DeclaringType.FullName.Replace('/', '+'), throwOnError: true);
+			Type[] parameters = fresh.GetParameters().Skip(1).Select(p => p.ParameterType).ToArray();
+			MethodInfo inherited = null;
+			for (Type type = owner.BaseType; inherited == null; type = type.BaseType)
+				inherited = (type ?? throw new MissingMethodException(method.FullName)).GetMethod(method.Name, All, parameters);
+			PlatformTriple.Current.TryDisableInlining(inherited);
+			ILHook hook = new(inherited, il =>
+			{
+				ILCursor c = new(il);
+				ILLabel ask = c.DefineLabel(), original = c.DefineLabel();
+				c.EmitLdsfld(flag).EmitBrfalse(ask);
+				c.EmitLdcI4(0).EmitStsfld(flag).EmitBr(original);
+				c.MarkLabel(ask);
+				c.EmitLdarg0().EmitIsinst(owner).EmitBrfalse(original);
+				c.EmitLdarg0().EmitCastclass(owner);
+				for (int i = 0; i < parameters.Length; i++)
+					c.EmitLdarg(i + 1);
+				c.EmitCall(fresh).EmitRet();
+				c.MarkLabel(original);
+			}, applyByDefault: false);
+			added.Add((hook.Apply, hook));
+		}
 	}
+
+	private MethodBase Running(MethodDefinition method) => running.ManifestModule.ResolveMethod(method.MetadataToken.ToInt32());
 
 	public void Remove()
 	{
-		hooks.ForEach(hook => hook.Dispose());
+		hooks.ForEach(h => h.Hook.Dispose());
 		hooks = [];
-	}
-
-	private void Replace(ILContext il, MethodDefinition fresh)
-	{
-		Mono.Cecil.Cil.MethodBody body = il.Body;
-		body.Instructions.Clear();
-		body.Variables.Clear();
-		body.ExceptionHandlers.Clear();
-		body.InitLocals = fresh.Body.InitLocals;
-		foreach (VariableDefinition variable in fresh.Body.Variables)
-		{
-			TypeReference type = il.Import(resolver.Type(variable.VariableType));
-			body.Variables.Add(new VariableDefinition(variable.IsPinned ? new PinnedType(type) : type));
-		}
-
-		Dictionary<Instruction, Instruction> copies = [];
-		foreach (Instruction instruction in fresh.Body.Instructions)
-		{
-			Instruction copy = Instruction.Create(OpCodes.Nop);
-			copy.OpCode = instruction.OpCode;
-			copies[instruction] = copy;
-			body.Instructions.Add(copy);
-		}
-		foreach ((Instruction instruction, Instruction copy) in copies)
-		{
-			copy.Operand = instruction.Operand switch
-			{
-				Instruction target => copies[target],
-				Instruction[] targets => targets.Select(t => copies[t]).ToArray(),
-				VariableDefinition variable => body.Variables[variable.Index],
-				// The runtime version of an instance method has `this` as an ordinary first parameter.
-				ParameterDefinition parameter => il.Method.Parameters[parameter.Index + (fresh.HasThis && !il.Method.HasThis ? 1 : 0)],
-				TypeReference type => Checked(il.Import(resolver.Type(type)), resolver.Type(type)),
-				FieldReference field => Checked(il.Import(resolver.Field(field)), resolver.Field(field)),
-				MethodReference method => Checked(il.Import(resolver.Method(method)), resolver.Method(method)),
-				CallSite => throw new NotSupportedException("function pointers"),
-				_ => instruction.Operand,
-			};
-		}
-		foreach (ExceptionHandler handler in fresh.Body.ExceptionHandlers)
-		{
-			body.ExceptionHandlers.Add(new ExceptionHandler(handler.HandlerType)
-			{
-				CatchType = handler.CatchType == null ? null : il.Import(resolver.Type(handler.CatchType)),
-				TryStart = At(handler.TryStart), TryEnd = At(handler.TryEnd), HandlerStart = At(handler.HandlerStart), HandlerEnd = At(handler.HandlerEnd), FilterStart = At(handler.FilterStart),
-			});
-		}
-
-		Instruction At(Instruction original) => original == null ? null : copies[original];
-	}
-
-	// MonoMod looks members up by name again. After the mods were loaded twice it could find those of the old copy.
-	private static T Checked<T>(T imported, MemberInfo wanted) where T : MemberReference
-	{
-		MemberInfo found = imported switch
-		{
-			TypeReference type => type.ResolveReflection(),
-			FieldReference field => field.ResolveReflection(),
-			MethodReference method => method.ResolveReflection(),
-			_ => null,
-		};
-		if (found?.Module != wanted.Module)
-			throw new InvalidOperationException($"{wanted} was found in another copy of the mod");
-		return imported;
 	}
 }

@@ -2,8 +2,10 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Terraria;
 using Terraria.ModLoader;
+using Terraria.ModLoader.Utilities;
 
 namespace PerfKit.Fixes;
 
@@ -41,6 +43,9 @@ public class VanillaWarmup : ModSystem
 			foreach (MethodInfo method in methods)
 				Warmup.CompileFinal(method);
 		}
+
+		// Otherwise this fills a list at some time during play, and once that happened while the game was going through the list to choose a monster.
+		RuntimeHelpers.RunClassConstructor(typeof(SpawnCondition).TypeHandle);
 	}
 
 	// After every mod has added its hooks, because hooking a method compiles it again.

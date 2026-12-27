@@ -81,7 +81,7 @@ public sealed class Brain
 			float sum = weights[w++];
 			for (int i = 0; i < Inputs; i++)
 				sum += weights[w++] * input[i];
-			hidden[h] = MathF.Tanh(sum);
+			hidden[h] = Tanh(sum);
 		}
 
 		Vector2 output;
@@ -96,6 +96,17 @@ public sealed class Brain
 		float sum = weights[w++];
 		foreach (float value in hidden)
 			sum += weights[w++] * value;
-		return MathF.Tanh(sum);
+		return Tanh(sum);
+	}
+
+	/// <summary>
+	/// tanh, wrong by at most 0.0001. MathF.Tanh asks the operating system, whose answers differ in the last digits,
+	/// and on Linux the switch between .NET and that library made a brain ten times slower.
+	/// </summary>
+	internal static float Tanh(float x)
+	{
+		x = Math.Clamp(x, -4.97f, 4.97f);
+		float square = x * x;
+		return x * (135135 + square * (17325 + square * (378 + square))) / (135135 + square * (62370 + square * (3150 + square * 28)));
 	}
 }

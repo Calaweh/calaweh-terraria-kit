@@ -3,11 +3,12 @@
 
 usage: run.py commit          what is about to be committed: seconds for documents, about two minutes for code
        run.py full [COMMIT]   everything that needs no person. Git starts it in the background after every 10th commit
+       run.py only TEST [...] these tests with the last commit, for example on the computers of GitHub. Nothing is recorded
        run.py list            all tests with their level
        run.py status          the result of the last full run
 
 The tests use a copy of the committed files, so you can go on working. Everything temporary is in /tmp/terraria-tests (TEST_WORK).
-Needs the .NET 8 SDK in ~/.dotnet, and tModLoader and Subworld Library from Steam (see tools/hot.py).
+Needs the .NET 8 SDK in ~/.dotnet, and tModLoader and Subworld Library from Steam (see tools/hot.py) or tools/download.py.
 """
 import collections
 import concurrent.futures
@@ -44,7 +45,7 @@ TESTS = [
     Test("machine", "commit", 1.5, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
     Test("height", "commit", 2, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
     Test("classes", "commit", 1.5, (CLASSES, "tests/class_test.py", "tests/probes/ClassProbe/"), "{python} tests/class_test.py {work} --world {world} --port 18300"),
-    Test("hot", "commit", 0.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
+    Test("hot", "commit", 1.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
     Test("boats", "commit", 1.5, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
     Test("leave", "commit", 1.5, (TRAVEL, "tests/leave_test.py", "tests/netsim.py"), "{python} tests/leave_test.py {work} --world {world} --port 18400 --rounds 2"),
     Test("twins", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} MageTwins 2 --world {world} --port 18700"),
@@ -54,10 +55,11 @@ TESTS = [
     Test("speed", "full", 1, (), "{python} tests/perf_gate.py {work} --world {world} --port 17900"),
     Test("bad-net", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200 --players 8"),
     Test("crowd", "rare", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18210"),
+    Test("gen", "rare", 3.5, (), "{python} tests/gen_test.py {work}"),
 ]
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit"}
+MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": ""}
 
 
 def git(*arguments, **options):
@@ -207,8 +209,8 @@ def choose(level):
     return [test for test in TESTS if test.level == "commit" and any(path.startswith(test.areas + (EVERYTHING if test.name != "unit" else ())) for path in changed)]
 
 
-def test(level, commit=None):
-    tests = choose(level)
+def test(level, commit=None, names=None):
+    tests = [test for test in TESTS if test.name in names] if names else choose(level)
     held = lock(level)
     start = time.time()
     print(f"== {level}: " + (", ".join(test.name for test in tests) or "nothing to test"), flush=True)
@@ -272,6 +274,11 @@ def main(arguments):
         return test(level)
     if level == "full":
         return test(level, git("rev-parse", arguments[1] if len(arguments) > 1 else "HEAD"))
+    if level == "only":
+        unknown = set(arguments[1:]) - {item.name for item in TESTS}
+        if unknown or len(arguments) < 2:
+            raise SystemExit("Unknown test: " + ", ".join(unknown))
+        return test(level, git("rev-parse", "HEAD"), arguments[1:])
     if level == "after-commit":
         return after_commit() or True
     if level == "may-tag":

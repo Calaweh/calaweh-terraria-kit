@@ -1,5 +1,7 @@
 # calaweh-terraria-kit
 
+[![check](https://github.com/Calaweh/calaweh-terraria-kit/actions/workflows/check.yml/badge.svg)](https://github.com/Calaweh/calaweh-terraria-kit/actions/workflows/check.yml)
+
 Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terraria: huge worlds, multiplayer world travel, monster AI, classes and performance.
 
 [English](#english) · [中文](#中文)
@@ -61,6 +63,8 @@ Six mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are 
 ```bash
 python3 tools/hot.py PerfKit BigWorld
 ```
+
+没有 Steam 时，也可以只编译：`tools/download.py` 从 GitHub 下载 tModLoader 和 Subworld Library，然后 `tools/build.py BigWorld` 把模组放进 `build/`。
 
 游戏关着时，它会编译并装进 `Mods` 文件夹；游戏开着并启用了 HotReload 时，直接更新运行中的游戏。
 

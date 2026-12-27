@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Core;
 
@@ -26,6 +27,22 @@ internal static class ModFile
 	/// <summary>Everyone who holds this asset sees the new picture.</summary>
 	public static void Replace(Asset<Texture2D> asset, Texture2D texture) =>
 		typeof(Asset<Texture2D>).GetMethod("SubmitLoadedContent", Hidden).Invoke(asset, [texture, asset.Source]);
+
+	/// <summary>Reads all texts again, those of this mod from its new build.</summary>
+	public static void ReadTexts(Mod mod, TmodFile fresh)
+	{
+		PropertyInfo file = typeof(Mod).GetProperty("File", Hidden);
+		TmodFile running = Of(mod);
+		file.SetValue(mod, fresh);
+		try
+		{
+			typeof(LanguageManager).GetMethod("ReloadLanguage", Hidden, [typeof(bool)]).Invoke(LanguageManager.Instance, [true]);
+		}
+		finally
+		{
+			file.SetValue(mod, running);
+		}
+	}
 
 	public static void ReloadAllMods() => typeof(ModLoader).GetMethod("Reload", Hidden, Type.EmptyTypes).Invoke(null, null);
 }

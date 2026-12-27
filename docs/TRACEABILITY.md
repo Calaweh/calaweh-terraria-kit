@@ -29,9 +29,10 @@
 | L7 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | L8 | `mods/WorldTravel/Machines/Gears.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | C1 | `mods/WorldTravel/Powers/PowerCommands.cs` `mods/WorldTravel/Powers/PowerPlayer.cs` `mods/WorldTravel/Powers/TeleportAim.cs` | 人工 17–25 | WorldTravel-0.6 | 人工 |
-| H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–44 | HotReload-0.1 | 部分 |
+| H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–44 | HotReload-0.2 | 部分 |
 | G3 | `tools/trace.py` `tools/git-hooks/pre-commit` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
 | G4 | `tests/run.py` `tools/git-hooks/pre-commit` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
+| G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 
 ## 职业（[CLASSES.md](CLASSES.md)）
 
@@ -87,8 +88,8 @@
 | N3 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | N4 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | M1 | `mods/WorldTravel/WorldServers.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
-| G1 | `mods/BigWorld/ParallelDesertSystem.cs` | 只测量过一次 | — | 未达标 |
-| G2 | `mods/BigWorld/ParallelDesertSystem.cs` | 只测量过一次 | WorldTravel-0.6 | 部分 |
+| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | — | 未达标 |
+| G2 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | BigWorld-0.2 | 自动 |
 | E1 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限），人工 14 | WorldTravel-0.6 | 部分 |
 | E2 | `mods/MonsterKit/Game/Coordination.cs` | 人工 14 | WorldTravel-0.6 | 人工 |
 | E3 | `mods/MonsterKit/Game/Coordination.cs` | `tests/client_test.py`（测量，没有自动界限），人工 52–53 | WorldTravel-0.6 | 部分 |

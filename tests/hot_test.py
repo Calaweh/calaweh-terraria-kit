@@ -3,6 +3,7 @@
 usage: hot_test.py WORK_FOLDER [--world W.wld] [--port 18800]
 """
 import argparse
+import concurrent.futures
 import os
 import re
 import shutil
@@ -16,30 +17,73 @@ from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "probes/HotProbe")
-# What changes, and what the server should print and answer: CallsTiny, its sum, Complicated, total.
+ADDED = {
+    "member": """
+	private int ticks;
+	private static readonly Dictionary<string, int> prices = new() { ["a"] = 7, ["b"] = 8 };
+	private readonly record struct Pair(int A, int B);
+	private int Twice(int n) { ticks++; return n * 2; }
+	private IEnumerable<int> Steps(int to) { for (int i = 0; i < to; i++) yield return i + updates * 0; }
+	private int More(int n)
+	{
+		Func<int, int> twice = Twice; // A method of an object as a value.
+		int all = 0;
+		foreach (int step in Steps(4))
+			all += twice(step) + n; // 0+2+4+6 + 4n
+		Func<int> later = () => all + prices["a"]; // A lambda that keeps variables.
+		return later() + new Pair(1, 2).B + new Box<string>("four").Size + (ticks > 3 ? 100 : 0) + (ticks == count / 30 * 4 ? 0 : 0);
+	}""",
+    "extra": ", More(1), Shape.All.Sum(s => s.Area()), ticks > 4 ? 1 : 0",
+    "class": """
+public class Box<T>(T content) { public int Size => content.ToString().Length; }
+public abstract class Shape { public static readonly Shape[] All = { new Square(3), new Square(4) }; public abstract int Area(); }
+public class Square(int side) : Shape { public override int Area() => side * side; }""",
+    "override": """public override bool CanUseItem(Player player) { calls++; return !base.CanUseItem(player); }
+	private int calls;""",
+    "removed": "",
+    "defaults": 5,
+    "level": 11,
+    "text": 9,
+}
+MORE = 12 + 4 + 7 + 2 + 4 + 100
+# What changes, and what the server should print and answer: CallsTiny, its sum, Complicated, total; and the first values of Extra.
+FIRST = (1, 1, 0, 1, 21, 1)
 VERSIONS = {
-    "body": (dict(tiny=3, complicated=2), "Updated", (30, 27, 102, 11)),
-    "one back": (dict(tiny=1, complicated=2), "Updated", (10, 9, 102, 11)),
-    "load": (dict(load=5), "ServerNeedsRestart", None),
-    "member": (dict(member="private static int added = 1;"), "ServerNeedsRestart", None),
-    "first": ({}, "Updated", (10, 9, 7, 6)),
+    "body": (dict(tiny=3, complicated=2), "Updated", (30, 27, 102, 11), FIRST),
+    "one back": (dict(tiny=1, complicated=2), "Updated", (10, 9, 102, 11), FIRST),
+    "additions": (ADDED, "Updated", (10, 9, 7, 6), (5, 0, 1, 11, 31, 9, 3, MORE, 25, 1)),
+    "additions and body": (dict(ADDED, tiny=3, level=12), "Updated", (30, 27, 7, 6), (5, 0, 1, 12, 32, 9, 4, MORE, 25, 1)),
+    "load": (dict(load=5, member="private static int made = Printed(); private static int Printed() => 1;"), "Updated", (10, 9, 7, 6, 5), FIRST),
+    "new content": ({"class": 'public class Another : ModItem { public override string Texture => "Terraria/Images/Item_1"; }'}, "ServerNeedsRestart", None, None),
+    "loading method": (dict(member="public override void Load() => count = 0;"), "ServerNeedsRestart", None, None),
+    "first": ({}, "Updated", (10, 9, 7, 6), FIRST),
 }
 
 
 def make(number, name):
-    changes = VERSIONS[name][0]
+    changes = dict(VERSIONS[name][0])
     folder = f"{hot.WORK}/versions/{number}/HotProbe"
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(SOURCE, folder)
+    if "text" in changes:
+        path = folder + "/Localization/en-US_Mods.HotProbe.hjson"
+        with open(path) as file:
+            text = file.read()
+        with open(path, "w") as file:
+            file.write(text.replace("Number: 1", f"Number: {changes.pop('text')}"))
     with open(folder + "/HotProbe.cs") as file:
         text = file.read()
     for mark, value in changes.items():
-        text = text.replace("/*member*/", value) if mark == "member" else re.sub(rf"/\*{mark}\*/1/\*\*/", str(value), text)
+        if re.search(rf"/\*{mark}\*/.+/\*\*/", text):
+            text = re.sub(rf"/\*{mark}\*/.+?/\*\*/", lambda _: str(value), text)
+        else:
+            assert f"/*{mark}*/" in text, mark
+            text = text.replace(f"/*{mark}*/", value)
     with open(folder + "/HotProbe.cs", "w") as file:
         file.write(text)
-    result = f"{hot.WORK}/versions/{number}/HotProbe.tmod"
-    shutil.copyfile(hot.build("HotProbe", folder), result)
-    return result
+    place = f"{hot.WORK}/versions/{number}/place"
+    hot.write_targets(place)
+    return hot.build("HotProbe", folder, place)
 
 
 def main():
@@ -49,7 +93,8 @@ def main():
     parser.add_argument("--port", type=int, default=18800)
     options = parser.parse_args()
     hot.prepare()
-    files = {name: make(i, name) for i, name in enumerate(VERSIONS)}  # The last one is the unchanged mod.
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        files = dict(zip(VERSIONS, pool.map(make, range(len(VERSIONS)), VERSIONS)))  # The last one is the unchanged mod.
     shutil.copyfile(files["first"], f"{options.work}/save2/Mods/HotProbe.tmod")
     shutil.rmtree(f"{options.work}/gate-{options.port}", ignore_errors=True)
     server = Server(options.work, options.world, options.port, ["HotReload", "HotProbe"], {})
@@ -57,20 +102,24 @@ def main():
     def printed():
         return [tuple(map(int, line.split("HOT ")[1].split())) for line in server.output().splitlines() if "HOT " in line]
 
+    def extra():
+        return tuple(map(int, [line for line in server.output().splitlines() if "EXTRA " in line][-1].split("EXTRA ")[1].split()))
+
     try:
         bot = Bot(options.port, "Watcher")
         check("H1", "the probe does not run", not wait_for(lambda: len(printed()) > 8, 30), 0, "")
         check("H1", "wrong values before any change", printed()[-1][1:5] != (10, 9, 7, 6), 0, "")
         last = printed()[-1]
-        for name, (_, answer, values) in VERSIONS.items():
+        for name, (_, answer, values, more) in VERSIONS.items():
             answers = hot.publish(files[name], server.folder + "/save/HotReload")
             print(f"      {name}: " + "; ".join(a[3] for a in answers))
             check("H1", f"'{name}': unexpected answer", [a[2] for a in answers] != [answer], 0, "")
             time.sleep(1.5)
             now = printed()[-1]
             if values:
-                check("H1", f"'{name}': wrong values {now[1:5]}", now[1:5] != values, 0, "")
+                check("H1", f"'{name}': wrong values {now[1:5]}", now[1:len(values) + 1] != values, 0, "")
                 last = now
+                check("H1", f"'{name}': wrong values {extra()}", extra()[:len(more)] != more, 0, "")
             check("H1", f"'{name}': the counter did not go on", now[0] < last[0] or now[0] % 30 != 0, 0, "")
             last = now
         check("H1", "players who lost the connection", bot.gone, 0, "")

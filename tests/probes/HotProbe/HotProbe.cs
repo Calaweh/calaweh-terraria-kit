@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Terraria;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace HotProbe;
@@ -45,6 +47,19 @@ public class Printer : ModSystem
 
 	/*member*/
 
+	private static readonly int[] Levels = { /*level*/1/**/, 2, 3, 4, 5, 6 };
+	private static readonly int LevelSum = Levels.Sum(); // Has to be calculated again when the line above changes.
+	private int updates;
+
+	/// <summary>Counts how often the mod was told that it was replaced.</summary>
+	public void HotReloaded() => updates++;
+
+	private int[] Extra()
+	{
+		ModItem thing = ModContent.GetInstance<Thing>();
+		return new[] { Thing.Defaults, thing.CanUseItem(null) ? 1 : 0, thing.CanShoot(null) ? 1 : 0, Levels[0], LevelSum, int.Parse(Language.GetTextValue("Mods.HotProbe.Number")), updates /*extra*/ };
+	}
+
 	public override void PostUpdateEverything()
 	{
 		int sum = 0;
@@ -55,7 +70,23 @@ public class Printer : ModSystem
 		{
 			int total = 0;
 			int result = Complicated(ref total, "a", 1, 2, -3);
+			Console.WriteLine("EXTRA " + string.Join(" ", Extra()));
 			Console.WriteLine($"HOT {count} {CallsTiny()} {sum / 2000} {result} {total} {AtLoad}");
 		}
 	}
 }
+
+public class Thing : ModItem
+{
+	public static int Defaults;
+
+	public override string Texture => "Terraria/Images/Item_1";
+
+	public override void SetStaticDefaults() => Defaults = /*defaults*/1/**/;
+
+	/*removed*/public override bool CanShoot(Player player) => false;/**/
+
+	/*override*/
+}
+
+/*class*/

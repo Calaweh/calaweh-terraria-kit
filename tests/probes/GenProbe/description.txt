@@ -1,0 +1,1 @@
+Test only: writes down how long each step of world generation takes.
