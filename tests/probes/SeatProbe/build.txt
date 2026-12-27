@@ -1,0 +1,4 @@
+displayName = SeatProbe
+author = Calaweh
+version = 0.1
+modReferences = ClassKit, Infuser

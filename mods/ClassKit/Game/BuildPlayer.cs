@@ -131,6 +131,14 @@ public class BuildPlayer : ModPlayer
 
 	public void Unlock(Perk perk) => unlocked.Add(perk.FullName);
 
+	/// <summary>Takes it away, also during a fight.</summary>
+	public void Lock(Perk perk)
+	{
+		unlocked.Remove(perk.FullName);
+		if (ListOf(perk) is (Choices list, _, _) && list.Remove(perk.FullName))
+			Refresh();
+	}
+
 	/// <summary>Each class keeps its own experience, also while it is not chosen.</summary>
 	public void AddExperience(CharacterClass to, int amount) => experience[to.FullName] = (int)Math.Clamp((long)Experience(to) + amount, 0, int.MaxValue);
 

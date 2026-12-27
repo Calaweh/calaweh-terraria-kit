@@ -37,6 +37,20 @@
 | G4 | `tests/run.py` `tools/git-hooks/pre-commit` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 
+## 注射椅（[INFUSER.md](INFUSER.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| Q1 | `mods/Infuser/Chair/ChairTile.cs` `mods/Infuser/Chair/Items.cs` | `tests/seat_test.py` | Infuser-0.1 | 自动 |
+| Q2 | `mods/Infuser/Core/Injection.cs` `mods/Infuser/Chair/Sitter.cs` | `tests/seat_test.py` `tests/MonsterKit.Tests/SeatTests.cs` | Infuser-0.1 | 自动 |
+| Q3 | `mods/Infuser/Medicine/Drug.cs` `mods/Infuser/Chair/Pictures.cs` | `tests/seat_test.py`，人工 71 | Infuser-0.1 | 部分 |
+| Q4 | `mods/Infuser/Medicine/DrugMeter.cs` | `tests/seat_test.py` | Infuser-0.1 | 自动 |
+| Q5 | `mods/Infuser/Talents/SeatTalent.cs` `mods/Infuser/Core/Tree.cs` | `tests/seat_test.py` `tests/MonsterKit.Tests/SeatTests.cs` | Infuser-0.1 | 自动 |
+| Q6 | `mods/Infuser/Chair/Items.cs` | `tests/seat_test.py` | Infuser-0.1 | 自动 |
+| Q7 | `mods/Infuser/Infuser.cs` | `tests/seat_test.py`，人工 73 | Infuser-0.1 | 部分 |
+| Q8 | `mods/Infuser/Chair/Effects.cs` `mods/Infuser/Chair/ChairView.cs` `mods/Infuser/InfuserConfig.cs` | 人工 65–72 | Infuser-0.1 | 人工 |
+| Q9 | `mods/Infuser/Infuser.cs` `mods/Infuser/Chair/Sitter.cs` | `tests/seat_test.py` | Infuser-0.1 | 自动 |
+
 ## 职业（[CLASSES.md](CLASSES.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |

@@ -34,7 +34,7 @@ RARE_EVERY = 50
 MEMORY = 4.5  # GB for all tests that run at the same time.
 
 Test = collections.namedtuple("Test", "name level memory areas command")
-TRAVEL, MONSTERS, HOT, CLASSES = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/", "mods/ClassKit/"
+TRAVEL, MONSTERS, HOT, CLASSES, SEATS = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/", "mods/ClassKit/", "mods/Infuser/"
 EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.py")  # All other tests depend on these.
 # Level "commit": runs before a commit that touches one of the areas, and in every full run. Level "full": only in full runs.
 # Level "rare": in a full run when the last time is long ago. The result is written down, but it refuses nothing.
@@ -45,6 +45,7 @@ TESTS = [
     Test("machine", "commit", 1.5, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
     Test("height", "commit", 2, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
     Test("classes", "commit", 1.5, (CLASSES, "tests/class_test.py", "tests/probes/ClassProbe/"), "{python} tests/class_test.py {work} --world {world} --port 18300"),
+    Test("seats", "commit", 1.5, (SEATS, CLASSES, "tests/seat_test.py", "tests/probes/SeatProbe/"), "{python} tests/seat_test.py {work} --world {world} --port 18320"),
     Test("hot", "commit", 1.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
     Test("added", "commit", 3, (HOT, CLASSES, "tests/added_test.py", "tests/probes/HotProbe/", "tests/probes/HotAdded/", "tools/hot.py"), "{python} tests/added_test.py {work} --world {world} --port 18810"),
     Test("boats", "commit", 1.5, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
@@ -61,7 +62,7 @@ TESTS = [
 ]
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": ""}
+MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser"}
 
 
 def git(*arguments, **options):
@@ -124,9 +125,12 @@ def build_mods(hot):
         with open(mark, "w") as file:
             file.write(marks[mod])
 
-    for with_needs in (False, True):
+    def depth(mod):
+        return 1 + depth(MODS[mod]) if MODS[mod] else 0
+
+    for level in sorted({depth(mod) for mod in MODS}):  # What others need comes first.
         with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            list(pool.map(build, [mod for mod, needs in MODS.items() if bool(needs) == with_needs]))
+            list(pool.map(build, [mod for mod in MODS if depth(mod) == level]))
 
 
 def make_world():

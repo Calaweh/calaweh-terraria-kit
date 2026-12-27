@@ -14,7 +14,7 @@ def main(names):
     hot.prepare()
     os.makedirs(hot.PROJECT + "/build", exist_ok=True)
     for name in names:
-        for mod in filter(None, (hot.NEEDS.get(name), name)):
+        for mod in (*hot.NEEDS.get(name, ()), name):
             built = hot.build(mod, f"{hot.PROJECT}/mods/{mod}")
         shutil.copyfile(built, f"{hot.PROJECT}/build/{name}.tmod")
         print(f"build/{name}.tmod")

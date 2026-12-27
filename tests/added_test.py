@@ -22,7 +22,7 @@ FIRST = dict(tile="True", statue="True", solid="True", merge="True", drop="True"
 CHANGED = dict(life=600, strength=4, value=90, wood=5, solid="false", said=2, cost=3)
 SECOND = dict(FIRST, life="600", strength="4", value="90", wood="5", solid="False", cost="3")
 VERSIONS = {"first": {}, "second": CHANGED}
-hot.NEEDS["HotProbe"] = "ClassKit"
+hot.NEEDS["HotProbe"] = ("ClassKit",)
 
 
 def make(name):
