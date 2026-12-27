@@ -72,8 +72,14 @@ public class Decoration : ModTile
 		Styles = styles;
 	}
 
+	/// <summary>The part of the mod that it belongs to.</summary>
+	public string Folder { get; init; } = "Island";
+
 	/// <summary>Hangs from the ceiling instead of standing on the ground.</summary>
 	public bool Hangs { get; init; }
+
+	/// <summary>Is fixed to a wall instead of standing or hanging.</summary>
+	public bool OnWall { get; init; }
 
 	/// <summary>Can be cut with any weapon, like grass.</summary>
 	public bool Soft { get; init; }
@@ -84,7 +90,7 @@ public class Decoration : ModTile
 	public int LightFrom { get; init; }
 
 	public override string Name => name;
-	public override string Texture => "WorldTravel/Island/Art/" + name;
+	public override string Texture => $"WorldTravel/{Folder}/Art/{name}";
 
 	public override void SetStaticDefaults()
 	{
@@ -104,9 +110,10 @@ public class Decoration : ModTile
 		TileObjectData.newTile.WaterDeath = false;
 		TileObjectData.newTile.WaterPlacement = LiquidPlacement.Allowed;
 		TileObjectData.newTile.Origin = new Point16(0, Hangs ? 0 : Height - 1);
-		TileObjectData.newTile.AnchorBottom = Hangs ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile, Width, 0);
+		TileObjectData.newTile.AnchorBottom = Hangs || OnWall ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop, Width, 0);
 		TileObjectData.newTile.AnchorTop = Hangs ? new AnchorData(AnchorType.SolidTile, Width, 0) : AnchorData.Empty;
-		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : 2; // Reaches a little into the rock, so it looks rooted.
+		TileObjectData.newTile.AnchorWall = OnWall;
+		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : OnWall ? 0 : 2; // Reaches a little into the rock, so it looks rooted.
 		TileObjectData.addTile(Type);
 
 		DustType = DustID.Stone;
@@ -128,11 +135,11 @@ public class Decoration : ModTile
 			return false;
 		for (int i = x; i < x + Width; i++)
 		{
-			if (!WorldGen.SolidTile(i, support))
+			if (!OnWall && !WorldGen.SolidTile(i, support) && (Hangs || !IsFloor(Main.tile[i, support])))
 				return false;
 			for (int j = top; j < top + Height; j++)
 			{
-				if (Main.tile[i, j].HasTile)
+				if (Main.tile[i, j].HasTile || OnWall && Main.tile[i, j].WallType == WallID.None)
 					return false;
 			}
 		}
@@ -149,4 +156,7 @@ public class Decoration : ModTile
 		}
 		return true;
 	}
+
+	/// <summary>Boards that can be stood on and jumped through.</summary>
+	private static bool IsFloor(Tile tile) => tile.HasTile && Main.tileSolidTop[tile.TileType];
 }

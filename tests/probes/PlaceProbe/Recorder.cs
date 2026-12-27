@@ -81,6 +81,7 @@ public partial class Recorder : ModSystem
 				Member.Join(npc, camp);
 				break;
 			case "people":
+				camp.Get<Relations>().SetFearsWild(false); // A slime that passes by would look like damage from a player.
 				for (int i = 0; i < 3; i++)
 					camp.Get<Population>().Add(ModContent.GetInstance<Baker>());
 				break;

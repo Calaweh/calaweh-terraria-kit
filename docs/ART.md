@@ -45,6 +45,15 @@
 - 新的移动平台：继承 `Machines/MovingPlatform.cs`，只写 `NextStep()`（下一帧往哪走）；载人和同步已经做好
 - 改图：`art/scripts/machines.py mods/WorldTravel [预览.png]`
 
+## 村庄海岸
+
+- 跟着原版的画风：房子、屋顶、墙、家具、灯和树都是游戏自己的方块，生成世界时放上去；游戏的图片不放进模组
+- 每个村的材料写在 `Villages/Styles.cs` 的一条记录里；换一条就是另一种村庄
+- 房子由 `Villages/Carpenter.cs` 按屋顶、层数和宽度拼出来；地标在 `Villages/Landmarks.cs`；从左到右的顺序在 `Villages/CoastBuilder.cs` 的 `Plan`
+- 只有原版没有的东西自己画：风车叶片、摊位、喷泉、井、渔网架、船架、木料堆、蜂箱、羊、麦田、卷心菜、矿车、钟和钟面。改图：`art/scripts/village_export.py mods/WorldTravel`
+- 树冠是一团一团的，每团下缘只有墙没有方块，看起来就有明暗层次
+- 原版的砖墙很暗，亮的房子用灰泥墙或白色王朝墙
+
 ## 怎么加新东西
 
 - 新装饰：在 `art/scripts/export.py` 加图，运行 `export.py mods/WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里
