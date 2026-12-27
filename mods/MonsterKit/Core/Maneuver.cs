@@ -20,6 +20,22 @@ public sealed class Maneuver(Timing timing)
 
 	public Role Phase { get; private set; } = Role.Gather;
 
+	/// <summary>The time to gather is over and nobody has reached their place.</summary>
+	public bool IsStuck(ReadOnlySpan<(MonsterKey Key, bool Ready)> members)
+	{
+		if (Phase != Role.Gather || time < timing.GatherLimit)
+			return false;
+		foreach ((_, bool ready) in members)
+		{
+			if (ready)
+				return false;
+		}
+		return true;
+	}
+
+	/// <summary>Breaks off and gathers again.</summary>
+	public void Restart() => Start(Role.Gather);
+
 	/// <summary>Call once per update with all living members.</summary>
 	public void Update(ReadOnlySpan<(MonsterKey Key, bool Ready)> members)
 	{
@@ -32,7 +48,6 @@ public sealed class Maneuver(Timing timing)
 					ready += isReady ? 1 : 0;
 				if (ready == 0 || ready < members.Length && time < timing.GatherLimit)
 					return;
-				attackers.Clear();
 				foreach ((MonsterKey key, bool isReady) in members)
 				{
 					if (isReady)
@@ -60,5 +75,7 @@ public sealed class Maneuver(Timing timing)
 	{
 		Phase = phase;
 		time = 0;
+		if (phase is Role.Rest or Role.Gather)
+			attackers.Clear();
 	}
 }

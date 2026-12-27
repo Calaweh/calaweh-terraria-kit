@@ -12,6 +12,7 @@ public class TacticProbe : ModSystem
 {
 	private static readonly string Path = Environment.GetEnvironmentVariable("TACTICS");
 	private static readonly Role[] Last = new Role[Main.maxNPCs];
+	private static readonly int[] Target = new int[Main.maxNPCs];
 	private static readonly bool[] Flying = new bool[Main.maxProjectiles];
 
 	public override void PostUpdateEverything()
@@ -38,11 +39,12 @@ public class TacticProbe : ModSystem
 				continue;
 			}
 			Order order = npc.GetGlobalNPC<CoordinatedNPC>().Order;
-			if (order.Role == Last[i])
+			if (order.Role == Last[i] && order.Target == Target[i])
 				continue;
 			Last[i] = order.Role;
+			Target[i] = order.Target;
 			var from = npc.Center - Main.player[order.Target].Center;
-			file.WriteLine($"{Main.GameUpdateCount} order {i} {npc.ModNPC.Name} {order.Role} {from.X:F0} {from.Y:F0}");
+			file.WriteLine($"{Main.GameUpdateCount} order {i} {npc.ModNPC.Name} {order.Role} {from.X:F0} {from.Y:F0} {order.Target}");
 		}
 		for (int i = 0; i < Main.maxProjectiles; i++)
 		{
