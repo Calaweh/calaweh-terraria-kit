@@ -35,7 +35,7 @@ public sealed class Look
 
 	private readonly Player model;
 	private readonly Job job;
-	private readonly Item tool = new(), nothing = new();
+	private readonly Item tool, weapon, nothing = new();
 
 	private Look(Persona persona)
 	{
@@ -55,14 +55,7 @@ public sealed class Look
 			isDisplayDollOrInanimate = true,
 			whoAmI = Main.maxPlayers, // With number 0, other mods take it for the player at this computer.
 		};
-		if (job.Tool > 0)
-		{
-			tool.SetDefaults(job.Tool);
-			tool.noUseGraphic = false;
-			if (tool.useStyle != ItemUseStyleID.Shoot)
-				tool.useStyle = ItemUseStyleID.Swing; // Also for things that are not made to be used, such as thread.
-			model.inventory[model.selectedItem] = tool;
-		}
+		(tool, weapon) = (InHand(job.Tool), InHand(persona.Weapon));
 		int[] worn = { job.Hats.Length > 0 ? chance.Next(job.Hats) : 0, job.Top, job.Bottom };
 		for (int i = 0; i < worn.Length; i++)
 		{
@@ -86,8 +79,9 @@ public sealed class Look
 	}
 
 	/// <param name="walked">Grows while they walk, null when they stand.</param>
-	/// <param name="time">Updates since the last blow in a fight began.</param>
-	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked, int time)
+	/// <param name="time">Updates since they began to do this.</param>
+	/// <param name="aim">Where they shoot.</param>
+	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked, int time, Vector2 aim)
 	{
 		int legs = walked is float way ? FirstStep + (int)(way / 8) % Steps : 0;
 		bool lies = pose == Pose.Lie;
@@ -99,32 +93,43 @@ public sealed class Look
 		model.position = new Vector2(npc.Center.X - model.width / 2, npc.Bottom.Y - model.height + npc.gfxOffY + (lies ? 14 : pose == Pose.Sit ? 6 : 0));
 		int arms = pose switch
 		{
-			Pose.Fight => Use(true, time),
-			Pose.Work => Use(job.Swings, (int)(Main.GameUpdateCount % 100000) + npc.whoAmI * 17),
-			_ => Use(false, -1),
+			Pose.Fight => Use(weapon, true, time, aim),
+			Pose.Work => Use(tool, job.Swings, (int)(Main.GameUpdateCount % 100000) + npc.whoAmI * 17, Vector2.Zero),
+			_ => Use(nothing, false, 0, Vector2.Zero),
 		} ?? (pose == Pose.Talk ? 3 : legs);
 		(model.legFrame.Y, model.bodyFrame.Y, model.headFrame.Y) = (legs * FrameHeight, arms * FrameHeight, arms * FrameHeight);
 		model.fullRotationOrigin = model.Size / 2;
 		Main.PlayerRenderer.DrawPlayer(Main.Camera, model, model.position, lies ? -MathHelper.PiOver2 * model.direction : 0, model.fullRotationOrigin);
 	}
 
-	/// <summary>Puts the tool into the hand. The game itself moves and draws it, as for a player who uses this item.</summary>
-	/// <param name="time">Negative for empty hands.</param>
-	/// <returns>The picture of the arms, or null when the hands are free.</returns>
-	private int? Use(bool swings, int time)
+	private static Item InHand(int type)
 	{
-		int length = Math.Clamp(tool.useAnimation, 10, Defend.Between - 5), left = length - time % Defend.Between;
-		bool isBow = tool.useStyle == ItemUseStyleID.Shoot;
-		if (tool.IsAir || time < 0 || swings && left <= 0)
+		var item = new Item(type) { noUseGraphic = false };
+		if (item.useStyle != ItemUseStyleID.Shoot)
+			item.useStyle = ItemUseStyleID.Swing; // Also for things that are not made to be used, such as thread.
+		item.useAnimation = Math.Max(item.useAnimation, 15);
+		return item;
+	}
+
+	/// <summary>Puts something into the hand. The game itself moves and draws it, as for a player who uses this item.</summary>
+	/// <returns>The picture of the arms, or null when the hands are free.</returns>
+	private int? Use(Item item, bool swings, int time, Vector2 aim)
+	{
+		int length = item.useAnimation, left = length - time % Defend.Pace(item);
+		bool isBow = Defend.IsBow(item);
+		if (item.IsAir || swings && left <= 0 && !isBow)
 		{
 			(model.lastVisualizedSelectedItem, model.itemAnimation) = (nothing, 0);
 			return null;
 		}
-		if (!swings)
+		if (!swings || left <= 0)
 			left = length * 2 / 5; // Held in front.
-		Main.instance.LoadItem(tool.type);
-		(model.lastVisualizedSelectedItem, model.itemAnimation, model.itemAnimationMax, model.itemRotation) = (tool, left, length, 0);
-		model.ItemCheck_ApplyUseStyle(0, tool, model.GetItemDrawFrame(tool.type));
-		return isBow || left < length / 3f ? 3 : left < length * 2 / 3f ? 2 : 1; // The same as Player.PlayerFrame.
+		Main.instance.LoadItem(item.type);
+		model.inventory[model.selectedItem] = item;
+		(model.lastVisualizedSelectedItem, model.itemAnimation, model.itemAnimationMax, model.itemRotation) = (item, left, length, (aim * model.direction).ToRotation());
+		model.ItemCheck_ApplyUseStyle(0, item, model.GetItemDrawFrame(item.type));
+		if (isBow) // The same as Player.PlayerFrame.
+			return aim.Y < -0.6f ? 2 : aim.Y > 0.6f ? 4 : 3;
+		return left < length / 3f ? 3 : left < length * 2 / 3f ? 2 : 1;
 	}
 }

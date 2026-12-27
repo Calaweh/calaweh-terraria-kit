@@ -463,4 +463,32 @@ Remarks: {
 		Line3: "The square is where everyone in {Place} ends up sooner or later. If you wait there, you will meet the whole village."
 		Line4: "When someone needs a hand in {Place}, they shout and three people show up."
 	}
+
+	GuardFight: {
+		Line1: "Hold the gate! Nobody gets through!"
+		Line2: "Stand your ground! I am right here!"
+		Line3: "Together now! Push them back!"
+		Line4: "Behind me, everyone! We hold here!"
+	}
+
+	VillagerFight: {
+		Line1: "Shoo! ...Wait, that only works on sheep."
+		Line2: "I have never hit anyone before. First time today!"
+		Line3: "Go away! I mean it! ...Mostly!"
+		Line4: "My knees are shaking, but I am not running!"
+		Line5: "Somebody call the guard! ...Never mind, I have got this!"
+		Line6: "Wrong village, friend. We are small but we are loud!"
+	}
+
+	HunterShot: {
+		Line1: "Steady... breathe... and loose!"
+		Line2: "Run all you like! I will not miss!"
+		Line3: "Stay back! My second arrow never misses!"
+	}
+
+	Hiding: {
+		Line1: "Shh! Nobody is home! ...I mean it!"
+		Line2: "If I keep still, maybe it goes away."
+		Line3: "Stay quiet... and do not open the door."
+	}
 }

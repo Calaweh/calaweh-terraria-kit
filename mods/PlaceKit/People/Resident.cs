@@ -48,6 +48,12 @@ public class Resident : ModNPC
 
 	/// <summary>Updates since the last goal was chosen or reached.</summary>
 	public int HabitTime { get; private set; }
+
+	/// <summary>What they fight with, or null.</summary>
+	public Item Weapon => Persona?.Weapon is int type and > 0 ? ContentSamples.ItemsByType[type] : null;
+
+	/// <summary>The direction of their last shot.</summary>
+	public Vector2 Aim { get; internal set; }
 	public bool HasArrived { get; private set; }
 
 	public override string Texture => "Terraria/Images/NPC_" + NPCID.Guide;
@@ -376,7 +382,7 @@ public class Resident : ModNPC
 	public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
 	{
 		if (Persona is Persona persona)
-			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime);
+			Look.Of(persona).Draw(spriteBatch, NPC, screenPos, drawColor, walked > 0 ? Pose.Stand : PoseNow(), walked > 0 ? walked : null, HabitTime, Aim);
 		return false;
 	}
 

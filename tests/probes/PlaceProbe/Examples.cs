@@ -94,6 +94,11 @@ public class Watch : Job
 	public override int Tool => ItemID.Spear;
 }
 
+public class Archer : Job
+{
+	public override int[] Weapons => new int[] { ItemID.WoodenBow };
+}
+
 /// <summary>A new thing to do, only while there is a party.</summary>
 public class Dance : Habit
 {
