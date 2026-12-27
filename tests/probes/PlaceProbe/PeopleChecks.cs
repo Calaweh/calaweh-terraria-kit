@@ -304,17 +304,21 @@ public partial class Recorder
 		Say("V5", "a text has gaps", later.All(text => text.Length > 3 && !text.Contains('{') && !text.Contains("Mods.")));
 
 		var titles = new List<string>();
-		for (int i = 0; i < 5; i++)
+		Greet();
+		do
 		{
 			titles.Add(Buttons().First);
 			Press(false);
 		}
-		Say("V5", "topics are missing: " + string.Join(", ", titles), titles.SequenceEqual(new[] { Title("PlaceKit", "AskWork"), Title("PlaceKit", "AskPlace"), Title("PlaceKit", "AskPeople"), Title("PlaceProbe", "AskBread"), Title("PlaceKit", "Fight") }));
+		while (Buttons().First != titles[0] && titles.Count < 30);
+		Say("V5", "topics are missing: " + string.Join(", ", titles), titles.SequenceEqual(new[] { "AskWork", "AskPlace", "AskPeople", "AskOrders", "AskBag", "", "HireDigger", "HireWoodcutter", "HireFighter", "HireGuard", "Fight" }.Select(name => name == "" ? Title("PlaceProbe", "AskBread") : Title("PlaceKit", name))));
 		Say("V5", "the topics do not begin again", Buttons().First == titles[0]);
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < titles.Count - 1; i++)
 		{
-			string answer = Press(true);
-			Say("V5", $"no answer to {titles[i]}: {answer}", answer.Length > 3 && !answer.Contains('{') || i is 0 or 3); // The probe has no texts.
+			string answer = Press(true); // For hiring, this is the question with the price.
+			Say("V5", $"no answer to {titles[i]}: {answer}", answer.Length > 3 && !answer.Contains('{') || i is 0 or 5); // The probe has no texts.
+			if (Buttons().First != titles[i])
+				Press(false); // No, thank you.
 			Press(false);
 		}
 
