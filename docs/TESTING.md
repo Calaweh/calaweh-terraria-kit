@@ -10,6 +10,8 @@
 | 很少 | 约每 50 次提交，接在完整检查后面 | `crowd`：16 人、差网络（S1）；`gen`：大世界生成的时间和结果（G1、G2） | 只记录，不拦下任何东西 |
 | 人工 | 大版本以前 | 两个真实游戏客户端、大世界测量、[MANUAL_TEST.md](MANUAL_TEST.md) | 写进清单 |
 
+在 `work/` 开头的分支上做一个大项目时，提交只跑 `trace` 和 `unit`，其余的在合并到 `main` 时一次跑完。
+
 用同样的文件通过过的测试不会再跑一次（完整检查除外）。提交说明先检查，再跑测试。
 
 ## 每次提交和一批
@@ -17,7 +19,7 @@
 | 测试 | 查什么 | 改到这些才跑 |
 |---|---|---|
 | `trace` | 每条需求都有代码和测试（G3） | 总是 |
-| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13–F16、N1–N3、N7、L1、L2、K2–K5、K7、Q2、Q5、R1、R8、R9） | 任何模组 |
+| `unit` | 怪物逻辑、齿轮计算（F1–F6、F11、F13–F16、N1–N3、N7、L1、L2、K2–K5、K7、Y1–Y7、Q2、Q5、R1、R8、R9） | 任何模组 |
 | `machine` | 齿轮和升降台（L3–L8） | WorldTravel |
 | `height` | 没有太空和地狱的世界，以及不受影响的世界（W1–W4） | WorldTravel |
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
@@ -27,7 +29,8 @@
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |
 | `seats` | 注射椅：坐下、注射、药剂、天赋树、配件，多人（Q1–Q7、Q9） | Infuser、ClassKit |
 | `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，事件和攻打，多人（R1–R11、V1–V10、J1–J9） | PlaceKit |
-| `villages` | 生成村庄海岸，检查能不能走遍、房子和床，等一个晚上，再重启一次（U1、U3–U6、U8） | WorldTravel、PlaceKit |
+| `ways` | 100 只怪从唯一的绳子爬上悬崖找玩家，绳子断了知道走不到，找路的时间（Y3、Y7–Y9） | PathKit、MonsterKit |
+| `villages` | 生成村庄海岸，检查能不能走遍、房子和床，等一个晚上，再重启一次（U1、U3–U6、U8、Y8） | WorldTravel、PlaceKit、PathKit |
 | `raided` | 同一张地图，等一次攻打和一次庆典（U7） | WorldTravel、PlaceKit |
 | `hot` | 热更新和重做 `Load`（H1、H3） | HotReload |
 | `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |

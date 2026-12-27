@@ -12,16 +12,17 @@ Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terr
 
 ## English
 
-Eight mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
+Nine mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
 
 | Mod | What it does | Needs |
 |---|---|---|
 | BigWorld | Worlds larger than Large (8400×2400): 10000×3000 by default, up to 16800×3450 in the settings | PerfKit |
 | PerfKit | Fewer stutters on multiplayer servers | – |
 | WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, and to a coast with five villages. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
-| MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | – |
+| MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | PathKit |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
-| PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep and talk, and for events such as attacks and festivals. Contains no village of its own | – |
+| PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep and talk, and for events such as attacks and festivals. Contains no village of its own | PathKit |
+| PathKit | One system that finds the way on the ground for everybody: steps, ropes, platforms and doors. Many with the same goal share one way | – |
 | Infuser | A chair that injects adrenaline and talents, and improves with parts found in the world | ClassKit |
 | HotReload | For mod makers: updates a mod while the game is running | – |
 
@@ -35,16 +36,17 @@ Eight mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They ar
 
 ## 中文
 
-八个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
+九个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
 
 | 模组 | 用途 | 需要 |
 |---|---|---|
 | BigWorld | 生成比“大”（8400×2400）更大的世界：默认 10000×3000，设置里最大 16800×3450 | PerfKit |
 | PerfKit | 减少服务器卡顿 | – |
 | WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
-| MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | – |
+| MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | PathKit |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
-| PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉和聊天；攻打、节日等事件 | – |
+| PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉和聊天；攻打、节日等事件 | PathKit |
+| PathKit | 地面上的找路系统，大家共用：台阶、绳子、平台和门；很多人去同一个地方只算一次 | – |
 | Infuser | 注射椅：坐下注射，得到肾上腺素条和天赋树，用找到的配件升级 | ClassKit |
 | HotReload | 游戏运行时更新模组，给开发者用 | – |
 

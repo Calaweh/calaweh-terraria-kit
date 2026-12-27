@@ -36,7 +36,7 @@ RARE_EVERY = 50
 MEMORY = 4.5  # GB for all tests that run at the same time.
 
 Test = collections.namedtuple("Test", "name level memory areas command")
-TRAVEL, MONSTERS, HOT, CLASSES, SEATS, PLACES = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/", "mods/ClassKit/", "mods/Infuser/", "mods/PlaceKit/"
+TRAVEL, MONSTERS, HOT, CLASSES, SEATS, PLACES, WAYS = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/", "mods/ClassKit/", "mods/Infuser/", "mods/PlaceKit/", "mods/PathKit/"
 EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.py")  # All other tests depend on these.
 # Level "commit": runs before a commit that touches one of the areas, and in every full run. Level "later": the same, but for several commits together.
 # Level "full": only in full runs.
@@ -49,15 +49,16 @@ TESTS = [
     Test("height", "later", 2.8, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
     Test("classes", "commit", 1.7, (CLASSES, "tests/class_test.py", "tests/probes/ClassProbe/"), "{python} tests/class_test.py {work} --world {world} --port 18300"),
     Test("seats", "commit", 1.7, (SEATS, CLASSES, "tests/seat_test.py", "tests/probes/SeatProbe/"), "{python} tests/seat_test.py {work} --world {world} --port 18320"),
-    Test("places", "commit", 1.7, (PLACES, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
-    Test("villages", "commit", 1.7, (TRAVEL, PLACES, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
-    Test("raided", "later", 1.7, (TRAVEL, PLACES, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
+    Test("ways", "commit", 0.8, (WAYS, MONSTERS, "tests/way_test.py", "tests/probes/MonsterProbe/"), "{python} tests/way_test.py {work} --world {world} --port 18740"),
+    Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
+    Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
+    Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("hot", "later", 1.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
     Test("added", "later", 3, (HOT, CLASSES, "tests/added_test.py", "tests/probes/HotProbe/", "tests/probes/HotAdded/", "tools/hot.py"), "{python} tests/added_test.py {work} --world {world} --port 18810"),
     Test("boats", "commit", 1.7, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
     Test("leave", "later", 1.7, (TRAVEL, "tests/leave_test.py", "tests/netsim.py"), "{python} tests/leave_test.py {work} --world {world} --port 18400 --rounds 2"),
     Test("twins", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} MageTwins 2 --world {world} --port 18700"),
-    Test("raid", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
+    Test("raid", "commit", 0.8, (MONSTERS, WAYS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
     Test("warned", "later", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18720 --leave"),
     Test("groups", "later", 0.8, (MONSTERS, "tests/group_test.py", "tests/probes/MonsterProbe/"), "{python} tests/group_test.py {work} --world {world} --port 18730"),
     Test("netsim", "full", 0.1, (), "{python} tests/netsim.py"),
@@ -66,9 +67,10 @@ TESTS = [
     Test("crowd", "rare", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18210"),
     Test("gen", "rare", 3.5, (), "{python} tests/gen_test.py {work}"),
 ]
+QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "", "PlaceProbe": "PlaceKit", "VillageProbe": "WorldTravel"}
+MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "PathKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "PathKit", "PlaceProbe": "PlaceKit", "VillageProbe": "WorldTravel"}
 
 
 def git(*arguments, **options):
@@ -248,7 +250,8 @@ def choose(level):
         return waiting()
     # The first commit has nothing to compare with, so --cached alone would fail there.
     changed = git("diff", "--cached", "--name-only", "--no-renames").splitlines()
-    return [test for test in TESTS if test.level == "commit" and any(path.startswith(test.areas + (EVERYTHING if test.name != "unit" else ())) for path in changed)]
+    names = QUICK if git("branch", "--show-current").startswith("work/") else [test.name for test in TESTS]
+    return [test for test in TESTS if test.level == "commit" and test.name in names and any(path.startswith(test.areas + (EVERYTHING if test.name != "unit" else ())) for path in changed)]
 
 
 def test(level, commit=None, names=None):
@@ -300,6 +303,8 @@ def test(level, commit=None, names=None):
 
 def after_commit():
     """Starts a full run in the background when enough commits have passed, or when the last one failed."""
+    if git("branch", "--show-current").startswith("work/"):
+        return
     if names := [item.name for item in waiting()]:
         print(f"Not tested yet: {', '.join(names)}. Run: tests/run.py later")
     last = next((r for r in reversed(load_results()) if subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", r["commit"], "HEAD"], capture_output=True).returncode == 0), None)

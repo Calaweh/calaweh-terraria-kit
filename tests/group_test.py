@@ -52,7 +52,7 @@ def main():
     open(path, "w").close()
     os.environ["TACTICS"] = path
     log = Log(path)
-    server = Server(options.work, options.world, options.port, ["PerfKit", "MonsterKit", "MonsterProbe"], {})
+    server = Server(options.work, options.world, options.port, ["PathKit", "PerfKit", "MonsterKit", "MonsterProbe"], {})
 
     def tell(request, *lines):
         with open(server.probe + request + ".part", "w") as file:

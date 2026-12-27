@@ -78,7 +78,7 @@ def main():
     parser.add_argument("--port", type=int, default=17900)
     options = parser.parse_args()
     port = options.port
-    server = Server(options.work, options.world, port, ["PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"], {"MonsterKit_MonsterKitConfig": {"MaxMonsters": MONSTERS}})
+    server = Server(options.work, options.world, port, ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"], {"MonsterKit_MonsterKitConfig": {"MaxMonsters": MONSTERS}})
     try:
         bots = [Bot(port, f"P{i}") for i in range(PLAYERS)]
         time.sleep(4)

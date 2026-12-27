@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-MODS = ["PerfKit", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel", "HeightProbe"]
+MODS = ["PathKit", "PerfKit", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel", "HeightProbe"]
 WORLDS = {"Main": None, "Island": 0, "CaveWorld": 2, "PlainWorld": 3}
 HELL = {"Hellbat", "LavaSlime", "FireImp", "Demon", "VoodooDemon", "BoneSerpentHead", "Lavabat", "RedDevil"}
 SKY = {"Harpy", "WyvernHead"}

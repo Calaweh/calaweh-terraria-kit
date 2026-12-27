@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PathKit.Game;
 using PlaceKit.Events;
 using PlaceKit.People;
 using PlaceKit.Places;
@@ -120,6 +121,7 @@ public class Recorder : ModSystem
 		long begin = System.Diagnostics.Stopwatch.GetTimestamp();
 		for (; updates < longest * 60 && (updates < 120 || !bodies.All(isThere)); updates++)
 		{
+			Paths.Planner?.Update(Paths.Budget); // The game does it before its NPCs.
 			foreach (Resident body in bodies)
 			{
 				body.NPC.UpdateNPC(body.NPC.whoAmI);

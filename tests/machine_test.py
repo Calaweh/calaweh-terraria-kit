@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import MAIN_WORLD, Bot, Server, wait_for
 from perf_gate import check, results
 
-MODS = ["PerfKit", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel", "MachineProbe"]
+MODS = ["PathKit", "PerfKit", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel", "MachineProbe"]
 HEIGHT, JUMP = 42, 16
 AXLES = ((10, 4), (7, 0), (3, 0))  # From the winch.
 

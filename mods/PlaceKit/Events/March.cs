@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PathKit.Game;
 using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Sides;
@@ -21,6 +22,7 @@ public class March : GlobalNPC
 	private const float Sight = 18 * 16;
 	private const float Near = 10 * 16; // Straight on from here, when nothing is between.
 
+	private const int Together = 6; // Tiles: goals so close to each other share one way.
 	private const float Close = 24 * 16; // From here on it takes part in the fight.
 	private const float Seen = 60 * 16;
 	private const int StuckAfter = 15; // Seconds.
@@ -28,7 +30,6 @@ public class March : GlobalNPC
 	private Vector2? goal;
 	private float closest = float.MaxValue;
 	private int stuck;
-	private readonly Route route = new();
 
 	public override bool InstancePerEntity => true;
 
@@ -87,13 +88,13 @@ public class March : GlobalNPC
 		if ((enemy?.Center ?? GoalOf(npc)) is not Vector2 target)
 			return null;
 		float away = target.X - npc.Center.X;
-		Route route = npc.GetGlobalNPC<March>().route;
-		bool isNear = Math.Abs(away) < Near && Math.Abs(target.Y - npc.Center.Y) < 48, isTooBig = npc.width > 40 || npc.height > 58;
-		if (isNear && !route.IsClimbing || isTooBig)
-			route.Stop();
-		else if (route.Follow(npc, target.ToTileCoordinates(), out int direction))
+		Walker walker = Walker.Of(npc);
+		bool isNear = Math.Abs(away) < Near && Math.Abs(target.Y - npc.Center.Y) < 48;
+		if (isNear && !walker.IsClimbing)
+			walker.Stop();
+		else if (walker.Follow(npc, target.ToTileCoordinates(), out int direction, Together))
 		{
-			if (route.IsClimbing)
+			if (walker.IsClimbing)
 				return enemy;
 			away = direction * 16;
 		}
@@ -109,8 +110,6 @@ public class March : GlobalNPC
 		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY);
 		return enemy;
 	}
-
-	public override bool? CanFallThroughPlatforms(NPC npc) => route.IsGoingDown ? true : null;
 
 	private static Entity NearestEnemy(NPC npc)
 	{

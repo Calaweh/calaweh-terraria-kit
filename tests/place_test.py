@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-MODS = ["PlaceKit", "PlaceProbe"]
+MODS = ["PathKit", "PlaceKit", "PlaceProbe"]
 PLACE, REMOVED, STATE, DATA, DECLARE, APOLOGIZE, PAY = range(7)
 CAMP = "PlaceProbe/Camp"
 

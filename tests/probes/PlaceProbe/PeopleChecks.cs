@@ -86,6 +86,7 @@ public partial class Recorder
 	{
 		for (int i = 0; i < seconds * 60; i++)
 		{
+			PathKit.Game.Paths.Planner?.Update(PathKit.Game.Paths.Budget); // The game does it before its NPCs.
 			AsServer(() => Bodies(place).ToList().ForEach(body => body.NPC.UpdateNPC(body.NPC.whoAmI)));
 			if (i % 60 == 0)
 				Atlas.UpdateSecond(place);
@@ -128,7 +129,7 @@ public partial class Recorder
 		float farthest = 0, before = Body(baker).NPC.Center.X;
 		for (int i = 0; i < 40 * 60; i++)
 		{
-			Live(place, 0);
+			PathKit.Game.Paths.Planner?.Update(PathKit.Game.Paths.Budget); // The game does it before its NPCs.
 			Body(baker).NPC.UpdateNPC(Body(baker).NPC.whoAmI);
 			farthest = Math.Max(farthest, Math.Abs(Body(baker).NPC.Center.X - before));
 			before = Body(baker).NPC.Center.X;

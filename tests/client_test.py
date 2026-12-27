@@ -23,7 +23,7 @@ from harness import Server, wait_for
 from netsim import Network
 from perf_gate import check, percentile, results
 
-MODS = ["PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"]
+MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"]
 MONSTERS = {"Loner": 10, "Captain": 3, "Soldier": 15, "Swarmer": 30, "Hunter": 10, "PackHunter": 2}  # 98 with their followers.
 VISIBLE = 48  # Pixels. A bigger jump in one update is what a player calls teleporting (3 blocks).
 SETTINGS = {

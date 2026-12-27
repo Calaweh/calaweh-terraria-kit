@@ -1,4 +1,4 @@
 displayName = MonsterProbe
 author = Calaweh
 version = 0.1
-modReferences = MonsterKit
+modReferences = PathKit, MonsterKit

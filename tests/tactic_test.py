@@ -34,7 +34,7 @@ def main():
     log = os.path.abspath(f"{options.work}/tactics-{options.port}.txt")
     open(log, "w").close()
     os.environ["TACTICS"] = log
-    server = Server(options.work, options.world, options.port, ["PerfKit", "MonsterKit", "MonsterProbe"], {})
+    server = Server(options.work, options.world, options.port, ["PathKit", "PerfKit", "MonsterKit", "MonsterProbe"], {})
     try:
         bots = [Bot(options.port, "Target" + str(n)) for n in range(2 if options.leave else 1)]
         time.sleep(1)

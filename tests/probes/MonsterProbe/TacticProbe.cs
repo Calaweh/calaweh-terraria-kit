@@ -26,7 +26,7 @@ public class TacticProbe : ModSystem
 			NPC npc = Main.npc[i];
 			if (!npc.active || npc.ModNPC is not ICoordinatedMonster)
 			{
-				if (Last[i] != Role.Free) // Health above 0 means that nobody killed it. A townsperson with a weapon may have.
+				if (Last[i] != Role.Free || Logic[i] != Strategy.Own) // Health above 0 means that nobody killed it. A townsperson with a weapon may have.
 				{
 					NPC near = null;
 					foreach (NPC other in Main.ActiveNPCs)
