@@ -248,6 +248,31 @@ public partial class Recorder
 		});
 		Say("J9", "an attack, time per second", cost, 0.2, "ms");
 		happening.Stop();
+
+		// Events with mistakes.
+		foreach (bool isEmpty in new[] { true, false })
+		{
+			Broken.IsEmpty = isEmpty;
+			bool hasBegun = happening.Start<Broken>();
+			Say("J1", $"a broken event stays, without phases: {isEmpty}", !hasBegun && happening.Event == null && happening.Phase == null && place.State is Calm);
+		}
+		Say("J1", "nothing can happen after a broken event", happening.Start<Raid>());
+
+		// Removing somebody, and then the whole place in the middle of an attack.
+		people.Add(Get<Baker>());
+		int last = people.Add(Get<Baker>()).Id;
+		people.Remove(people.ById(last));
+		var saved = new TagCompound();
+		people.Save(saved);
+		people.Load(TagIO.Clone(saved));
+		Say("V2", "somebody new gets the number of somebody who is gone", people.Add(Get<Baker>()).Id == last + 1);
+		saved.Remove("next");
+		people.Load(TagIO.Clone(saved));
+		Say("V2", "people of an older version get a number twice", people.Add(Get<Baker>()).Id == people.All.Max(who => who.Id) && people.All.Select(who => who.Id).Distinct().Count() == people.All.Count);
+		Seconds(place, 3);
+		List<NPC> raiders = Raiders(place).ToList();
+		Atlas.Remove(place);
+		Say("J3", "attackers stay when their place is removed", raiders.Count > 0 && raiders.All(npc => !npc.active));
 		(Main.dayTime, Main.time, Main.raining) = (day, time, rain);
 	}
 }

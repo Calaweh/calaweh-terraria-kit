@@ -11,7 +11,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay }
 
 	// From the server.
 
@@ -43,6 +43,8 @@ internal static class Packets
 		TagIO.Write(tag, packet);
 		packet.Send();
 	}
+
+	public static void SendPay(Place place, Player player) => Start(Kind.Pay, place, NetmodeID.Server)?.Send(player.whoAmI);
 
 	// From a player.
 
@@ -92,7 +94,10 @@ internal static class Packets
 				War.Declare(place, Main.player[whoAmI]);
 				break;
 			case Kind.Apologize when place != null:
-				War.MakePeace(place, Main.player[whoAmI]);
+				War.AcceptApology(place, Main.player[whoAmI]);
+				break;
+			case Kind.Pay:
+				Main.LocalPlayer.BuyItem(War.Price);
 				break;
 		}
 	}

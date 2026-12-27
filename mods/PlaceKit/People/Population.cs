@@ -23,6 +23,7 @@ public class Population : PlaceData
 	private readonly Dictionary<int, Persona> byId = new();
 	private bool isShown = true; // Some may stand in the world. True at first, because this can be a new object for a place that has people.
 	private readonly Dictionary<int, int> bodies = new(); // Persona to NPC.
+	private int nextId = 1; // Never used twice.
 
 	public IReadOnlyList<Persona> All => all;
 
@@ -58,7 +59,7 @@ public class Population : PlaceData
 		string[] free = Enumerable.Range(1, Names).Select(i => $"Mods.PlaceKit.Names.N{i}").Where(key => all.All(persona => persona.Name != key)).ToArray();
 		var added = new Persona
 		{
-			Id = all.Count == 0 ? 1 : all.Max(persona => persona.Id) + 1,
+			Id = nextId++,
 			Name = name ?? (free.Length > 0 ? Main.rand.Next(free) : $"Mods.PlaceKit.Names.N{Main.rand.Next(Names) + 1}"),
 			Seed = seed ?? Main.rand.Next(),
 			Bed = bed,
@@ -130,6 +131,8 @@ public class Population : PlaceData
 	{
 		if (all.Count > 0)
 			tag["people"] = all.Select(persona => persona.Save()).ToList();
+		if (nextId > 1)
+			tag["next"] = nextId;
 	}
 
 	public override void Load(TagCompound tag)
@@ -139,5 +142,6 @@ public class Population : PlaceData
 		byId.Clear();
 		foreach (Persona persona in all)
 			byId[persona.Id] = persona;
+		nextId = Math.Max(tag.GetInt("next"), all.Count == 0 ? 1 : all.Max(persona => persona.Id) + 1);
 	}
 }

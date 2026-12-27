@@ -16,7 +16,7 @@ from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
 MODS = ["PlaceKit", "PlaceProbe"]
-PLACE, REMOVED, STATE, DATA, DECLARE, APOLOGIZE = range(6)
+PLACE, REMOVED, STATE, DATA, DECLARE, APOLOGIZE, PAY = range(7)
 CAMP = "PlaceProbe/Camp"
 
 
@@ -113,8 +113,11 @@ def main():
         ben.strike(slot)
         time.sleep(1)
         check("R11", "damage from a friend of the attacker", now - health(), 0, "")
+        ben.say(APOLOGIZE, number)
         ann.say(APOLOGIZE, number)
         expect("R8", "an apology does not end the war", lambda: camp()["enemies"] == [] and camp()["angry"] == [])
+        expect("R8", "the server does not ask for the money", lambda: any(kind == PAY for kind, _, _ in ann.heard))
+        check("R8", "payments of somebody without a war, or twice", sum(kind == PAY for kind, _, _ in ben.heard) + sum(kind == PAY for kind, _, _ in ann.heard) - 1, 0, "")
 
         ben.say(DECLARE, number)
         expect("R7", "a second war cannot begin", lambda: camp()["enemies"] == ["player/Ben"])

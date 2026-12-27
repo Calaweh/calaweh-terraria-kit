@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Core;
+using PlaceKit.Events;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -71,6 +72,7 @@ public class Atlas : ModSystem
 	{
 		if (!IsAuthority || !all.Contains(place))
 			return false;
+		place.Get<Happening>().Stop();
 		TakeOut(place);
 		Packets.SendRemoved(place);
 		return true;

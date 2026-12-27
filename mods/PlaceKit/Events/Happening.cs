@@ -37,13 +37,30 @@ public class Happening : PlaceData
 	/// <summary>The running part, only where the world is calculated.</summary>
 	public Phase Phase => phase;
 
-	/// <returns>False when something happens already or it does not fit.</returns>
+	/// <returns>False when something happens already, it does not fit, or it cannot begin.</returns>
 	public bool Start(PlaceEvent what)
 	{
 		if (!Atlas.IsAuthority || Event != null || !what.Fits(Place))
 			return false;
+		PlaceState before = Place.State;
+		int time = Place.StateTime;
 		(Event, alone) = (what, 0);
-		Enter(0);
+		try
+		{
+			phases = what.Phases(Place);
+			if (phases == null || phases.Count == 0)
+				throw new InvalidOperationException("The event has no phases.");
+			Enter(0);
+		}
+		catch (Exception error)
+		{
+			ModContent.GetInstance<PlaceKit>().Logger.Error($"The event {what.FullName} could not start at {Place.Key}.", error);
+			(Event, phase, phases, alone) = (null, null, null, 0);
+			(PhaseNumber, Progress, Count, Direction) = (0, 0, (0, 0), 0);
+			Atlas.SetState(Place, before);
+			Place.StateTime = time;
+			return false;
+		}
 		Tell(what.Started);
 		Sync();
 		what.OnBegin(Place);

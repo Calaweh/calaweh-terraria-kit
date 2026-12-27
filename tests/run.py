@@ -76,8 +76,9 @@ def git(*arguments, **options):
 
 
 GIT = git("rev-parse", "--absolute-git-dir")
-RESULTS = GIT + "/full-checks.json"
-PASSED = GIT + "/passed-tests.json"  # Test -> what it has passed with.
+SHARED = git("rev-parse", "--path-format=absolute", "--git-common-dir")  # The same for all branches and folders.
+RESULTS = SHARED + "/full-checks.json"
+PASSED = SHARED + "/passed-tests.json"  # Test -> what it has passed with.
 TOOLS = ("tests/perf_gate.py", "tests/netsim.py", "tools/hot.py", "tools/download.py")  # What the tests use besides their areas.
 
 
