@@ -28,13 +28,21 @@
 | L6 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py`，人工 48 | WorldTravel-0.7 | 部分 |
 | L7 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | L8 | `mods/WorldTravel/Machines/Gears.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
+| U1 | `mods/WorldTravel/Villages/CoastBuilder.cs` `mods/WorldTravel/Villages/VillageCoast.cs` | `tests/village_test.py` | WorldTravel-0.9 | 自动 |
+| U2 | `mods/WorldTravel/Villages/Styles.cs` `mods/WorldTravel/Villages/Landmarks.cs` `mods/WorldTravel/Villages/VillageThings.cs` `art/scripts/village_export.py` | 人工 81–83 | WorldTravel-0.9 | 人工 |
+| U3 | `mods/WorldTravel/Villages/Carpenter.cs` `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.9 | 自动 |
+| U4 | `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.9 | 自动 |
+| U5 | `mods/PlaceKit/People/Resident.cs` | `tests/village_test.py` | WorldTravel-0.9 | 自动 |
+| U6 | `mods/WorldTravel/Villages/Jobs.cs` `mods/WorldTravel/Villages/Sayings.cs` | `tests/village_test.py`，人工 84 | WorldTravel-0.9 | 部分 |
+| U7 | `mods/WorldTravel/Villages/VillageEvents.cs` | `tests/village_test.py`，人工 79–80、86 | WorldTravel-0.9 | 部分 |
+| U8 | `mods/WorldTravel/Villages/Village.cs` `mods/PlaceKit/Places/Atlas.cs` | `tests/village_test.py` | WorldTravel-0.9 | 自动 |
 | C1 | `mods/WorldTravel/Powers/PowerCommands.cs` `mods/WorldTravel/Powers/PowerPlayer.cs` `mods/WorldTravel/Powers/TeleportAim.cs` | 人工 17–25 | WorldTravel-0.6 | 人工 |
 | H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.2 | 部分 |
 | H2 | `mods/HotReload/Slots.cs` `mods/HotReload/Spares.cs` `mods/HotReload/Others.cs` `mods/HotReload/Living.cs` | `tests/added_test.py`，人工 44、57 | HotReload-0.4 | 部分 |
 | H3 | `mods/HotReload/LoadingCode.cs` `mods/HotReload/Rerun.cs` | `tests/hot_test.py`，人工 63–64 | HotReload-0.4 | 部分 |
 | G6 | `tools/hot.py` `mods/HotReload/ReturnToWorld.cs` | 人工 58 | HotReload-0.4 | 人工 |
-| G3 | `tools/trace.py` `tools/git-hooks/pre-commit` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
-| G4 | `tests/run.py` `tools/git-hooks/pre-commit` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
+| G3 | `tools/trace.py` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
+| G4 | `tests/run.py` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 
 ## 注射椅（[INFUSER.md](INFUSER.md)）
@@ -55,36 +63,36 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| R1 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Core/AreaIndex.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3 | 自动 |
-| R2 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Places/GlobalPlace.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R3 | `mods/PlaceKit/Places/PlaceState.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R4 | `mods/PlaceKit/Places/Place.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R5 | `mods/PlaceKit/Sides/Relations.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R6 | `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R7 | `mods/PlaceKit/Sides/War.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R8 | `mods/PlaceKit/Core/Ledger.cs` `mods/PlaceKit/Sides/Relations.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3 | 自动 |
-| R9 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3 | 自动 |
-| R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.3 | 部分 |
-| V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V4 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V5 | `mods/PlaceKit/People/Talk.cs` `mods/PlaceKit/People/Topics.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V6 | `mods/PlaceKit/People/Talk.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V7 | `mods/PlaceKit/People/Bubbles.cs` | 人工 77 | PlaceKit-0.3 | 人工 |
-| V8 | `mods/PlaceKit/People/Population.cs` `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V9 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| V10 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J4 | `mods/PlaceKit/Events/Goal.cs` `mods/PlaceKit/Events/March.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J5 | `mods/PlaceKit/Events/Attack.cs` `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J6 | `mods/PlaceKit/Events/Happening.cs` `mods/PlaceKit/Events/EventBar.cs` | `tests/place_test.py`，人工 79–80 | PlaceKit-0.3 | 部分 |
-| J7 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J8 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
-| J9 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3 | 自动 |
+| R1 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Core/AreaIndex.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3.1 | 自动 |
+| R2 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Places/GlobalPlace.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R3 | `mods/PlaceKit/Places/PlaceState.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R4 | `mods/PlaceKit/Places/Place.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R5 | `mods/PlaceKit/Sides/Relations.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R6 | `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R7 | `mods/PlaceKit/Sides/War.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R8 | `mods/PlaceKit/Core/Ledger.cs` `mods/PlaceKit/Sides/Relations.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3.1 | 自动 |
+| R9 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.3.1 | 自动 |
+| R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.3.1 | 部分 |
+| V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V4 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V5 | `mods/PlaceKit/People/Talk.cs` `mods/PlaceKit/People/Topics.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V6 | `mods/PlaceKit/People/Talk.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V7 | `mods/PlaceKit/People/Bubbles.cs` | 人工 77 | PlaceKit-0.3.1 | 人工 |
+| V8 | `mods/PlaceKit/People/Population.cs` `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V9 | `mods/PlaceKit/People/Resident.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| V10 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J4 | `mods/PlaceKit/Events/Goal.cs` `mods/PlaceKit/Events/March.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J5 | `mods/PlaceKit/Events/Attack.cs` `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J6 | `mods/PlaceKit/Events/Happening.cs` `mods/PlaceKit/Events/EventBar.cs` | `tests/place_test.py`，人工 79–80 | PlaceKit-0.3.1 | 部分 |
+| J7 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J8 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
+| J9 | `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.3.1 | 自动 |
 
 ## 职业（[CLASSES.md](CLASSES.md)）
 

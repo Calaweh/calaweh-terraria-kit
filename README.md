@@ -18,7 +18,7 @@ Eight mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They ar
 |---|---|---|
 | BigWorld | Worlds larger than Large (8400×2400): 10000×3000 by default, up to 16800×3450 in the settings | PerfKit |
 | PerfKit | Fewer stutters on multiplayer servers | – |
-| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
+| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, and to a coast with five villages. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
 | MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | – |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
 | PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep and talk, and for events such as attacks and festivals. Contains no village of its own | – |
@@ -41,7 +41,7 @@ Eight mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They ar
 |---|---|---|
 | BigWorld | 生成比“大”（8400×2400）更大的世界：默认 10000×3000，设置里最大 16800×3450 | PerfKit |
 | PerfKit | 减少服务器卡顿 | – |
-| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219) |
+| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
 | MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | – |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
 | PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉和聊天；攻打、节日等事件 | – |

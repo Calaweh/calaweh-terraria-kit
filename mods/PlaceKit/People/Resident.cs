@@ -27,6 +27,8 @@ public class Resident : ModNPC
 	private float lastDistance, walked;
 	private readonly List<Point> doors = new(); // That this one has opened and not closed yet.
 	private Player partner;
+	private int rope = -1; // The column in which they climb.
+	private bool isClimbing, isClimbingDown;
 
 	/// <summary>Number in the <see cref="Population"/> of the place.</summary>
 	public int PersonaId { get; private set; }
@@ -235,6 +237,13 @@ public class Resident : ModNPC
 			return;
 		}
 		Vector2 target = goal.ToWorldCoordinates(8, 0);
+		if (Climb(target))
+		{
+			HasArrived = false;
+			if (Atlas.IsAuthority)
+				HelpIfStuck(goal, Vector2.Distance(target, NPC.Bottom));
+			return;
+		}
 		float away = target.X - NPC.Center.X, distance = Vector2.Distance(target, NPC.Bottom);
 		HasArrived = Math.Abs(away) < habit.Reach && Math.Abs(target.Y - NPC.Bottom.Y) < 40;
 		if (Math.Abs(away) < habit.Reach)
@@ -248,6 +257,50 @@ public class Resident : ModNPC
 		if (Atlas.IsAuthority && !HasArrived)
 			HelpIfStuck(goal, distance);
 	}
+
+	/// <summary>Uses a rope or ladder in the house to get to another floor.</summary>
+	/// <returns>False when there is nothing to climb, or no need.</returns>
+	private bool Climb(Vector2 target)
+	{
+		const int near = 14; // Tiles between the goal and the rope.
+		float up = NPC.Bottom.Y - target.Y;
+		isClimbingDown = false;
+		if (Math.Abs(up) < (isClimbing ? 2 : 40) || Math.Abs(target.X - NPC.Center.X) > near * 32)
+			return isClimbing = false;
+		// Seen from the upper floor, a rope hangs down through it; from the lower one, it hangs right there.
+		int middle = (int)target.X / 16;
+		if (HabitTime % 30 == 0 || rope < 0)
+			rope = FindRope(middle, near, (int)Math.Min(NPC.Bottom.Y, target.Y) / 16 + 1, (int)Math.Max(NPC.Bottom.Y, target.Y) / 16 - 1);
+		if (rope < 0)
+			return isClimbing = false;
+		float away = rope * 16 + 8 - NPC.Center.X;
+		if (Math.Abs(away) > 5 && !isClimbing)
+		{
+			Walk(Math.Sign(away), Habit.Hurries ? Running : Walking);
+			return true;
+		}
+		isClimbing = true;
+		isClimbingDown = up < 0;
+		NPC.velocity = new Vector2(away * 0.2f, up > 0 ? -Math.Min(2, up) - 0.3f : Math.Min(2, -up)); // A little more against the weight.
+		return true;
+	}
+
+	/// <summary>The nearest column with a rope through all these rows, or -1.</summary>
+	private static int FindRope(int middle, int distance, int top, int bottom)
+	{
+		for (int i = 0; i <= distance * 2; i++)
+		{
+			int x = middle + (i % 2 == 0 ? i / 2 : -(i + 1) / 2);
+			bool isThere = top <= bottom && WorldGen.InWorld(x, top, 5);
+			for (int y = top; isThere && y <= bottom; y++)
+				isThere = Main.tile[x, y] is { HasTile: true } tile && Main.tileRope[tile.TileType];
+			if (isThere)
+				return x;
+		}
+		return -1;
+	}
+
+	public override bool? CanFallThroughPlatforms() => isClimbingDown;
 
 	private void Walk(int direction, float speed)
 	{
