@@ -33,7 +33,7 @@ RARE_EVERY = 50
 MEMORY = 4.5  # GB for all tests that run at the same time.
 
 Test = collections.namedtuple("Test", "name level memory areas command")
-TRAVEL, MONSTERS, HOT = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/"
+TRAVEL, MONSTERS, HOT, CLASSES = "mods/WorldTravel/", "mods/MonsterKit/", "mods/HotReload/", "mods/ClassKit/"
 EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.py")  # All other tests depend on these.
 # Level "commit": runs before a commit that touches one of the areas, and in every full run. Level "full": only in full runs.
 # Level "rare": in a full run when the last time is long ago. The result is written down, but it refuses nothing.
@@ -43,6 +43,7 @@ TESTS = [
     Test("unit", "commit", 0.5, ("mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
     Test("machine", "commit", 1.5, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
     Test("height", "commit", 2, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
+    Test("classes", "commit", 1.5, (CLASSES, "tests/class_test.py", "tests/probes/ClassProbe/"), "{python} tests/class_test.py {work} --world {world} --port 18300"),
     Test("hot", "commit", 0.8, (HOT, "tests/hot_test.py", "tests/probes/HotProbe/", "tools/hot.py"), "{python} tests/hot_test.py {work} --world {world} --port 18800"),
     Test("boats", "commit", 1.5, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
     Test("leave", "commit", 1.5, (TRAVEL, "tests/leave_test.py", "tests/netsim.py"), "{python} tests/leave_test.py {work} --world {world} --port 18400 --rounds 2"),
@@ -55,7 +56,7 @@ TESTS = [
 ]
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel"}
+MODS = {"PerfKit": "", "MonsterKit": "", "WorldTravel": "", "HotReload": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit"}
 
 
 def git(*arguments, **options):

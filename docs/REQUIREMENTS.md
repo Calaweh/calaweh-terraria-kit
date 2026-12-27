@@ -1,6 +1,6 @@
 # 需求：世界、机关、命令和工具
 
-怪物的需求在 [MONSTERS.md](MONSTERS.md)，性能和网络的需求在 [NFR.md](NFR.md)。
+怪物的需求在 [MONSTERS.md](MONSTERS.md)，职业和天赋的需求在 [CLASSES.md](CLASSES.md)，性能和网络的需求在 [NFR.md](NFR.md)。
 每条需求由哪些代码实现、由什么测试检查，见 [TRACEABILITY.md](TRACEABILITY.md)。
 
 ## 船和小岛（WorldTravel）

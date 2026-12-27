@@ -1,0 +1,64 @@
+OnlyHost: 只有主机能在主世界里修改。
+
+Keybinds: {
+	Meter1.DisplayName: 释放第一条能量条
+	Meter2.DisplayName: 释放第二条能量条
+	Meter3.DisplayName: 释放第三条能量条
+	Meter4.DisplayName: 释放第四条能量条
+}
+
+Build: {
+	Description: 查看或更换职业、天赋和能量条
+	Empty: 已加载的模组里还没有职业和天赋。
+	Active: "正在生效：{0}"
+	Meters: "能量条：{0}"
+	Levels: "等级：{0}"
+	Available: "可以选择：{0}"
+	Unknown: 没有叫“{0}”的职业、天赋或能量条。
+	Done: "完成：{0}"
+	NothingToDo: "没有需要改变的：{0}"
+	Locked: "还没有解锁：{0}"
+	NoRoom: "放不下{0}，请先移除别的。"
+	InCombat: 战斗中不能更换，请等几秒。
+}
+
+Configs: {
+	ClassKitConfig: {
+		DisplayName: 规则
+
+		ClassStrengths: {
+			Label: 每个职业的强度
+			Tooltip: 列表有几项，玩家就能同时有几个职业
+		}
+
+		TalentPoints: {
+			Label: 天赋点数
+			Tooltip: 每个天赋按自己的价格占用点数
+		}
+
+		Meters: {
+			Label: 能量条数量
+			Tooltip: 玩家能同时带几条能量条
+		}
+
+		BondsPerPlayer: {
+			Label: 每人的共鸣数量
+			Tooltip: 最多有几种共鸣同时帮助一名玩家
+		}
+
+		BondRange: {
+			Label: 共鸣距离
+			Tooltip: 和队友相距多少格以内才有效
+		}
+
+		BondsWithOneself: {
+			Label: 自己的职业互相共鸣
+			Tooltip: 同一名玩家的几个职业也会互相加强
+		}
+
+		CalmSeconds: {
+			Label: 受伤后的等待秒数
+			Tooltip: 这段时间内以及 Boss 战中不能更换。设为 0 表示随时可以更换
+		}
+	}
+}

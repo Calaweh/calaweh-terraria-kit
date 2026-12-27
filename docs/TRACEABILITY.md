@@ -33,6 +33,20 @@
 | G3 | `tools/trace.py` `tools/git-hooks/pre-commit` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
 | G4 | `tests/run.py` `tools/git-hooks/pre-commit` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 
+## 职业（[CLASSES.md](CLASSES.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| K1 | `mods/ClassKit/Game/Perk.cs` `mods/ClassKit/Game/Perks.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
+| K2 | `mods/ClassKit/Game/BuildPlayer.cs` `mods/ClassKit/Core/Levels.cs` | `tests/class_test.py` `tests/MonsterKit.Tests/ClassTests.cs` | ClassKit-0.1 | 自动 |
+| K3 | `mods/ClassKit/Core/Choices.cs` | `tests/class_test.py` `tests/MonsterKit.Tests/ClassTests.cs` | ClassKit-0.1 | 自动 |
+| K4 | `mods/ClassKit/Core/Gauge.cs` | `tests/class_test.py` `tests/MonsterKit.Tests/ClassTests.cs` | ClassKit-0.1 | 自动 |
+| K5 | `mods/ClassKit/Core/Bonds.cs` `mods/ClassKit/Game/BuildPlayer.cs` | `tests/class_test.py` `tests/MonsterKit.Tests/ClassTests.cs` | ClassKit-0.1 | 自动 |
+| K6 | `mods/ClassKit/Game/BuildPlayer.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
+| K7 | `mods/ClassKit/Core/Choices.cs` `mods/ClassKit/Game/BuildPlayer.cs` | `tests/class_test.py` `tests/MonsterKit.Tests/ClassTests.cs` | ClassKit-0.1 | 自动 |
+| K8 | `mods/ClassKit/Game/Packets.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
+| K9 | `mods/ClassKit/Game/Packets.cs` `mods/ClassKit/Game/BuildPlayer.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
+
 ## 怪物（[MONSTERS.md](MONSTERS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |

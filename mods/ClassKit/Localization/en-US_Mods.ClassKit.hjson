@@ -1,0 +1,64 @@
+OnlyHost: Only the host can change this, while in the main world.
+
+Keybinds: {
+	Meter1.DisplayName: Release first meter
+	Meter2.DisplayName: Release second meter
+	Meter3.DisplayName: Release third meter
+	Meter4.DisplayName: Release fourth meter
+}
+
+Build: {
+	Description: Shows or changes your classes, talents and meters
+	Empty: No loaded mod has any classes or talents yet.
+	Active: "Working now: {0}"
+	Meters: "Meters: {0}"
+	Levels: "Levels: {0}"
+	Available: "You can choose: {0}"
+	Unknown: There is no class, talent or meter called "{0}".
+	Done: "Done: {0}"
+	NothingToDo: "Nothing to change: {0}"
+	Locked: "Not unlocked yet: {0}"
+	NoRoom: "No room left for {0}. Remove something first."
+	InCombat: Not during a fight. Wait a few seconds.
+}
+
+Configs: {
+	ClassKitConfig: {
+		DisplayName: Rules
+
+		ClassStrengths: {
+			Label: Strength of each class
+			Tooltip: The number of entries is the number of classes a player may have at the same time
+		}
+
+		TalentPoints: {
+			Label: Talent points
+			Tooltip: Each talent takes as many points as it costs
+		}
+
+		Meters: {
+			Label: Meters
+			Tooltip: How many meters a player may have at the same time
+		}
+
+		BondsPerPlayer: {
+			Label: Bonds per player
+			Tooltip: How many different bonds may help one player at the same time
+		}
+
+		BondRange: {
+			Label: Range of bonds
+			Tooltip: How near the other player has to be, in tiles
+		}
+
+		BondsWithOneself: {
+			Label: Bonds with oneself
+			Tooltip: The classes of one player help each other too
+		}
+
+		CalmSeconds: {
+			Label: Seconds after a hit
+			Tooltip: Choices cannot be changed during this time or during a boss fight. 0 allows it always
+		}
+	}
+}
