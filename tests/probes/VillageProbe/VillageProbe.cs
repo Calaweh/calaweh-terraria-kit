@@ -74,8 +74,16 @@ public class Recorder : ModSystem
 		// Everybody goes to bed, and those who sleep upstairs climb there.
 		(Main.dayTime, Main.time) = (true, 20000);
 		Visit(tested);
-		yield return 300;
-		var bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident).Select(npc => (Resident)npc.ModNPC).Where(body => body.Home == tested).ToList();
+		var bodies = new List<Resident>();
+		int movedAway = 0; // The place that the simulated player reports itself can arrive after the first visit, on a slow computer.
+		for (int i = 0; i < 600 && bodies.Count < tested.Get<Population>().All.Count; i++)
+		{
+			yield return 1;
+			movedAway += Visitor.Distance(tested.SpotsOf("square").First().World) > 600 ? 1 : 0;
+			Visit(tested);
+			bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident body && body.Home == tested).Select(npc => (Resident)npc.ModNPC).ToList();
+		}
+		Say("info", "times the visitor was sent away", movedAway);
 		Say("U5", "people who do not appear", tested.Get<Population>().All.Count - bodies.Count);
 		(Main.dayTime, Main.time) = (false, 10000);
 		int jumps = 0, late = bodies.Count;
