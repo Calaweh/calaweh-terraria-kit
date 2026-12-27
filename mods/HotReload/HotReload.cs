@@ -16,8 +16,9 @@ namespace HotReload;
 
 /// <summary>
 /// Watches the folder tModLoader/HotReload. When a new build of a loaded mod appears there:
-/// changed pictures and the contents of changed methods are replaced at once; for anything else the mods are loaded again,
-/// and in single player the game then returns to the same world and place.
+/// changed pictures, texts, methods and static fields are replaced at once, and new classes, methods and fields are added.
+/// For anything else, such as a new monster, the mods are loaded again, and in single player the game then returns to the same
+/// world and place. After every change, "public void HotReloaded()" of the mod's systems runs, if they have such a method.
 /// </summary>
 public class HotReload : Mod
 {
@@ -30,7 +31,7 @@ public class HotReload : Mod
 		public readonly Patches Patches = new(mod.Code);
 		public DateTime Seen;
 		public bool NeedsReload;
-		public HashSet<string> Pictures = [];
+		public HashSet<string> Pictures = [], Texts = [], Defaults = [];
 	}
 
 	private readonly Dictionary<string, Watched> mods = [];
@@ -112,10 +113,10 @@ public class HotReload : Mod
 			using (fresh.Open())
 			using (running.Open())
 			{
-				reason = Replace(watched, running, fresh, out int methods, out int pictures);
+				reason = Replace(watched, running, fresh, out int methods, out int added, out int pictures);
 				if (reason == null)
 				{
-					Report(name, "Updated", methods, pictures);
+					Report(name, "Updated", methods, pictures, added);
 					return;
 				}
 			}
@@ -131,26 +132,46 @@ public class HotReload : Mod
 	}
 
 	/// <returns>Why the mods must be loaded again, or null.</returns>
-	private static string Replace(Watched watched, TmodFile running, TmodFile fresh, out int methods, out int pictures)
+	private static string Replace(Watched watched, TmodFile running, TmodFile fresh, out int methods, out int added, out int pictures)
 	{
-		methods = pictures = 0;
+		methods = added = pictures = 0;
 		string library = watched.Mod.Name + ".dll";
 		HashSet<string> before = running.GetFileNames().Where(Matters).ToHashSet(), after = fresh.GetFileNames().Where(Matters).ToHashSet();
 		before.SymmetricExceptWith(after);
 		if (before.Count > 0)
 			return before.First();
 		List<string> changed = after.Where(file => !running.GetBytes(file).AsSpan().SequenceEqual(fresh.GetBytes(file))).ToList();
-		string other = changed.FirstOrDefault(file => file != library && !IsPicture(file));
+		string other = changed.FirstOrDefault(file => file != library && !IsPicture(file) && !IsText(file));
 		if (other != null)
 			return other;
 
-		using ModuleDefinition oldModule = ModuleDefinition.ReadModule(new MemoryStream(running.GetBytes(library)));
-		ModuleDefinition newModule = ModuleDefinition.ReadModule(new MemoryStream(fresh.GetBytes(library)));
+		using Libraries libraries = new();
+		ReaderParameters parameters = new() { AssemblyResolver = libraries };
+		using ModuleDefinition oldModule = ModuleDefinition.ReadModule(new MemoryStream(running.GetBytes(library)), parameters);
+		using ModuleDefinition newModule = ModuleDefinition.ReadModule(new MemoryStream(fresh.GetBytes(library)), parameters);
 		Comparison comparison = new(oldModule, newModule);
 		if (comparison.ReloadReason != null)
 			return comparison.ReloadReason;
-		watched.Patches.Apply(comparison.Methods);
+		if (comparison.Nothing)
+			watched.Patches.Remove();
+		else
+		{
+			Supplement supplement = new(comparison, newModule);
+			supplement.Load(watched.Mod.Code);
+			watched.Patches.Apply(comparison, supplement);
+		}
 		methods = comparison.Changed;
+		added = comparison.Added;
+		// Also what was changed earlier and is now as it was at first.
+		HashSet<string> defaults = [.. comparison.StaticDefaultsOf];
+		foreach (ModType content in watched.Mod.GetContent<ModType>().Where(c => Family(c.GetType()).Any(t => defaults.Contains(t) || watched.Defaults.Contains(t))))
+			content.SetStaticDefaults();
+		watched.Defaults = defaults;
+
+		HashSet<string> texts = changed.Where(IsText).ToHashSet();
+		if (texts.Count + watched.Texts.Count > 0)
+			ModFile.ReadTexts(watched.Mod, fresh);
+		watched.Texts = texts;
 
 		if (!Main.dedServ)
 		{
@@ -161,9 +182,18 @@ public class HotReload : Mod
 			pictures = wanted.Count;
 			watched.Pictures = wanted;
 		}
+		foreach (ModSystem system in watched.Mod.GetContent<ModSystem>())
+			system.GetType().GetMethod("HotReloaded", Type.EmptyTypes)?.Invoke(system, null);
 		return null;
 	}
 
+	private static IEnumerable<string> Family(Type type)
+	{
+		for (; type != null; type = type.BaseType)
+			yield return type.FullName.Replace('+', '/');
+	}
+
+	private static bool IsText(string file) => file.EndsWith(".hjson");
 	private static bool IsPicture(string file) => file.EndsWith(".rawimg");
 	private static bool Matters(string file) => file != "Info" && file != "description.txt" && !file.EndsWith(".pdb");
 

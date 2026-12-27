@@ -1,7 +1,7 @@
 """Builds a mod and hands it to the running game through the HotReload mod. When the game is closed, the mod is installed in the usual way.
 
 usage: hot.py MOD [MOD ...]      for example: hot.py MonsterKit
-Needs the .NET 8 SDK in ~/.dotnet. The first build after a restart of the computer takes longer, because tModLoader is copied to memory.
+Needs the .NET 8 SDK in ~/.dotnet, and tModLoader and Subworld Library from Steam or from download.py. The first build after a restart of the computer takes longer, because tModLoader is copied to memory.
 """
 import glob
 import os
@@ -38,13 +38,19 @@ def prepare():
         newest = max(versions, key=lambda path: [int(n) for n in path.split("/")[-2].split(".")])
         shutil.copyfile(newest, WORK + "/save/Mods/SubworldLibrary.tmod")
         extract_dll.main(newest, library)
-    with open(WORK + "/ModSources/tModLoader.targets", "w") as file:
-        file.write(f'<Project><Import Project="{game}/tMLMod.targets" /></Project>\n')
+    write_targets()
 
 
-def build(name, source):
-    """Returns the finished .tmod file."""
-    target, result = f"{WORK}/ModSources/{name}", f"{WORK}/save/Mods/{name}.tmod"
+def write_targets(place=WORK):
+    """Tells the projects of the mods where tModLoader is."""
+    os.makedirs(place + "/ModSources", exist_ok=True)
+    with open(place + "/ModSources/tModLoader.targets", "w") as file:
+        file.write(f'<Project><Import Project="{WORK}/tModLoader/tMLMod.targets" /></Project>\n')
+
+
+def build(name, source, place=WORK):
+    """Returns the finished .tmod file. Builds of the same mod at the same time need different places."""
+    target, result = f"{place}/ModSources/{name}", f"{place}/save/Mods/{name}.tmod"
     os.makedirs(target, exist_ok=True)
     for entry in os.listdir(target):  # Keeps bin and obj, which makes the next build faster.
         if entry not in ("bin", "obj"):
@@ -56,7 +62,7 @@ def build(name, source):
     dotnet = os.path.expanduser("~/.dotnet")
     environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
     needs = [f"-p:{NEEDS[name]}Path={WORK}/ModSources/{NEEDS[name]}/bin/Debug/net8.0/{NEEDS[name]}.dll"] if name in NEEDS else []
-    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {WORK}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
+    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {place}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
     if not os.path.exists(result):
         raise SystemExit("\n".join(sorted({line for line in output.splitlines() if "error" in line.lower()})) or output)
     return result

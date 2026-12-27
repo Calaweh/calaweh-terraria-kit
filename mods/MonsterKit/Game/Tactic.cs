@@ -54,5 +54,8 @@ internal sealed class StationList : ModSystem
 			throw new System.InvalidOperationException($"MonsterKit supports at most 256 stations, not {All.Count}.");
 	}
 
+	/// <summary>Called by HotReload after a change while the game runs, because changed traits have new stations.</summary>
+	public void HotReloaded() => PostSetupContent();
+
 	public override void Unload() => All.Clear();
 }

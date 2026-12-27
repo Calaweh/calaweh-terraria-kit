@@ -7,13 +7,20 @@ using Mono.Cecil.Cil;
 
 namespace HotReload;
 
-/// <summary>Which methods differ between the running build of a mod and a new one, and can they be replaced in the running game?</summary>
+/// <summary>What is new in a build of a mod, and can the running game take it over?</summary>
 internal sealed class Comparison
 {
 	// These have already run, so a new version of them would change nothing until the mods are loaded again.
 	private static readonly HashSet<string> LoadingMethods = [
-		".cctor", "Load", "IsLoadingEnabled", "SetStaticDefaults", "AutoStaticDefaults", "SetupContent", "PostSetupContent", "OnModLoad", "Register",
+		"Load", "IsLoadingEnabled", "AutoStaticDefaults", "SetupContent", "PostSetupContent", "OnModLoad", "Register",
 		"AddRecipes", "AddRecipeGroups", "PostAddRecipes", "PostSetupRecipes", "ModifyTypeSets", "ResizeArrays",
+	];
+	private const string StaticDefaults = "SetStaticDefaults", StaticConstructor = ".cctor";
+
+	// tModLoader calls these directly. For its other classes it remembers while loading which of them override something.
+	private static readonly HashSet<string> AskedDirectly = [
+		"System.Object", "Terraria.ModLoader.ModNPC", "Terraria.ModLoader.ModItem", "Terraria.ModLoader.ModProjectile", "Terraria.ModLoader.ModTile", "Terraria.ModLoader.ModWall",
+		"Terraria.ModLoader.ModBuff", "Terraria.ModLoader.ModDust", "Terraria.ModLoader.ModType", "Terraria.ModLoader.ModTexturedType",
 	];
 
 	// The runtime copies methods up to about this size into the methods that call them.
@@ -22,90 +29,271 @@ internal sealed class Comparison
 	/// <summary>Why the mods must be loaded again, or null.</summary>
 	public string ReloadReason { get; private set; }
 
-	/// <summary>New versions of the methods to replace.</summary>
+	/// <summary>Existing methods that get new contents.</summary>
 	public List<MethodDefinition> Methods { get; } = [];
+
+	/// <summary>Added to existing classes.</summary>
+	public List<MethodDefinition> NewMethods { get; } = [];
+	public HashSet<MethodDefinition> NewOverrides { get; } = [];
+
+	/// <summary>From the running build: the parent's version is to run instead.</summary>
+	public List<MethodDefinition> RemovedOverrides { get; } = [];
+
+	/// <summary>With all classes inside them.</summary>
+	public List<TypeDefinition> NewTypes { get; } = [];
+
+	/// <summary>Added to existing classes. Also static fields that start with another value than before: they are replaced by new ones.</summary>
+	public List<FieldDefinition> NewFields { get; } = [];
+	public List<(MethodDefinition Constructor, List<Instruction> Instructions)> Initializers { get; } = [];
+
+	/// <summary>Classes whose SetStaticDefaults has to run again.</summary>
+	public List<string> StaticDefaultsOf { get; } = [];
+
 	public int Changed { get; private set; }
+	public int Added => NewMethods.Count + NewTypes.Count + NewFields.Count;
+	public bool Nothing => Methods.Count + RemovedOverrides.Count + Added == 0;
+
+	private readonly Dictionary<string, MethodDefinition> before, after;
+	private readonly HashSet<string> newMethods = [];
+
+	/// <summary>The method in the running build.</summary>
+	public MethodDefinition Running(MethodDefinition method) => before[method.FullName];
+	public bool IsNew(string method) => newMethods.Contains(method);
 
 	public Comparison(ModuleDefinition running, ModuleDefinition fresh)
 	{
-		string difference = Shape(running).Except(Shape(fresh)).Concat(Shape(fresh).Except(Shape(running))).FirstOrDefault();
-		if (difference != null)
-		{
-			ReloadReason = difference;
+		before = AllMethods(running).ToDictionary(m => m.FullName);
+		after = AllMethods(fresh).ToDictionary(m => m.FullName);
+		ReloadReason = CompareTypes(running, fresh);
+		if (ReloadReason != null)
 			return;
-		}
 
-		Dictionary<string, MethodDefinition> before = AllMethods(running).ToDictionary(m => m.FullName), after = AllMethods(fresh).ToDictionary(m => m.FullName);
-		HashSet<string> changed = after.Keys.Where(name => Text(before[name]) != Text(after[name])).ToHashSet();
+		HashSet<string> changed = after.Keys.Where(name => before.ContainsKey(name) && !name.Contains("::" + StaticConstructor) && Text(before[name]) != Text(after[name])).ToHashSet();
 		Changed = changed.Count;
+		HashSet<string> renewed = [];
+		ReloadReason = CompareStaticFields(renewed)
+			?? changed.FirstOrDefault(name => IsGeneric(after[name]))
+			?? WithCallees(after.Values.Where(RunsWhileLoading).Select(m => m.FullName)).FirstOrDefault(name => changed.Contains(name) || newMethods.Contains(name));
+		if (ReloadReason != null)
+			return;
 
-		ReloadReason = changed.FirstOrDefault(name => after[name].HasGenericParameters || after[name].DeclaringType.HasGenericParameters)
-			?? WithCallees(after, after.Values.Where(RunsWhileLoading).Select(m => m.FullName)).FirstOrDefault(changed.Contains);
-		if (ReloadReason == null)
-			Methods.AddRange(WithInliningCallers(after, changed).Select(name => after[name]));
+		HashSet<string> readers = after.Values.Where(m => before.ContainsKey(m.FullName) && m.Name != StaticConstructor && Fields(m).Any(renewed.Contains)).Select(m => m.FullName).ToHashSet();
+		ReloadReason = readers.FirstOrDefault(name => IsGeneric(after[name]));
+		HashSet<string> replaced = changed.Union(readers).ToHashSet();
+		Methods.AddRange(WithInliningCallers(replaced).Select(name => after[name]));
+		foreach (MethodDefinition method in after.Values.Where(m => m.Name == StaticDefaults && m.IsVirtual && !m.IsAbstract && !added.Contains(m.DeclaringType.FullName)))
+		{
+			if (newMethods.Contains(method.FullName) || WithCallees([method.FullName]).Any(replaced.Contains))
+				StaticDefaultsOf.Add(method.DeclaringType.FullName);
+		}
 	}
+
+	private readonly HashSet<string> added = []; // Names of new types.
+
+	private string CompareTypes(ModuleDefinition running, ModuleDefinition fresh)
+	{
+		Dictionary<string, TypeDefinition> old = running.GetTypes().ToDictionary(t => t.FullName);
+		HashSet<string> left = fresh.GetTypes().Select(t => t.FullName).ToHashSet();
+		TypeDefinition gone = old.Values.FirstOrDefault(t => !left.Contains(t.FullName) && IsContent(t));
+		if (gone != null)
+			return gone.FullName;
+
+		foreach (TypeDefinition type in fresh.GetTypes())
+		{
+			if (!old.TryGetValue(type.FullName, out TypeDefinition known))
+			{
+				added.Add(type.FullName);
+				if (IsContent(type) || type.HasGenericParameters && type.IsNested && type.DeclaringType.HasGenericParameters)
+					return type.FullName;
+				if (type.DeclaringType == null || !added.Contains(type.DeclaringType.FullName))
+					NewTypes.Add(type);
+				continue;
+			}
+			if (Shape(known) != Shape(type))
+				return type.FullName;
+			string reason = CompareMembers(known, type);
+			if (reason != null)
+				return reason;
+		}
+		return null;
+	}
+
+	private string CompareMembers(TypeDefinition old, TypeDefinition type)
+	{
+		Dictionary<string, FieldDefinition> fields = old.Fields.ToDictionary(f => f.FullName);
+		foreach (FieldDefinition field in type.Fields)
+		{
+			if (fields.TryGetValue(field.FullName, out FieldDefinition known))
+			{
+				if (known.IsStatic != field.IsStatic || Marks(known) != Marks(field))
+					return field.FullName;
+			}
+			else if (field.IsLiteral)
+				continue; // Its value is written wherever it is used.
+			else if (type.HasGenericParameters || !field.IsStatic && type.IsValueType || Ancestors(type).Any(t => t.FullName == "Terraria.ModLoader.Config.ModConfig"))
+				return field.FullName;
+			else
+				NewFields.Add(field);
+		}
+		Dictionary<string, string> properties = old.Properties.ToDictionary(p => p.FullName, Marks);
+		PropertyDefinition different = type.Properties.FirstOrDefault(p => properties.TryGetValue(p.FullName, out string marks) && marks != Marks(p));
+		if (different != null)
+			return different.FullName;
+
+		foreach (MethodDefinition method in type.Methods)
+		{
+			if (before.TryGetValue(method.FullName, out MethodDefinition known))
+			{
+				if ((known.Attributes & ~MethodAttributes.MemberAccessMask) != (method.Attributes & ~MethodAttributes.MemberAccessMask) || Marks(known) != Marks(method))
+					return method.FullName;
+				continue;
+			}
+			if (method.Name == StaticConstructor)
+				continue;
+			bool replaces = method.IsVirtual && method.IsReuseSlot;
+			if (IsGeneric(method) || method.IsConstructor || method.HasOverrides || !method.HasBody || method.IsVirtual && !replaces || LoadingMethods.Contains(method.Name))
+				return method.FullName;
+			if (replaces)
+			{
+				if (!AskedDirectly.Contains(FirstOutside(type)))
+					return method.FullName;
+				NewOverrides.Add(method);
+			}
+			newMethods.Add(method.FullName);
+			NewMethods.Add(method);
+		}
+		HashSet<string> left = type.Methods.Select(m => m.FullName).ToHashSet();
+		foreach (MethodDefinition removed in old.Methods.Where(m => !left.Contains(m.FullName) && m.IsVirtual))
+		{
+			if (!removed.IsReuseSlot || IsGeneric(removed) || LoadingMethods.Contains(removed.Name) || !AskedDirectly.Contains(FirstOutside(type)))
+				return removed.FullName;
+			RemovedOverrides.Add(removed);
+		}
+		return null;
+	}
+
+	// "static X x = ...;" of all classes together form static constructors. Cut into one piece for each field, they can be compared.
+	private string CompareStaticFields(HashSet<string> renewed)
+	{
+		List<(MethodDefinition Constructor, FieldDefinition Field, List<Instruction> Instructions)> pieces = [];
+		foreach (MethodDefinition constructor in after.Values.Where(m => m.Name == StaticConstructor && !added.Contains(m.DeclaringType.FullName)))
+		{
+			before.TryGetValue(constructor.FullName, out MethodDefinition known);
+			bool same = known != null && Text(known) == Text(constructor);
+			Dictionary<string, List<Instruction>> now = Pieces(constructor), then = known == null ? [] : Pieces(known);
+			if (now == null || then == null)
+			{
+				if (!same)
+					return constructor.FullName;
+				continue;
+			}
+			if (constructor.DeclaringType.HasGenericParameters)
+			{
+				if (!same)
+					return constructor.FullName;
+				continue;
+			}
+			foreach ((string name, List<Instruction> piece) in now)
+			{
+				FieldDefinition field = constructor.DeclaringType.Fields.First(f => f.FullName == name);
+				pieces.Add((constructor, field, piece));
+				if (!then.TryGetValue(name, out List<Instruction> old) || Text(old) != Text(piece))
+					renewed.Add(name);
+			}
+		}
+		// What was made from a field that is new must be made again too.
+		while (pieces.FirstOrDefault(p => !renewed.Contains(p.Field.FullName) && Fields(p.Instructions).Any(renewed.Contains)) is { Field: not null } next)
+			renewed.Add(next.Field.FullName);
+		NewFields.AddRange(pieces.Select(p => p.Field).Where(f => renewed.Contains(f.FullName) && !NewFields.Contains(f)));
+		foreach (var type in pieces.Where(p => renewed.Contains(p.Field.FullName)).GroupBy(p => p.Constructor))
+			Initializers.Add((type.Key, type.SelectMany(p => p.Instructions).ToList()));
+		return null;
+	}
+
+	/// <returns>Null when the pieces depend on each other.</returns>
+	private static Dictionary<string, List<Instruction>> Pieces(MethodDefinition constructor)
+	{
+		Dictionary<string, List<Instruction>> pieces = [];
+		List<Instruction> piece = [];
+		if (constructor.Body.HasExceptionHandlers)
+			return null;
+		foreach (Instruction instruction in constructor.Body.Instructions)
+		{
+			piece.Add(instruction);
+			if (instruction.OpCode != OpCodes.Stsfld || instruction.Previous.OpCode == OpCodes.Dup || ((FieldReference)instruction.Operand).DeclaringType.FullName != constructor.DeclaringType.FullName)
+				continue;
+			bool closed = piece.All(i => i.Operand is Instruction target ? piece.Contains(target) : i.Operand is not Instruction[] targets || targets.All(piece.Contains));
+			if (!closed || !pieces.TryAdd(((FieldReference)instruction.Operand).FullName, piece))
+				return null;
+			piece = [];
+		}
+		return piece.All(i => i.OpCode == OpCodes.Ret || i.OpCode == OpCodes.Nop) ? pieces : null;
+	}
+
+	/// <summary>The version that runs when this class does not override the method.</summary>
+	public MethodReference ParentOf(MethodDefinition method)
+	{
+		foreach (TypeDefinition type in Ancestors(method.DeclaringType))
+		{
+			MethodDefinition found = type.Methods.FirstOrDefault(m => m.IsVirtual && m.Name == method.Name && m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(method.Parameters.Select(p => p.ParameterType.FullName)));
+			if (found != null)
+				return !found.IsAbstract && !type.HasGenericParameters ? found : throw new NotSupportedException("the parent of " + method.FullName);
+		}
+		throw new MissingMethodException(method.FullName);
+	}
+
+	private static IEnumerable<TypeDefinition> Ancestors(TypeDefinition type)
+	{
+		for (TypeDefinition parent = type.BaseType?.Resolve(); parent != null; parent = parent.BaseType?.Resolve())
+			yield return parent;
+	}
+
+	private static string FirstOutside(TypeDefinition type) => Ancestors(type).First(t => t.Module != type.Module).FullName;
+
+	private static bool IsGeneric(MethodDefinition method) => method.HasGenericParameters || method.DeclaringType.HasGenericParameters;
 
 	private static bool RunsWhileLoading(MethodDefinition method) =>
-		LoadingMethods.Contains(method.Name) || method.IsConstructor && IsContent(method.DeclaringType);
+		LoadingMethods.Contains(method.Name) || method.IsConstructor && !method.IsStatic && IsContent(method.DeclaringType);
 
 	// tModLoader makes one object of each of these while loading.
-	private static bool IsContent(TypeDefinition type)
-	{
-		for (TypeReference parent = type.BaseType; parent != null; parent = (parent as TypeDefinition)?.BaseType)
-		{
-			if (parent.Namespace == "Terraria.ModLoader" || parent.Namespace == "Terraria.ModLoader.Config")
-				return true;
-		}
-		return type.Interfaces.Any(i => i.InterfaceType.Name == "ILoadable");
-	}
+	private static bool IsContent(TypeDefinition type) => Ancestors(type).Prepend(type).Any(t => t.FullName == "Terraria.ModLoader.Mod" || t.Interfaces.Any(i => i.InterfaceType.Name == "ILoadable"));
 
 	private static IEnumerable<MethodDefinition> AllMethods(ModuleDefinition module) => module.GetTypes().SelectMany(type => type.Methods);
 
 	private static IEnumerable<string> Calls(MethodDefinition method) => !method.HasBody ? [] :
-		method.Body.Instructions.Where(i => i.OpCode.FlowControl == FlowControl.Call).Select(i => i.Operand).OfType<MethodReference>().Select(m => m.GetElementMethod().FullName);
+		method.Body.Instructions.Where(i => i.OpCode.FlowControl == FlowControl.Call || i.OpCode == OpCodes.Ldftn).Select(i => i.Operand).OfType<MethodReference>().Select(m => m.GetElementMethod().FullName);
 
-	private static HashSet<string> WithCallees(Dictionary<string, MethodDefinition> methods, IEnumerable<string> start)
+	private static IEnumerable<string> Fields(MethodDefinition method) => !method.HasBody ? [] : Fields(method.Body.Instructions);
+	private static IEnumerable<string> Fields(IEnumerable<Instruction> instructions) => instructions.Select(i => i.Operand).OfType<FieldReference>().Select(f => f.FullName);
+
+	private HashSet<string> WithCallees(IEnumerable<string> start)
 	{
 		HashSet<string> found = start.ToHashSet();
 		Queue<string> open = new(found);
 		while (open.TryDequeue(out string name))
 		{
-			foreach (string callee in Calls(methods[name]).Where(methods.ContainsKey).Where(found.Add))
+			foreach (string callee in Calls(after[name]).Where(after.ContainsKey).Where(found.Add))
 				open.Enqueue(callee);
 		}
 		return found;
 	}
 
-	private static List<string> WithInliningCallers(Dictionary<string, MethodDefinition> methods, HashSet<string> changed)
+	private List<string> WithInliningCallers(HashSet<string> changed)
 	{
-		ILookup<string, string> callers = methods.Values.SelectMany(m => Calls(m).Distinct().Select(callee => (callee, m.FullName))).ToLookup(p => p.callee, p => p.FullName);
+		ILookup<string, string> callers = after.Values.SelectMany(m => Calls(m).Distinct().Select(callee => (callee, m.FullName))).ToLookup(p => p.callee, p => p.FullName);
 		HashSet<string> found = [.. changed];
 		List<string> result = [.. changed];
 		for (int i = 0; i < result.Count; i++)
 		{
-			if (!methods[result[i]].HasBody || methods[result[i]].Body.CodeSize > LargestInlined)
+			if (!after[result[i]].HasBody || after[result[i]].Body.CodeSize > LargestInlined)
 				continue;
-			result.AddRange(callers[result[i]].Where(c => !methods[c].HasGenericParameters && !methods[c].DeclaringType.HasGenericParameters && methods[c].Name != ".cctor").Where(found.Add));
+			result.AddRange(callers[result[i]].Where(c => before.ContainsKey(c) && !IsGeneric(after[c]) && after[c].Name != StaticConstructor).Where(found.Add));
 		}
 		return result;
 	}
 
-	/// <summary>Everything except the contents of methods.</summary>
-	private static HashSet<string> Shape(ModuleDefinition module)
-	{
-		HashSet<string> shape = [];
-		foreach (TypeDefinition type in module.GetTypes())
-		{
-			shape.Add($"{type.FullName} : {type.BaseType?.FullName} {string.Join(",", type.Interfaces.Select(i => i.InterfaceType.FullName))} {type.Attributes & ~TypeAttributes.BeforeFieldInit} {Marks(type)}");
-			foreach (FieldDefinition field in type.Fields)
-				shape.Add($"{field.FullName} {field.Attributes} {Marks(field)}");
-			foreach (PropertyDefinition property in type.Properties)
-				shape.Add($"{property.FullName} {Marks(property)}");
-			foreach (MethodDefinition method in type.Methods)
-				shape.Add($"{method.FullName} {method.Attributes} {Marks(method)}");
-		}
-		return shape;
-	}
+	private static string Shape(TypeDefinition type) =>
+		$"{type.BaseType?.FullName} {string.Join(",", type.Interfaces.Select(i => i.InterfaceType.FullName))} {type.Attributes & ~TypeAttributes.BeforeFieldInit & ~TypeAttributes.VisibilityMask} {Marks(type)}";
 
 	// The compiler's own marks for lambdas and iterators only repeat what the members already say.
 	private static string Marks(ICustomAttributeProvider member) =>
@@ -117,15 +305,27 @@ internal sealed class Comparison
 			return "";
 		StringBuilder text = new();
 		foreach (VariableDefinition variable in method.Body.Variables)
-			text.Append(variable.VariableType.FullName).Append(variable.IsPinned).Append('\n');
-		Dictionary<Instruction, int> numbers = method.Body.Instructions.Select((instruction, i) => (instruction, i)).ToDictionary(p => p.instruction, p => p.i);
+			text.Append(variable.VariableType.FullName).Append('\n');
+		text.Append(Text(method.Body.Instructions));
+		Dictionary<Instruction, int> numbers = Numbers(method.Body.Instructions);
 		int Number(Instruction target) => target == null ? -1 : numbers[target];
-		foreach (Instruction instruction in method.Body.Instructions)
+		foreach (ExceptionHandler handler in method.Body.ExceptionHandlers)
+			text.Append($"{handler.HandlerType} {handler.CatchType?.FullName} {Number(handler.TryStart)} {Number(handler.TryEnd)} {Number(handler.HandlerStart)} {Number(handler.HandlerEnd)} {Number(handler.FilterStart)}\n");
+		return text.ToString();
+	}
+
+	private static Dictionary<Instruction, int> Numbers(IEnumerable<Instruction> instructions) => instructions.Select((instruction, i) => (instruction, i)).ToDictionary(p => p.instruction, p => p.i);
+
+	private static string Text(IEnumerable<Instruction> instructions)
+	{
+		StringBuilder text = new();
+		Dictionary<Instruction, int> numbers = Numbers(instructions);
+		foreach (Instruction instruction in instructions)
 		{
 			string operand = instruction.Operand switch
 			{
-				Instruction target => Number(target).ToString(),
-				Instruction[] targets => string.Join(",", targets.Select(Number)),
+				Instruction target => numbers[target].ToString(),
+				Instruction[] targets => string.Join(",", targets.Select(t => numbers[t])),
 				VariableDefinition variable => "v" + variable.Index,
 				ParameterDefinition parameter => "p" + parameter.Index,
 				MemberReference member => member.FullName,
@@ -136,8 +336,6 @@ internal sealed class Comparison
 			};
 			text.Append(instruction.OpCode.Name).Append(' ').Append(operand).Append('\n');
 		}
-		foreach (ExceptionHandler handler in method.Body.ExceptionHandlers)
-			text.Append($"{handler.HandlerType} {handler.CatchType?.FullName} {Number(handler.TryStart)} {Number(handler.TryEnd)} {Number(handler.HandlerStart)} {Number(handler.HandlerEnd)} {Number(handler.FilterStart)}\n");
 		return text.ToString();
 	}
 }
