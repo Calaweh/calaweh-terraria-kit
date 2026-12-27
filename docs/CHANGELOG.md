@@ -2,6 +2,10 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
+## WorldTravel 0.9.1（2026-12-27）
+
+- `/travel village` 直接去村庄海岸；`/travel` 仍然去小岛（C2）
+
 ## WorldTravel 0.9、PlaceKit 0.3.1（2026-12-27）
 
 - 新地图“村庄海岸”，坐船去：渔村、农田村、集市、林中村、山村，还有河上的桥、矿井和雪山（U1–U4、U8）
