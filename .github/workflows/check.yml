@@ -29,7 +29,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: logic, tests: trace unit classes hot }
+          - { name: logic, tests: trace unit } # Alone, because it measures time.
+          - { name: tools, tests: classes hot }
           - { name: worlds, tests: machine height boats }
           - { name: fights, tests: twins raid warned leave }
     name: ${{ matrix.name }}
