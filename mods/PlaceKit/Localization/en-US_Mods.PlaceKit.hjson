@@ -22,6 +22,7 @@ Command: {
 	Removed: "Removed: {0}"
 	State: "{0}: {1}"
 	States: "States: {0}"
+	People: "{0} people live in {1}"
 	Nowhere: You are not in any place.
 	Count: "{0} places"
 }
@@ -53,4 +54,202 @@ Configs.PlaceKitConfig: {
 		Label: People can really die
 		Tooltip: When off, people are only knocked out until the next day
 	}
+}
+
+People.Resident.DisplayName: Resident
+
+Jobs.Resting: {
+	DisplayName: resident
+	About: I have worked long enough in my life. Now I just look at the clouds.
+}
+
+Tempers: {
+	Friendly.DisplayName: friendly
+	Shy.DisplayName: shy
+	Brave.DisplayName: brave
+}
+
+Talk: {
+	Yes: Yes
+	No: No
+	Other: "Something else ({0}/{1})"
+	Relieved: Good. For a moment you worried me.
+}
+
+Topics: {
+	AskWork.Title: What do you do?
+	AskPlace.Title: How is life here?
+
+	AskPeople: {
+		Title: Who else lives here?
+		About: "{0}? The {1}. Rather {2}, if you ask me."
+	}
+
+	Fight: {
+		Title: Attack this place
+		Question: "Do you really want to fight against {Place}? Everybody here will be your enemy. Click again to begin."
+	}
+
+	Apologize: {
+		Title: Apologize
+		Question: "You want peace? Then pay {0} for the damage."
+		TooPoor: You do not even have enough money for the damage.
+	}
+}
+
+Remarks: {
+	FirstMeeting: {
+		Line1: "A new face! I am {Name}. Welcome to {Place}."
+		Line2: "Hello, stranger. My name is {Name}. What brings you here?"
+		Line3: "Oh, a visitor. I am {Name}, the {Job}."
+	}
+
+	Known: {
+		Line1: "Hello, {Player}. So you came back."
+		Line2: "{Player}, right? I never forget a name."
+		Line3: "Back in {Place}? It is nice here, I know."
+	}
+
+	OldFriend: {
+		Line1: "{Player}! Good to see you, my friend."
+		Line2: I was just thinking of you. How are you?
+		Line3: "You are almost one of us now, {Player}."
+	}
+
+	GoodMorning: {
+		Line1: "Good morning, {Player}. Did you sleep well?"
+		Line2: Up so early? Then the day is long.
+	}
+
+	LateAtNight: {
+		Line1: It is late. We should both be in bed.
+		Line2: Be careful outside. At night there is more than owls.
+	}
+
+	InTheRain: {
+		Line1: What weather! Come under the roof.
+		Line2: The fields need the rain. My shoes do not.
+	}
+
+	InDanger: {
+		Line1: Not now! We are in danger!
+		Line2: Quick, hide or help us!
+		Line3: They are here! Watch out!
+	}
+
+	AfterDanger: {
+		Line1: That was bad. But we build it up again.
+		Line2: Everybody helps to clean up. It will be fine.
+	}
+
+	Angry: {
+		Line1: I have nothing to say to you. You know why.
+		Line2: You dare to come back here?
+		Line3: Go away. We have not forgotten what you did.
+	}
+
+	AtWar: {
+		Line1: Leave us alone!
+		Line2: Put the weapon away, then we can talk.
+	}
+
+	PlaceIsNice: {
+		Line1: Quiet. And that is good.
+		Line2: "Everybody knows everybody in {Place}. That has two sides."
+		Line3: The days are long, the evenings are nice. What more do I need?
+	}
+
+	PlaceIsUnsafe: {
+		Line1: It was better before. We are all a little nervous.
+		Line2: Ask me again when it is quiet here.
+	}
+
+	FightAnswer: {
+		Line1: You will regret this!
+		Line2: To arms! We are attacked!
+	}
+
+	ApologyAnswer: {
+		Line1: Well then. Let us forget it.
+		Line2: It takes courage to say sorry. Agreed.
+	}
+
+	SmallTalk: {
+		Line1: Did you hear that, too?
+		Line2: Yesterday the soup was better.
+		Line3: My back hurts. It will rain.
+		Line4: Have you seen my left shoe?
+		Line5: Ha, that is a good one!
+		Line6: See you in the evening.
+		Line7: Everything gets more expensive.
+		Line8: The travellers get stranger and stranger.
+	}
+
+	RainTalk: {
+		Line1: My roof is leaking again.
+		Line2: At least I need not water anything.
+	}
+
+	Help: {
+		Line1: Help!
+		Line2: Into the houses, quick!
+		Line3: They are coming!
+	}
+
+	Careful: {
+		Line1: Hey, careful!
+		Line2: Watch where you swing that!
+		Line3: Put that away, please!
+	}
+}
+
+Names: {
+	N1: Ada
+	N2: Bram
+	N3: Cora
+	N4: Dirk
+	N5: Elsa
+	N6: Finn
+	N7: Greta
+	N8: Hugo
+	N9: Ida
+	N10: Jonas
+	N11: Kira
+	N12: Lars
+	N13: Mila
+	N14: Nils
+	N15: Olga
+	N16: Peer
+	N17: Rosa
+	N18: Sven
+	N19: Tilda
+	N20: Udo
+	N21: Vera
+	N22: Wim
+	N23: Yara
+	N24: Zeno
+	N25: Anni
+	N26: Bert
+	N27: Clara
+	N28: Dora
+	N29: Emil
+	N30: Fria
+	N31: Gerd
+	N32: Hanna
+	N33: Ivo
+	N34: Jule
+	N35: Karl
+	N36: Lina
+	N37: Mats
+	N38: Nele
+	N39: Otto
+	N40: Pia
+	N41: Ralf
+	N42: Suse
+	N43: Theo
+	N44: Ulla
+	N45: Viktor
+	N46: Wanda
+	N47: Alma
+	N48: Bodo
 }

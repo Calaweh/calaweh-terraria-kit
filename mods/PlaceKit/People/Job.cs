@@ -1,0 +1,75 @@
+using System;
+using PlaceKit.Places;
+using Terraria.Localization;
+
+namespace PlaceKit.People;
+
+/// <summary>What somebody does during the day, and what they wear for it.</summary>
+public abstract class Job : PlaceContent
+{
+	public virtual LocalizedText DisplayName => Text(nameof(DisplayName), PrettyPrintName);
+
+	/// <summary>What they say about it.</summary>
+	public virtual LocalizedText About => Text(nameof(About), () => "...");
+
+	/// <summary>The kind of spot where they work. They spread over all of them.</summary>
+	public virtual string Spot => "work";
+
+	public virtual float Begins => 8;
+	public virtual float Ends => 17;
+
+	/// <summary>Protects the place instead of hiding.</summary>
+	public virtual bool Fights => false;
+	public virtual int Damage => 12;
+
+	/// <summary>Items that they may wear on the head, one for each person. Empty for only their hair.</summary>
+	public virtual int[] Hats => Array.Empty<int>();
+
+	/// <summary>Items to wear instead of their own clothes, or 0.</summary>
+	public virtual int Top => 0;
+	public virtual int Bottom => 0;
+
+	/// <summary>The item in their hand while they work, or 0.</summary>
+	public virtual int Tool => 0;
+
+	/// <summary>Moves the arm at work. Turn it off for fishing or reading.</summary>
+	public virtual bool Swings => true;
+
+	public override void SetStaticDefaults() => (_, _) = (DisplayName, About); // Puts the texts into the language files.
+}
+
+/// <summary>Has no work.</summary>
+public class Resting : Job
+{
+	public override float Begins => 24;
+	public override float Ends => 24;
+}
+
+/// <summary>How somebody is. Remarks can ask for it.</summary>
+public abstract class Temper : PlaceContent
+{
+	public virtual LocalizedText DisplayName => Text(nameof(DisplayName), PrettyPrintName);
+
+	/// <summary>Defends the place, whatever their job.</summary>
+	public virtual bool IsBrave => false;
+
+	/// <summary>How often they talk to others. 1 is normal.</summary>
+	public virtual float Talks => 1;
+
+	public override void SetStaticDefaults() => _ = DisplayName;
+}
+
+public class Friendly : Temper
+{
+	public override float Talks => 1.5f;
+}
+
+public class Shy : Temper
+{
+	public override float Talks => 0.4f;
+}
+
+public class Brave : Temper
+{
+	public override bool IsBrave => true;
+}

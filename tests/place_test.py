@@ -75,7 +75,7 @@ def main():
             lines = [line.rstrip("\n").split("|") for line in file]
         for requirement, what, value, limit, unit in lines:
             check(requirement, what, float(value), float(limit), unit)
-        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"):
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10"):
             check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
 
         number = camp()["Id"]
@@ -131,6 +131,21 @@ def main():
         expect("R2", "a player does not hear of a new place", lambda: any(kind == PLACE and b"PlaceProbe/New" in rest for kind, _, rest in ann.heard))
         order("remove")
         expect("R2", "a player does not hear that a place is gone", lambda: any(kind == REMOVED for kind, _, _ in ann.heard))
+        order("people")
+        expect("V2", "new people do not appear", lambda: len(state()["residents"]) == 3)
+        slots = [int(slot) for slot in state()["residents"]]
+        expect("V2", "a player does not see them", lambda: all(slot in ann.monsters for slot in slots))
+        time.sleep(2)
+        ann.heard.clear()
+        before = sum(ann.updates.get(slot, 0) for slot in slots)
+        time.sleep(5)
+        check("V8", "messages about each of them per second", (sum(ann.updates.get(slot, 0) for slot in slots) - before) / 3 / 5, 0.7, "")
+        check("V8", "messages about the list of people while nothing happens", len(ann.heard), 0, "")
+        life = state()["residents"][str(slots[0])]
+        ann.strike(slots[0], 120)
+        time.sleep(1)
+        check("V9", "damage to a resident in peace", life - state()["residents"][str(slots[0])], 0, "")
+
         errors = sum(server.output().replace("Exception normal", "").count(word) for word in ("Exception", "Index was", "Object reference"))
     finally:
         server.stop()
