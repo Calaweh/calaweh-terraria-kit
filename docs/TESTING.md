@@ -37,7 +37,7 @@
 
 ## GitHub 上
 
-`.github/workflows/check.yml` 在每次上传后运行，公开项目免费（G5）。三台电脑同时跑“每次提交”级的全部测试。tModLoader 和 Subworld Library 从它们自己的公开页面下载，版本固定在 `tools/download.py`，不进入这个项目。
+`.github/workflows/check.yml` 在每次上传后运行，公开项目免费（G5）。四台电脑同时跑“每次提交”级的全部测试。tModLoader 和 Subworld Library 从它们自己的公开页面下载，版本固定在 `tools/download.py`，不进入这个项目。
 
 - 速度和流量的测试不在那里跑，因为那些电脑的速度不稳定
 - 失败时，日志在那次运行的页面下方，保留 7 天
