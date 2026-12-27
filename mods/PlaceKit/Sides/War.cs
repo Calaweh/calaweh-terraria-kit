@@ -29,16 +29,20 @@ public static class War
 			Declare(place, Main.LocalPlayer);
 	}
 
-	/// <summary>Pays, and there is peace at once.</summary>
+	/// <summary>Ends the war by paying. In multiplayer the server decides first; the money is taken when it answers.</summary>
 	/// <returns>False without enough money.</returns>
 	public static bool Apologize(Place place)
 	{
+		if (Main.netMode == NetmodeID.MultiplayerClient)
+		{
+			if (!Main.LocalPlayer.CanAfford(Price))
+				return false;
+			Packets.SendApologize(place);
+			return true;
+		}
 		if (!Main.LocalPlayer.BuyItem(Price))
 			return false;
-		if (Main.netMode == NetmodeID.MultiplayerClient)
-			Packets.SendApologize(place);
-		else
-			MakePeace(place, Main.LocalPlayer);
+		MakePeace(place, Main.LocalPlayer);
 		return true;
 	}
 
@@ -66,6 +70,15 @@ public static class War
 	{
 		place.Get<Relations>().MakePeace(Side.Of(player), forgive: true);
 		Say(player, "Peace", place);
+	}
+
+	/// <summary>Where the world is calculated: only a living player who is near and has something to apologize for is heard.</summary>
+	internal static void AcceptApology(Place place, Player player)
+	{
+		if (player.dead || place.DistanceTo(player.Center) > Reach || !(IsAtWar(player, place) || place.Get<Relations>().HoldsGrudge(Side.Of(player))))
+			return;
+		MakePeace(place, player);
+		Packets.SendPay(place, player);
 	}
 
 	private static void Say(Player player, string key, Place place)

@@ -145,6 +145,26 @@ public class Raid : AttackEvent
 	public override void OnEnd(Place place, bool? won) => Ends.Add($"{won}");
 }
 
+/// <summary>An event with a mistake: no phases at all, or one that fails after it has changed the place.</summary>
+public class Broken : PlaceEvent
+{
+	public static bool IsEmpty;
+
+	public override bool Fits(Place place) => place.Key == "test/hamlet";
+	public override IReadOnlyList<Phase> Phases(Place place) => IsEmpty ? Array.Empty<Phase>() : new Phase[] { new Failing() };
+
+	private class Failing : Phase
+	{
+		public override Outcome Update() => Outcome.GoesOn;
+
+		public override void Begin()
+		{
+			Atlas.SetState<Attacked>(Place);
+			throw new NotSupportedException("on purpose");
+		}
+	}
+}
+
 /// <summary>Nobody fights. For one place only.</summary>
 public class Festival : PlaceEvent
 {
