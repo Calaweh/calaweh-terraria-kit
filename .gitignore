@@ -4,3 +4,35 @@ bin/
 obj/
 __pycache__/
 build/
+
+# Other people's files: never upload the game, its assets or other mods.
+*.dll
+*.exe
+*.pdb
+*.xnb
+
+# Players, worlds and maps of the game.
+*.plr
+*.wld
+*.twld
+*.tplr
+*.map
+*.bak
+
+# Python, editors and the operating system.
+.venv/
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs, and anything secret.
+*.log
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
