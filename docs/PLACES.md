@@ -94,7 +94,7 @@ public class GoblinRaid : AttackEvent
 }
 ```
 
-原版怪物会照常追玩家，不一定走向目标。自己写的怪物可以在 `AI` 里调用 `March.Walk(NPC, speed)`，或用 `March.GoalOf(NPC)` 读目标。
+原版怪物会照常追玩家，不一定走向目标。自己写的怪物可以在 `AI` 里调用 `March.Walk(NPC, speed)`（会找路和爬绳子），或用 `March.GoalOf(NPC)` 读目标。
 
 一个节日：
 
@@ -115,7 +115,7 @@ public class Harvest : PlaceEvent
 | `PlaceData` | 每个地点多记住一样东西，例如金库或声望。自动保存和同步 |
 | `GlobalPlace` | 听所有地点发生的事：加入、移除、状态改变、玩家进出、每秒一次 |
 | `WorldPlace` | 代码固定放进世界的地点 |
-| `Job` | 职业：在哪里、几点干活，戴什么帽子，拿什么工具，会不会打仗 |
+| `Job` | 职业：在哪里、几点干活，戴什么帽子，拿什么工具，会不会打仗。工具用游戏自己的挥动方式；只拿着不挥的把 `Swings` 关掉 |
 | `Temper` | 性格 |
 | `Habit` | 一种行为。`Wish` 说有多想做，最想做的那一种会赢 |
 | `Topic` | 对话里的一个话题 |

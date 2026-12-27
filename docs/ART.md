@@ -50,7 +50,8 @@
 - 跟着原版的画风：房子、屋顶、墙、家具、灯和树都是游戏自己的方块，生成世界时放上去；游戏的图片不放进模组
 - 每个村的材料写在 `Villages/Styles.cs` 的一条记录里；换一条就是另一种村庄
 - 房子由 `Villages/Carpenter.cs` 按屋顶、层数和宽度拼出来；地标在 `Villages/Landmarks.cs`；从左到右的顺序在 `Villages/CoastBuilder.cs` 的 `Plan`
-- 只有原版没有的东西自己画：风车叶片、摊位、喷泉、井、渔网架、船架、木料堆、蜂箱、羊、麦田、卷心菜、矿车、钟和钟面。改图：`art/scripts/village_export.py mods/WorldTravel`
+- 只有原版没有的东西自己画：风车叶片、摊位、喷泉、井、渔网架、船架、木料堆、蜂箱、麦田、卷心菜、矿车、钟和钟面。改图：`art/scripts/village_export.py mods/WorldTravel`
+- 羊用小岛和哥布林的画法（圆的明暗、左上来的光、偏紫的阴影、深色外框）。改图：`art/scripts/sheep.py mods/WorldTravel 预览.png`
 - 树冠是一团一团的，每团下缘只有墙没有方块，看起来就有明暗层次
 - 原版的砖墙很暗，亮的房子用灰泥墙或白色王朝墙
 

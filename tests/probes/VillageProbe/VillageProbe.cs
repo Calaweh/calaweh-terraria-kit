@@ -64,46 +64,77 @@ public class Recorder : ModSystem
 		File.WriteAllLines(Folder + "/first.txt", lines);
 
 		Place tested = Atlas.All.First(place => place.Is("market"));
-		foreach (int pause in OnlyEvents ? Events(tested) : Night(tested))
+		foreach (int pause in OnlyEvents ? Events(tested) : Days())
 			yield return pause;
 		Finish("report");
 	}
 
-	private IEnumerable<int> Night(Place tested)
+	/// <summary>Everybody goes to bed, and in the morning from there to work: on foot, up and down stairs, ropes and cliffs. Many updates at once, so it is fast.</summary>
+	private IEnumerable<int> Days()
 	{
-		// Everybody goes to bed, and those who sleep upstairs climb there.
-		(Main.dayTime, Main.time) = (true, 20000);
-		Visit(tested);
-		var bodies = new List<Resident>();
-		int movedAway = 0; // The place that the simulated player reports itself can arrive after the first visit, on a slow computer.
-		for (int i = 0; i < 600 && bodies.Count < tested.Get<Population>().All.Count; i++)
+		int[] guests = { NPCID.Guide, NPCID.TravellingMerchant, NPCID.TownCat, NPCID.SkeletonMerchant, NPCID.BoundGoblin };
+		List<NPC> arrived = guests.Select(type => NPC.NewNPCDirect(null, (int)Main.player.First(player => player.active).Center.X, 200 * 16, type)).ToList();
+		foreach (NPC guest in arrived)
+			guest.UpdateNPC(guest.whoAmI);
+		Say("C3", "people of the main world who stay", arrived.Count(guest => guest.active));
+		NPC slime = NPC.NewNPCDirect(null, (int)Main.player.First(player => player.active).Center.X, 200 * 16, NPCID.BlueSlime);
+		slime.UpdateNPC(slime.whoAmI);
+		Say("C3", "a monster that is sent away", slime.active ? 0 : 1);
+		slime.active = false;
+		foreach (Place place in Atlas.All)
 		{
-			yield return 1;
-			movedAway += Visitor.Distance(tested.SpotsOf("square").First().World) > 600 ? 1 : 0;
-			Visit(tested);
-			bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident body && body.Home == tested).Select(npc => (Resident)npc.ModNPC).ToList();
+			(Main.dayTime, Main.time) = (true, 20000);
+			var people = place.Get<Population>();
+			List<Resident> bodies = new();
+			List<NPC> sheep = new();
+			var homes = place.SpotsOf("sheep").ToList();
+			for (int i = 0; i < 300 && (bodies.Count < people.All.Count || sheep.Count < homes.Count); i++) // The place that the simulated player reports itself can arrive late.
+			{
+				Visit(place);
+				yield return 1;
+				bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident body && body.Home == place).Select(npc => (Resident)npc.ModNPC).ToList();
+				sheep = Main.npc.Where(npc => npc.active && npc.type == ModContent.NPCType<Sheep>() && place.Area.Contains(npc.Center.ToTileCoordinates())).ToList();
+			}
+			Say("U5", $"{place.Name}: people who do not appear", people.All.Count - bodies.Count);
+			Say("U9", $"{place.Name}: sheep too few or too many", Math.Abs(homes.Count - sheep.Count));
+			float farthest = 0;
+			for (int i = 0; i < 60 * 60 && sheep.Count > 0; i++) // A minute of their life.
+			{
+				sheep.ForEach(npc => npc.UpdateNPC(npc.whoAmI));
+				farthest = Math.Max(farthest, sheep.Max(npc => homes.Min(home => Vector2.Distance(home.Tile.ToWorldCoordinates(8, 0), npc.Bottom) / 16)));
+			}
+			Say("U9", $"{place.Name}: sheep outside of their pasture", farthest > 4 ? 1 : 0);
+			if (homes.Count > 0)
+				Say("U9", $"{place.Name}: sheep that never walk", farthest < 1 ? 1 : 0);
+			Walk(place, bodies, "bed", false, 10000, IsInBed);
+			Walk(place, bodies, "work", true, 16000, body => body.HasArrived && body.Habit is Work);
 		}
-		Say("info", "times the visitor was sent away", movedAway);
-		Say("U5", "people who do not appear", tested.Get<Population>().All.Count - bodies.Count);
-		(Main.dayTime, Main.time) = (false, 10000);
-		int jumps = 0, late = bodies.Count;
+	}
+
+	private void Walk(Place place, List<Resident> bodies, string where, bool isDay, double time, Func<Resident, bool> isThere)
+	{
+		const int longest = 80; // Seconds. Across a whole village it takes about 60.
+		(Main.dayTime, Main.time, Main.raining) = (isDay, time, false);
 		var before = bodies.ToDictionary(body => body, body => body.NPC.Bottom);
-		for (int i = 0; i < 55 * 60 && late > 0; i++)
+		int jumps = 0, updates = 0;
+		long begin = System.Diagnostics.Stopwatch.GetTimestamp();
+		for (; updates < longest * 60 && (updates < 120 || !bodies.All(isThere)); updates++)
 		{
-			Visit(tested);
-			Main.time = 10000;
 			foreach (Resident body in bodies)
 			{
+				body.NPC.UpdateNPC(body.NPC.whoAmI);
 				if (Vector2.Distance(before[body], body.NPC.Bottom) > 40)
+				{
 					jumps++;
+					Say("info", $"{body.Persona.Job.Name} was brought to {where} from {before[body] / 16} to", body.NPC.Bottom / 16);
+				}
 				before[body] = body.NPC.Bottom;
 			}
-			late = bodies.Count(body => !IsInBed(body));
-			yield return 1;
 		}
-		Say("U5", "people who did not get to their bed on foot in 55 s", late + jumps);
-		foreach (Resident body in bodies.Where(body => !IsInBed(body)))
-			Say("info", $"{body.Persona.DisplayName} at {body.NPC.Bottom / 16}, bed", tested.SpotsOf("bed").ElementAt(body.Persona.Bed).Tile);
+		Say("U5", $"{place.Name}: people who do not get to {where} on foot in {longest} s", bodies.Count(body => !isThere(body)) + jumps);
+		Say("info", $"{place.Name} to {where}", FormattableString.Invariant($"{updates / 60} s, {System.Diagnostics.Stopwatch.GetElapsedTime(begin).TotalMilliseconds / updates:0.000} ms per update"));
+		foreach (Resident body in bodies.Where(body => !isThere(body)))
+			Say("info", $"{body.Persona.Job.Name} {body.Habit.Name} is late, at", body.NPC.Bottom / 16);
 	}
 
 	private IEnumerable<int> Events(Place tested)
@@ -179,6 +210,8 @@ public class Recorder : ModSystem
 			List<Spot> beds = place.SpotsOf("bed").ToList();
 			Say("info", place.Key, $"{place.Area}, {people.Count} people, {beds.Count} beds, jobs {string.Join(" ", people.Select(who => who.Job.Name))}");
 			Say("U4", $"{place.Name}: people without a bed of their own", people.Count - people.Where(who => who.Bed >= 0).Select(who => beds[who.Bed]).Distinct().Count());
+			if (place.SpotsOf("mine").Any())
+				Say("U10", "places in the mountains that do not look like snow", place.Spots.Count(spot => SnowAround(spot.Tile) < SceneMetrics.SnowTileThreshold));
 			Say("U4", $"{place.Name}: fewer than 6 people", Math.Max(0, 6 - people.Count));
 			Say("U4", $"{place.Name}: beds that are not there", beds.Count(bed => !IsFurniture(bed.Tile, TileID.Beds)));
 			Say("U6", $"{place.Name}: without a guard", people.Any(who => who.Job is Guard) ? 0 : 1);
@@ -203,6 +236,20 @@ public class Recorder : ModSystem
 
 	private static bool IsWall(int x, int y) => Main.tile[x, y] is { HasTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0;
 
+	/// <summary>Counts what the game counts to choose the background.</summary>
+	private static int SnowAround(Point middle)
+	{
+		int count = 0;
+		for (int x = middle.X - Main.buffScanAreaWidth / 2; x < middle.X + Main.buffScanAreaWidth / 2; x++)
+		{
+			for (int y = middle.Y - Main.buffScanAreaHeight / 2; y < middle.Y + Main.buffScanAreaHeight / 2; y++)
+				count += Main.tile[x, y] is { HasTile: true, TileType: TileID.SnowBlock or TileID.IceBlock } ? 1 : 0;
+		}
+		return count;
+	}
+
+	private static bool IsRope(int x, int y) => Main.tile[x, y] is { HasTile: true } tile && Main.tileRope[tile.TileType];
+
 	private static bool CanStand(int x, int feet)
 	{
 		for (int y = feet - 3; y < feet; y++)
@@ -210,7 +257,7 @@ public class Recorder : ModSystem
 			if (IsWall(x, y))
 				return false;
 		}
-		return Main.tile[x, feet] is { HasTile: true } tile && Main.tileSolid[tile.TileType];
+		return IsRope(x, feet) || Main.tile[x, feet] is { HasTile: true } tile && Main.tileSolid[tile.TileType];
 	}
 
 	/// <summary>Walks to the right like somebody who neither jumps nor digs: one row up at most.</summary>
@@ -222,6 +269,12 @@ public class Recorder : ModSystem
 			int next = feet - 1;
 			while (next < feet + 12 && !CanStand(stop, next))
 				next++;
+			if (next == feet + 12 && Enumerable.Range(stop - 3, 4).FirstOrDefault(x => IsRope(x, feet - 1)) is int rope and > 0) // Up a cliff.
+			{
+				for (next = feet - 1; IsRope(rope, next - 1); next--)
+				{
+				}
+			}
 			if (next == feet + 12)
 				return end - stop;
 			feet = next;

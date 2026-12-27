@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.Utilities;
@@ -36,6 +35,7 @@ public sealed class Look
 
 	private readonly Player model;
 	private readonly Job job;
+	private readonly Item tool = new(), nothing = new();
 
 	private Look(Persona persona)
 	{
@@ -53,7 +53,16 @@ public sealed class Look
 			pantsColor = chance.Next(clothes),
 			shoeColor = chance.Next(shoes),
 			isDisplayDollOrInanimate = true,
+			whoAmI = Main.maxPlayers, // With number 0, other mods take it for the player at this computer.
 		};
+		if (job.Tool > 0)
+		{
+			tool.SetDefaults(job.Tool);
+			tool.noUseGraphic = false;
+			if (tool.useStyle != ItemUseStyleID.Shoot)
+				tool.useStyle = ItemUseStyleID.Swing; // Also for things that are not made to be used, such as thread.
+			model.inventory[model.selectedItem] = tool;
+		}
 		int[] worn = { job.Hats.Length > 0 ? chance.Next(job.Hats) : 0, job.Top, job.Bottom };
 		for (int i = 0; i < worn.Length; i++)
 		{
@@ -77,45 +86,45 @@ public sealed class Look
 	}
 
 	/// <param name="walked">Grows while they walk, null when they stand.</param>
-	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked)
+	/// <param name="time">Updates since the last blow in a fight began.</param>
+	public void Draw(SpriteBatch batch, NPC npc, Vector2 screen, Color light, Pose pose, float? walked, int time)
 	{
-		int legs = walked is float way ? FirstStep + (int)(way / 8) % Steps : 0, swing = (int)((Main.GameUpdateCount / 12 + (uint)npc.whoAmI) % 4);
-		int arms = pose switch
-		{
-			Pose.Work => job.Swings ? new[] { 2, 3, 4, 3 }[swing] : 3,
-			Pose.Talk => 3,
-			_ => legs,
-		};
+		int legs = walked is float way ? FirstStep + (int)(way / 8) % Steps : 0;
 		bool lies = pose == Pose.Lie;
-		(model.legFrame.Y, model.bodyFrame.Y, model.headFrame.Y) = (legs * FrameHeight, arms * FrameHeight, arms * FrameHeight);
 		model.direction = npc.spriteDirection < 0 ? -1 : 1;
 		model.sitting.isSitting = pose == Pose.Sit;
 		model.sleeping.isSleeping = lies; // Only closes the eyes.
 		model.eyeHelper.Update(model);
 		model.sleeping.isSleeping = false;
 		model.position = new Vector2(npc.Center.X - model.width / 2, npc.Bottom.Y - model.height + npc.gfxOffY + (lies ? 14 : pose == Pose.Sit ? 6 : 0));
-
-		if (pose == Pose.Work && job.Tool > 0)
-			DrawTool(batch, screen, light, arms);
+		int arms = pose switch
+		{
+			Pose.Fight => Use(true, time),
+			Pose.Work => Use(job.Swings, (int)(Main.GameUpdateCount % 100000) + npc.whoAmI * 17),
+			_ => Use(false, -1),
+		} ?? (pose == Pose.Talk ? 3 : legs);
+		(model.legFrame.Y, model.bodyFrame.Y, model.headFrame.Y) = (legs * FrameHeight, arms * FrameHeight, arms * FrameHeight);
 		model.fullRotationOrigin = model.Size / 2;
 		Main.PlayerRenderer.DrawPlayer(Main.Camera, model, model.position, lies ? -MathHelper.PiOver2 * model.direction : 0, model.fullRotationOrigin);
 	}
 
-	/// <summary>Behind the front arm, held at its lower left corner like all tools of the game.</summary>
-	private void DrawTool(SpriteBatch batch, Vector2 screen, Color light, int arms)
+	/// <summary>Puts the tool into the hand. The game itself moves and draws it, as for a player who uses this item.</summary>
+	/// <param name="time">Negative for empty hands.</param>
+	/// <returns>The picture of the arms, or null when the hands are free.</returns>
+	private int? Use(bool swings, int time)
 	{
-		Main.instance.LoadItem(job.Tool);
-		Texture2D picture = TextureAssets.Item[job.Tool].Value;
-		Rectangle source = Main.itemAnimations[job.Tool]?.GetFrame(picture) ?? picture.Bounds;
-		(Vector2 hand, float turn) = arms switch
+		int length = Math.Clamp(tool.useAnimation, 10, Defend.Between - 5), left = length - time % Defend.Between;
+		bool isBow = tool.useStyle == ItemUseStyleID.Shoot;
+		if (tool.IsAir || time < 0 || swings && left <= 0)
 		{
-			2 => (new Vector2(6, -10), -0.3f),
-			4 => (new Vector2(6, 6), 1.3f),
-			_ => (new Vector2(8, 0), job.Swings ? 0.6f : 0),
-		};
-		hand.X *= model.direction;
-		var origin = new Vector2(model.direction > 0 ? 2 : source.Width - 2, source.Height - 2);
-		batch.Draw(picture, (model.Center + hand - screen).Floor(), source, light, turn * model.direction, origin, Math.Min(1, 40f / Math.Max(source.Width, source.Height)),
-			model.direction > 0 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0);
+			(model.lastVisualizedSelectedItem, model.itemAnimation) = (nothing, 0);
+			return null;
+		}
+		if (!swings)
+			left = length * 2 / 5; // Held in front.
+		Main.instance.LoadItem(tool.type);
+		(model.lastVisualizedSelectedItem, model.itemAnimation, model.itemAnimationMax, model.itemRotation) = (tool, left, length, 0);
+		model.ItemCheck_ApplyUseStyle(0, tool, model.GetItemDrawFrame(tool.type));
+		return isBow || left < length / 3f ? 3 : left < length * 2 / 3f ? 2 : 1; // The same as Player.PlayerFrame.
 	}
 }
