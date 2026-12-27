@@ -13,6 +13,7 @@ public class TacticProbe : ModSystem
 	private static readonly string Path = Environment.GetEnvironmentVariable("TACTICS");
 	private static readonly Role[] Last = new Role[Main.maxNPCs];
 	private static readonly int[] Target = new int[Main.maxNPCs];
+	private static readonly Strategy[] Logic = new Strategy[Main.maxNPCs];
 	private static readonly bool[] Flying = new bool[Main.maxProjectiles];
 
 	public override void PostUpdateEverything()
@@ -36,9 +37,16 @@ public class TacticProbe : ModSystem
 					file.WriteLine($"{Main.GameUpdateCount} gone {i} {npc.TypeName.Replace(" ", "")} {npc.life} {near?.TypeName.Replace(" ", "") ?? "nobody"} {near?.Distance(npc.Center) ?? 0:F0}");
 				}
 				Last[i] = Role.Free;
+				Logic[i] = Strategy.Own;
 				continue;
 			}
-			Order order = npc.GetGlobalNPC<CoordinatedNPC>().Order;
+			CoordinatedNPC monster = npc.GetGlobalNPC<CoordinatedNPC>();
+			if (monster.Strategy != Logic[i])
+			{
+				Logic[i] = monster.Strategy;
+				file.WriteLine($"{Main.GameUpdateCount} logic {i} {npc.ModNPC.Name} {monster.Strategy}");
+			}
+			Order order = monster.Order;
 			if (order.Role == Last[i] && order.Target == Target[i])
 				continue;
 			Last[i] = order.Role;

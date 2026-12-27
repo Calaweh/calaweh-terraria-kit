@@ -74,7 +74,7 @@ public static class Explorer
 	}
 
 	// Filled anew before every use, so what is left in them says nothing about the state.
-	private static readonly HashSet<string> Scratch = new() { "Commander.pool", "Commander.attacks", "Director.online", "Director.attackers", "Director.alive" };
+	private static readonly HashSet<string> Scratch = new() { "Commander.pool", "Commander.attacks", "Director.online", "Director.attackers", "Director.alive", "Groups.crowds", "JointAttack.position" };
 
 	private static FieldInfo[] Fields(Type type)
 	{
@@ -176,13 +176,9 @@ public static class Explorer
 		{
 			foreach (FieldInfo field in Fields(value.GetType()))
 			{
-				// This clock runs on while a group waits, but only "over the limit" (3 in these tests) matters.
 				if (Scratch.Contains(field.DeclaringType!.Name + "." + field.Name))
 					continue;
-				if (field.Name == "time")
-					text.Append(Math.Min((int)field.GetValue(value)!, 4)).Append(';');
-				else
-					Write(field.GetValue(value), text, done);
+				Write(field.GetValue(value), text, done);
 			}
 		}
 		text.Append(')');

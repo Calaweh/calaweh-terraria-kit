@@ -24,6 +24,7 @@ public class Coordination : ModSystem
 	private static readonly bool[] Joined = new bool[Main.maxPlayers];
 
 	private static Commander commander;
+	private static Groups groups;
 
 	public static int Count { get; private set; }
 
@@ -64,6 +65,7 @@ public class Coordination : ModSystem
 		Array.Clear(Members);
 		Array.Clear(Joined);
 		commander = new Commander(ModContent.GetInstance<MonsterKitConfig>().AttackersPerPlayer);
+		groups = new Groups(commander, new GroupRules());
 	}
 
 	public override void Unload()
@@ -72,6 +74,7 @@ public class Coordination : ModSystem
 		Array.Clear(Npcs);
 		Array.Clear(Members);
 		commander = null;
+		groups = null;
 	}
 
 	public override void PreUpdateNPCs()
@@ -80,8 +83,10 @@ public class Coordination : ModSystem
 		if (Main.netMode == NetmodeID.MultiplayerClient || (Count == 0 && !commander.HasSquads))
 			return;
 
-		StartSquads();
-		commander.Update(Snapshot, Members.AsSpan(0, Count), Players.AsSpan(0, FindPlayers()), Orders);
+		Welcome();
+		ReadOnlySpan<PlayerState> players = Players.AsSpan(0, FindPlayers());
+		groups.Update(Snapshot, Members.AsSpan(0, Count), players);
+		commander.Update(Snapshot, Members.AsSpan(0, Count), players, Orders);
 
 		for (int i = 0; i < Count; i++)
 		{
@@ -151,16 +156,18 @@ public class Coordination : ModSystem
 		}
 
 		var key = new MonsterKey(slot, Spawns[slot]);
-		MonsterTraits traits = ((ICoordinatedMonster)npc.ModNPC).Traits;
+		CoordinatedNPC monster = npc.GetGlobalNPC<CoordinatedNPC>();
+		MonsterTraits traits = monster.TraitsNow(npc);
 		States[Count] = new MonsterState(key, npc.Center, npc.velocity, traits.Flock == null ? 0 : npc.type);
-		Members[Count] = npc.GetGlobalNPC<CoordinatedNPC>().Member;
+		Members[Count] = monster.Member;
 		Members[Count].InPool = traits.ObeysDirector;
 		Npcs[Count] = npc;
 		IndexOfSlot[slot] = Count++;
 		return key;
 	}
 
-	private static void StartSquads()
+	/// <summary>Prepares monsters that have just appeared, and lets the followers of new leaders appear.</summary>
+	private static void Welcome()
 	{
 		// Followers are added to the end while going through the list. They already have a squad, so they do not start another.
 		for (int i = 0; i < Count; i++)
@@ -168,9 +175,31 @@ public class Coordination : ModSystem
 			NPC leader = Npcs[i];
 			MonsterTraits traits = ((ICoordinatedMonster)leader.ModNPC).Traits;
 			Member member = Members[i];
-			if (traits.FollowerCount == 0 && traits.Tactic == null || member.Squad != null)
+			if (member.Welcomed)
 				continue;
 
+			member.Welcomed = true;
+			if (traits.Tactic != null)
+			{
+				member.OwnAttack = new JointAttack(traits.Tactic.Timing);
+				member.OwnStation = traits.Tactic.StationFor(0);
+			}
+			if (traits.Together is Together together && together.Team.KindOf(together.Role) is >= 0 and int kind)
+			{
+				member.Band = together.Team.Band;
+				member.Kind = kind;
+				member.CanFlock = together.Flock != null;
+				member.CanLearn = together.Brain != null;
+			}
+			if (member.Squad != null) // It came with a leader.
+				continue;
+			if (traits.FollowerCount == 0)
+			{
+				member.ActAlone(Strategy.Own);
+				continue;
+			}
+
+			member.ReadyMade = true;
 			var squad = new Squad(traits.WhenLeaderLost);
 			squad.Join(States[i].Key);
 			member.Squad = squad;
@@ -190,6 +219,7 @@ public class Coordination : ModSystem
 				squad.Join(Add(Main.npc[slot]));
 				Member follower = Members[Count - 1];
 				follower.Squad = squad;
+				follower.ReadyMade = true;
 				follower.JointAttack = member.JointAttack;
 				follower.Station = traits.Tactic?.StationFor(n + 1) ?? -1;
 			}

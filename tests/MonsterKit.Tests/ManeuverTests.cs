@@ -5,7 +5,7 @@ namespace MonsterKit.Tests;
 
 public static class ManeuverTests
 {
-	private static readonly Timing Times = new(GatherLimit: 100, Windup: 10, Strike: 5, Rest: 20);
+	private static readonly Timing Times = new(GatherLimit: 100, Windup: 10, Strike: 5, Rest: 20, GiveUp: 300);
 
 	private static MonsterKey Key(int slot) => new(slot, 1);
 
@@ -42,6 +42,46 @@ public static class ManeuverTests
 		var maneuver = new Maneuver(Times);
 		Run(maneuver, 100, true, false, true);
 		Check.Equal((Role.Windup, Role.Gather, Role.Windup), (maneuver.RoleOf(Key(0)), maneuver.RoleOf(Key(1)), maneuver.RoleOf(Key(2))), "orders after the limit");
+	}
+
+	[Test("F16")]
+	public static void Who_comes_late_joins_with_a_whole_warning()
+	{
+		var maneuver = new Maneuver(Times);
+		Run(maneuver, 100, true, false); // The first one begins now.
+		Run(maneuver, 6, true, false);
+		Run(maneuver, 1, true, true);
+		Check.Equal((Role.Windup, Role.Windup), (maneuver.RoleOf(Key(0)), maneuver.RoleOf(Key(1))), "orders when the second arrives");
+		Run(maneuver, 9, true, true);
+		Check.Equal((Role.Rest, Role.Windup), (maneuver.RoleOf(Key(0)), maneuver.RoleOf(Key(1))), "the first has struck, the second still warns");
+		Run(maneuver, 1, true, true);
+		Check.Equal(Role.Strike, maneuver.RoleOf(Key(1)), "after its own whole warning");
+		Run(maneuver, 5, true, true);
+		Check.Equal(Role.Rest, maneuver.Phase, "after everyone has struck");
+	}
+
+	[Test("F16")]
+	public static void Who_comes_after_the_strike_waits_for_the_next_round()
+	{
+		var maneuver = new Maneuver(Times);
+		Run(maneuver, 100, true, false);
+		Run(maneuver, 15, true, false);
+		Run(maneuver, 1, true, true);
+		Check.Equal(Role.Rest, maneuver.RoleOf(Key(1)), "order");
+	}
+
+	[Test("F16")]
+	public static void Strikes_soon_when_the_player_keeps_moving()
+	{
+		// Each is in place only now and then, and never all at once.
+		var maneuver = new Maneuver(new Timing());
+		int update = 0;
+		while (maneuver.Phase != Role.Strike && update < 1000)
+		{
+			update++;
+			Run(maneuver, 1, Enumerable.Range(0, 5).Select(i => update / 10 % 5 == i).ToArray());
+		}
+		Check.True(update <= 200, $"the first strike comes after {update} updates");
 	}
 
 	[Test("F13")]

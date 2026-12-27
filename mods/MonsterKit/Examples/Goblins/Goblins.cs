@@ -7,13 +7,29 @@ using Terraria.ModLoader;
 
 namespace MonsterKit.Examples.Goblins;
 
-// Joint attacks: everyone waits until all are in place, then they strike in the same moment. Each goblin can also fight alone.
+// Each goblin can fight alone. Goblins that meet form a team by themselves, and GoblinRaid is a team that appears together.
+
+public static class GoblinTeam
+{
+	internal const string Mage = "mage", Marksman = "marksman", Glider = "glider";
+
+	/// <summary>Monsters of other mods may take one of these roles too.</summary>
+	public static readonly Team Raid = new(
+		new Tactic(new Timing(Strike: 70, Rest: 150), new Station(-300, 0), new Station(300, 0), new Station(-420, 0), new Station(-170, -230), new Station(170, -230)),
+		Mage, Mage, Marksman, Glider, Glider);
+}
 
 /// <summary>Teleports next to the player and throws a hex.</summary>
 public class GoblinMage() : ExampleMonster(NPCID.GoblinSorcerer)
 {
 	protected static readonly IAttack Hex = new Shoot(ModContent.ProjectileType<HexBolt>, speed: 8, damage: 12, shots: 2, interval: 14);
-	private static readonly MonsterTraits Alone = new() { Attack = Hex, Tactic = new Tactic(new Timing(Rest: 150), new Station(-300, 0)) };
+	protected static readonly Together AsMage = new(GoblinTeam.Raid, GoblinTeam.Mage);
+	private static readonly MonsterTraits Alone = new()
+	{
+		Attack = Hex,
+		Tactic = new Tactic(new Timing(Rest: 150), new Station(-300, 0)),
+		Together = AsMage,
+	};
 	public override MonsterTraits Traits => Alone;
 
 	public override void SetDefaults()
@@ -43,6 +59,7 @@ public class MageTwins : GoblinMage
 		Attack = Hex,
 		Party = new[] { ModContent.NPCType<GoblinMage> },
 		Tactic = new Tactic(new Timing(), new Station(-300, 0), new Station(300, 0)),
+		Together = AsMage,
 	};
 	public override MonsterTraits Traits => Pincer;
 }
@@ -53,6 +70,7 @@ public class GoblinMarksman() : ExampleMonster(NPCID.GoblinArcher)
 	{
 		Attack = new Shoot(() => ProjectileID.WoodenArrowHostile, speed: 11, damage: 10, shots: 2, interval: 18, fall: 0.07f, dust: DustID.Torch),
 		Tactic = new Tactic(new Timing(Rest: 60), new Station(-420, 0)),
+		Together = new Together(GoblinTeam.Raid, GoblinTeam.Marksman) { Flock = new FlockRules { Alignment = 0, Cohesion = 0 } },
 	};
 	public override MonsterTraits Traits => Alone;
 
@@ -74,14 +92,15 @@ public class GoblinMarksman() : ExampleMonster(NPCID.GoblinArcher)
 	}
 }
 
-/// <summary>Leads two mages, two gliders and a marksman, counting itself. The gliders wait above until the three on the ground are in place.</summary>
+/// <summary>The whole team at once: two mages, two gliders and a marksman, counting itself.</summary>
 public class GoblinRaid : GoblinMage
 {
 	private static readonly MonsterTraits Raid = new()
 	{
 		Attack = Hex,
 		Party = new[] { ModContent.NPCType<GoblinMage>, ModContent.NPCType<GoblinMarksman>, ModContent.NPCType<GoblinGlider>, ModContent.NPCType<GoblinGlider> },
-		Tactic = new Tactic(new Timing(Strike: 70, Rest: 150), new Station(-300, 0), new Station(300, 0), new Station(-420, 0), new Station(-170, -230), new Station(170, -230)),
+		Tactic = GoblinTeam.Raid.Tactic,
+		Together = AsMage,
 	};
 	public override MonsterTraits Traits => Raid;
 }

@@ -12,6 +12,9 @@ namespace MonsterKit.Game;
 /// </summary>
 public interface IAttack
 {
+	/// <summary>From how far away it can hit, in pixels.</summary>
+	float Range => 640;
+
 	/// <summary>Shows the players what is coming.</summary>
 	void Windup(NPC npc, Player player, int age);
 
@@ -58,6 +61,8 @@ public sealed class Shoot(Func<int> projectile, float speed, int damage, int sho
 /// <summary>Dives through the place where the player was at the start.</summary>
 public sealed class Dive(float speed, int duration = 38) : IAttack
 {
+	public float Range => speed * duration;
+
 	public void Windup(NPC npc, Player player, int age)
 	{
 		npc.direction = npc.spriteDirection = player.Center.X >= npc.Center.X ? 1 : -1;

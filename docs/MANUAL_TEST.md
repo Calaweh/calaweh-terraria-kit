@@ -9,7 +9,7 @@
 ## 0. 准备
 
 - [ ] 你的电脑：四个新模组已经装好（WorldTravel 是 0.8），不用再装。
-- [ ] 对方的电脑：复制新的 `BigWorld.tmod`、`PerfKit.tmod`、`MonsterKit.tmod`、`WorldTravel.tmod`，**四个都要换**。WorldTravel 两边都必须是 0.8，MonsterKit 两边都必须是 0.3。
+- [ ] 对方的电脑：复制新的 `BigWorld.tmod`、`PerfKit.tmod`、`MonsterKit.tmod`、`WorldTravel.tmod`，**四个都要换**。WorldTravel 两边都必须是 0.8，MonsterKit 两边都必须是 0.5。
   - 从：`%USERPROFILE%\OneDrive\Documents\My Games\Terraria\tModLoader\Mods`
   - 到：对方在 tModLoader 模组列表里点"打开模组文件夹"
 - [ ] 对方从创意工坊安装 Subworld Library，并启用全部五个模组。
@@ -110,6 +110,10 @@
 | 44 | 让我加一只新怪物和一个新方块（带新图片）并发布 | 不重载，马上能召唤和放置，图片、名字和小地图颜色正确 | |
 | 57 | 把 44 的方块放进箱子和世界，退出游戏再启动 | 都还在，图片正确 | |
 | 58 | 运行 `tools/hot.py --start --watch` | 游戏启动后直接进入上次的世界；保存代码后约 10 秒出现绿字 | |
+| 59 | 分几次召唤：`/monsters GoblinMage 2`、`/monsters GoblinMarksman 1`、`/monsters GoblinGlider 2`，几秒后 `/monsters ai` | 先各打各的，靠近后 5 只都显示 Team，然后一起进攻 | |
+| 60 | 杀到只剩一只飞行哥布林 | 剩下的继续一起打；最后一只显示 Brain，会追也会躲子弹 | |
+| 61 | `/monsters GoblinGlider 8`；再清掉，试 12 只以上的法师和射手混合 | 8 只像鸟群；人多时轮流进攻，不会一拥而上 | |
+| 62 | `/monsters GoblinRaid 1`，然后一直来回跑 | 大约每 6 秒会被攻击一次，出手前都看得到警告 | |
 
 ## 9. 齿轮和升降台
 

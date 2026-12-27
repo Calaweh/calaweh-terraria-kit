@@ -52,6 +52,7 @@ TESTS = [
     Test("twins", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} MageTwins 2 --world {world} --port 18700"),
     Test("raid", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
     Test("warned", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18720 --leave"),
+    Test("groups", "commit", 0.8, (MONSTERS, "tests/group_test.py", "tests/probes/MonsterProbe/"), "{python} tests/group_test.py {work} --world {world} --port 18730"),
     Test("netsim", "full", 0.1, (), "{python} tests/netsim.py"),
     Test("speed", "full", 1, (), "{python} tests/perf_gate.py {work} --world {world} --port 17900"),
     Test("bad-net", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200 --players 8"),

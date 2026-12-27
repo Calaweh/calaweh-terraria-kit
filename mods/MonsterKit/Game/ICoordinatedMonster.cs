@@ -16,12 +16,12 @@ namespace MonsterKit.Game;
 /// </summary>
 public interface ICoordinatedMonster
 {
-	/// <summary>Read every update, so return the same object each time.</summary>
+	/// <summary>What the monster is by itself. Read every update, so return the same object each time.</summary>
 	MonsterTraits Traits { get; }
 }
 
 /// <summary>
-/// What a kind of monster is made of. Four independent questions, so every answer goes with every other.
+/// What a kind of monster is made of. Five independent questions, so every answer goes with every other.
 /// Leave everything out for a monster that acts alone and runs straight at the nearest player.
 /// </summary>
 public sealed record MonsterTraits
@@ -61,6 +61,20 @@ public sealed record MonsterTraits
 	/// <summary>Without one it goes for the player, as always.</summary>
 	public IAttack Attack { get; init; }
 
+	// 5. What does it become when it meets others?
+
+	/// <summary>Its team. MonsterKit then changes the logic of the monster while it lives, see <see cref="Strategy"/>.</summary>
+	public Together Together { get; init; }
+
+	/// <summary>The same monster while it uses another logic.</summary>
+	internal MonsterTraits With(Strategy strategy) => strategy switch
+	{
+		Strategy.Directed => this with { ObeysDirector = true },
+		Strategy.Flock => this with { Flock = Together?.Flock },
+		Strategy.Brain => this with { Brain = Together?.Brain },
+		_ => this,
+	};
+
 	internal int FollowerCount => Party?.Length ?? (FollowerType == null ? 0 : Followers);
 
 	/// <summary>What the author of this monster probably did not mean, or null.</summary>
@@ -74,6 +88,10 @@ public sealed record MonsterTraits
 			return "its Tactic has no stations, so nobody takes part.";
 		if (Tactic != null && Tactic.Stations.Count > FollowerCount + 1)
 			return $"its Tactic has {Tactic.Stations.Count} stations for {FollowerCount + 1} monsters.";
+		if (Together != null && Together.Team.KindOf(Together.Role) < 0)
+			return $"its team has no role \"{Together.Role}\", only {string.Join(", ", Together.Team.Roles)}.";
+		if (Together != null && Tactic == null && Attack == null)
+			return "it is in a team but has no Attack, so it only flies at the player when the others strike.";
 		return null;
 	}
 }
