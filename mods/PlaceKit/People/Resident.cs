@@ -162,6 +162,8 @@ public class Resident : ModNPC
 
 	public override void AI()
 	{
+		if (Habit is Patrol && !Main.dedServ)
+			Lighting.AddLight(NPC.Center, 0.9f, 0.7f, 0.4f);
 		if (Persona is not Persona persona)
 		{
 			if (Atlas.IsAuthority)

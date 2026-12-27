@@ -5,7 +5,7 @@ using PathKit.Core;
 
 namespace MonsterKit.Tests;
 
-/// <summary>The parts of PathKit that need no game. Maps are drawn: # wall, = platform, | rope, D door, + rope through a platform, A start, B goal.</summary>
+/// <summary>The parts of PathKit that need no game. Maps are drawn: # wall, = platform, | rope, D door, + rope through a platform, S soft ground, A start, B goal.</summary>
 public static class WayTests
 {
 	private const int Edge = 40;
@@ -29,7 +29,7 @@ public static class WayTests
 				for (int x = 0; x < rows[y].Length; x++)
 				{
 					var spot = new Spot(x + Edge, y + Edge);
-					Cells[spot.X, spot.Y] = rows[y][x] switch { '#' => Cell.Wall, '=' => Cell.Platform, '|' => Cell.Rope, '+' => Cell.Rope | Cell.Platform, 'D' => Cell.Wall | Cell.Door, _ => Cell.Air };
+					Cells[spot.X, spot.Y] = rows[y][x] switch { '#' => Cell.Wall, '=' => Cell.Platform, '|' => Cell.Rope, '+' => Cell.Rope | Cell.Platform, 'D' => Cell.Wall | Cell.Door, 'S' => Cell.Wall | Cell.Soft, _ => Cell.Air };
 					if (rows[y][x] == 'A')
 						A = spot with { Y = spot.Y + 1 }; // The letter stands on the ground.
 					if (rows[y][x] == 'B')
@@ -304,5 +304,67 @@ public static class WayTests
 		Check.True(question.Answer == Answer.Nearest && question.Way.Count <= 1, "somebody who is locked in");
 		question = new Map("....", "A...", "####", "####", "##B#", "####").Ask();
 		Check.True(question.Answer is Answer.Nearest or Answer.None, "a goal inside of the ground");
+	}
+
+	private static readonly string[] Hill =
+	{
+		"....................",
+		"......SSSSSSS.......",
+		"......SSSSSSS.......",
+		"......SSSSSSS.......",
+		"......SSSSSSS.......",
+		"A.....SSSSSSS......B",
+		"####################",
+	};
+
+	[Test("Y10")]
+	public static void Diggers_go_through_soft_ground_only()
+	{
+		Body digger = Body.Player with { Digs = 6 };
+		Question ask = new Map(Hill).Ask(digger);
+		Check.Equal(Answer.Found, ask.Answer, "through the hill");
+		Check.True(ask.Way.Any(step => step.How == How.Dig), "they did not dig");
+		Check.Equal(Answer.Nearest, new Map(Hill).Ask().Answer, "somebody without a pickaxe");
+		Check.Equal(Answer.Nearest, new Map(Hill.Select(row => row.Replace('S', '#')).ToArray()).Ask(digger).Answer, "hard ground");
+		string[] low = { ".....................", "......S.............", "A.....S............B", "####################" };
+		Check.True(new Map(low).Ask(digger with { Digs = 12 }).Way.All(step => step.How != How.Dig), "they dig although they could jump over it");
+	}
+
+	[Test("Y10")]
+	public static void Digging_is_the_same_from_both_ends()
+	{
+		var found = new List<(Step Step, int Price)>();
+		int count = 0;
+		for (int seed = 0; seed < 6; seed++)
+		{
+			Map map = Random(seed);
+			var random = new Random(seed);
+			for (int x = 0; x < 200; x++)
+			{
+				for (int y = 0; y < 120; y++)
+				{
+					if (map.Cells[x, y] == Cell.Wall && random.Next(10) > 0)
+						map.Cells[x, y] |= Cell.Soft;
+				}
+			}
+			var steps = new Steps(map.Terrain, Bodies[seed % Bodies.Length] with { Digs = 5 });
+			HashSet<(Spot, Spot, How, int)> forward = new(), backward = new();
+			for (int x = 25; x < 175; x++)
+			{
+				for (int y = 30; y < 90; y++)
+				{
+					var spot = new Spot(x, y);
+					steps.From(spot, How.Walk, found);
+					found.Where(step => step.Step.How == How.Dig).ToList().ForEach(step => forward.Add((spot, step.Step.Spot, How.Dig, step.Price)));
+					steps.To(spot, How.Walk, found);
+					found.Where(step => step.Step.How == How.Dig).ToList().ForEach(step => backward.Add((step.Step.Spot, spot, How.Dig, step.Price)));
+				}
+			}
+			bool IsInside((Spot From, Spot To, How, int) step) => new[] { step.From, step.To }.All(spot => spot.X is > 28 and < 172 && spot.Y is > 33 and < 87);
+			var different = forward.Except(backward).Concat(backward.Except(forward)).Where(IsInside).ToList();
+			Check.True(different.Count == 0, $"seed {seed}: {different.Count} in one direction only, such as {different.FirstOrDefault()}");
+			count += forward.Count;
+		}
+		Check.True(count > 1000, $"only {count} steps");
 	}
 }

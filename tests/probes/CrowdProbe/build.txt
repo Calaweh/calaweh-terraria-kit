@@ -1,0 +1,4 @@
+displayName = CrowdProbe
+author = Calaweh
+version = 0.1
+modReferences = PathKit, CrowdKit
