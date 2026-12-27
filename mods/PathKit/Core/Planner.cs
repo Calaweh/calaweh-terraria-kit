@@ -34,7 +34,7 @@ public sealed class Planner(Terrain terrain)
 	/// <summary>Steps that somebody gets at once.</summary>
 	public const int Ahead = 40;
 
-	private const int Slice = 64; // Places between two looks at the clock.
+	private const int Slice = 16; // Places between two looks at the clock. Those of diggers take several microseconds each.
 	private const int Largest = 40_000; // Places in one field.
 	private const int NearestLimit = 3000; // Places to look at for somebody who cannot reach the goal.
 	private const int ForgetAfter = 600, CheckEvery = 30; // Updates.
