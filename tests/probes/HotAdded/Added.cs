@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ClassKit.Game;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -12,8 +13,10 @@ namespace HotProbe.Added;
 
 // tests/added_test.py gives this file to a running game that has never heard of these things. Numbers between marks change later.
 
+[AutoloadBossHead]
 public class Ogre : ModNPC
 {
+	public override string BossHeadTexture => "Terraria/Images/NPC_Head_Boss_0";
 	private int age;
 	private readonly List<int> notes = new() { 1 };
 
@@ -81,8 +84,24 @@ public class Visitor : ModPlayer
 	public override void PostUpdate() => Seen++;
 }
 
+// Kinds of content that belong to another mod.
+public class Shaman : CharacterClass { public override string[] Tags => new[] { "magic" }; }
+public class Echo : Bond { public override bool Connects(CharacterClass giver, CharacterClass receiver) => giver.Is("magic"); }
+public class Might : Talent { public override int Cost => /*cost*/2/**/; }
+public class Fury : Meter { public override int Duration(Player player) => 60; }
+
 public class Checker : ModSystem
 {
+	private static ModKeybind shout;
+	private static int updates, counted; // Would grow twice as fast if the former version still listened.
+
+	public override void Load()
+	{
+		shout = KeybindLoader.RegisterKeybind(Mod, "Shout", "P");
+		On_WorldGen.UpdateWorld += (orig) => { orig(); updates++; };
+	}
+	public override void PostUpdateEverything() => (counted, updates) = (updates, 0);
+
 	public static int Buffed;
 	private int ticks;
 
@@ -147,6 +166,13 @@ public class Checker : ModSystem
 		Print("global", Watcher.Seen > 0);
 		Print("visitor", visitor?.GetModPlayer<Visitor>().Seen > 0);
 		Print("guest", visitor?.GetModPlayer<Guest>().Count > 0);
+		BuildPlayer build = visitor?.Build();
+		Print("cost", Perks.Find<Talent>("HotProbe/Might")?.Cost);
+		Print("perks", Perks.All.Count + "/" + Perks.Classes.Count + "/" + Perks.Bonds.Count);
+		Print("gauge", build?.Gauge(ModContent.GetInstance<Fury>()) != null && build.Strength<Might>() == 0);
+		Print("head", NPCID.Sets.BossHeadTextures[ogre.type] > 0);
+		Print("key", shout != null);
+		Print("updates", counted);
 		Print("numbers", string.Join("/", ogre.type, ModContent.ItemType<Brick>(), ModContent.TileType<Bricks>(), ModContent.TileType<Statue>(), ModContent.WallType<Paper>(), ModContent.ProjectileType<Stone>(), ModContent.BuffType<Slow>(), ModContent.DustType<Crumb>()));
 		Console.WriteLine("ADDED end");
 	}

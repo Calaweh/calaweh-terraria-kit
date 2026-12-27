@@ -14,6 +14,12 @@ namespace HotReload;
 /// <summary>New systems, player classes and commands. They have no numbers, but tModLoader keeps lists of them and of what they override.</summary>
 internal static class Others
 {
+	/// <summary>
+	/// Mods with kinds of content of their own let new ones join by "static void HotJoined(ModType content, ModType former)" in the base class.
+	/// It does what Register does, except for ModTypeLookup. When there is a former version, the content takes its place and number.
+	/// </summary>
+	public const string Joined = "HotJoined";
+
 	public static void Add(ModType content, ModType former)
 	{
 		switch (content)
@@ -31,7 +37,12 @@ internal static class Others
 				Hidden.Call(typeof(CommandLoader), "Add", null, command);
 				break;
 			default:
-				throw new NotSupportedException(content.FullName);
+				MethodInfo join = null;
+				for (Type type = content.GetType(); join == null; type = type.BaseType)
+					join = (type ?? throw new NotSupportedException(content.FullName)).GetMethod(Joined, BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
+				Slots.EnterName(join.DeclaringType, content);
+				join.Invoke(null, BindingFlags.DoNotWrapExceptions, null, [content, former], null);
+				break;
 		}
 	}
 
@@ -83,6 +94,10 @@ internal static class Others
 		}
 		Hidden.Call(typeof(PlayerLoader), "ResizeArrays");
 	}
+
+	/// <summary>Everything of a mod of which there is one object, and what each player has.</summary>
+	public static IEnumerable<object> Single(Mod mod) => mod.GetContent().Append<object>(mod)
+		.Concat(AllPlayers().SelectMany(p => Hidden.Get<ModPlayer[]>(typeof(Player), "modPlayers", p)).Where(p => p.Mod == mod)).ToList();
 
 	private static IEnumerable<Player> AllPlayers()
 	{
