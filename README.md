@@ -8,13 +8,14 @@ tModLoader 模组合集。
 | PerfKit | 减少服务器卡顿 |
 | WorldTravel | 坐船去热带小岛，海底神殿、机关、命令开关 |
 | MonsterKit | 怪物的协作逻辑和一起进攻 |
+| ClassKit | 职业、天赋、能量条和共鸣的通用工具 |
 | HotReload | 游戏运行时更新模组 |
 
 ## 文件夹
 
 | 文件夹 | 内容 |
 |---|---|
-| `mods/` | 五个模组的代码。游戏里要用的图片也在各自的模组里，编译时需要 |
+| `mods/` | 六个模组的代码。游戏里要用的图片也在各自的模组里，编译时需要 |
 | `art/scripts/` | 画图的程序：怪物、岩石、神殿、机关 |
 | `art/pictures/` | 效果图和预览，不会放进游戏 |
 | `docs/` | 所有文档 |
@@ -26,7 +27,7 @@ tModLoader 模组合集。
 
 | 想知道 | 看 |
 |---|---|
-| 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[NFR.md](docs/NFR.md) |
+| 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[CLASSES.md](docs/CLASSES.md)、[NFR.md](docs/NFR.md) |
 | 哪段代码、哪个测试对应哪条需求 | [TRACEABILITY.md](docs/TRACEABILITY.md) |
 | 每个版本改了什么 | [CHANGELOG.md](docs/CHANGELOG.md) |
 | 要亲手测什么 | [MANUAL_TEST.md](docs/MANUAL_TEST.md) |

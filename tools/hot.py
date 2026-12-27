@@ -19,7 +19,7 @@ SAVE = os.environ.get("TML_SAVE", "/mnt/c/Users/YOU/OneDrive/Documents/My Games/
 WORK = os.environ.get("HOT_WORK", "/tmp/terraria-hot")
 TASKLIST = "/mnt/c/Windows/System32/tasklist.exe"
 WAIT = 15  # Seconds.
-NEEDS = {"BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel"}  # Compiled first.
+NEEDS = {"BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit"}  # Compiled first.
 
 
 def prepare():

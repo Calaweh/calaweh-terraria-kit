@@ -1,0 +1,1 @@
+Classes that exist only for the tests, and a recorder.
