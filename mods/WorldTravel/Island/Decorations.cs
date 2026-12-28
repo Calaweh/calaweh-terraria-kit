@@ -60,6 +60,8 @@ public sealed class Decorations : ILoadable
 [Autoload(false)]
 public class Decoration : ModTile
 {
+	private const int Pause = 6; // Updates for each picture.
+
 	private readonly string name;
 
 	public readonly int Width, Height, Styles;
@@ -83,6 +85,9 @@ public class Decoration : ModTile
 
 	/// <summary>Can be cut with any weapon, like grass.</summary>
 	public bool Soft { get; init; }
+
+	/// <summary>Pictures of a movement, below each other.</summary>
+	public int Frames { get; init; } = 1;
 
 	public Vector3 Light { get; init; }
 
@@ -116,9 +121,17 @@ public class Decoration : ModTile
 		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : OnWall ? 0 : 2; // Reaches a little into the rock, so it looks rooted.
 		TileObjectData.addTile(Type);
 
+		if (Frames > 1)
+			AnimationFrameHeight = Height * 18;
 		DustType = DustID.Stone;
 		HitSound = Soft ? SoundID.Grass : SoundID.Dig;
 		AddMapEntry(Light == Vector3.Zero ? new Color(110, 130, 110) : new Color(Light + new Vector3(0.2f)));
+	}
+
+	public override void AnimateTile(ref int frame, ref int frameCounter)
+	{
+		if (Frames > 1 && ++frameCounter >= Pause)
+			(frame, frameCounter) = ((frame + 1) % Frames, 0);
 	}
 
 	public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)

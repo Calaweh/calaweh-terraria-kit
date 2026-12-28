@@ -126,6 +126,7 @@ public class Recorder : ModSystem
 			Say("U9", $"{place.Name}: sheep outside of their pasture", farthest > 4 ? 1 : 0);
 			if (homes.Count > 0)
 				Say("U9", $"{place.Name}: sheep that never walk", farthest < 1 ? 1 : 0);
+			place.Get<Happening>().Stop(); // A raid can begin by chance, and then everybody hides instead.
 			Walk(place, bodies, "bed", false, 10000, body => body.Habit is Patrol || IsInBed(body)); // One guard stays up.
 			Walk(place, bodies, "work", true, 16000, body => body.HasArrived && body.Habit is Work);
 		}

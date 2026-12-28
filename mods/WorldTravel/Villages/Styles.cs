@@ -8,6 +8,11 @@ public sealed record Style
 	public int Frame { get; init; } // Posts, floors and ceilings.
 	public int Wall { get; init; }
 	public int Roof { get; init; }
+
+	/// <summary>The wall of the storehouse, when it should stand out from the houses.</summary>
+	public int StoreWall { get => storeWall > 0 ? storeWall : Wall; init => storeWall = value; }
+
+	private readonly int storeWall;
 	public int Window { get; init; } = ItemID.GlassWall;
 	public int Beam { get; init; } = ItemID.WoodenBeam;
 	public int Platform { get; init; }
@@ -45,7 +50,7 @@ public sealed record Style
 		},
 		Market = new()
 		{
-			Frame = TileID.RedBrick, Wall = ItemID.RedStuccoWall, Roof = TileID.RedDynastyShingles, Beam = TileID.RichMahoganyBeam, Platform = ItemID.RichMahoganyPlatform, Door = ItemID.RichMahoganyDoor, Bed = ItemID.RichMahoganyBed,
+			Frame = TileID.RedBrick, Wall = ItemID.RedStuccoWall, StoreWall = ItemID.WhiteDynastyWall, Roof = TileID.RedDynastyShingles, Beam = TileID.RichMahoganyBeam, Platform = ItemID.RichMahoganyPlatform, Door = ItemID.RichMahoganyDoor, Bed = ItemID.RichMahoganyBed,
 			Table = ItemID.RichMahoganyTable, Chair = ItemID.RichMahoganyChair, Bookcase = ItemID.RichMahoganyBookcase, Dresser = ItemID.RichMahoganyDresser, Lantern = ItemID.RichMahoganyLantern,
 			Shapes = new[] { RoofShape.Gable, RoofShape.Gambrel, RoofShape.Hip },
 		},
@@ -57,7 +62,7 @@ public sealed record Style
 		},
 		Mountain = new()
 		{
-			Frame = TileID.GrayBrick, Wall = ItemID.GrayBrickWall, Roof = TileID.BorealWood, Snow = true, Beam = TileID.BorealBeam, Platform = ItemID.BorealWoodPlatform, Door = ItemID.BorealWoodDoor, Bed = ItemID.BorealWoodBed,
+			Frame = TileID.GrayBrick, Wall = ItemID.GrayBrickWall, StoreWall = ItemID.BorealWoodWall, Roof = TileID.BorealWood, Snow = true, Beam = TileID.BorealBeam, Platform = ItemID.BorealWoodPlatform, Door = ItemID.BorealWoodDoor, Bed = ItemID.BorealWoodBed,
 			Table = ItemID.BorealWoodTable, Chair = ItemID.BorealWoodChair, Bookcase = ItemID.BorealWoodBookcase, Dresser = ItemID.BorealWoodDresser, Lantern = ItemID.BorealWoodLantern,
 			Shapes = new[] { RoofShape.Steep, RoofShape.Swept, RoofShape.Gable },
 		};
