@@ -15,6 +15,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import village as v
 import village_props as props
+from fountain import FRAMES, fountain
 from export import decoration_sheet, save
 from materials import rgb
 
@@ -127,7 +128,6 @@ def things():
         "Cart": (4, 3, False, [v.cart(r)]),
         "Wheat": (2, 3, False, [field(r) for _ in range(4)]),
         "Cabbages": (2, 1, False, [v.cabbages(r)]),
-        "Fountain": (9, 6, False, [v.fountain(r)]),
         "BoatFrame": (8, 5, False, [boat_frame(r)]),
         "LogPile": (5, 3, False, [log_pile(r)]),
         "Stall": (6, 5, False, stalls()),
@@ -145,6 +145,11 @@ def main():
     for name, (width, height, hanging, pictures) in things().items():
         save(decoration_sheet(width, height, hanging, pictures), f"{folder}/Village{name}.png")
         print(f"{name} {width} {height} {len(pictures)}")
+    frames = [decoration_sheet(9, 6, False, [fountain(i)]) for i in range(FRAMES)]
+    running = Image.new("RGBA", (frames[0].width, frames[0].height * FRAMES))  # Below each other, as the game wants it.
+    for i, frame in enumerate(frames):
+        running.paste(frame, (0, i * frame.height))
+    save(running, f"{folder}/VillageFountain.png")
     save(turning_sails(), f"{folder}/Sails.png")
     save(props.trade_cart(), f"{folder}/TradeCart.png")
 

@@ -22,7 +22,7 @@ public sealed class VillageThings : ILoadable
 		Cart = Make("Cart", 4, 3),
 		Wheat = Make("Wheat", 2, 3, 4),
 		Cabbages = Make("Cabbages", 2, 1),
-		Fountain = Make("Fountain", 9, 6),
+		Fountain = Make("Fountain", 9, 6, frames: 4),
 		BoatFrame = Make("BoatFrame", 8, 5),
 		LogPile = Make("LogPile", 5, 3),
 		Stall = Make("Stall", 6, 5, 4),
@@ -35,8 +35,8 @@ public sealed class VillageThings : ILoadable
 
 	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace, NoticeBoard, StoreSign, Trestle, ToolRack };
 
-	private static Decoration Make(string name, int width, int height, int styles = 1, bool hangs = false, bool onWall = false)
-		=> new("Village" + name, width, height, styles) { Folder = "Villages", Hangs = hangs, OnWall = onWall };
+	private static Decoration Make(string name, int width, int height, int styles = 1, bool hangs = false, bool onWall = false, int frames = 1)
+		=> new("Village" + name, width, height, styles) { Folder = "Villages", Hangs = hangs, OnWall = onWall, Frames = frames };
 
 	public void Load(Mod mod)
 	{

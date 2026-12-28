@@ -138,7 +138,7 @@ public static class CoastBuilder
 		Lamp();
 		Landmark(15, (middle, row) => Landmarks.ClockTower(middle, row));
 		here.Spots.Add(new Spot("treasure", new Point(x - 7, y)));
-		Square(VillageThings.Fountain);
+		Square(VillageThings.Fountain, ItemID.Bench);
 		Store();
 		Plot();
 		Lamp();
@@ -371,15 +371,23 @@ public static class CoastBuilder
 
 	private static void Try(bool stands) => missed += stands ? 0 : 1;
 
-	private static void Square(Thing middle)
+	/// <param name="seat">Stands at both sides, when it is given.</param>
+	private static void Square(Thing middle, int seat = 0)
 	{
-		Level(4);
+		void Side()
+		{
+			int left = x, row = y;
+			Level(4);
+			if (seat > 0)
+				works.Add(() => Try(Carpenter.Furnish(left, row - 1, seat)));
+		}
+		Side();
 		here.Spots.Add(new Spot("square", new Point(x + middle.Width / 2, y)));
 		Put(null, middle);
-		Level(4);
+		Side();
 	}
 
-	/// <summary>The chest of the village under a small roof.</summary>
+	/// <summary>The chest of the village in a barn that is open at both sides, so that everybody can walk through.</summary>
 	private static void Store()
 	{
 		Village village = here;
@@ -392,16 +400,17 @@ public static class CoastBuilder
 		works.Add(() =>
 		{
 			Style style = village.Style;
-			for (int up = 1; up <= 4; up++)
-			{
-				Carpenter.Post(left, row - up, style.Beam);
-				Carpenter.Post(left + 9, row - up, style.Beam);
-			}
-			Carpenter.Wall(left + 1, left + 8, row - 4, row - 1, style.Wall);
-			Carpenter.Platform(left - 1, left + 10, row - 5, style.Platform);
-			Carpenter.Furnish(left + 4, row - 1, ItemID.WoodenCrate);
-			Try(VillageThings.StoreSign.TryPlace(left + 2, row - 3, 0));
+			int right = left + 9, ceiling = row - 6;
+			Carpenter.Wall(left + 1, right - 1, ceiling, row - 1, style.StoreWall);
+			Carpenter.Fill(left, right, ceiling, ceiling, style.Frame);
+			Carpenter.Roof(style with { Wall = style.StoreWall }, RoofShape.Gable, left, right - left + 1, ceiling);
+			foreach (int post in new[] { left, right })
+				Carpenter.Post(post, ceiling + 1, style.Beam);
+			Try(VillageThings.StoreSign.TryPlace(left + 4, ceiling - 1, 0)); // In the gable, to be seen from far away.
 			Try(VillageThings.ToolRack.TryPlace(left + 6, row - 3, 0));
+			Try(Carpenter.Furnish(left + 2, ceiling + 1, style.Lantern, hangs: true));
+			foreach ((int x, int up) in new[] { (4, 1), (6, 1), (4, 3) }) // Goods on top of each other.
+				Try(Carpenter.Furnish(left + x, row - up, ItemID.WoodenCrate));
 			Try(VillageThings.NoticeBoard.TryPlace(board, row - 1, 0));
 			int chest = WorldGen.PlaceChest(left + 2, row - 1);
 			Try(chest >= 0);

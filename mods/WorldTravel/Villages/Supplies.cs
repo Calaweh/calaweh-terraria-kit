@@ -25,6 +25,8 @@ public class Supplies : GlobalPlace
 		};
 		foreach ((int item, int count) in more)
 			yield return new Item(item, count);
+		if (style.StoreWall != style.Wall)
+			yield return new Item(style.StoreWall, 50);
 		if (style != Style.Forest)
 			yield break;
 		foreach (int seed in seeds)
