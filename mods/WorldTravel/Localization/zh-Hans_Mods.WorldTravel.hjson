@@ -3,6 +3,16 @@ Travel: {
 	Here: "你已经在{0}"
 }
 
+Renew: {
+	Question: 重建“{0}”？
+	Warning: 里面的建筑、箱子和居民都会消失
+	Yes: 删掉旧的，建一个新的
+	No: 取消
+	Which: "要重建哪个世界？输入 /renew 名字。可以重建：{0}。主世界不能用这个命令重建"
+	Alone: 只能在单人游戏里重建世界
+	Broken: SubworldLibrary 更新过了，这个命令暂时不能用
+}
+
 Powers: {
 	god: {
 		On: "无敌已开启"

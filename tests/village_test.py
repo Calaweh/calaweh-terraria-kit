@@ -2,7 +2,8 @@
 
 A probe (tests/probes/VillageProbe) looks at the new world, waits for a night, and looks again after a restart.
 With --events it waits for an attack and a festival instead; the two can run at the same time.
-usage: village_test.py WORK_FOLDER [--world W.wld] [--port 18360] [--events] [--look]     with --look, only what is known at once
+With --renew the world is made anew on the second visit, as the command /renew does it.
+usage: village_test.py WORK_FOLDER [--world W.wld] [--port 18360] [--events] [--look] [--renew]     with --look, only what is known at once
 """
 import argparse
 import glob
@@ -39,6 +40,7 @@ def main():
     parser.add_argument("--world", help="a small world that has been opened before")
     parser.add_argument("--look", action="store_true")
     parser.add_argument("--events", action="store_true")
+    parser.add_argument("--renew", action="store_true")
     options = parser.parse_args()
     shutil.rmtree(f"{options.work}/gate-{options.port}", ignore_errors=True)
     folder = os.path.abspath(f"{options.work}/villages-{options.port}")
@@ -46,7 +48,8 @@ def main():
     os.makedirs(folder)
     os.environ["VILLAGES"] = folder
     os.environ["VILLAGE_EVENTS"] = str(int(options.events))
-    restarts = not options.look and not options.events
+    os.environ["VILLAGE_RENEW"] = "0"
+    restarts = not options.look and not options.events and not options.renew
 
     def visit(world, answer, seconds):
         since = time.time() - 1
@@ -61,7 +64,7 @@ def main():
         finally:
             server.stop()
 
-    since, errors = visit(options.world, "first" if options.look else "report", 220)
+    since, errors = visit(options.world, "first" if options.look or options.renew else "report", 220)
     lines = log_lines(options.work, options.port, since)
     print("      " + "\n      ".join(lines))
     designs = [line for line in lines if line.startswith("house ")]
@@ -71,8 +74,12 @@ def main():
     check("U1", "no pier or no mine", sum("FAILED" in line for line in lines), 0, "")
     if restarts:
         errors += visit(None, "again", 90)[1]
+    if options.renew:
+        os.environ["VILLAGE_RENEW"] = "1"
+        errors += visit(None, "renewed", 90)[1]
+        os.environ["VILLAGE_RENEW"] = "0"
     answered = set()
-    for name in ("first",) if options.look else ("report", "again") if restarts else ("report",):
+    for name in ("first",) if options.look else ("renewed",) if options.renew else ("report", "again") if restarts else ("report",):
         if os.path.exists(f"{folder}/{name}.txt"):
             with open(f"{folder}/{name}.txt") as file:
                 for number, what, value in (line.rstrip("\n").split("\t") for line in file):
@@ -82,7 +89,7 @@ def main():
                         answered.add(number)
                         check(number, what, float(value), 0, "")
     if not options.look:
-        for number in ("U4", "U6", "U7") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3"):
+        for number in ("C4",) if options.renew else ("U4", "U6", "U7") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3"):
             check(number, "never looked at", number not in answered, 0, "")
     check("U1", "errors in the server log", errors, 0, "")
     print(f"{sum(results)} of {len(results)} passed")

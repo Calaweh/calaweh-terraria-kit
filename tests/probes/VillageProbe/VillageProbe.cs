@@ -24,6 +24,15 @@ public class Recorder : ModSystem
 
 	private static readonly bool OnlyEvents = Environment.GetEnvironmentVariable("VILLAGE_EVENTS") == "1";
 
+	private static readonly bool IsRenewed = Environment.GetEnvironmentVariable("VILLAGE_RENEW") == "1";
+	private static readonly Point mark = new(60, 60); // In the sky, where nothing is built.
+
+	public override void PostSetupContent()
+	{
+		if (IsRenewed)
+			WorldTravel.Renewal.Request(ModContent.GetInstance<VillageCoast>());
+	}
+
 	private readonly List<string> lines = new();
 	private IEnumerator<int> steps; // Each step says how many updates to wait.
 	private int wait = 60;
@@ -53,12 +62,22 @@ public class Recorder : ModSystem
 
 	private IEnumerable<int> Steps()
 	{
+		if (IsRenewed)
+		{
+			Say("C4", "the old world is still there", Main.tile[mark.X, mark.Y].HasTile ? 1 : 0);
+			Say("C4", "villages missing in the new world", 5 - Atlas.All.Count(place => place.Is("village")));
+			WorldGen.PlaceTile(mark.X, mark.Y, TileID.Stone, true, true);
+			Finish("renewed");
+			yield break;
+		}
 		if (File.Exists(Folder + "/people.txt"))
 		{
+			Say("U8", "a tile that is lost after a restart", Main.tile[mark.X, mark.Y].HasTile ? 0 : 1);
 			Say("U8", "people who are different after a restart", string.Join("\n", People()) == File.ReadAllText(Folder + "/people.txt") ? 0 : 1);
 			Finish("again");
 			yield break;
 		}
+		WorldGen.PlaceTile(mark.X, mark.Y, TileID.Stone, true, true);
 		Dump();
 		LookAround();
 		File.WriteAllText(Folder + "/people.txt", string.Join("\n", People()));

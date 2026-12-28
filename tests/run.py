@@ -53,6 +53,7 @@ TESTS = [
     Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
+    Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),
     Test("crowds", "later", 1.2, ("mods/CrowdKit/", WAYS, "tests/crowd_test.py", "tests/probes/CrowdProbe/"), "{python} tests/crowd_test.py {work} --world {world} --port 18850"),
     Test("actions", "commit", 1.2, (WAYS, "mods/ActionKit/", "tests/action_test.py", "tests/probes/ActionProbe/"), "{python} tests/action_test.py {work} --world {world} --port 18860"),
     Test("digger", "commit", 1.0, (WAYS, MONSTERS, "mods/ActionKit/", "tests/digger_test.py", "tests/probes/DiggerProbe/"), "{python} tests/digger_test.py {work} --world {world} --port 18870"),

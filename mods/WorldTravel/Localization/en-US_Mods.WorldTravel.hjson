@@ -3,6 +3,16 @@ Travel: {
 	Here: "You are already at {0}"
 }
 
+Renew: {
+	Question: Make "{0}" anew?
+	Warning: Its buildings, chests and people will be gone
+	Yes: Delete it and make a new one
+	No: Cancel
+	Which: "Which world? Type /renew name. Possible: {0}. The main world cannot be made anew with this"
+	Alone: Worlds can only be made anew in single player
+	Broken: SubworldLibrary has changed. This command does not work for now
+}
+
 Powers: {
 	god: {
 		On: "God mode is on: nothing can hurt you"

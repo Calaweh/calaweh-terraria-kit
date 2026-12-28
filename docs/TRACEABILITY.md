@@ -28,19 +28,20 @@
 | L6 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py`，人工 48 | WorldTravel-0.7 | 部分 |
 | L7 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | L8 | `mods/WorldTravel/Machines/Gears.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
-| U1 | `mods/WorldTravel/Villages/CoastBuilder.cs` `mods/WorldTravel/Villages/VillageCoast.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
-| U2 | `mods/WorldTravel/Villages/Styles.cs` `mods/WorldTravel/Villages/Landmarks.cs` `mods/WorldTravel/Villages/VillageThings.cs` `art/scripts/village_export.py` | 人工 81–83 | WorldTravel-0.10 | 人工 |
-| U3 | `mods/WorldTravel/Villages/Carpenter.cs` `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
-| U4 | `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
-| U5 | `mods/PathKit/Game/Walker.cs` `mods/PlaceKit/People/Resident.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
-| U6 | `mods/WorldTravel/Villages/Jobs.cs` `mods/WorldTravel/Villages/Sayings.cs` | `tests/village_test.py`，人工 84 | WorldTravel-0.10 | 部分 |
-| U7 | `mods/WorldTravel/Villages/VillageEvents.cs` | `tests/village_test.py`，人工 79–80、86 | WorldTravel-0.10 | 部分 |
-| U8 | `mods/WorldTravel/Villages/Village.cs` `mods/PlaceKit/Places/Atlas.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
-| U9 | `mods/WorldTravel/Villages/Flock.cs` `art/scripts/sheep.py` | `tests/village_test.py`，人工 89 | WorldTravel-0.10 | 部分 |
-| U10 | `mods/WorldTravel/Villages/CoastBuilder.cs` | `tests/village_test.py`，人工 90 | WorldTravel-0.10 | 部分 |
+| U1 | `mods/WorldTravel/Villages/CoastBuilder.cs` `mods/WorldTravel/Villages/VillageCoast.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| U2 | `mods/WorldTravel/Villages/Styles.cs` `mods/WorldTravel/Villages/Landmarks.cs` `mods/WorldTravel/Villages/VillageThings.cs` `art/scripts/village_export.py` | 人工 81–83 | WorldTravel-0.11 | 人工 |
+| U3 | `mods/WorldTravel/Villages/Carpenter.cs` `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| U4 | `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| U5 | `mods/PathKit/Game/Walker.cs` `mods/PlaceKit/People/Resident.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| U6 | `mods/WorldTravel/Villages/Jobs.cs` `mods/WorldTravel/Villages/Sayings.cs` | `tests/village_test.py`，人工 84 | WorldTravel-0.11 | 部分 |
+| U7 | `mods/WorldTravel/Villages/VillageEvents.cs` | `tests/village_test.py`，人工 79–80、86 | WorldTravel-0.11 | 部分 |
+| U8 | `mods/WorldTravel/Villages/Village.cs` `mods/PlaceKit/Places/Atlas.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| U9 | `mods/WorldTravel/Villages/Flock.cs` `art/scripts/sheep.py` | `tests/village_test.py`，人工 89 | WorldTravel-0.11 | 部分 |
+| U10 | `mods/WorldTravel/Villages/CoastBuilder.cs` | `tests/village_test.py`，人工 90 | WorldTravel-0.11 | 部分 |
 | C1 | `mods/WorldTravel/Powers/PowerCommands.cs` `mods/WorldTravel/Powers/PowerPlayer.cs` `mods/WorldTravel/Powers/TeleportAim.cs` | 人工 17–25 | WorldTravel-0.6 | 人工 |
-| C2 | `mods/WorldTravel/TravelCommands.cs` | `tests/village_test.py`，人工 87 | WorldTravel-0.10 | 部分 |
-| C3 | `mods/WorldTravel/Worlds/Guests.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/village_test.py` | WorldTravel-0.10 | 自动 |
+| C2 | `mods/WorldTravel/TravelCommands.cs` | `tests/village_test.py`，人工 87 | WorldTravel-0.11 | 部分 |
+| C3 | `mods/WorldTravel/Worlds/Guests.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/village_test.py` | WorldTravel-0.11 | 自动 |
+| C4 | `mods/WorldTravel/Renewal.cs` `mods/WorldTravel/ChoicePanel.cs` | `tests/village_test.py`，人工 110 | WorldTravel-0.11 | 部分 |
 | H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.2 | 部分 |
 | H2 | `mods/HotReload/Slots.cs` `mods/HotReload/Spares.cs` `mods/HotReload/Others.cs` `mods/HotReload/Living.cs` | `tests/added_test.py`，人工 44、57 | HotReload-0.4 | 部分 |
 | H3 | `mods/HotReload/LoadingCode.cs` `mods/HotReload/Rerun.cs` | `tests/hot_test.py`，人工 63–64 | HotReload-0.4 | 部分 |
