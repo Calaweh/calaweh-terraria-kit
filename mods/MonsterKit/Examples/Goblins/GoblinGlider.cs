@@ -13,19 +13,13 @@ namespace MonsterKit.Examples.Goblins;
 public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 {
 	// The pictures, in the order in which art/scripts/goblin.py draws them.
-	private const int HoverFrames = 6, WindupStart = 6, WindupFrames = 4, DiveStart = 10, DiveFrames = 3, RecoverStart = 13, RecoverFrames = 3, WindupArms = 16, DiveArms = 20, AllFrames = 23;
+	private const int HoverFrames = 6, WindupStart = 6, WindupFrames = 4, DiveStart = 10, DiveFrames = 3, RecoverStart = 13, RecoverFrames = 3;
 	private const int HoverTime = 5, WindupTime = 7, DiveTime = 3, RecoverTime = 7; // Updates for each picture.
-	private const int DiveDuration = 38, TrailLength = 6, SwingStart = 6, SwingTime = 24;
-	private const float StopsAt = 0.75f; // The sword points ahead, not down.
+	private const int DiveDuration = 38, TrailLength = 6;
 	private const float DrawnDiveAngle = MathHelper.Pi / 6; // The diving pictures already point this far down.
 
 	// The middle of the body in a picture that faces left.
 	private static readonly Vector2 Body = new(32, 43);
-
-	/// <summary>Swung like a player does. The numbers are the pitch in degrees and the bob of the windup in goblin.py.</summary>
-	private const int Weapon = ItemID.IronBroadsword;
-	private static readonly Vector2 Hand = new(6, 11);
-	private static readonly (float Pitch, float Bob)[] Windup = { (2, -1), (-12, -2), (-20, -3), (-22, -3) };
 
 	private static Brain brain;
 	private static readonly MonsterTraits Alone = new()
@@ -46,7 +40,7 @@ public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 
 	public override void SetStaticDefaults()
 	{
-		Main.npcFrameCount[Type] = AllFrames;
+		Main.npcFrameCount[Type] = HoverFrames + WindupFrames + DiveFrames + RecoverFrames;
 		NPCID.Sets.TrailCacheLength[Type] = TrailLength;
 		NPCID.Sets.TrailingMode[Type] = 0; // Remembers the position.
 	}
@@ -99,21 +93,7 @@ public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 					spriteBatch.Draw(texture, NPC.oldPos[i] + middle, NPC.frame, shadow, NPC.rotation, origin, NPC.scale, effects, 0);
 			}
 		}
-		void Part(Rectangle source) => spriteBatch.Draw(texture, NPC.position + middle, source, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
-		Part(NPC.frame);
-		int number = NPC.frame.Y / NPC.frame.Height;
-		if (number is >= WindupStart and < WindupStart + WindupFrames) // Lifted while it aims.
-		{
-			(float pitch, float bob) = Windup[number - WindupStart];
-			ToolInHand.Draw(spriteBatch, NPC, screenPos, drawColor, Weapon, 0, Hand + new Vector2(0, bob * 1.2f), MathHelper.ToRadians(pitch));
-			Part(NPC.frame with { Y = (WindupArms + number - WindupStart) * NPC.frame.Height });
-		}
-		else if (number is >= DiveStart and < DiveStart + DiveFrames) // Comes down on the way.
-		{
-			float progress = MathHelper.Clamp((Coordinated.OrderAge - SwingStart) / (float)SwingTime, 0, StopsAt);
-			ToolInHand.Draw(spriteBatch, NPC, screenPos, drawColor, Weapon, progress, Hand, DrawnDiveAngle);
-			Part(NPC.frame with { Y = (DiveArms + ToolInHand.ArmFor(progress)) * NPC.frame.Height });
-		}
+		spriteBatch.Draw(texture, NPC.position + middle, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
 		return false;
 	}
 }
