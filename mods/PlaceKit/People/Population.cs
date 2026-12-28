@@ -71,6 +71,7 @@ public class Population : PlaceData
 			Temper = temper ?? (Temper)Main.rand.Next(PlaceContent.All<Temper>().ToArray()),
 		};
 		added.Home = Place;
+		added.Food = 55 + (uint)added.Seed % 41; // So that they do not all get hungry in the same second.
 		added.TakeGear();
 		all.Add(added);
 		byId[added.Id] = added;

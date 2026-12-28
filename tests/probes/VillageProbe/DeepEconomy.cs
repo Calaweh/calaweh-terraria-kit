@@ -72,7 +72,7 @@ public partial class Recorder
 		HashSet<int> owing = new(), paid = new();
 		int atTable = 0;
 		int cookedBefore = cooked.Sum(store.Count);
-		for (; seconds < 780 && (seconds < 540 || delivered < 0); seconds++) // The working day. The tax collector may need the evening.
+		for (; seconds < 820 && (seconds < 540 || delivered < 0); seconds++) // The working day. The tax collector may need the evening.
 		{
 			Second();
 			Atlas.UpdateSecond(place);
