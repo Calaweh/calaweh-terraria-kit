@@ -53,7 +53,7 @@ public class Home : RoomTemplate
 public class Forge : RoomTemplate
 {
 	public override string Purpose => "forge";
-	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (ItemID.Furnace, null), (ItemID.IronAnvil, "forge") };
+	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (VillageThings.Forge, null), (ItemID.IronAnvil, "forge") };
 }
 
 public class WeaverRoom : RoomTemplate
@@ -71,14 +71,14 @@ public class Library : RoomTemplate
 public class Bakery : RoomTemplate
 {
 	public override string Purpose => "oven";
-	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (ItemID.Furnace, "oven"), (ItemID.CookingPot, null) };
+	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (VillageThings.Stove, "oven"), (VillageThings.Shelf, null) };
 }
 
 /// <summary>Where the mayor and the tax collector work.</summary>
 public class TownHall : RoomTemplate
 {
 	public override string Purpose => "hall";
-	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (Lots.StyleOf(town).Table, "hall"), (ItemID.Safe, "taxes") };
+	protected override (Thing, string)[] Things(Settlement town) => new (Thing, string)[] { (VillageThings.MayorDesk, "hall"), (VillageThings.TaxDesk, "taxes") };
 }
 
 /// <summary>The chest of the village, with goods around it.</summary>
@@ -145,7 +145,7 @@ public class Square : YardTemplate
 	public override string Purpose => "square";
 	protected override int Between => 3;
 	protected override (Thing, string)[] Things(Settlement town)
-		=> new (Thing, string)[] { (ItemID.Bench, null), (town.Is("town") ? VillageThings.Fountain : town.Is("snow") || town.Is("cave") ? ItemID.Campfire : VillageThings.Well, "square"), (ItemID.Bench, null) };
+		=> new (Thing, string)[] { (ItemID.Bench, null), (town.Is("town") ? VillageThings.Fountain : town.Is("snow") || town.Is("cave") ? ItemID.Campfire : VillageThings.Well, "square"), (ItemID.Bench, null), (VillageThings.Signpost, null) };
 }
 
 public class NetYard : YardTemplate

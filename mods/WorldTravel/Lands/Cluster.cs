@@ -169,7 +169,7 @@ public sealed class Cluster
 			int lantern = (left + right) / 2;
 			if (Math.Abs(lantern - ropes[bay]) < 2)
 				lantern = ropes[bay] + (ropes[bay] - left > right - ropes[bay] ? -3 : 3);
-			Carpenter.Furnish(lantern, Floor(at) - Storey + 1, style.Lantern, hangs: true);
+			Carpenter.HangLantern(lantern, Floor(at) - Storey + 1, left, right, style.Lantern);
 		}
 	}
 

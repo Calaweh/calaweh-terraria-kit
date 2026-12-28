@@ -12,9 +12,11 @@ using WorldTravel.Island;
 
 namespace WorldTravel.Villages;
 
-/// <summary>What the game does not have. A new one needs a line here and a picture in village_export.py.</summary>
+/// <summary>What the game does not have. A new one needs a line here, and a picture from village_export.py or in art/sprites.</summary>
 public sealed class VillageThings : ILoadable
 {
+	private static readonly Vector3 Fire = new(0.9f, 0.55f, 0.22f);
+
 	public static readonly Decoration
 		Hive = Make("Hive", 2, 3),
 		Well = Make("Well", 5, 5),
@@ -32,9 +34,19 @@ public sealed class VillageThings : ILoadable
 		NoticeBoard = Make("NoticeBoard", 3, 3),
 		StoreSign = Make("StoreSign", 2, 2, onWall: true),
 		Trestle = Make("Trestle", 3, 3),
-		ToolRack = Make("ToolRack", 3, 2, onWall: true);
+		ToolRack = Make("ToolRack", 3, 2, onWall: true),
+		ToolBoard = Make("ToolBoard", 3, 3, onWall: true),
+		Stove = new("VillageStove", 4, 4, 1) { Folder = "Villages", Light = Fire, WorksAs = new int[] { TileID.Furnaces, TileID.CookingPots } },
+		Forge = new("VillageForge", 5, 4, 1) { Folder = "Villages", Light = Fire, WorksAs = new int[] { TileID.Furnaces } },
+		MayorDesk = new("VillageMayorDesk", 5, 4, 1) { Folder = "Villages", Light = Fire * 0.4f, WorksAs = new int[] { TileID.Tables } },
+		TaxDesk = Make("TaxDesk", 4, 3),
+		Bar = Make("Bar", 5, 3),
+		Shelf = Make("Shelf", 4, 4),
+		Signpost = Make("Signpost", 2, 4),
+		MineLamp = new("VillageMineLamp", 2, 3, 1) { Folder = "Villages", Hangs = true, Light = new(1f, 0.8f, 0.45f) },
+		Stalactite = Make("Stalactite", 2, 4, 6, hangs: true); // The first three pictures are green, the others violet.
 
-	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, HayBox, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace, NoticeBoard, StoreSign, Trestle, ToolRack };
+	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, HayBox, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace, NoticeBoard, StoreSign, Trestle, ToolRack, ToolBoard, Stove, Forge, MayorDesk, TaxDesk, Bar, Shelf, Signpost, MineLamp, Stalactite };
 
 	/// <summary>Wheat on a piece of ground whose grass is as yellow as it is.</summary>
 	/// <param name="ground">The row of the grass.</param>

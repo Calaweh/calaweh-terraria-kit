@@ -457,29 +457,29 @@ public static class DeepBuilder
 				things.AddRange(new[] { Spot(style.Bed, "bed"), Spot(style.Bed, "bed") });
 				break;
 			case 'o':
-				things.AddRange(new[] { Spot(ItemID.Furnace, "oven"), Plain(ItemID.CookingPot), Plain(ItemID.Keg) });
+				things.AddRange(new[] { Spot(VillageThings.Stove, "oven"), Plain(ItemID.Keg) });
 				break;
 			case 'n':
-				things.AddRange(new[] { Spot(ItemID.CookingPot, "kitchen"), Plain(ItemID.Furnace), Spot(style.Table, EatMeal.Table), Plain(ItemID.Barrel) });
+				things.AddRange(new[] { Spot(VillageThings.Stove, "kitchen"), Spot(style.Table, EatMeal.Table), Plain(VillageThings.Shelf) });
 				break;
 			case 'm':
-				things.AddRange(new[] { Spot(style.Table, "hall"), Plain(style.Chair), Plain(style.Bookcase), Plain(ItemID.GrandfatherClock) });
+				things.AddRange(new[] { Spot(VillageThings.MayorDesk, "hall"), Plain(style.Bookcase), Plain(ItemID.GrandfatherClock) });
 				break;
 			case 'x':
-				things.AddRange(new[] { Spot(ItemID.Safe, "taxes"), Plain(style.Table), Plain(style.Chair) });
+				things.AddRange(new[] { Spot(VillageThings.TaxDesk, "taxes"), Plain(ItemID.Safe), Plain(style.Chair) });
 				break;
 			case 'w':
 				things.AddRange(new[] { Spot(ItemID.Loom, "loom"), Plain(ItemID.LivingLoom) });
 				break;
 			case 's':
-				things.AddRange(new[] { Spot(ItemID.IronAnvil, "forge"), Plain(ItemID.Furnace) });
+				things.AddRange(new[] { Plain(VillageThings.Forge), Spot(ItemID.IronAnvil, "forge") });
 				needed = 2;
 				break;
 			case 'b':
 				things.AddRange(new[] { Spot(style.Bookcase, "books"), Plain(style.Bookcase), Plain(style.Bookcase) });
 				break;
 			case 'k':
-				things.AddRange(new[] { Spot(style.Table, EatMeal.Table), Plain(style.Chair), Plain(ItemID.Keg), Spot(style.Table, EatMeal.Table), Plain(style.Chair) });
+				things.AddRange(new[] { Plain(VillageThings.Bar), Spot(style.Table, EatMeal.Table), Plain(style.Chair), Spot(style.Table, EatMeal.Table), Plain(style.Chair) });
 				break;
 			case 'g':
 				PlantGarden(left, right, floor, rope);
@@ -490,7 +490,7 @@ public static class DeepBuilder
 				needed = 0;
 				break;
 			case 'l':
-				things.AddRange(new[] { Plain(ItemID.WoodenCrate), Plain(style.Table), Plain(ItemID.Barrel), Plain(VillageThings.Trestle), Plain(ItemID.WoodenCrate) });
+				things.AddRange(new[] { Plain(ItemID.WoodenCrate), Plain(VillageThings.Shelf), Plain(ItemID.Barrel), Plain(VillageThings.Trestle), Plain(ItemID.WoodenCrate) });
 				needed = 0;
 				break;
 		}
@@ -503,7 +503,7 @@ public static class DeepBuilder
 		int lantern = (left + right) / 2;
 		if (Math.Abs(lantern - rope) < 2)
 			lantern = rope + 4;
-		Carpenter.Furnish(lantern, floor - Storey + 1, style.Lantern, hangs: true);
+		Carpenter.HangLantern(lantern, floor - Storey + 1, left, right, style.Lantern);
 	}
 
 	/// <summary>For the repair of the city wall, and to sow the few herbs.</summary>
@@ -639,7 +639,7 @@ public static class DeepBuilder
 			for (int y = Floor(-3) + 2; y < bridge - 7; y++)
 			{
 				if (WorldGen.SolidTile(x, y - 1) && !WorldGen.SolidTile(x, y) && Math.Abs(x - Shaft) > 3)
-					(x % 2 == 0 ? Decorations.Stalactite : Decorations.LongVine).TryPlace(x, y, x % 3);
+					(x % 2 == 0 ? VillageThings.Stalactite : Decorations.LongVine).TryPlace(x, y, x % 3);
 			}
 		}
 		Try(Carpenter.Furnish(Shaft + 13, floor - 1, ItemID.LampPost));
@@ -784,7 +784,7 @@ public static class DeepBuilder
 			Carpenter.Platform(rope - 1, rope + 1, ceiling, ItemID.WoodPlatform);
 			for (int y = ceiling - (storey == Storeys - 1 ? 3 : 0); y < floor; y++)
 				Carpenter.Block(rope, y, TileID.Rope);
-			Carpenter.Furnish(WallInside + 6, ceiling + 1, ItemID.ChainLantern, hangs: true);
+			VillageThings.MineLamp.TryPlace(WallInside + 6, ceiling + 1, 0);
 			if (storey % 2 == 1) // The guards sleep where they work.
 			{
 				foreach (int x in new[] { WallInside + 7, WallInside + 11 })

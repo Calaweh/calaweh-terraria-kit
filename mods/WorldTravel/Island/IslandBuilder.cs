@@ -8,6 +8,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.WorldBuilding;
 using WorldTravel.Boats;
+using WorldTravel.Villages;
 
 namespace WorldTravel.Island;
 
@@ -383,9 +384,9 @@ public static class IslandBuilder
 	{
 		double chance = WorldGen.genRand.NextDouble();
 		if (ceiling == Rocks.Jade.Type)
-			Choose(x, y, chance, large ? new[] { (0.2, Decorations.LongVine) } : new[] { (0.3, Decorations.Vine), (0.22, Decorations.Stalactite) });
+			Choose(x, y, chance, large ? new[] { (0.2, Decorations.LongVine) } : new[] { (0.3, Decorations.Vine), (0.22, VillageThings.Stalactite) });
 		else if (ceiling == Rocks.Reef.Type)
-			Choose(x, y, chance, large ? (0.13, Decorations.HangingCrystals) : (0.35, Decorations.Stalactite));
+			Choose(x, y, chance, large ? (0.13, Decorations.HangingCrystals) : (0.35, VillageThings.Stalactite));
 		else if (ceiling == Rocks.Abyss.Type && large)
 			Choose(x, y, chance, (0.07, Decorations.HangingCrystals));
 		else if (ceiling == Rocks.Temple.Type && !large)
@@ -399,7 +400,7 @@ public static class IslandBuilder
 			if (chance < share)
 			{
 				int style = WorldGen.genRand.Next(what.Styles);
-				if (what == Decorations.Stalactite)
+				if (what == VillageThings.Stalactite)
 					style = style % 3 + (Main.tile[x, y - 1].TileType == Rocks.Reef.Type ? 3 : 0); // Its first three pictures are for jade.
 				what.TryPlace(x, y, style);
 				return;

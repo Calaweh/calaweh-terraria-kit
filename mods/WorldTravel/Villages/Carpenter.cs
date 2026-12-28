@@ -107,6 +107,17 @@ public static class Carpenter
 		return Main.tile[left, y].HasTile && Main.tile[left, y].TileType == type;
 	}
 
+	/// <summary>As near to this column as the furniture below allows.</summary>
+	public static bool HangLantern(int x, int y, int left, int right, int item)
+	{
+		for (int away = 0; away <= right - left; away++)
+		{
+			if (x + away <= right && Furnish(x + away, y, item, hangs: true) || x - away >= left && Furnish(x - away, y, item, hangs: true))
+				return true;
+		}
+		return false;
+	}
+
 	/// <summary>One door, in a wall that is already there.</summary>
 	public static void Door(int x, int bottom, int item)
 	{
@@ -272,18 +283,23 @@ public static class Carpenter
 	/// <returns>How many stand.</returns>
 	public static int Fit(Room room, IEnumerable<(Thing What, Action<Point> Then)> things)
 	{
-		int free = room.HasDoors ? 1 : 0, x = room.Left + free, count = 0; // A column beside each door.
+		int free = room.HasDoors ? 1 : 0, count = 0; // A column beside each door.
+		int left = room.Left + free, right = room.Right - free;
+		bool isSplit = room.Rope >= left - 1 && room.Rope <= right;
+		// On each side of the rope: the next free column and the last one.
+		(int Next, int Last)[] sides = isSplit ? new[] { (left, room.Rope - 1), (room.Rope + 2, right) } : new[] { (left, right) };
 		foreach ((Thing what, Action<Point> then) in things)
 		{
-			if (room.Rope >= x - 1 && room.Rope <= x + what.Width - 1)
-				x = room.Rope + 2;
-			if (x + what.Width - 1 > room.Right - free)
-				continue;
-			if (!what.Place(x, room.Floor - 1))
-				continue;
-			then?.Invoke(new Point(x + (what.Width - 1) / 2, room.Floor));
-			x += what.Width + (what.Width < 4 && WorldGen.genRand.NextBool(3) ? 1 : 0);
-			count++;
+			for (int side = 0; side < sides.Length; side++)
+			{
+				int x = sides[side].Next;
+				if (x + what.Width - 1 > sides[side].Last || !what.Place(x, room.Floor - 1))
+					continue;
+				then?.Invoke(new Point(x + (what.Width - 1) / 2, room.Floor));
+				sides[side].Next += what.Width + (what.Width < 4 && WorldGen.genRand.NextBool(3) ? 1 : 0);
+				count++;
+				break;
+			}
 		}
 		return count;
 	}

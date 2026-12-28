@@ -29,7 +29,7 @@
 | L7 | `mods/WorldTravel/Machines/MovingPlatform.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | L8 | `mods/WorldTravel/Machines/Gears.cs` `mods/WorldTravel/Machines/Elevator.cs` | `tests/machine_test.py` | WorldTravel-0.7 | 自动 |
 | U1 | `mods/WorldTravel/Villages/CoastBuilder.cs` `mods/WorldTravel/Villages/VillageCoast.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
-| U2 | `mods/WorldTravel/Villages/Styles.cs` `mods/WorldTravel/Villages/Landmarks.cs` `mods/WorldTravel/Villages/VillageThings.cs` `art/scripts/village_export.py` `art/scripts/fountain.py` | 人工 81–83、111 | WorldTravel-0.13 | 人工 |
+| U2 | `mods/WorldTravel/Villages/Styles.cs` `mods/WorldTravel/Villages/Landmarks.cs` `mods/WorldTravel/Villages/VillageThings.cs` `art/scripts/village_export.py` `art/scripts/sprites_export.py` `art/scripts/fountain.py` | 人工 81–83、111、140 | WorldTravel-0.13 | 人工 |
 | U3 | `mods/WorldTravel/Villages/Carpenter.cs` `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
 | U4 | `mods/WorldTravel/Villages/Village.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
 | U5 | `mods/PathKit/Game/Walker.cs` `mods/PlaceKit/People/Resident.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
@@ -179,7 +179,7 @@
 | N3 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | N4 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | M1 | `mods/WorldTravel/WorldServers.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
-| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | — | 未达标 |
+| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` `mods/BigWorld/FastTrackGenerator.cs` | `tests/gen_test.py` | — | 未达标 |
 | G2 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | BigWorld-0.2 | 自动 |
 | E1 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限），人工 14 | WorldTravel-0.6 | 部分 |
 | E2 | `mods/MonsterKit/Game/Coordination.cs` | 人工 14 | WorldTravel-0.6 | 人工 |

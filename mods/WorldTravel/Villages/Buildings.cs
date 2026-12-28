@@ -45,7 +45,7 @@ public static class Buildings
 		foreach (int post in new[] { left, right })
 			Carpenter.Post(post, ceiling + 1, style.Beam);
 		Try(VillageThings.StoreSign.TryPlace(left + 4, ceiling - 1, 0)); // In the gable, to be seen from far away.
-		Try(VillageThings.ToolRack.TryPlace(left + 6, row - 3, 0));
+		Try(VillageThings.ToolBoard.TryPlace(left + 6, row - 3, 0));
 		Try(Carpenter.Furnish(left + 2, ceiling + 1, style.Lantern, hangs: true));
 		foreach ((int x, int up) in new[] { (4, 1), (6, 1), (4, 3) }) // Goods on top of each other.
 			Try(Carpenter.Furnish(left + x, row - up, ItemID.WoodenCrate));

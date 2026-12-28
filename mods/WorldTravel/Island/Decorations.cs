@@ -92,6 +92,9 @@ public class Decoration : ModTile
 	/// <summary>Pictures of a movement, below each other.</summary>
 	public int Frames { get; init; } = 1;
 
+	/// <summary>Tiles of the game at which the same things can be made.</summary>
+	public int[] WorksAs { get; init; } = System.Array.Empty<int>();
+
 	public Vector3 Light { get; init; }
 
 	/// <summary>The first row that gives light.</summary>
@@ -127,6 +130,7 @@ public class Decoration : ModTile
 
 		if (Frames > 1)
 			AnimationFrameHeight = Height * 18;
+		AdjTiles = WorksAs;
 		DustType = DustID.Stone;
 		HitSound = Soft ? SoundID.Grass : SoundID.Dig;
 		AddMapEntry(Light == Vector3.Zero ? new Color(110, 130, 110) : new Color(Light + new Vector3(0.2f)));

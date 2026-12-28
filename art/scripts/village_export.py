@@ -18,6 +18,7 @@ import village_props as props
 from fountain import FRAMES, fountain
 from export import decoration_sheet, save
 from materials import rgb
+from sprites_export import SPRITES
 
 
 def boat_frame(random):
@@ -143,6 +144,8 @@ def things():
 def main():
     folder = os.path.join(sys.argv[1], "Villages/Art")
     for name, (width, height, hanging, pictures) in things().items():
+        if os.path.exists(os.path.join(SPRITES, "villages", name + ".png")):
+            continue  # Drawn by hand by now.
         save(decoration_sheet(width, height, hanging, pictures), f"{folder}/Village{name}.png")
         print(f"{name} {width} {height} {len(pictures)}")
     frames = [decoration_sheet(9, 6, False, [fountain(i)]) for i in range(FRAMES)]
