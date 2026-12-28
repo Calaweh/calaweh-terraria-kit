@@ -85,7 +85,8 @@ public sealed class Walker
 			bool isOverEdge = step.Spot.Y * 16 - npc.Bottom.Y > 8; // Still on the last block with a heel: a bit further, and they come down.
 			if (InTheWay(npc) != null)
 				return true; // They stand still until it is gone.
-			if (Math.Abs(away) >= (isOverEdge ? 16 : 4)) // Nobody turns round while they step down.
+			bool isAtWall = npc.collideX && npc.oldVelocity.X * heading > 0;
+			if (Math.Abs(away) >= (isOverEdge && !isAtWall ? 16 : 4)) // Nobody turns round while they step down, unless a wall stops them.
 				heading = Math.Sign(away);
 			direction = Math.Abs(away) >= 4 || isOverEdge ? heading : 0;
 			return true;
@@ -118,11 +119,13 @@ public sealed class Walker
 		Body body = Body ?? BodyOf(npc);
 		int feet = (int)Math.Round(npc.Bottom.Y / 16), middle = (int)(npc.Center.X / 16);
 		int top = Math.Min(feet, step.Spot.Y) - body.Height;
+		if (step.Spot.Y > feet) // Down: the hole is two wide, or they would not sink into it.
+			middle = next > 0 ? steps[next - 1].Spot.X : question.From.X;
 		for (int y = top; y < step.Spot.Y; y++)
 		{
 			for (int x = Math.Min(middle, step.Spot.X) - body.Side; x <= Math.Max(middle, step.Spot.X) + body.Side; x++)
 			{
-				if ((x == step.Spot.X || y < feet) && Main.tile[x, y] is { HasUnactuatedTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0)
+				if (Main.tile[x, y] is { HasUnactuatedTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0)
 					return new Point(x, y);
 			}
 		}
@@ -184,7 +187,9 @@ public sealed class Walker
 		{
 			(Spot spot, How how) = steps[i];
 			bool isEndOfRope = how == How.Climb && (i == steps.Count - 1 || steps[i + 1].How != How.Climb);
-			if (Math.Abs(spot.X * 16 + 8 - npc.Center.X) > 9 || Math.Abs(spot.Y * 16 - npc.Bottom.Y) > (isEndOfRope ? 1 : 12))
+			float down = spot.Y * 16 - npc.Bottom.Y;
+			bool isOverHole = down is > 0 and < 40 && i + 1 < steps.Count && steps[i + 1].How == How.Dig; // Their own hole may be too narrow to fall into. The next blows make it wider.
+			if (Math.Abs(spot.X * 16 + 8 - npc.Center.X) > 9 || Math.Abs(down) > (isEndOfRope ? 1 : 12) && !isOverHole)
 				continue;
 			(next, lost) = (i + 1, 0);
 			return;

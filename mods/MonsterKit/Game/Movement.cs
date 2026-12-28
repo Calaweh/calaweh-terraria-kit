@@ -63,7 +63,7 @@ public static class Movement
 		npc.velocity.X = Math.Clamp(npc.velocity.X + change, -maxSpeed, maxSpeed);
 		npc.direction = npc.spriteDirection = npc.velocity.X >= 0 ? 1 : -1;
 
-		if (npc.collideX && npc.velocity.Y == 0)
+		if (npc.collideX && npc.velocity.Y == 0 && change * npc.oldVelocity.X >= 0) // Not from a wall that it is leaving.
 			npc.velocity.Y = -jumpSpeed;
 		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY);
 	}
