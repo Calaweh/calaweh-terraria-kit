@@ -154,12 +154,12 @@ public class Economy : PlaceData
 /// <summary>Walks to everybody who owes taxes, and brings the money to the hall. How much is still owed is known by the people themselves.</summary>
 public class CollectTaxes : Order
 {
-	private const int Patience = 60 * 60, Way = 60 * 150, LookAgain = 90; // Updates.
+	private const int Patience = 60 * 30, Way = 60 * 150, LookAgain = 90; // Updates.
 	private const int UnseenEach = 4; // Seconds for one person while nobody is near.
 	private const float Near = 56, SameFloor = 40; // Pixels.
 
 	private readonly HashSet<int> missed = new();
-	private int target, time, all;
+	private int target, time, limit, all;
 	private bool isSecondRound;
 
 	public override float Wish => 32;
@@ -192,7 +192,7 @@ public class CollectTaxes : Order
 			}
 			if (next == null)
 				return Bring(worker);
-			(target, time) = (next.Id, 0);
+			(target, time, limit) = (next.Id, 0, Patience + 2 * Distance(People.BodyOf(next).Center, worker.NPC.Center)); // People walk about one pixel in an update.
 			return Progress.GoesOn;
 		}
 		Vector2 away = body.Center - worker.NPC.Center;
@@ -201,7 +201,7 @@ public class CollectTaxes : Order
 			Money.Collect(next);
 			(target, time) = (0, 0);
 		}
-		else if (time > Patience)
+		else if (time > limit)
 		{
 			missed.Add(next.Id);
 			(target, time) = (0, 0);
@@ -212,7 +212,10 @@ public class CollectTaxes : Order
 	}
 
 	private Persona Next(Vector2 from) => People.All.Where(who => CanPay(who) && !missed.Contains(who.Id) && People.BodyOf(who) != null)
-		.MinBy(who => Math.Abs(People.BodyOf(who).Center.X - from.X) + 3 * Math.Abs(People.BodyOf(who).Center.Y - from.Y)); // Storeys are climbed.
+		.MinBy(who => Distance(People.BodyOf(who).Center, from));
+
+	/// <summary>In pixels. Storeys are climbed, which takes longer.</summary>
+	private static int Distance(Vector2 one, Vector2 other) => (int)(Math.Abs(one.X - other.X) + 3 * Math.Abs(one.Y - other.Y));
 
 	private Progress Bring(Worker worker)
 	{
