@@ -42,10 +42,10 @@
 | C2 | `mods/WorldTravel/TravelCommands.cs` | `tests/village_test.py`，人工 87 | WorldTravel-0.12 | 部分 |
 | C3 | `mods/WorldTravel/Worlds/Guests.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/village_test.py` | WorldTravel-0.12 | 自动 |
 | C4 | `mods/WorldTravel/Renewal.cs` `mods/WorldTravel/ChoicePanel.cs` | `tests/village_test.py`，人工 110 | WorldTravel-0.12 | 部分 |
-| H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.2 | 部分 |
-| H2 | `mods/HotReload/Slots.cs` `mods/HotReload/Spares.cs` `mods/HotReload/Others.cs` `mods/HotReload/Living.cs` | `tests/added_test.py`，人工 44、57 | HotReload-0.4 | 部分 |
-| H3 | `mods/HotReload/LoadingCode.cs` `mods/HotReload/Rerun.cs` | `tests/hot_test.py`，人工 63–64 | HotReload-0.4 | 部分 |
-| G6 | `tools/hot.py` `mods/HotReload/ReturnToWorld.cs` | 人工 58 | HotReload-0.4 | 人工 |
+| H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.5 | 部分 |
+| H2 | `mods/HotReload/Slots.cs` `mods/HotReload/Spares.cs` `mods/HotReload/Others.cs` `mods/HotReload/Living.cs` | `tests/added_test.py`，人工 44、57 | HotReload-0.5 | 部分 |
+| H3 | `mods/HotReload/LoadingCode.cs` `mods/HotReload/Rerun.cs` | `tests/hot_test.py`，人工 63–64 | HotReload-0.5 | 部分 |
+| G6 | `tools/hot.py` `mods/HotReload/ReturnToWorld.cs` `mods/HotReload/Subworlds.cs` | 人工 58、112 | HotReload-0.5 | 人工 |
 | G3 | `tools/trace.py` `tools/git-hooks/commit-msg` | `tests/run.py` | WorldTravel-0.7 | 自动 |
 | G4 | `tests/run.py` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
