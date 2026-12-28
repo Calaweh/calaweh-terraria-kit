@@ -61,6 +61,7 @@ Eleven mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 | `/travel`、`/travel village`、`/travel deep`、`/home` | 去小岛、去村庄海岸、去地脉镇、回主世界 | WorldTravel |
 | `/renew [名字]` | 删掉一个模组世界并重建，会先问你；主世界不受影响（只限单人） | WorldTravel |
 | `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
+| `/money 50` | 给自己 50 金币，不写数字是 100 | WorldTravel |
 | `/monsters` | 召唤示范怪物 | MonsterKit |
 | `/crowd 5000 [怪物名]`、`/crowd clear` | 一大群怪从两边走来（只限主机） | CrowdKit |
 | `/build` | 选择职业和天赋 | ClassKit |

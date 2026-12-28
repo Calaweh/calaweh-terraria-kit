@@ -30,6 +30,10 @@ Powers: {
 		On: "Fast digging is on: one hit for each block your pickaxe can break"
 		Off: "Fast digging is off"
 	}
+	money: {
+		Given: "You got {0} gold"
+		Which: "Give a number from 1 to {0}, for example /money 50"
+	}
 	tp: {
 		On: "Teleport is on: middle click in the world, or right click on the large map (M)"
 		Off: "Teleport is off"

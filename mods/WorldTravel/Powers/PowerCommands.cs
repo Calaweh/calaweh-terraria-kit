@@ -1,4 +1,7 @@
+using System;
 using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace WorldTravel.Powers;
@@ -52,4 +55,31 @@ public class TeleportCommand : PowerCommand
 {
 	public override string Command => "tp";
 	protected override ref bool Power => ref ActivePowers.Teleport;
+}
+
+/// <summary>Gives gold coins, for trying things that cost money. Not a switch: every use gives them once.</summary>
+public class MoneyCommand : ModCommand
+{
+	private const int Usual = 100, Most = 100_000;
+
+	public override string Command => "money";
+	public override CommandType Type => CommandType.Chat;
+	public override string Usage => "/money [gold]";
+
+	public override void Action(CommandCaller caller, string input, string[] args)
+	{
+		int gold = Usual;
+		if (args.Length > 0 && (!int.TryParse(args[0], out gold) || gold < 1 || gold > Most))
+		{
+			caller.Reply(Mod.GetLocalization("Powers.money.Which").Format(Most), Color.LightGray);
+			return;
+		}
+		int[] coins = Utils.CoinsSplit((long)gold * Item.buyPrice(gold: 1)); // Copper, silver, gold, platinum.
+		for (int i = 0; i < coins.Length; i++)
+		{
+			if (coins[i] > 0)
+				caller.Player.QuickSpawnItem(caller.Player.GetSource_Misc("Money"), ItemID.CopperCoin + i, coins[i]);
+		}
+		caller.Reply(Mod.GetLocalization("Powers.money.Given").Format(gold), Color.Gold);
+	}
 }
