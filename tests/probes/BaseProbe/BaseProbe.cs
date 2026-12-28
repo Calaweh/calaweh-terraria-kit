@@ -12,6 +12,7 @@ using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
 using PlaceKit.Places;
+using PlaceKit.Realms;
 using PlaceKit.Sides;
 using Terraria;
 using Terraria.ID;
@@ -65,6 +66,21 @@ public class Greed : Trait
 	public static string Loved = "";
 }
 
+public class Hamlet : Rank
+{
+	public override int Height => 1;
+	public override int MostPeople => 20;
+	public override bool Fits(Place place) => place.Key.StartsWith("many");
+}
+
+public class City : Rank
+{
+	public override int Height => 2;
+	public override int MostPeople => 60;
+	public override bool Fits(Place place) => place.Key.StartsWith("many");
+	public override IReadOnlyDictionary<string, int> Needs { get; } = new Dictionary<string, int> { ["fountain"] = 1 };
+}
+
 /// <summary>Checks what later versions rely on: saves, settings, the numbers of residents, and many places at once.</summary>
 public class Recorder : ModSystem
 {
@@ -86,6 +102,8 @@ public class Recorder : ModSystem
 			Try("saves", Saves);
 			Try("settings", CheckSettings);
 			Try("people", People);
+			Try("ranks", Ranks);
+			Try("realms", CheckRealms);
 			Try("interface", Interface);
 			Try("many", () => { Many(20); Many(200); });
 			File.WriteAllLines(folder + "/report.new", lines);
@@ -320,6 +338,75 @@ public class Recorder : ModSystem
 			return "-";
 		string name = (type.IsNested && !type.IsGenericParameter ? Name(type.DeclaringType) + "+" : "") + type.Name;
 		return type.IsGenericType ? $"{name}<{string.Join(",", type.GetGenericArguments().Select(Name))}>" : name;
+	}
+
+	private static void Ranks()
+	{
+		foreach (Place old in Atlas.All.ToList())
+			Atlas.Remove(old);
+		Place place = Village(0);
+		var standing = place.Get<Standing>();
+		Must("I2", "a place without a rank has a limit of its own", standing.Rank == null && standing.MostPeople == PlaceKitConfig.Rules.MostPeople);
+		standing.Rank = ModContent.GetInstance<Hamlet>();
+		Rank next = standing.Rank.Above(place);
+		Must("I1", "the next rank is wrong", next is City);
+		Must("I4", "a place rises although something is missing", !standing.TryRise() && standing.Lacks(next).ContainsKey("fountain"));
+		place.Spots.Add(new Spot("fountain", place.Spots[0].Tile));
+		while (place.Get<Population>().All.Count < 20)
+			place.Get<Population>().Add(ModContent.GetInstance<Resting>());
+		place.Get<Storehouse>().Put(Terraria.ID.ItemID.CookedFish, 200);
+		Must("I4", "a full place with everything does not rise: " + string.Join(", ", standing.Lacks(next)), standing.TryRise() && standing.Rank is City && standing.MostPeople == 60);
+		Must("I4", "it rises beyond the highest rank", !standing.TryRise());
+		var tag = new TagCompound();
+		standing.Save(tag);
+		var far = new TagCompound();
+		standing.SendFar(far);
+		standing.Load(new TagCompound());
+		Must("I1", "the rank does not reach players far away", standing.Rank == null && Heard(standing, far) is City);
+		standing.Load(Copy(tag));
+		Must("I1", "the rank is not saved", standing.Rank is City);
+		standing.Load(new TagCompound { ["rank"] = "Gone/Castle" });
+		var again = new TagCompound();
+		standing.Save(again);
+		Must("Y1", "the rank of a missing mod is lost", again.GetString("rank") == "Gone/Castle");
+	}
+
+	private static Rank Heard(Standing standing, TagCompound far)
+	{
+		standing.LoadFar(Copy(far));
+		return standing.Rank;
+	}
+
+	private static void CheckRealms()
+	{
+		foreach (Place old in Atlas.All.ToList())
+			Atlas.Remove(old);
+		Place[] three = Enumerable.Range(0, 3).Select(i => Village(i)).ToArray();
+		Realm north = RealmAtlas.Found("north", "North", Color.Blue, three[0]);
+		RealmAtlas.Join(north, three[1]);
+		Realm south = RealmAtlas.Found("south", "South", Color.Red, three[2]);
+		Must("I3", "the members are wrong", north.Members.Count == 2 && RealmAtlas.Of(three[1]) == north && RealmAtlas.Of(three[2]) == south && RealmAtlas.AreTogether(three[0], three[1]) && !RealmAtlas.AreTogether(three[1], three[2]));
+		three[0].Get<Relations>().Declare(Side.Of(three[1]), true);
+		three[0].Get<Relations>().Declare(Side.Of(three[2]), true);
+		Must("I14", "members of one realm fight", !Side.AreEnemies(Side.Of(three[0]), Side.Of(three[1])) && Side.AreEnemies(Side.Of(three[0]), Side.Of(three[2])));
+		var atlas = ModContent.GetInstance<RealmAtlas>();
+		var tag = new TagCompound();
+		atlas.SaveWorldData(tag);
+		atlas.ClearWorld();
+		atlas.LoadWorldData(Copy(tag));
+		north = RealmAtlas.Find("north");
+		Must("I3", "a realm is not saved", north is { Members.Count: 2, Name: "North" } && north.Color == Color.Blue && north.Capital == three[0].Address);
+		Atlas.Remove(three[0]);
+		Must("I3", "nobody follows when the capital is gone", north.Members.Count == 1 && north.Capital == three[1].Address);
+		RealmAtlas.Join(RealmAtlas.Find("south"), three[1]);
+		Must("I3", "a realm without members goes on", RealmAtlas.Find("north") == null && RealmAtlas.Of(three[1])?.Key == "south");
+		var newer = new TagCompound { ["format"] = 99, ["later"] = "kept" };
+		atlas.ClearWorld();
+		atlas.LoadWorldData(newer);
+		tag = new TagCompound();
+		atlas.SaveWorldData(tag);
+		Must("Y1", "realms of a newer version are lost", tag.GetString("later") == "kept");
+		atlas.ClearWorld();
 	}
 
 	private static void Many(int count)

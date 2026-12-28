@@ -5,8 +5,10 @@ using PlaceKit.Events;
 using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
+using PlaceKit.Realms;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace PlaceKit.Places;
@@ -20,7 +22,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | orders | economy | trade | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -124,6 +126,40 @@ public class PlaceCommand : ModCommand
 				corner = null;
 				Reply("PlanDone", plan.Count, plan.Spots.Count);
 				break;
+			case "rank" when here != null:
+				var standing = here.Get<Standing>();
+				if (args.Length > 1)
+				{
+					if (PlaceContent.All<Rank>().FirstOrDefault(rank => rank.Name.Equals(args[1], StringComparison.OrdinalIgnoreCase)) is not Rank given)
+					{
+						Reply("Ranks", string.Join(", ", PlaceContent.All<Rank>().Select(rank => rank.Name)));
+						break;
+					}
+					standing.Rank = given;
+				}
+				Reply("Rank", here.DisplayName, standing.Rank?.DisplayName.Value ?? "-", here.Get<Population>().All.Count, standing.MostPeople);
+				if (standing.Rank?.Above(here) is Rank next)
+					Reply("NextRank", next.DisplayName.Value, string.Join(", ", standing.Lacks(next).Select(lack => $"{Language.GetOrRegister("Mods.PlaceKit.Lacks." + lack.Key, () => lack.Key)} {lack.Value}")));
+				break;
+			case "realm" when here != null:
+				string name = string.Join(" ", args.Skip(2));
+				string task = args.ElementAtOrDefault(1);
+				if (task == "leave")
+					RealmAtlas.Leave(here);
+				else if (task == "found" && name != "")
+					RealmAtlas.Found("player/" + Guid.NewGuid().ToString("N"), name, Main.DiscoColor, here);
+				else if (task == "join" && RealmAtlas.All.FirstOrDefault(realm => realm.DisplayName.Equals(name, StringComparison.OrdinalIgnoreCase)) is Realm wished)
+					RealmAtlas.Join(wished, here);
+				else if (task != null)
+				{
+					Reply("Realms", string.Join(", ", RealmAtlas.All.Select(realm => realm.DisplayName)));
+					break;
+				}
+				if (RealmAtlas.Of(here) is Realm its)
+					Reply("Realm", its.DisplayName, string.Join(", ", its.Places.Select(one => one.DisplayName)), its.Capital.Place?.DisplayName ?? its.Capital.Key);
+				else
+					Reply("NoRealm", here.DisplayName);
+				break;
 			case "house" when here != null:
 				Reply(here.Get<Growth>().TryBuild(isWanted: true) ? "HouseBegins" : "HouseNowhere");
 				break;
@@ -148,7 +184,7 @@ public class PlaceCommand : ModCommand
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "trade" or "orders" or "economy" when here == null:
+			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "orders" or "economy" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

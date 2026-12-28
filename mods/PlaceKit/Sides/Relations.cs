@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PlaceKit.Core;
 using PlaceKit.Places;
+using PlaceKit.Realms;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -29,10 +30,13 @@ public static class Side
 
 	/// <summary>True when one of the two is a place, or belongs to one, that fights the other.</summary>
 	public static bool AreEnemies(string one, string other)
-		=> one != null && other != null && one != other && (Fights(one, other) || Fights(other, one));
+		=> one != null && other != null && one != other && (Fights(one, other) || Fights(other, one)) && !RealmAtlas.AreTogether(PlaceOf(one), PlaceOf(other));
 
 	private static bool Fights(string place, string other)
-		=> place.StartsWith("place/") && Atlas.Find(place["place/".Length..]) is Place found && found.Get<Relations>().IsEnemy(other);
+		=> PlaceOf(place) is Place found && found.Get<Relations>().IsEnemy(other);
+
+	/// <summary>Null when the side is no place of this map.</summary>
+	public static Place PlaceOf(string side) => side.StartsWith("place/", System.StringComparison.Ordinal) ? Atlas.Find(side["place/".Length..]) : null;
 }
 
 /// <summary>Whom a place fights. Everybody else is left in peace.</summary>
