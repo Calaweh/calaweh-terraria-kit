@@ -34,14 +34,32 @@ public sealed class Hands
 	});
 
 	/// <summary>One blow with an axe on a tree. The whole tree above comes down.</summary>
-	public Blow Fell(Point at, Item tool, Bag bag, Action<Item> full = null) => Strike(at, bag, full, () =>
+	public Blow Fell(Point at, Item tool, Bag bag, Action<Item> full = null) => Fell(at, tool, bag, full, 1);
+
+	/// <param name="patience">So many times more blows. From 2 on, each of them brings a piece of wood too.</param>
+	public Blow Fell(Point at, Item tool, Bag bag, Action<Item> full, int patience) => Strike(at, bag, full, () =>
 	{
 		if (tool == null || tool.axe <= 0 || !Main.tileAxe[Main.tile[at.X, at.Y].TileType])
 			return false;
-		bool falls = hits.AddDamage(Number(at), (int)(tool.axe * 1.2f)) >= 100;
+		bool falls = hits.AddDamage(Number(at), Math.Max(1, (int)(tool.axe * 1.2f / patience))) >= 100;
+		if (patience > 1)
+			Item.NewItem(null, at.X * 16, at.Y * 16, 16, 16, WoodOf(at));
+		if (patience > 1 && falls)
+			Item.NewItem(null, at.X * 16, at.Y * 16, 16, 16, ItemID.Acorn, 2); // For the next ones.
 		WorldGen.KillTile(at.X, at.Y, fail: !falls);
 		return true;
 	});
+
+	private static readonly System.Reflection.MethodInfo drops = typeof(WorldGen).GetMethod("KillTile_GetItemDrops", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+
+	/// <summary>The item that a tree is made of. The game knows it for every kind of tree and ground.</summary>
+	internal static int WoodOf(Point at)
+	{
+		var values = new object[drops.GetParameters().Length];
+		(values[0], values[1], values[2], values[^1]) = (at.X, at.Y, Main.tile[at.X, at.Y], false);
+		drops.Invoke(null, values);
+		return values[3] is int item and > 0 && item != ItemID.Acorn ? item : ItemID.Wood;
+	}
 
 	/// <summary>One blow with a hammer on a wall behind.</summary>
 	public Blow Break(Point at, Item tool, Bag bag, Action<Item> full = null)

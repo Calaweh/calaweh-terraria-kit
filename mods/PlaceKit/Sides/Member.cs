@@ -85,7 +85,10 @@ public class Member : GlobalNPC
 
 	/// <summary>Asked by the player and again by the server, which does not believe everybody.</summary>
 	private bool MayHurt(NPC npc, Player player, Attack attack)
-		=> War.IsAtWar(player, Home) && AttackRules.IsMeant(attack, player.MinionAttackTargetNPC == npc.whoAmI);
+		=> (War.IsAtWar(player, Home) || IsThiefOf(npc, player)) && AttackRules.IsMeant(attack, player.MinionAttackTargetNPC == npc.whoAmI);
+
+	/// <summary>Whoever was robbed may stop the thief, and nobody else is angry about it.</summary>
+	internal static bool IsThiefOf(NPC npc, Player player) => npc.ModNPC is People.Resident body && body.Home is Place place && place.Get<Life.Mischief>().IsThief(body.PersonaId, player);
 
 	public override bool CanBeHitByNPC(NPC npc, NPC attacker) => home == 0 || Sides.Side.AreEnemies(Side, Sides.Side.Of(attacker));
 
@@ -151,6 +154,6 @@ public class HitGuard : ModSystem
 		reader.BaseStream.Position = start;
 		if (target < 0 || target >= Main.maxNPCs || !Main.npc[target].active || Main.npc[target].GetGlobalNPC<Member>().Home is not Place home)
 			return false;
-		return !War.IsAtWar(Main.player[playerNumber], home);
+		return !War.IsAtWar(Main.player[playerNumber], home) && !Member.IsThiefOf(Main.npc[target], Main.player[playerNumber]);
 	}
 }

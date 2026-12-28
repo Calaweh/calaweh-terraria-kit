@@ -113,6 +113,11 @@ Configs.PlaceKitConfig: {
 		Tooltip: "材料从仓库里拿"
 	}
 
+	PeopleMayRob: {
+		Label: "居民可能会抢劫"
+		Tooltip: "恶念重的居民可能抢身上钱多的玩家，动手前会先出声。打倒他能拿回全部；不抢装备"
+	}
+
 	PeopleCanBeHired: {
 		Label: "可以请居民做事"
 		Tooltip: "挖矿、砍树、打怪、守卫"
@@ -266,6 +271,11 @@ Topics: {
 		Question: "想和好？那就赔 {0}，算是补偿。"
 		TooPoor: 你连赔偿的钱都不够。
 	}
+}
+
+Mischief: {
+	Warns: "{0}盯上了你的钱袋。快跑，或准备抓住他"
+	Took: "{0}抢走了你 {1}！打倒他就能全部拿回来"
 }
 
 Remarks: {

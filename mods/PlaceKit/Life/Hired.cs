@@ -178,7 +178,7 @@ public class DigOre : Gather
 
 	protected override bool IsWanted(int x, int y)
 	{
-		return IsOre(x, y) && (Item == 0 || Crafts.ItemOfTile(Main.tile[x, y].TileType, 0) == Item) && Ground.MayDig(Atlas.At(x, y) ?? Place, x, y);
+		return IsOre(x, y) && !(Atlas.At(x, y) is Place owner && Lodes.Has(owner, x, y)) && (Item == 0 || Crafts.ItemOfTile(Main.tile[x, y].TileType, 0) == Item) && Ground.MayDig(Atlas.At(x, y) ?? Place, x, y);
 	}
 
 	protected override bool IsLoot(Item item) => Item > 0 ? item.type == Item : item.createTile >= TileID.Dirt && TileID.Sets.Ore[item.createTile] || item.type is >= ItemID.Sapphire and <= ItemID.Diamond;

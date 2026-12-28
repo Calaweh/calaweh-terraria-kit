@@ -164,6 +164,8 @@ public class Resident : ModNPC
 	{
 		if (!IsDown && Atlas.IsAuthority && Persona?.Order is Caravan load)
 			load.Drop(NPC.Center);
+		if (!IsDown && Atlas.IsAuthority && Persona is Persona fallen)
+			Home?.Get<Mischief>().Drop(fallen, NPC.Center);
 		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null || Home.Get<Happening>().Event is { PeopleCanDie: true })
 		{
 			if (Atlas.IsAuthority && Persona is Persona dead)

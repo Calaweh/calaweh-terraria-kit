@@ -115,7 +115,7 @@ public class Quarry : Order
 		return spots.Count == 0 ? Area.Center : spots[id % spots.Count].Tile;
 	}
 
-	private bool IsWanted(Point tile) => DigOre.IsOre(tile.X, tile.Y) && Ground.MayDig(Place, tile.X, tile.Y);
+	private bool IsWanted(Point tile) => DigOre.IsOre(tile.X, tile.Y) && !Lodes.Has(Place, tile.X, tile.Y) && Ground.MayDig(Place, tile.X, tile.Y);
 
 	/// <summary>The nearest ore that nobody else digs, close to the place where they work.</summary>
 	private Point? Find(Point here, Point post)

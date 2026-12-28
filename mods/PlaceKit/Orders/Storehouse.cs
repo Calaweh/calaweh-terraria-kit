@@ -125,6 +125,19 @@ public class Storehouse : PlaceData
 		return true;
 	}
 
+	/// <summary>The same, but what merchants have is bought when it is missing.</summary>
+	/// <param name="who">Pays when the place cannot.</param>
+	public bool TakeOrMake(int type, int count, Persona who)
+	{
+		if (TakeOrMake(type, count))
+			return true;
+		int there = Count(type);
+		if (!Place.Get<Life.Market>().Buy(type, count - there, who))
+			return false;
+		Take(type, there);
+		return true;
+	}
+
 	/// <summary>The nearest chest that can be used, or null. Makes the first one when there is none, and another one when all are full.</summary>
 	public Chest Nearest(Vector2 from, bool needsRoom = false)
 	{

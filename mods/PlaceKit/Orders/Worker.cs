@@ -18,6 +18,7 @@ namespace PlaceKit.Orders;
 /// </summary>
 public sealed class Worker(Resident body)
 {
+	internal const int Patience = 3; // Times slower than a player at a tree.
 	private const float Arm = 6.2f * 16; // From the middle of the body.
 	private const int DigPrice = 14, GiveUpPlace = 240, PutTime = 14, CloseWithin = 7;
 
@@ -280,14 +281,14 @@ public sealed class Worker(Resident body)
 	// Working.
 
 	/// <returns>True when a blow lands now.</returns>
-	private bool Swing(Item tool, Point at)
+	private bool Swing(Item tool, Point at, int slowness = 1)
 	{
 		idle = 0;
 		int side = Math.Sign(at.X * 16 + 8 - NPC.Center.X);
 		body.Use(tool.type, side == 0 ? NPC.direction : side);
 		if (--wait > 0)
 			return false;
-		wait = Math.Max(8, tool.useTime + 2);
+		wait = Math.Max(8, tool.useTime + 2) * slowness;
 		return true;
 	}
 
@@ -295,23 +296,26 @@ public sealed class Worker(Resident body)
 
 	/// <summary>Digs one tile that is within reach, with the best pickaxe in the bag.</summary>
 	/// <returns>Impossible when the pickaxe is too weak.</returns>
-	public Progress Dig(Point tile)
+	public Progress Dig(Point tile) => Dig(tile, 1);
+
+	/// <param name="slowness">So many times slower than a player.</param>
+	public Progress Dig(Point tile, int slowness)
 	{
 		if (!Main.tile[tile.X, tile.Y].HasTile)
 			return Progress.Done;
 		if (Bag.Best(item => item.pick) is not Item tool)
 			return Progress.Impossible;
-		return Swing(tool, tile) ? Say(Hands.Dig(tile, tool, Bag)) : Progress.GoesOn;
+		return Swing(tool, tile, slowness) ? Say(Hands.Dig(tile, tool, Bag)) : Progress.GoesOn;
 	}
 
-	/// <summary>Fells a tree at its lowest part.</summary>
+	/// <summary>Fells a tree at its lowest part: slower than a player, but some wood comes off with every blow.</summary>
 	public Progress Fell(Point tile)
 	{
 		if (!Main.tile[tile.X, tile.Y].HasTile)
 			return Progress.Done;
 		if (Bag.Best(item => item.axe) is not Item tool)
 			return Progress.Impossible;
-		return Swing(tool, tile) ? Say(Hands.Fell(tile, tool, Bag)) : Progress.GoesOn;
+		return Swing(tool, tile) ? Say(Hands.Fell(tile, tool, Bag, item => Store.Put(item), patience: Patience)) : Progress.GoesOn;
 	}
 
 	public Progress BreakWall(Point tile)
@@ -345,7 +349,7 @@ public sealed class Worker(Resident body)
 			return Progress.GoesOn;
 		for (; count > 0; count /= 2)
 		{
-			if (!Store.TakeOrMake(type, count))
+			if (!Store.TakeOrMake(type, count, Persona))
 				continue;
 			int left = Bag.Add(type, count);
 			Store.Put(type, left);

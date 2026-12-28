@@ -35,12 +35,13 @@ public sealed class Look
 
 	private readonly Player model;
 	private readonly Job job;
+	private readonly int[] armour;
 	private readonly Item tool, weapon, nothing = new();
 	private Item hand = new();
 
 	private Look(Persona persona)
 	{
-		job = persona.Job;
+		(job, armour) = (persona.Job, persona.Armour);
 		var chance = new UnifiedRandom(persona.Seed);
 		model = new Player
 		{
@@ -60,8 +61,8 @@ public sealed class Look
 		int[] worn = { job.Hats.Length > 0 ? chance.Next(job.Hats) : 0, job.Top, job.Bottom };
 		for (int i = 0; i < worn.Length; i++)
 		{
-			if (worn[i] > 0)
-				model.armor[i] = new Item(worn[i]);
+			if (armour[i] > 0 || worn[i] > 0)
+				model.armor[i] = new Item(armour[i] > 0 ? armour[i] : worn[i]);
 		}
 		// What the game does for a mannequin. Once is enough, because they never change their clothes.
 		model.ResetEffects();
@@ -73,7 +74,7 @@ public sealed class Look
 
 	public static Look Of(Persona persona)
 	{
-		if (known.TryGetValue(persona, out Look look) && look.job == persona.Job && look.weapon.type == persona.Weapon)
+		if (known.TryGetValue(persona, out Look look) && look.job == persona.Job && look.weapon.type == persona.Weapon && MemoryExtensions.SequenceEqual<int>(look.armour, persona.Armour))
 			return look;
 		known.AddOrUpdate(persona, look = new Look(persona));
 		return look;

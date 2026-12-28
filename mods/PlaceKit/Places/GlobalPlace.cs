@@ -26,6 +26,9 @@ public abstract class GlobalPlace : PlaceContent
 	/// <summary>Draws something behind a resident of any place, such as what they push. Only on computers with a screen.</summary>
 	public virtual void DrawBehind(People.Resident who, Microsoft.Xna.Framework.Graphics.SpriteBatch batch, Microsoft.Xna.Framework.Vector2 screen) { }
 
+	/// <summary>How much more somebody makes than usual, for example because the land is good for it. 1 is normal.</summary>
+	public virtual float Yield(Place place, People.Persona who, Life.Product product) => 1;
+
 	/// <summary>Once per second, only where the world is calculated.</summary>
 	public virtual void UpdateSecond(Place place) { }
 }

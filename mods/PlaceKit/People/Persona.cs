@@ -91,6 +91,10 @@ public sealed class Persona
 	internal uint HungryUntil;
 	internal Place Home { get; set; }
 
+	/// <summary>Items that everybody sees on them instead of the clothes of their job: head, body and legs, or 0. All computers know it.</summary>
+	public int[] Armour => Atlas.IsAuthority ? new[] { Outfit[Outfit.Head]?.type ?? 0, Outfit[Outfit.Body]?.type ?? 0, Outfit[Outfit.Legs]?.type ?? 0 } : shownArmour;
+
+	private readonly int[] shownArmour = new int[3];
 	private readonly int shownWeapon;
 	private readonly bool shownHired;
 
@@ -135,6 +139,8 @@ public sealed class Persona
 		(Id, Name, Seed, Bed, Down) = (tag.GetInt("id"), tag.GetString("name"), tag.GetInt("seed"), tag.GetInt("bed") - 1, tag.GetInt("down"));
 		(job, temper) = (tag.GetString("job"), tag.GetString("temper"));
 		(shownWeapon, shownHired, Trouble) = (tag.GetInt("weapon"), tag.GetBool("hired"), (Trouble)tag.GetByte("trouble"));
+		if (tag.GetIntArray("armour") is { Length: 3 } armour)
+			shownArmour = armour;
 		if (!Atlas.IsAuthority)
 			return;
 		if (!tag.ContainsKey("bag")) // From a time when nobody had a bag.
@@ -153,7 +159,7 @@ public sealed class Persona
 
 	internal TagCompound Save()
 	{
-		TagCompound tag = Send();
+		TagCompound tag = Basics();
 		(tag["bag"], tag["food"], tag["energy"], tag["practice"]) = (Bag.Save(), Food, Energy, Practice);
 		if (Coins > 0 || Owes > 0 || Worked > 0)
 			(tag["coins"], tag["owes"], tag["worked"]) = (Coins, Owes, Worked);
@@ -171,5 +177,13 @@ public sealed class Persona
 	}
 
 	/// <summary>What players need to know.</summary>
-	internal TagCompound Send() => new() { ["weapon"] = Weapon, ["hired"] = IsHired, ["trouble"] = (byte)Trouble, ["id"] = Id, ["name"] = Name, ["seed"] = Seed, ["bed"] = Bed + 1, ["down"] = Down, ["job"] = job, ["temper"] = temper };
+	internal TagCompound Send()
+	{
+		TagCompound tag = Basics();
+		if (Outfit[Outfit.Head] != null || Outfit[Outfit.Body] != null || Outfit[Outfit.Legs] != null)
+			tag["armour"] = Armour;
+		return tag;
+	}
+
+	private TagCompound Basics() => new() { ["weapon"] = Weapon, ["hired"] = IsHired, ["trouble"] = (byte)Trouble, ["id"] = Id, ["name"] = Name, ["seed"] = Seed, ["bed"] = Bed + 1, ["down"] = Down, ["job"] = job, ["temper"] = temper };
 }

@@ -65,7 +65,7 @@ public class Ground : PlaceData
 		if (lastDigger == 0 || Main.GameUpdateCount - lastDigger > DiggingFor || !IsNatural(Main.tile[x, y].TileType))
 			return false;
 		if (Atlas.At(x, y) is Place here) // The same as MayDig, but this is asked for thousands of tiles.
-			return !here.Get<Ground>().players.Contains(new Point(x, y)) && PlaceKitConfig.Rules.PeopleMayDig;
+			return !here.Get<Ground>().players.Contains(new Point(x, y)) && PlaceKitConfig.Rules.PeopleMayDig && !Lodes.Has(here, x, y); // Nobody walks through what grows.
 		return given.Count > 0 && MayDig(null, x, y);
 	}
 

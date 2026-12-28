@@ -21,7 +21,7 @@ public record struct DayBook(int Wages, int Meals, int Taxes)
 /// <summary>
 /// The money of a place: the treasury pays for work, people pay for meals and taxes, and all of it comes back to the treasury.
 /// Only while somebody lives there whose job <see cref="Job.Governs"/>; without them everything is shared, as in a small village.
-/// No money is made or lost: the treasury, the bag of the tax collector and the purses are always as much as in the beginning. Only where the world is calculated.
+/// No money is made or lost inside: the treasury, the bag of the tax collector and the purses are always as much as was given to the place, see <see cref="Issued"/>. Only trade with others changes that. Only where the world is calculated.
 /// </summary>
 public class Economy : PlaceData
 {
@@ -44,7 +44,7 @@ public class Economy : PlaceData
 	/// <summary>In percent.</summary>
 	public int Rate { get; private set; } = 15;
 
-	/// <summary>All the money that was ever given to this place. 0 before it has an economy.</summary>
+	/// <summary>All the money that was given to this place, without what it has spent outside. 0 before it has an economy.</summary>
 	public int Issued { get; private set; }
 
 	public DayBook Today { get; private set; }
@@ -52,7 +52,9 @@ public class Economy : PlaceData
 
 	private IReadOnlyList<Persona> People => Place.Get<Population>().All;
 
-	public bool IsActive => Issued > 0 && People.Any(who => who.Job.Governs);
+	private bool hasBegun; // It may have spent everything since then.
+
+	public bool IsActive => hasBegun && People.Any(who => who.Job.Governs);
 
 	/// <summary>Everything there is. The same as <see cref="Issued"/>, or something is wrong.</summary>
 	public int Total => Treasury + Carried + People.Sum(who => who.Coins);
@@ -62,9 +64,42 @@ public class Economy : PlaceData
 
 	public override void UpdateSecond()
 	{
-		if (Issued == 0 && People.Any(who => who.Job.Governs))
-			Issued = Treasury = StartForEach * People.Count;
+		if (!hasBegun && People.Any(who => who.Job.Governs))
+			(hasBegun, Issued, Treasury) = (true, StartForEach * People.Count, StartForEach * People.Count);
 		sinceDay = Math.Min(sinceDay + 1, DayAtLeast);
+	}
+
+	/// <summary>There is less than in the beginning, and not enough for the next wages.</summary>
+	internal bool IsPoor => Total < StartForEach * People.Count && Treasury < DailyWages * LowDays;
+
+	/// <summary>Money that leaves the place, for example to a merchant.</summary>
+	/// <returns>False when there is not enough.</returns>
+	internal bool Spend(int copper)
+	{
+		if (Treasury < copper)
+			return false;
+		(Treasury, Issued) = (Treasury - copper, Issued - copper);
+		return true;
+	}
+
+	/// <summary>Money that comes from outside.</summary>
+	internal void Earn(int copper) => (Treasury, Issued) = (Treasury + copper, Issued + copper);
+
+	/// <summary>Somebody buys something outside with their own money.</summary>
+	internal bool PayAlone(Persona who, int copper)
+	{
+		if (who.Coins < copper)
+			return false;
+		Gain(who, -copper);
+		return true;
+	}
+
+	/// <summary>Somebody gets money from outside, or loses it.</summary>
+	internal void Gain(Persona who, int copper)
+	{
+		who.Coins += copper;
+		if (hasBegun)
+			Issued += copper;
 	}
 
 	/// <summary>Somebody worked for some seconds.</summary>
@@ -102,7 +137,13 @@ public class Economy : PlaceData
 		(sinceDay, Yesterday, Today) = (0, Today, default);
 		int daily = DailyWages;
 		int change = Treasury < daily * LowDays ? RateStep : Treasury > (long)daily * HighDays ? -RateStep : 0;
-		Rate = Math.Clamp(Rate + change, LowestRate, HighestRate);
+		int wanted = Rate + change;
+		if (People.FirstOrDefault(who => who.Job.Governs) is Persona governor)
+		{
+			foreach (Trait trait in PlaceContent.All<Stat>().OfType<Trait>())
+				wanted = trait.ChangeTax(wanted, governor.Get(trait));
+		}
+		Rate = Math.Clamp(wanted, LowestRate, HighestRate);
 		foreach (Persona who in People)
 			who.Owes = (int)((long)who.Coins * Rate / 100);
 		var board = Place.Get<Board>();
@@ -136,7 +177,7 @@ public class Economy : PlaceData
 
 	public override void Save(TagCompound tag)
 	{
-		if (Issued == 0)
+		if (!hasBegun)
 			return;
 		(tag["issued"], tag["treasury"], tag["carried"], tag["rate"], tag["since"]) = (Issued, Treasury, Carried, Rate, sinceDay);
 		(tag["today"], tag["yesterday"]) = (Today.ToArray(), Yesterday.ToArray());
@@ -148,6 +189,7 @@ public class Economy : PlaceData
 	{
 		if (!tag.ContainsKey("issued"))
 			return;
+		hasBegun = true;
 		(Issued, Treasury, Carried, Rate, sinceDay) = (tag.GetInt("issued"), tag.GetInt("treasury"), tag.GetInt("carried"), tag.GetInt("rate"), tag.GetInt("since"));
 		(Today, Yesterday) = (DayBook.From(tag.GetIntArray("today")), DayBook.From(tag.GetIntArray("yesterday")));
 	}

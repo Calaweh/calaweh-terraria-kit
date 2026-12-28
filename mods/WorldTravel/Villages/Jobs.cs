@@ -12,7 +12,7 @@ public class Fisher : Job
 	public override int Tool => ItemID.WoodFishingPole;
 	public override bool Swings => false;
 	public override int[] Weapons => new int[] { ItemID.CopperBroadsword };
-	public override Product[] Products => new Product[] { new(ItemID.Bass, 120, 2), new(ItemID.CookedFish, 60, 2, (ItemID.Bass, 2)) };
+	public override Product[] Products => new Product[] { new(ItemID.Bass, 120, 2) { Source = typeof(Sea) }, new(ItemID.CookedFish, 60, 2, (ItemID.Bass, 2)) };
 }
 
 public class NetMaker : Job
@@ -22,7 +22,7 @@ public class NetMaker : Job
 	public override int Tool => ItemID.Silk;
 	public override bool Swings => false;
 	public override int[] Weapons => new int[] { ItemID.CopperBroadsword };
-	public override Product[] Products => new Product[] { new(ItemID.Rope, 30, 5), new(ItemID.Cobweb, 60, 7) };
+	public override Product[] Products => new Product[] { new(ItemID.Rope, 30, 5) { Source = typeof(Reeds) }, new(ItemID.Cobweb, 60, 7) { Source = typeof(Wilds) } };
 }
 
 public class BoatBuilder : Job
@@ -33,7 +33,7 @@ public class BoatBuilder : Job
 	public override int[] Weapons => new int[] { ItemID.WoodenHammer };
 	public override bool Builds => true;
 	public override int[] Gear => new int[] { ItemID.IronAxe };
-	public override Product[] Products => new Product[] { new(ItemID.PalmWood, 40, 5), new(ItemID.PalmWoodPlatform, 30, 8, (ItemID.PalmWood, 4)) };
+	public override Product[] Products => new Product[] { new(ItemID.PalmWood, 40, 5) { Source = typeof(Driftwood) }, new(ItemID.PalmWoodPlatform, 30, 8, (ItemID.PalmWood, 4)) };
 }
 
 public class Farmer : Job
@@ -42,7 +42,7 @@ public class Farmer : Job
 	public override int[] Hats => new int[] { ItemID.SummerHat, ItemID.FlowerBoyHat };
 	public override int Tool => ItemID.Sickle;
 	public override int[] Weapons => new int[] { ItemID.Sickle };
-	public override Product[] Products => new Product[] { new(ItemID.Hay, 40, 20) { Most = 400 }, new(ItemID.Apple, 120, 2), new(ItemID.Pumpkin, 60, 8) };
+	public override Product[] Products => new Product[] { new(ItemID.Hay, 40, 20) { Most = 400, Source = typeof(Fields) }, new(ItemID.Apple, 120, 2) { Source = typeof(Fields) }, new(ItemID.Pumpkin, 60, 8) { Source = typeof(Fields) } };
 }
 
 public class Miller : Job
@@ -63,7 +63,7 @@ public class Beekeeper : Job
 	public override int[] Hats => new int[] { ItemID.BeeHat };
 	public override int Tool => ItemID.BugNet;
 	public override int[] Weapons => new int[] { ItemID.WoodenBow };
-	public override Product[] Products => new Product[] { new(ItemID.BottledHoney, 120, 2) { Most = 30 }, new(ItemID.BeeWax, 300, 1) { Most = 20 } };
+	public override Product[] Products => new Product[] { new(ItemID.BottledHoney, 120, 2) { Most = 30, Source = typeof(Hives) }, new(ItemID.BeeWax, 300, 1) { Most = 20, Source = typeof(Hives) } };
 }
 
 public class Miner : Job
@@ -75,7 +75,7 @@ public class Miner : Job
 	public override int Pickaxe => ItemID.IronPickaxe;
 	public override bool Builds => true;
 	public override int[] Gear => new int[] { ItemID.IronHammer };
-	public override Product[] Products => new Product[] { new(ItemID.StoneBlock, 30, 10) { Most = 300 }, new(ItemID.IronOre, 60, 3), new(ItemID.CopperOre, 60, 3) };
+	public override int[] Ores => new int[] { ItemID.IronOre, ItemID.CopperOre };
 }
 
 public class Smith : Job
@@ -94,7 +94,7 @@ public class Shepherd : Job
 	public override int Tool => ItemID.DogWhistle;
 	public override bool Swings => false;
 	public override int[] Weapons => new int[] { ItemID.WoodenBow };
-	public override Product[] Products => new Product[] { new(ItemID.MilkCarton, 120, 2) { Most = 30 }, new(ItemID.Leather, 300, 1) { Most = 30 } };
+	public override Product[] Products => new Product[] { new(ItemID.MilkCarton, 120, 2) { Most = 30, Source = typeof(Herds) }, new(ItemID.Leather, 300, 1) { Most = 30, Source = typeof(Herds) } };
 }
 
 public class Woodcutter : Job
@@ -105,8 +105,9 @@ public class Woodcutter : Job
 	public override int[] Weapons => new int[] { ItemID.IronAxe };
 	public override bool Builds => true;
 	public override bool Gardens => true;
+	public override bool Fells => true;
 	public override int[] Gear => new int[] { ItemID.WoodenHammer };
-	public override Product[] Products => new Product[] { new(ItemID.Wood, 40, 4) { Most = 300 }, new(ItemID.Acorn, 120, 1) { Most = 20 } };
+	public override Product[] Products => new Product[] { new(ItemID.Acorn, 120, 1) { Most = 20, Source = typeof(Woods) } };
 }
 
 public class Herbalist : Job
@@ -116,7 +117,7 @@ public class Herbalist : Job
 	public override int Tool => ItemID.StaffofRegrowth;
 	public override int[] Weapons => new int[] { ItemID.WoodenSword };
 	public override bool Gardens => true;
-	public override Product[] Products => new Product[] { new(ItemID.Mushroom, 90, 2) { Most = 30 }, new(ItemID.LesserHealingPotion, 150, 1, (ItemID.Mushroom, 1), (ItemID.Daybloom, 1)) { Most = 20 } };
+	public override Product[] Products => new Product[] { new(ItemID.Mushroom, 90, 2) { Most = 30, Source = typeof(Wilds) }, new(ItemID.LesserHealingPotion, 150, 1, (ItemID.Mushroom, 1), (ItemID.Daybloom, 1)) { Most = 20 } };
 }
 
 public class Hunter : Job
@@ -126,7 +127,7 @@ public class Hunter : Job
 	public override int Tool => ItemID.WoodenBow;
 	public override bool Swings => false;
 	public override int[] Weapons => new int[] { ItemID.IronBow };
-	public override Product[] Products => new Product[] { new(ItemID.RoastedBird, 150, 1) { Most = 30 }, new(ItemID.Leather, 240, 1) { Most = 30 } };
+	public override Product[] Products => new Product[] { new(ItemID.RoastedBird, 150, 1) { Most = 30, Source = typeof(Wilds) }, new(ItemID.Leather, 240, 1) { Most = 30, Source = typeof(Wilds) } };
 }
 
 public class Baker : Job

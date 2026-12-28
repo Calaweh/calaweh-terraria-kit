@@ -93,7 +93,7 @@ public class Hut : Design
 }
 
 /// <summary>Lets people work in a place in the air, faster than the clock.</summary>
-public class Checks : ModSystem
+public partial class Checks : ModSystem
 {
 	private static readonly string Output = Environment.GetEnvironmentVariable("WORK_RESULT");
 	private static readonly FieldInfo clock = typeof(Main).GetField("_gameUpdateCount", BindingFlags.Static | BindingFlags.NonPublic);
@@ -114,7 +114,7 @@ public class Checks : ModSystem
 		if (Output == null || isDone || !Main.player[0].active)
 			return;
 		isDone = true;
-		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed } };
+		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed }, new Action[] { CheckWoodcutter, CheckMarket, CheckRobbery }, new Action[] { CheckLodes } };
 		foreach (Action check in parts[int.Parse(Environment.GetEnvironmentVariable("WORK_PART"))])
 		{
 			try

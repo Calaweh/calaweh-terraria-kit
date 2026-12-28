@@ -20,7 +20,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near, Far, Realms }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near, Far, Realms, Rob, Robbed }
 
 	// From the server.
 
@@ -204,6 +204,15 @@ internal static class Packets
 		return items;
 	}
 
+	/// <summary>Somebody takes money from a player. Their computer answers with what was there.</summary>
+	public static void SendRob(Place place, Player player, int copper)
+	{
+		if (Start(Kind.Rob, place, NetmodeID.Server) is not ModPacket packet)
+			return;
+		packet.Write7BitEncodedInt(copper);
+		packet.Send(player.whoAmI);
+	}
+
 	private static bool IsAtFlag(Place place, Player player) => place.SpotsOf(Layout.Spot).Any(flag => player.Distance(flag.World) < 500);
 
 	public static void SendDeclare(Place place) => Start(Kind.Declare, place, NetmodeID.MultiplayerClient)?.Send();
@@ -226,7 +235,7 @@ internal static class Packets
 		int id = reader.Read7BitEncodedInt();
 		Place place = Atlas.ById(id);
 		bool isServer = Main.netMode == NetmodeID.Server;
-		if (isServer != (kind is Kind.Declare or Kind.Apologize or Kind.Built or Kind.Ask or Kind.Planted or Kind.UseFlag or Kind.GiveBack))
+		if (isServer != (kind is Kind.Declare or Kind.Apologize or Kind.Built or Kind.Ask or Kind.Planted or Kind.UseFlag or Kind.GiveBack or Kind.Robbed))
 			return; // Players cannot send what only the server decides.
 		switch (kind)
 		{
@@ -292,6 +301,19 @@ internal static class Packets
 			case Kind.GiveBack:
 				Dictionary<int, int> given = ReadItems(reader);
 				place?.Get<Layout>().Receive(Main.player[whoAmI], given);
+				break;
+			case Kind.Rob:
+				int taken = Coins.Take(Main.LocalPlayer.inventory, Main.InventoryAmmoSlotsStart, reader.Read7BitEncodedInt());
+				if (place != null && Start(Kind.Robbed, place, NetmodeID.MultiplayerClient) is ModPacket answer)
+				{
+					answer.Write7BitEncodedInt(taken);
+					answer.Send();
+				}
+				break;
+			case Kind.Robbed:
+				int money = reader.Read7BitEncodedInt();
+				if (place != null)
+					Robbery.Answer(place, Main.player[whoAmI], money);
 				break;
 			case Kind.Said:
 				NetworkText said = NetworkText.Deserialize(reader);

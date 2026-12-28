@@ -19,6 +19,9 @@ public sealed record Product(int Item, int Seconds, int Count = 1, params (int I
 {
 	/// <summary>Nobody makes more when so many are in the storehouse.</summary>
 	public int Most { get; init; } = 99;
+
+	/// <summary>The <see cref="Life.Source"/> it comes from. Needed for everything that is made without material.</summary>
+	public System.Type Source { get; init; }
 }
 
 /// <summary>
@@ -127,7 +130,12 @@ public class Living : PlaceData
 			return;
 		foreach ((int item, int count) in product.From)
 			store.TakeOrMake(item, count);
-		int left = body == null ? product.Count : who.Bag.Add(product.Item, product.Count);
+		float yield = product.Count;
+		Atlas.ForGlobals(global => yield *= global.Yield(Place, who, product));
+		int made = (int)(yield + Main.rand.NextFloat());
+		if (Source.Of(product) is Source source)
+			made = source.Take(Place, who, made);
+		int left = body == null ? made : who.Bag.Add(product.Item, made);
 		if (left > 0)
 			store.Put(product.Item, left);
 	}

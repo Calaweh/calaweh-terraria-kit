@@ -19,6 +19,7 @@ public class Garden : PlaceData
 {
 	private const int LookEvery = 15; // Seconds.
 	private const int TreeGrows = 900, HerbGrows = 500; // Seconds on average for a step. A day has 1440. The game itself may be faster.
+	private const int TreesPerCutter = 6, TreeRoom = 4, TreeHeight = 16, FromSpots = 3; // Tiles.
 	private const int MostTrees = 60, EnoughWood = 150, EnoughHerbs = 12; // They pick for themselves, not to sell.
 
 	/// <summary>Of each herb in the order in which the game counts them.</summary>
@@ -122,7 +123,7 @@ public class Garden : PlaceData
 		return tile.TileType == TileID.BloomingHerbs || tile.TileType == TileID.MatureHerbs && WorldGen.IsHarvestableHerbWithSeed(tile.TileType, tile.TileFrameX / 18);
 	}
 
-	private bool CanPlant(Point ground)
+	internal bool CanPlant(Point ground)
 	{
 		if (IsTree(ground) || IsSapling(ground) || !Main.tile[ground.X, ground.Y].HasUnactuatedTile || !TileID.Sets.Grass[Main.tile[ground.X, ground.Y].TileType] && !TileID.Sets.Snow[Main.tile[ground.X, ground.Y].TileType] && !TileID.Sets.Conversion.Sand[Main.tile[ground.X, ground.Y].TileType])
 			return false;
@@ -168,6 +169,7 @@ public class Garden : PlaceData
 		if (++time % (Place.Get<Population>().IsShown ? LookEvery : LookEvery * 4) != 0 || !Place.State.IsNormal)
 			return;
 		Look();
+		PlanTrees();
 		var store = Place.Get<Storehouse>();
 		var board = Place.Get<Board>();
 		Dictionary<int, int> stock = store.Stock();
@@ -184,6 +186,36 @@ public class Garden : PlaceData
 		// Most of the wood stays as it is.
 		if (grown > trees.Count * 2 / 3 && grown > 2 && store.Count(item => Crafts.AreAlike(item.type, ItemID.Wood)) < EnoughWood && !board.All.Any(order => order is Thin))
 			board.Post(new Thin());
+	}
+
+	/// <summary>One more tree for those who live from them, when there are few: on grass, with room for it, near the people.</summary>
+	private void PlanTrees()
+	{
+		if (!hasLooked || trees.Count >= TreesPerCutter * Place.Get<Population>().All.Count(who => who.Job.Fells))
+			return;
+		for (int tries = 0; tries < 40; tries++)
+		{
+			int x = Main.rand.Next(Place.Area.Left, Place.Area.Right);
+			if (!WorldGen.InWorld(x, Place.Area.Top, 20) || Resident.GroundAt(new Point(x, Main.rand.Next(Place.Area.Top, Place.Area.Bottom))) is not Point ground || !HasRoom(ground))
+				continue;
+			AddTree(ground);
+			return;
+		}
+	}
+
+	private bool HasRoom(Point ground)
+	{
+		if (!CanPlant(ground) || !Ground.IsNatural(Main.tile[ground.X, ground.Y].TileType) || trees.Any(tree => Math.Abs(tree.X - ground.X) < TreeRoom) || Place.Spots.Any(spot => Math.Abs(spot.Tile.X - ground.X) < FromSpots && Math.Abs(spot.Tile.Y - ground.Y) < TreeHeight))
+			return false;
+		for (int x = ground.X - 2; x <= ground.X + 2; x++)
+		{
+			for (int y = ground.Y - TreeHeight; y < ground.Y - 1; y++)
+			{
+				if (Main.tile[x, y].HasTile && !Main.tileCut[Main.tile[x, y].TileType] || Main.wallHouse[Main.tile[x, y].WallType])
+					return false;
+			}
+		}
+		return true;
 	}
 
 	/// <summary>Finds the trees and boxes of the place. Trees are remembered, also when they are gone.</summary>
@@ -301,12 +333,15 @@ public class Tend : Order
 	}
 }
 
-/// <summary>Fells one grown tree of the place when there is little wood.</summary>
+/// <summary>Fells one grown tree of the place when there is little wood, and plants a new one there.</summary>
 public class Thin : Order
 {
-	private Point? tree;
+	private const int UnseenTime = 40; // Seconds.
 
-	public override float Suits(Persona who) => who.Bag.Best(item => item.axe) == null ? 0 : who.Job.Gardens ? 1 : 1.5f;
+	private Point? tree;
+	private int time;
+
+	public override float Suits(Persona who) => who.Bag.Best(item => item.axe) == null ? 0 : who.Job.Fells ? 2 : who.Job.Gardens ? 1 : 1.5f;
 
 	public override Progress Work(Worker worker)
 	{
@@ -315,7 +350,16 @@ public class Thin : Order
 		if (tree is not Point ground)
 			return Progress.Impossible;
 		if (!Garden.IsTree(ground))
-			return worker.Stow();
+		{
+			if (worker.Bag.Count(ItemID.Acorn) == 0 || !garden.CanPlant(ground))
+				return worker.Stow();
+			if (worker.Reach(new Point(ground.X, ground.Y - 1)) && worker.Put(ItemID.Acorn, ground))
+			{
+				worker.Bag.Take(ItemID.Acorn, 1);
+				garden.Do(ground, Chore.Plant, ItemID.Acorn, worker.Bag, item => worker.Store.Put(item));
+			}
+			return Progress.GoesOn;
+		}
 		var trunk = new Point(ground.X, ground.Y - 1);
 		if (worker.Reach(trunk) && worker.Fell(trunk) == Progress.Impossible)
 			return Progress.Impossible;
@@ -328,7 +372,16 @@ public class Thin : Order
 		Point? found = Place.Get<Garden>().Trees.Where(Garden.IsTree).Select(at => (Point?)at).FirstOrDefault();
 		if (found is not Point ground)
 			return Progress.Impossible;
-		Hands.Catch(who.Bag, left => store.Put(left), () => WorldGen.KillTile(ground.X, ground.Y - 1));
+		if (++time < UnseenTime)
+			return Progress.GoesOn;
+		var trunk = new Point(ground.X, ground.Y - 1);
+		int blows = 100 * Worker.Patience / Math.Max(1, (int)(who.Bag.Best(item => item.axe)?.axe * 1.2f ?? 100));
+		store.Put(Hands.WoodOf(trunk), blows);
+		Hands.Catch(who.Bag, left => store.Put(left), () => WorldGen.KillTile(trunk.X, trunk.Y));
+		var garden = Place.Get<Garden>();
+		if (garden.CanPlant(ground))
+			garden.Do(ground, Chore.Plant, ItemID.Acorn, who.Bag, left => store.Put(left));
+		store.Put(ItemID.Acorn, 1);
 		Worker.Tell(new Point(ground.X - 2, ground.Y - 22), 5, 24);
 		return Progress.Done;
 	}

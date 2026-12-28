@@ -1,5 +1,6 @@
 using System;
 using PlaceKit.Life;
+using PlaceKit.Orders;
 using PlaceKit.Places;
 using Terraria.ID;
 using Terraria.Localization;
@@ -49,6 +50,12 @@ public abstract class Job : PlaceContent
 
 	/// <summary>The first who plant trees and tend the herbs.</summary>
 	public virtual bool Gardens => false;
+
+	/// <summary>Fells the trees of the place, and plants more when there are few.</summary>
+	public virtual bool Fells => false;
+
+	/// <summary>Ores that they grow in the rock near their spot, see <see cref="Lodes"/>. Empty for all who are no miners.</summary>
+	public virtual int[] Ores => Array.Empty<int>();
 
 	/// <summary>Leads the place from its hall. With somebody like that the place has money: wages, prices and taxes, see <see cref="Economy"/>.</summary>
 	public virtual bool Governs => false;

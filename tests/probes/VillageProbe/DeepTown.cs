@@ -32,6 +32,12 @@ public partial class Recorder
 		}
 		LookAtTown(place);
 		Finish("first");
+		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == "cycle")
+		{
+			foreach (int step in Cycle(place))
+				yield return step;
+			yield break;
+		}
 		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == "economy")
 		{
 			foreach (int step in EconomyDays(place))

@@ -38,6 +38,12 @@ public abstract class Trait : Stat
 	/// <summary>Called when somebody chooses what to do next. The habit with the highest wish wins: 24 is normal work, 50 sleep, 100 danger.</summary>
 	/// <param name="value">Theirs, from 0 to 100.</param>
 	public virtual float Change(Resident who, Habit habit, float wish, int value) => wish;
+
+	/// <summary>The chance that somebody robs a rich player who stands near, for each minute. See <see cref="Life.Mischief"/>.</summary>
+	public virtual float Robs(Persona who, int value) => 0;
+
+	/// <summary>For the one who governs: the taxes in percent that they want, after looking at the treasury.</summary>
+	public virtual int ChangeTax(int rate, int value) => rate;
 }
 
 /// <summary>

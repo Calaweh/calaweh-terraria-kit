@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-REQUIREMENTS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D21", "D22")
+REQUIREMENTS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D21", "D22", "EC1", "EC2", "EC3", "EC4", "EC5", "EC8", "EC9", "EC10", "EC11", "EC19", "EC20", "EC21")
 
 
 def main():
@@ -21,11 +21,13 @@ def main():
     parser.add_argument("work")
     parser.add_argument("--world")
     parser.add_argument("--port", type=int, default=18840)
+    parser.add_argument("--only", type=int, nargs="+", help="only these parts, 0 to 6")
     options = parser.parse_args()
-    # Four servers at the same time, each with some of the checks.
+    # Several servers at the same time, each with some of the checks.
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        parts = list(pool.map(lambda part: run(options, part), range(4)))
-    parts.append(run(options, 4))  # Speed is only right when nothing else runs.
+        parts = list(pool.map(lambda part: run(options, part), [part for part in (0, 1, 2, 3, 5, 6) if part in (options.only or range(7))]))
+    if not options.only or 4 in options.only:
+        parts.append(run(options, 4))  # Speed is only right when nothing else runs.
     lines, errors = [line for part in parts for line in part[0]], sum(part[1] for part in parts)
     for line in lines:
         if line.startswith("#"):
@@ -33,7 +35,7 @@ def main():
             continue
         requirement, what, value, limit, unit = line.split("|")
         check(requirement, what, float(value), float(limit), unit)
-    for requirement in REQUIREMENTS:
+    for requirement in REQUIREMENTS if not options.only else ():
         check(requirement, "was not checked", int(not any(line.startswith(requirement + "|") for line in lines)), 0, "")
     check("D4", "errors in the server log", errors, 0, "")
     print(f"{sum(results)} of {len(results)} passed")

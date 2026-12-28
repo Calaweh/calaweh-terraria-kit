@@ -113,6 +113,11 @@ Configs.PlaceKitConfig: {
 		Tooltip: "With material out of the storehouse"
 	}
 
+	PeopleMayRob: {
+		Label: "People may rob players"
+		Tooltip: "Somebody with a bad character may rob a player who carries much money. They say so first. Knock them out to get all of it back"
+	}
+
 	PeopleCanBeHired: {
 		Label: "People can be hired"
 		Tooltip: "For ore, wood, fighting and guarding"
@@ -266,6 +271,11 @@ Topics: {
 		Question: "You want peace? Then pay {0} for the damage."
 		TooPoor: You do not even have enough money for the damage.
 	}
+}
+
+Mischief: {
+	Warns: "{0} is after your purse. Run, or get ready to stop them"
+	Took: "{0} took {1} from you! Knock them out to get it back"
 }
 
 Remarks: {

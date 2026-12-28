@@ -1,7 +1,7 @@
 """The town that is one building over a mine, on a real server: can everybody live, walk and dig there?
 
 A probe (tests/probes/VillageProbe/DeepTown.cs) looks at the new world, sends everybody to bed and back to work, and lets the miners dig.
-usage: deep_test.py WORK_FOLDER [--world W.wld] [--port 18390] [--look] [--part economy]     with --look, only what is known at once; economy: two days of wages, meals and taxes
+usage: deep_test.py WORK_FOLDER [--world W.wld] [--port 18390] [--look] [--part economy]     with --look, only what is known at once; economy: two days of wages, meals and taxes; cycle: thirty days of work without players
 """
 import argparse
 import os
@@ -24,7 +24,7 @@ def main():
     parser.add_argument("--port", type=int, default=18390)
     parser.add_argument("--world", help="a small world that has been opened before")
     parser.add_argument("--look", action="store_true")
-    parser.add_argument("--part", choices=("spawns", "economy"), help="only this part")
+    parser.add_argument("--part", choices=("spawns", "economy", "cycle"), help="only this part")
     options = parser.parse_args()
     if options.part:
         os.environ["VILLAGE_PART"] = options.part

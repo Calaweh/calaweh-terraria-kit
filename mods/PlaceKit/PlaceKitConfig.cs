@@ -43,6 +43,10 @@ public class PlaceKitConfig : Settings
 	[DefaultValue(true)]
 	public bool PeopleCanBeHired;
 
+	// Somebody with a bad character may rob a player who carries much money. They say so before, and whoever knocks them out gets all of it back.
+	[DefaultValue(true)]
+	public bool PeopleMayRob;
+
 	// Places with enough food and material build new houses, and somebody moves in.
 	[DefaultValue(true)]
 	public bool PlacesGrow;

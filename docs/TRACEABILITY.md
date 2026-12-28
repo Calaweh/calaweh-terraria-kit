@@ -271,3 +271,30 @@
 | Y12 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y13 | `mods/PlaceKit/Life/Living.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 未达标 |
+
+## 居民的生态（[ECOLOGY.md](ECOLOGY.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| EC1 | `mods/PlaceKit/Orders/Hands.cs` `mods/PlaceKit/Orders/Worker.cs` | `tests/work_test.py`，人工 132 | PlaceKit-0.8 | 部分 |
+| EC2 | `mods/PlaceKit/Orders/Garden.cs` | `tests/work_test.py`，人工 132 | PlaceKit-0.8 | 部分 |
+| EC3 | `mods/PlaceKit/Orders/Lode.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC4 | `mods/PlaceKit/Orders/Lode.cs` | `tests/work_test.py` `tests/probes/VillageProbe/Cycles.cs`，人工 133 | PlaceKit-0.8 | 部分 |
+| EC5 | `mods/PlaceKit/Orders/Lode.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC6 | `mods/PlaceKit/Life/Source.cs` | `tests/probes/VillageProbe/Cycles.cs` | PlaceKit-0.8 | 自动 |
+| EC7 | `mods/PlaceKit/Life/Source.cs` `mods/PlaceKit/Life/Living.cs` | `tests/probes/VillageProbe/Cycles.cs` | PlaceKit-0.8 | 自动 |
+| EC8 | `mods/PlaceKit/Life/Market.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC9 | `mods/PlaceKit/Life/Market.cs` `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` `tests/probes/VillageProbe/Cycles.cs` | PlaceKit-0.8 | 自动 |
+| EC10 | `mods/PlaceKit/Life/Market.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC11 | `mods/PlaceKit/Life/Market.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC12 | `mods/PlaceKit/Life/Trade.cs` | 还没做 | — | 未测 |
+| EC13 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| EC14 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| EC15 | `mods/PlaceKit/People/Outfit.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| EC16 | `mods/PlaceKit/People/Look.cs` | 人工 134 | PlaceKit-0.8 | 人工 |
+| EC17 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| EC18 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| EC19 | `mods/PlaceKit/Life/Mischief.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| EC20 | `mods/PlaceKit/Life/Mischief.cs` | `tests/work_test.py`，人工 135 | PlaceKit-0.8 | 部分 |
+| EC21 | `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` | PlaceKit-0.8 | 部分 |
+| EC22 | `mods/PlaceKit/Life/Mischief.cs` `mods/PlaceKit/People/Stat.cs` | `tests/probes/WorkProbe/Ecology.cs` | PlaceKit-0.8 | 自动 |
