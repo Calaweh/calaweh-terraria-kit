@@ -230,15 +230,19 @@ public partial class Recorder
 			WorldGen.KillTile(outside, y, noItem: true);
 		WorldGen.gen = false;
 		int broken = place.Get<Buildings>().CountMissing() - before;
-		for (int i = 0; i < 240 && place.Get<Buildings>().CountMissing() > before; i++)
+		int needed = 0;
+		for (int i = 0; i < 480 && place.Get<Buildings>().CountMissing() > before; i++)
 		{
+			needed = i + 1;
 			(Main.dayTime, Main.time) = (true, 16000);
-			Live(bodies, 2, () => place.Get<Buildings>().CountMissing() == before);
-			if (i % 5 == 0)
-				yield return 60; // The place itself has to notice it, once in a second.
+			Live(bodies, 1, () => false);
+			Atlas.UpdateSecond(place); // The place itself has to notice it.
+			if (i % 40 == 0)
+				yield return 1;
 		}
 		if (place.Get<Buildings>().CountMissing() > before)
 			Say("info", "repair", string.Join("; ", place.Get<Board>().All.Select(order => $"{order.GetType().Name} missing {order.Missing} workers {string.Join(",", order.Workers.Select(id => bodies.First(body => body.Persona.Id == id)).Select(body => $"{body.Persona.Job.Name} {body.NPC.Bottom / 16}"))}")));
+		Say("info", "seconds until the wall was repaired", needed);
 		Say("O18", "less than 9 parts were broken", Math.Max(0, 9 - broken));
 		Say("O18", "parts of the wall that are not repaired", place.Get<Buildings>().CountMissing() - before);
 		Say("O18", "stairs that are not stairs any more", Enumerable.Range(ground - 3, 3).Count(y => Main.tile[outside - 1, y] is not { HasTile: true, Slope: SlopeType.SlopeDownRight }));

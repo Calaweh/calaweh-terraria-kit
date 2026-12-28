@@ -44,6 +44,12 @@ public abstract class Trait : Stat
 
 	/// <summary>For the one who governs: the taxes in percent that they want, after looking at the treasury.</summary>
 	public virtual int ChangeTax(int rate, int value) => rate;
+
+	/// <summary>For the one who governs: what other places have to pay for goods.</summary>
+	public virtual float ChangePrice(float price, int value) => price;
+
+	/// <summary>For the one who governs: the chance to pick a quarrel with a neighbour, for each day. See <see cref="Sides.Wars"/>.</summary>
+	public virtual float Quarrels(int value) => 0;
 }
 
 /// <summary>

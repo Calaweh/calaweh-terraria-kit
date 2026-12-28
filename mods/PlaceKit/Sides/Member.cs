@@ -79,7 +79,7 @@ public class Member : GlobalNPC
 			return null;
 		Thrown thrown = projectile.GetGlobalProjectile<Thrown>();
 		if (thrown.Side != null)
-			return Sides.Side.AreEnemies(thrown.Side, Side);
+			return Sides.Side.AreEnemies(thrown.Side, Side) || npc.ModNPC is People.Resident who && thrown.Archer is { NPC.active: true } archer && (People.Defend.Meet(who, archer) || People.Defend.Meet(archer, who));
 		return projectile.TryGetOwner(out Player player) && !projectile.npcProj && !projectile.trap && MayHurt(npc, player, thrown.KindOf(projectile));
 	}
 
@@ -106,11 +106,14 @@ public class Thrown : GlobalProjectile
 	/// <summary>Of the NPC that shot it. Null for players and for monsters without a side.</summary>
 	public string Side { get; private set; }
 
+	/// <summary>Only where the world is calculated.</summary>
+	internal People.Resident Archer { get; private set; }
+
 	public override void OnSpawn(Projectile projectile, IEntitySource source)
 	{
 		isDirect = source is EntitySource_ItemUse; // Also with ammunition.
 		if (source is EntitySource_Parent { Entity: NPC npc })
-			(Side, home) = (Sides.Side.Of(npc), npc.GetGlobalNPC<Member>().Home?.Id ?? 0);
+			(Archer, Side, home) = (npc.ModNPC as People.Resident, Sides.Side.Of(npc), npc.GetGlobalNPC<Member>().Home?.Id ?? 0);
 		else if (source is EntitySource_Parent { Entity: Projectile parent })
 			Side = parent.GetGlobalProjectile<Thrown>().Side;
 	}

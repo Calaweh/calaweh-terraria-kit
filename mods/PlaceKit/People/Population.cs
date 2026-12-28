@@ -106,7 +106,10 @@ public class Population : PlaceData
 	internal void KnockOut(Persona persona)
 	{
 		persona.Down = DownFor;
-		Place.Get<Board>().Leave(persona);
+		if (persona.Order is Life.Journey way)
+			Place.Get<Board>().End(way, false); // Nobody goes on with empty hands later.
+		else
+			Place.Get<Board>().Leave(persona);
 		SyncIfOpen();
 	}
 

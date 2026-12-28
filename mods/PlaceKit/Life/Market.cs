@@ -56,14 +56,17 @@ public class Market : PlaceData
 	private const int SharedMoney = 10_000; // Copper that a place without a treasury likes to have.
 
 	private readonly Dictionary<int, int> bought = new(); // By item. Half of it is forgotten each day.
+	private int loose; // Copper that found no room in the chests.
 	private int time = Main.rand?.Next(Day) ?? 0;
+
+	public override int Version => 2; // 2: loose money.
 
 	public static Good Find(int item) => All<Good>().Cast<Good>().FirstOrDefault(good => good.Item == item);
 
 	private Economy Treasury => Place.Get<Economy>();
 
 	/// <summary>In copper: the treasury, or the coins in the storehouse where everything is shared.</summary>
-	public int Money => Treasury.IsActive ? Treasury.Treasury : (int)Math.Min(int.MaxValue, Place.Get<Storehouse>().Chests.Sum(chest => Coins.In(chest.item, chest.item.Length)));
+	public int Money => Treasury.IsActive ? Treasury.Treasury : (int)Math.Min(int.MaxValue, loose + Place.Get<Storehouse>().Chests.Sum(chest => Coins.In(chest.item, chest.item.Length)));
 
 	/// <summary>What so many pieces cost now, in copper.</summary>
 	public int PriceOf(Good good, int count)
@@ -94,7 +97,18 @@ public class Market : PlaceData
 	{
 		if (Treasury.IsActive)
 			return Treasury.Spend(copper);
-		return Place.Get<Storehouse>().Chests.Any(chest => Coins.Take(chest.item, chest.item.Length, copper, all: true) == copper);
+		if (Money < copper)
+			return false;
+		int left = copper - Math.Min(loose, copper);
+		foreach (Chest chest in Place.Get<Storehouse>().Chests)
+			left -= Coins.Take(chest.item, chest.item.Length, left);
+		if (left > 0) // No room for the change somewhere. What was taken comes back.
+		{
+			loose += copper - left - Math.Min(loose, copper);
+			return false;
+		}
+		loose -= Math.Min(loose, copper);
+		return true;
 	}
 
 	/// <summary>From somebody outside to the place.</summary>
@@ -105,8 +119,12 @@ public class Market : PlaceData
 			Treasury.Earn(copper);
 			return;
 		}
-		foreach (Item coins in Coins.Of(copper))
-			Place.Get<Storehouse>().Put(coins);
+		(copper, loose) = (copper + loose, 0);
+		foreach (Item coins in Coins.Of(copper).ToList())
+		{
+			int each = coins.value / 5, left = Place.Get<Storehouse>().Put(coins.type, coins.stack);
+			loose += left * each;
+		}
 	}
 
 	public override void UpdateSecond()
@@ -114,6 +132,8 @@ public class Market : PlaceData
 		if (++time < Day || Place.Get<Population>().All.Count == 0) // Merchants come once a day.
 			return;
 		time = 0;
+		if (loose > 0)
+			Earn(0);
 		foreach (int item in bought.Keys.ToList())
 		{
 			if ((bought[item] /= 2) == 0)
@@ -141,6 +161,8 @@ public class Market : PlaceData
 
 	public override void Save(TagCompound tag)
 	{
+		if (loose > 0)
+			tag["loose"] = loose;
 		if (bought.Count > 0)
 			(tag["items"], tag["bought"]) = (bought.Keys.Select(type => ItemIO.Save(new Item(type))).ToList(), bought.Values.ToList());
 	}
@@ -149,6 +171,7 @@ public class Market : PlaceData
 
 	public override void Load(TagCompound tag)
 	{
+		loose = tag.GetInt("loose");
 		bought.Clear();
 		foreach ((TagCompound item, int count) in tag.GetList<TagCompound>("items").Zip(tag.GetList<int>("bought")))
 			bought[ItemIO.Load(item).type] = count;

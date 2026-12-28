@@ -6,10 +6,12 @@ using Microsoft.Xna.Framework;
 using PathKit.Core;
 using PathKit.Game;
 using PlaceKit.Life;
+using PlaceKit.Orders;
 using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Realms;
 using PlaceKit.Settling;
+using PlaceKit.Sides;
 using SubworldLibrary;
 using Terraria;
 using Terraria.ID;
@@ -63,6 +65,8 @@ public class LandVillages : ModSystem
 		Say("U8", "villages without a name of their own", all.Count - all.Select(place => place.DisplayName).Where(name => !name.Contains("Mods.")).Distinct().Count());
 		for (int i = 0; i < all.Count; i++)
 			LookAtPlace(all[i], LandBuilder.Built.First(town => town.Key == all[i].Key), i);
+		LookAtKinds(all);
+		Neighbourhood(all);
 		Again();
 	}
 
@@ -107,6 +111,78 @@ public class LandVillages : ModSystem
 		}
 		Say("I18", $"{name}: built of something else than its land has", frames > 60 ? 0 : 1);
 		Dump(area, $"{number:00}-{name}");
+	}
+
+	/// <summary>A room of this probe, as another mod would add it.</summary>
+	public class Cellar : Template
+	{
+		public static int Asked;
+		public override string Purpose => "probe cellar";
+		public override bool IsRoom => true;
+
+		public override Piece Plan(Settlement town)
+		{
+			Asked++;
+			return new Piece(this, 9, "cellar", _ => { });
+		}
+	}
+
+	private void LookAtKinds(List<Place> all)
+	{
+		Template[] kinds = PlaceContent.All<Template>().Cast<Template>().ToArray();
+		var town = new Settlement("probe", 1) { Tags = { LandVillage.All.First().Tag } };
+		Say("I5", "templates without a purpose or a size", kinds.Count(kind => string.IsNullOrEmpty(kind.Purpose) || kind is not Cellar && kind.Suits(town) > 0 && !(kind.Plan(town)?.Width > 0)));
+		Say("I9", "a template of another mod is not used", town.Plan(new[] { "probe cellar" }).Count == 1 && Cellar.Asked > 0 ? 0 : 1);
+		foreach (LandVillage land in LandVillage.All)
+		{
+			Place place = all.First(one => one.Is(land.Tag));
+			Product any = PlaceContent.All<Job>().Cast<Job>().SelectMany(job => job.Products).First();
+			float Yield(Job job) => ModContent.GetInstance<WorldTravel.Lands.Focus>().Yield(place, new Persona { Job = job }, any);
+			Say("I21", $"{land.Name}: nobody makes more here, or everybody does", land.Focus.Length > 0 && land.Focus.All(job => Yield(job) > 1) && land.Jobs.Any(job => Yield(job) == 1) ? 0 : 1);
+		}
+	}
+
+	/// <summary>Some weeks while nobody looks: do they need each other?</summary>
+	private void Neighbourhood(List<Place> all)
+	{
+		const int days = 12;
+		Player player = Main.player.First(one => one.active);
+		Vector2 before = player.Bottom;
+		var (seen, goods, wars, journeys) = (new HashSet<Order>(), new List<Caravan>(), new HashSet<Place>(), 0);
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		double longest = 0;
+		(bool isDay, double time) = (Main.dayTime, Main.time);
+		for (int second = 0; second < days * 1440; second++)
+		{
+			player.Bottom = new Vector2(60, 100) * 16;
+			float hour = (6 + second / 60f) % 24;
+			Main.dayTime = hour is >= 4.5f and < 19.5f;
+			Main.time = (Main.dayTime ? hour - 4.5f : (hour + 24 - 19.5f) % 24) * 3600;
+			foreach (Place place in all)
+			{
+				double start = watch.Elapsed.TotalMilliseconds;
+				Atlas.UpdateSecond(place);
+				longest = Math.Max(longest, watch.Elapsed.TotalMilliseconds - start);
+				if (second % 20 != 0)
+					continue;
+				foreach (Order order in place.Get<PlaceKit.Orders.Board>().All.Where(order => order is Journey && seen.Add(order)))
+				{
+					journeys++;
+					if (order is Caravan caravan)
+						goods.Add(caravan);
+				}
+				if (place.Get<Wars>().IsAtWar)
+					wars.Add(place);
+			}
+		}
+		player.Bottom = before;
+		(Main.dayTime, Main.time) = (isDay, time);
+		string Land(Place place) => LandVillage.All.First(land => place.Is(land.Tag)).Name;
+		foreach (var kind in goods.GroupBy(caravan => Land(caravan.Place)))
+			Tell($"sold by {kind.Key}", string.Join(", ", kind.GroupBy(caravan => new Item(caravan.Item).Name).Select(item => $"{item.Key} {item.Count()} to {string.Join("/", item.Select(caravan => Atlas.Find(caravan.To)).Where(place => place != null).Select(Land).Distinct())}")));
+		Tell("trade", $"{goods.Count} caravans and {journeys - goods.Count} other journeys in {days} days, {wars.Count} places at war at some time, bonds {string.Join(" ", all.SelectMany(place => place.Get<Bonds>().Known.Select(other => place.Get<Bonds>().With(other))).Order().Distinct())}, {watch.Elapsed.TotalSeconds:F1} s, longest step {longest:F1} ms, money {string.Join(" ", all.Select(place => place.Get<PlaceKit.Life.Market>().Money / 10000))} gold, hungry days {string.Join(" ", all.Select(place => place.Get<Trade>().DaysInNeed))}");
+		Say("I22", "villages that never bought or sold anything", all.Count(place => !goods.Any(caravan => caravan.Place == place || caravan.To == place.Key)), all.Count / 10);
+		Say("I22", "kinds of land that sell nothing to the others", LandVillage.All.Count(land => !goods.Any(caravan => Land(caravan.Place) == land.Name && Atlas.Find(caravan.To) is Place to && Land(to) != land.Name)), 1);
 	}
 
 	/// <summary>The same seed on the same ground twice, and another seed.</summary>

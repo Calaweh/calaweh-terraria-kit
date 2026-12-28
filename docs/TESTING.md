@@ -30,7 +30,7 @@
 | `seats` | 注射椅：坐下、注射、药剂、天赋树、配件，多人（Q1–Q7、Q9） | Infuser、ClassKit |
 | `language` | 中英文的键和占位符一致，每个设置有说明，代码里没有写死的文字（Y8） | 全部模组 |
 | `world` | 三段世界接成一张长地图：每段的地形、接缝的海、海里的怪物、箱子、认地形（K1–K4、K7、I23） | WorldKit |
-| `lands` | 各种地形的村庄：分布、每个都不同、同种子相同、每个地方走得到、每人有床和工作（I6–I8、I18–I20） | PlaceKit、WorldKit、WorldTravel |
+| `lands` | 各种地形的村庄：分布、每个都不同、同种子相同、每个地方走得到、每人有床和工作（I6–I8、I18–I20）；12 天没人看时会不会互相买卖（I22） | PlaceKit、WorldKit、WorldTravel |
 | `cycle` | 没有玩家时在地脉镇过 30 天：每种职业的来源还在、人人有收入、矿脉一直长（EC4、EC6、EC7、EC9） | PlaceKit、WorldTravel |
 | `base` | 旧存档能打开，设置能升级，公开接口没有消失，居民的数值和装备，200 个村庄的速度和下载量（Y1–Y13）。有意改变时用 `tests/base_test.py … --accept` 重新记录 | 全部 Kit |
 | `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，事件和攻打，多人（R1–R11、V1–V10、J1–J11） | PlaceKit |

@@ -56,6 +56,9 @@ public abstract class Order : PlaceContent
 	/// <summary>Key of another place whose enemies are theirs too in the meantime.</summary>
 	public virtual string Helps => null;
 
+	/// <summary>Key of another place to which they go in order to fight.</summary>
+	public virtual string Attacks => null;
+
 	/// <summary>0 for never. Whoever has the highest number takes it.</summary>
 	public virtual float Suits(Persona who) => 1;
 

@@ -313,7 +313,7 @@ public partial class Recorder
 		Greet();
 		List<Topic> Topics() => Conversation.TopicsWith(body).ToList();
 		string[] titles = Topics().Select(topic => topic.Title.Value).ToArray();
-		Say("V5", "topics are missing: " + string.Join(", ", titles), titles.SequenceEqual(new[] { "AskWork", "AskPlace", "AskPeople", "AskOrders", "AskBag", "", "HireDigger", "HireWoodcutter", "HireFighter", "HireGuard", "Fight" }.Select(name => name == "" ? Title("PlaceProbe", "AskBread") : Title("PlaceKit", name))));
+		Say("V5", "topics are missing: " + string.Join(", ", titles), titles.SequenceEqual(new[] { "AskWork", "AskPlace", "AskPeople", "AskOrders", "AskNeighbours", "AskBag", "", "HireDigger", "HireWoodcutter", "HireFighter", "HireGuard", "Fight" }.Select(name => name == "" ? Title("PlaceProbe", "AskBread") : Title("PlaceKit", name))));
 		Say("V12", "the buttons of the game are still in the way", Buttons() == ("", ""));
 		Say("V12", "a topic stands in the wrong column", Topics().All(topic => topic.Group == (topic is Hire ? TopicGroup.Work : topic is PlaceKit.People.Fight or Apologize ? TopicGroup.Peace : TopicGroup.Chat)));
 		foreach (Topic topic in Topics().Where(topic => topic is not PlaceKit.People.Fight))

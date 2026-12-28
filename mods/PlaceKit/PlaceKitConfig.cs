@@ -55,6 +55,10 @@ public class PlaceKitConfig : Settings
 	[DefaultValue(true)]
 	public bool PlacesTrade;
 
+	// Places that dislike each other very much go to war, a day after a warning. Buildings stay as they are.
+	[DefaultValue(true)]
+	public bool PlacesMayFight;
+
 	// The flag also takes back the blocks that players dug out themselves during the danger, and the people put them back.
 	[DefaultValue(false)]
 	public bool TakeBackOwnDigging;

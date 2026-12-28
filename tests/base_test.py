@@ -40,10 +40,21 @@ def lines(path):
         return file.read().split("\n")[:-1]
 
 
+def is_inherited(line, after, bases):
+    """A member that has moved to the base class can still be used in the same way, also by mods that are already compiled."""
+    name, dot, member = line.partition(".")
+    while dot and " " not in name and not member.startswith(".ctor") and name in bases:
+        name = bases[name]
+        if f"{name}.{member}" in after:
+            return True
+    return False
+
+
 def compare(number, what, known, now, accept, may_grow):
     """Something written down earlier may only change on purpose."""
     before, after = set(lines(known)), set(lines(now))
-    gone, new = sorted(before - after), sorted(after - before)
+    bases = dict(line.split(" in ")[0].split(" : ") for line in after if " : " in line)
+    gone, new = sorted(line for line in before - after if not is_inherited(line, after, bases)), sorted(after - before)
     for line in gone[:15]:
         print(f"      gone: {line}")
     for line in new[:0 if may_grow else 15]:

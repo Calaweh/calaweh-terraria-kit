@@ -100,7 +100,9 @@
 /places/data/PlaceKit/Relations/grudges
 /places/data/PlaceKit/Relations/left
 /places/data/PlaceKit/Trade
+/places/data/PlaceKit/Trade/need
 /places/data/PlaceKit/Trade/time
+/places/data/PlaceKit/Trade/version
 /places/key
 /places/kinds
 /places/name

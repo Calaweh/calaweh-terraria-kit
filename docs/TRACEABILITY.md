@@ -287,7 +287,7 @@
 | EC9 | `mods/PlaceKit/Life/Market.cs` `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` `tests/probes/VillageProbe/Cycles.cs` | PlaceKit-0.8 | 自动 |
 | EC10 | `mods/PlaceKit/Life/Market.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | EC11 | `mods/PlaceKit/Life/Market.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
-| EC12 | `mods/PlaceKit/Life/Trade.cs` | 还没做 | — | 未测 |
+| EC12 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Neighbours.cs` | PlaceKit-0.8 | 自动 |
 | EC13 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | EC14 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | EC15 | `mods/PlaceKit/People/Outfit.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
@@ -296,5 +296,33 @@
 | EC18 | `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | EC19 | `mods/PlaceKit/Life/Mischief.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | EC20 | `mods/PlaceKit/Life/Mischief.cs` | `tests/work_test.py`，人工 135 | PlaceKit-0.8 | 部分 |
-| EC21 | `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` | PlaceKit-0.8 | 部分 |
+| EC21 | `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | EC22 | `mods/PlaceKit/Life/Mischief.cs` `mods/PlaceKit/People/Stat.cs` | `tests/probes/WorkProbe/Ecology.cs` | PlaceKit-0.8 | 自动 |
+
+## 村庄、城镇和国度（[REALMS.md](REALMS.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| I1 | `mods/PlaceKit/Places/Rank.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | WorldTravel-0.13 | 自动 |
+| I2 | `mods/PlaceKit/Places/Rank.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | WorldTravel-0.13 | 自动 |
+| I3 | `mods/PlaceKit/Realms/RealmAtlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | WorldTravel-0.13 | 部分 |
+| I4 | `mods/PlaceKit/Places/Rank.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | WorldTravel-0.13 | 自动 |
+| I5 | `mods/PlaceKit/Settling/Template.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I6 | `mods/PlaceKit/Settling` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I7 | `mods/PlaceKit/Settling` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I8 | `mods/PlaceKit/Settling` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I9 | `mods/PlaceKit/Settling/Template.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 部分 |
+| I10 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I11 | `mods/PlaceKit/Sides/Wars.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I12 | `mods/PlaceKit/Sides/Reasons.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I13 | `mods/PlaceKit/Sides/Wars.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I14 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I15 | `mods/PlaceKit/Sides/Wars.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I16 | `mods/PlaceKit/Sides/Reasons.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I17 | `mods/PlaceKit/Life/Trade.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| I18 | `mods/WorldTravel/Lands` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I19 | `mods/WorldTravel/Lands` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I20 | `mods/WorldTravel/Lands` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I21 | `mods/WorldTravel/Lands/Focus.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I22 | `mods/PlaceKit/Life/Trade.cs` `mods/WorldTravel/Lands/Focus.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
+| I23 | `mods/WorldTravel/Lands/LandVillage.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldTravel-0.13 | 自动 |

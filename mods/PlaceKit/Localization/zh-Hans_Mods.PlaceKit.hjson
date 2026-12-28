@@ -72,6 +72,7 @@ Command: {
 	HouseBegins: "居民开始盖房了"
 	HouseNowhere: "盖不了：没有图纸、没有平整的空地，或已经在盖一栋"
 	NoTrade: "现在没有多余的货物，或没有人有空"
+	NoWar: "现在不行：没有这个地方、没有士兵、刚讲和，或是同一国"
 	Orders: "共 {0} 件事"
 }
 
@@ -177,6 +178,11 @@ Configs.PlaceKitConfig: {
 		Label: "地点之间会来往"
 		Tooltip: "互相运货；遇到危险时，友好的地点会派守卫来"
 	}
+
+	PlacesMayFight: {
+		Label: "地点之间会开战"
+		Tooltip: "关系非常差时，警告一天后开战。房子不会坏，居民只会被打倒"
+	}
 }
 
 People.Resident.DisplayName: 居民
@@ -207,6 +213,24 @@ Talk: {
 }
 
 Topics: {
+	AskNeighbours: {
+		Title: "你们和别的地方关系怎么样？"
+	}
+
+	JoinWar: {
+		Title: "我来帮你们打"
+		Question: "你真的要帮{Place}打仗？讲和之前，对方会把你当成敌人。再按一次就答应。"
+	}
+
+	AskForPeace: {
+		Title: "我可以替你们去讲和"
+	}
+
+	BringPeace: {
+		Title: "对方托我来讲和"
+	}
+
+
 	HireDigger: {
 		Title: "请你挖矿"
 		Question: "请我挖矿？在你身边这一带挖三十块，收 {Price}。手里拿着某种矿石，我就只挖那一种。再按一次就算说定。"
@@ -279,6 +303,17 @@ Mischief: {
 }
 
 Remarks: {
+	PlaceAtWar: {
+		Line1: "我们在打仗，路上小心。"
+		Line2: "士兵都出去了，希望他们平安回来。"
+	}
+
+	PlaceHasFriends: {
+		Line1: "附近有朋友，日子好过多了。"
+		Line2: "缺什么就向邻居买，他们也会帮我们。"
+	}
+
+
 	Hungry: {
 		Line1: "肚子好饿，仓库里还有吃的吗？"
 		Line2: "今天还没吃上一口热的。"
@@ -457,6 +492,9 @@ EventBar: {
 }
 
 Orders: {
+	Payment.DisplayName: "送钱"
+	Invade.DisplayName: "出征"
+
 	CollectTaxes.DisplayName: "收税"
 	Build.DisplayName: "建房或修理"
 	TearDown.DisplayName: "拆除"
@@ -509,6 +547,7 @@ Growth: {
 }
 
 Trade: {
+	Needs: "{0}缺粮了，愿意出高价买"
 	Leaves: "{0}有人带着货物出发去{1}"
 	Help: "{1}派人来帮{0}了"
 	Arrives: "{1}的货物送到了{0}"
@@ -518,4 +557,39 @@ Trade: {
 Stats: {
 	MaxLife.DisplayName: "最大生命"
 	MaxMana.DisplayName: "最大魔力"
+}
+
+Bonds: {
+	War: "和{0}在打仗（{1}）：{2}"
+	Friend: "{0}是朋友（{1}）：{2}"
+	Foe: "和{0}合不来，不做生意（{1}）：{2}"
+	Neutral: "{0}（{1}）：{2}"
+	Nobody: "我们还没和别的地方打过交道。"
+}
+
+Wars: {
+	Warns: "{0}警告{1}：再这样下去就要开战了"
+	Warned: "{1}警告{0}：再这样下去就要开战了"
+	Begins: "{0}和{1}开战了"
+	Ends: "{0}和{1}讲和了"
+	March: "{0}的士兵出发去攻打{1}"
+	Comes: "{1}的士兵打到{0}来了！"
+	Won: "{0}打赢了{1}"
+	Lost: "{0}输给了{1}"
+	Joined: "太好了，有你帮忙！从现在起，他们也是你的敌人。"
+	Envoy: "请把这句话带给{0}：我们不想再打了。和那里的任何人说都行。"
+	Accepted: "{0}愿意停手？那我们也不打了。谢谢你跑这一趟。"
+}
+
+Reasons: {
+	Traded.DisplayName: "互相做生意"
+	PaidBack.DisplayName: "还清了欠款"
+	InDebt.DisplayName: "欠钱没还"
+	LostCaravan.DisplayName: "货在路上丢了"
+	LeftInNeed.DisplayName: "缺粮时不肯帮忙"
+	SentHelp.DisplayName: "派人来帮过忙"
+	SentNoHelp.DisplayName: "求援却没人来"
+	CommonEnemy.DisplayName: "有同一个敌人"
+	BorderQuarrel.DisplayName: "边界上起了争执"
+	MadePeace.DisplayName: "已经讲和"
 }

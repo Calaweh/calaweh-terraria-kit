@@ -114,7 +114,7 @@ public partial class Checks : ModSystem
 		if (Output == null || isDone || !Main.player[0].active)
 			return;
 		isDone = true;
-		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed }, new Action[] { CheckWoodcutter, CheckMarket, CheckRobbery }, new Action[] { CheckLodes } };
+		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed }, new Action[] { CheckWoodcutter, CheckMarket, CheckRobbery }, new Action[] { CheckLodes }, new Action[] { CheckPaidTrade, CheckNeed, CheckWar, CheckSeenWar, CheckRealms } };
 		foreach (Action check in parts[int.Parse(Environment.GetEnvironmentVariable("WORK_PART"))])
 		{
 			try
@@ -602,6 +602,7 @@ public partial class Checks : ModSystem
 		Supplies.IsOn = false;
 		there.Get<Storehouse>().Nearest(there.Center);
 		Supplies.IsOn = true;
+		Give(there, 1_000_000);
 		here.Get<Storehouse>().Nearest(here.Center);
 		Main.player[0].Center = here.SpotsOf("square").First().World - new Vector2(0, 24);
 		Live(2);

@@ -162,7 +162,7 @@ public class Resident : ModNPC
 
 	public override bool CheckDead()
 	{
-		if (!IsDown && Atlas.IsAuthority && Persona?.Order is Caravan load)
+		if (!IsDown && Atlas.IsAuthority && Persona?.Order is Journey load)
 			load.Drop(NPC.Center);
 		if (!IsDown && Atlas.IsAuthority && Persona is Persona fallen)
 			Home?.Get<Mischief>().Drop(fallen, NPC.Center);
@@ -225,7 +225,7 @@ public class Resident : ModNPC
 		if (Atlas.IsAuthority)
 		{
 			Worker.Update(Habit is Labour);
-			bool hasGoods = persona.Order is Life.Caravan { Count: > 0 };
+			bool hasGoods = persona.Order is Life.Journey { Count: > 0 };
 			NPC.netUpdate |= hasGoods != HasGoods;
 			HasGoods = hasGoods;
 		}

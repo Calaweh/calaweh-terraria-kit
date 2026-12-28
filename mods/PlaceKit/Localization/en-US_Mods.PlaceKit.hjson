@@ -72,6 +72,7 @@ Command: {
 	HouseBegins: "People begin to build"
 	HouseNowhere: "Not possible: no plan, no flat free ground, or a house is being built already"
 	NoTrade: "There are no goods to spare, or nobody has time"
+	NoWar: "Not now: there is no such place, there are no soldiers, there was peace just now, or it is the same realm"
 	Orders: "{0} things to do"
 }
 
@@ -177,6 +178,11 @@ Configs.PlaceKitConfig: {
 		Label: "Places trade"
 		Tooltip: "They send goods to each other, and guards to friends in danger"
 	}
+
+	PlacesMayFight: {
+		Label: "Places may fight"
+		Tooltip: "When they dislike each other very much, there is war a day after a warning. Buildings stay as they are and people are only knocked out"
+	}
 }
 
 People.Resident.DisplayName: Resident
@@ -207,6 +213,24 @@ Talk: {
 }
 
 Topics: {
+	AskNeighbours: {
+		Title: "How do you get on with other places?"
+	}
+
+	JoinWar: {
+		Title: "I will fight for you"
+		Question: "Do you really want to fight for {Place}? The others will be your enemies until there is peace. Choose again to agree."
+	}
+
+	AskForPeace: {
+		Title: "I can ask them for peace"
+	}
+
+	BringPeace: {
+		Title: "They sent me to make peace"
+	}
+
+
 	HireDigger: {
 		Title: "Dig ore for me"
 		Question: "Digging around here, thirty pieces, for {Price}. Hold an ore in your hand and I only look for that. Click again to agree."
@@ -279,6 +303,17 @@ Mischief: {
 }
 
 Remarks: {
+	PlaceAtWar: {
+		Line1: "We are at war. Be careful on the roads."
+		Line2: "The soldiers have left. I hope they come back safe."
+	}
+
+	PlaceHasFriends: {
+		Line1: "Life is easier with friends nearby."
+		Line2: "What we lack we buy from our neighbours, and they help us too."
+	}
+
+
 	Hungry: {
 		Line1: "I am so hungry. Is there anything left in the storehouse?"
 		Line2: "I have not had a warm meal today."
@@ -457,6 +492,9 @@ EventBar: {
 }
 
 Orders: {
+	Payment.DisplayName: "Bring money"
+	Invade.DisplayName: "March to war"
+
 	CollectTaxes.DisplayName: Collect taxes
 	Build.DisplayName: "building or repairing"
 	TearDown.DisplayName: "Tearing down"
@@ -509,6 +547,7 @@ Growth: {
 }
 
 Trade: {
+	Needs: "{0} is short of food and pays high prices"
 	Leaves: "Somebody leaves {0} with goods for {1}"
 	Help: "{1} sends help to {0}"
 	Arrives: "Goods from {1} have arrived in {0}"
@@ -518,4 +557,39 @@ Trade: {
 Stats: {
 	MaxLife.DisplayName: "largest life"
 	MaxMana.DisplayName: "largest mana"
+}
+
+Bonds: {
+	War: "At war with {0} ({1}): {2}"
+	Friend: "{0} are friends ({1}): {2}"
+	Foe: "No trade with {0} ({1}): {2}"
+	Neutral: "{0} ({1}): {2}"
+	Nobody: "We have had nothing to do with other places yet."
+}
+
+Wars: {
+	Warns: "{0} warns {1}: if this goes on, there will be war"
+	Warned: "{1} warns {0}: if this goes on, there will be war"
+	Begins: "{0} and {1} are at war"
+	Ends: "{0} and {1} have made peace"
+	March: "Soldiers from {0} set out for {1}"
+	Comes: "Soldiers from {1} attack {0}!"
+	Won: "{0} has beaten {1}"
+	Lost: "{0} was beaten by {1}"
+	Joined: "Good to have you with us! From now on they are your enemies too."
+	Envoy: "Please tell {0}: we do not want to fight anymore. You can say it to anybody there."
+	Accepted: "{0} want to stop? Then we stop too. Thank you for coming all this way."
+}
+
+Reasons: {
+	Traded.DisplayName: "traded"
+	PaidBack.DisplayName: "paid a debt"
+	InDebt.DisplayName: "money is still owed"
+	LostCaravan.DisplayName: "goods were lost on the way"
+	LeftInNeed.DisplayName: "no help when food was short"
+	SentHelp.DisplayName: "sent help"
+	SentNoHelp.DisplayName: "nobody came to help"
+	CommonEnemy.DisplayName: "the same enemy"
+	BorderQuarrel.DisplayName: "a quarrel at the border"
+	MadePeace.DisplayName: "made peace"
 }

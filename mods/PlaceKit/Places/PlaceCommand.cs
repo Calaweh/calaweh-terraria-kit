@@ -6,6 +6,7 @@ using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
 using PlaceKit.Realms;
+using PlaceKit.Sides;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -22,7 +23,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | bonds | war [place] | peace [place] | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -167,6 +168,23 @@ public class PlaceCommand : ModCommand
 				if (here.Get<Trade>().Send() == null)
 					Reply("NoTrade");
 				break;
+			case "bonds" when here != null:
+				NetworkText[] bonds = here.Get<Bonds>().Tell(20).ToArray();
+				foreach (NetworkText line in bonds)
+					caller.Reply(line.ToString());
+				if (bonds.Length == 0)
+					caller.Reply(Language.GetTextValue("Mods.PlaceKit.Bonds.Nobody"));
+				break;
+			case "war" or "peace" when here != null:
+				string named = string.Join(" ", args.Skip(1));
+				Place enemy = named == "" ? args[0] == "peace" ? here.Get<Wars>().Enemies.FirstOrDefault() : Trade.Neighbours(here).FirstOrDefault() : Atlas.All.FirstOrDefault(place => place != here && place.DisplayName.Equals(named, StringComparison.OrdinalIgnoreCase));
+				if (args[0] == "peace" && enemy != null && here.Get<Wars>().IsWith(enemy))
+					here.Get<Wars>().MakePeace(enemy);
+				else if (args[0] == "war" && enemy != null && here.Get<Wars>().Declare(enemy))
+					here.Get<Wars>().March(enemy);
+				else
+					Reply("NoWar");
+				break;
 			case "economy" when here != null:
 				var money = here.Get<Economy>();
 				if (!money.IsActive)
@@ -184,7 +202,7 @@ public class PlaceCommand : ModCommand
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "orders" or "economy" when here == null:
+			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "bonds" or "war" or "peace" or "orders" or "economy" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

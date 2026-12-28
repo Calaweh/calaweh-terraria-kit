@@ -19,7 +19,7 @@ public class Defend : Habit
 
 	public override float Wish(Resident who)
 	{
-		bool isHired = who.Persona.IsHired || who.Persona.Order?.Helps != null;
+		bool isHired = who.Persona.IsHired || who.Persona.Order is { Helps: not null } or { Attacks: not null };
 		if (!who.Home.State.IsDangerous && !isHired || who.Weapon is not Item weapon || !Uses(weapon) || FindEnemy(who) is not Entity enemy)
 			return 0;
 		if (isHired || Defends(who))
@@ -63,20 +63,27 @@ public class Defend : Habit
 
 		void Offer(Entity entity, bool isEnemy)
 		{
-			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
+			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? Attacked(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
 				(nearest, best) = (entity, distance);
 		}
 	}
 
 	private static Place Helped(Resident who) => who.Persona.Order?.Helps is string key ? Atlas.Find(key) : null;
 
+	private static Place Attacked(Resident who) => who.Persona.Order?.Attacks is string key ? Atlas.Find(key) : null;
+
 	protected static bool IsEnemy(Resident who, NPC npc)
 	{
+		if (npc.ModNPC is Resident other) // Of a place that this one is at war with, or on the other side in a fight.
+			return other != who && !other.IsDown && !npc.dontTakeDamage && (Side.AreEnemies(who.Side, other.Side) || Meet(who, other) || Meet(other, who));
 		if (npc.friendly || npc.dontTakeDamage || npc.CountsAsACritter)
 			return false;
 		string side = Side.Of(npc);
 		return Side.AreEnemies(who.Side, side) || who.Persona.IsHired && !npc.immortal || Helped(who) is Place friend && Side.AreEnemies(Side.Of(friend), side);
 	}
+
+	/// <summary>One helps where the other one attacks.</summary>
+	internal static bool Meet(Resident one, Resident other) => one.Persona?.Order?.Helps is string place && place == other.Persona?.Order?.Attacks;
 
 	public override void Act(Resident who)
 	{

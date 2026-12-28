@@ -16,13 +16,19 @@ public class Desire : Trait
 	};
 
 	public override int ChangeTax(int rate, int value) => value > 70 ? rate + (int)((value - 70) / 30f * TaxMore) : value < 30 ? rate - (int)((30 - value) / 30f * TaxMore) : rate;
+
+	/// <summary>From a third cheaper to a third dearer.</summary>
+	public override float ChangePrice(float price, int value) => price * (1 + (value - Middle) / Middle / 3);
 }
 
 /// <summary>How little somebody minds hurting others. The worst of them rob players who show their money, above all those who were given armour.</summary>
 public class Malice : Trait
 {
 	private const int Begins = 75, Protected = 6; // Of 100; defense of what they wear.
-	private const float Highest = 0.04f, Armoured = 2.5f;
+	private const float Highest = 0.04f, Armoured = 2.5f, Quarrelsome = 0.25f;
+
+	/// <summary>A bad mayor picks a quarrel every few days.</summary>
+	public override float Quarrels(int value) => value < Begins ? 0 : (value - Begins + 1f) / (101 - Begins) * Quarrelsome;
 
 	public override float Robs(Persona who, int value)
 	{
