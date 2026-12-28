@@ -131,6 +131,9 @@ internal sealed class GroundWatch : GlobalTile
 	public override void KillTile(int i, int j, int type, ref bool fail, ref bool effectOnly, ref bool noItem)
 	{
 		if (!fail && !effectOnly && Atlas.IsAuthority && !WorldGen.gen)
+		{
+			Law.Damage.Note(i, j);
 			Ground.Forget(i, j);
+		}
 	}
 }

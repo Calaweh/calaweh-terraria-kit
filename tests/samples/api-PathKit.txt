@@ -75,6 +75,7 @@ Paths : ModSystem in PathKit.Game
 Paths..ctor() -
 Paths.AddDiggers(Func`3<Int32,Int32,Boolean>, Cell) Void
 Paths.ClearWorld() Void
+Paths.Look() Terrain
 Paths.PostSetupContent() Void
 Paths.PreUpdateNPCs() Void
 Paths.Unload() Void

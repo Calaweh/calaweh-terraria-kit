@@ -90,6 +90,8 @@ Command: {
 	HouseBegins: "居民开始盖房了"
 	HouseNowhere: "盖不了：没有图纸、没有平整的空地，或已经在盖一栋"
 	NoTrade: "现在没有多余的货物，或没有人有空"
+	Favour: "{0}对你的好感：{1}（-100 到 100）。现在：{2}。官员：{3}/{4}"
+	Deed: "{0} 天前：{1} {2}"
 	NoWar: "现在不行：没有这个地方、没有士兵、刚讲和，或是同一国"
 	Orders: "共 {0} 件事"
 }
@@ -205,6 +207,41 @@ Configs.PlaceKitConfig: {
 	PlacesCanFall: {
 		Label: "村庄可以被消灭"
 		Tooltip: "敌人摧毁核心后，村庄就永远消失。关掉后核心打不坏"
+	}
+
+	PlacesPunish: {
+		Label: "村庄会惩罚玩家"
+		Tooltip: "拆房子或偷东西，先警告，再由官员惩罚，最后全村敌对"
+	}
+
+	WarnAt: {
+		Label: "警告的好感"
+		Tooltip: "村庄对玩家的好感从 -100 到 100"
+	}
+
+	PunishAt: {
+		Label: "官员出动的好感"
+		Tooltip: "同一个数值"
+	}
+
+	OutlawAt: {
+		Label: "全村敌对的好感"
+		Tooltip: "同一个数值。回升到一半，或者道歉，就结束"
+	}
+
+	PartsPerPoint: {
+		Label: "弄坏多少块扣 1 点"
+		Tooltip: "一件家具算一块。天然的地面和你自己放的方块不算"
+	}
+
+	ForgivenPerDay: {
+		Label: "每天原谅"
+		Tooltip: "一天没做坏事，好感回升多少"
+	}
+
+	MostOfficials: {
+		Label: "官员最多几个"
+		Tooltip: "小村庄 1 个，城镇 3 个。这里是所有村庄的上限；0 就是没有官员"
 	}
 
 	HeartLife: {
@@ -522,6 +559,7 @@ EventBar: {
 Orders: {
 	Payment.DisplayName: "送钱"
 	Invade.DisplayName: "出征"
+	Duty.DisplayName: "追究责任"
 
 	CollectTaxes.DisplayName: "收税"
 	Build.DisplayName: "建房或修理"
@@ -622,4 +660,35 @@ Reasons: {
 	CommonEnemy.DisplayName: "有同一个敌人"
 	BorderQuarrel.DisplayName: "边界上起了争执"
 	MadePeace.DisplayName: "已经讲和"
+}
+
+Deeds: {
+	Unnamed.DisplayName: "其他"
+	GaveWork.DisplayName: "给了我们活干"
+	GaveGift.DisplayName: "送了东西"
+	BroughtGoods.DisplayName: "往仓库放了东西"
+	StoleGoods.DisplayName: "从仓库拿了东西"
+	GuardedCaravan.DisplayName: "护送商队"
+	BroughtPeace.DisplayName: "帮忙讲和"
+	BrokeBuilding.DisplayName: "弄坏房子"
+	AttackedUs.DisplayName: "攻击我们"
+	Apologized.DisplayName: "道歉"
+	TookPunishment.DisplayName: "接受惩罚"
+	FledPunishment.DisplayName: "躲开官员"
+	TimePassed.DisplayName: "时间过去了"
+}
+
+Consequences: {
+	Warned.DisplayName: "被警告"
+	Wanted.DisplayName: "被追究"
+	Outlawed.DisplayName: "全村敌对"
+}
+
+Law: {
+	Warned: "{0}：住手！你做的事我们看见了"
+	Wanted: "{0}派官员来找你了"
+	Outlawed: "{0}忍无可忍，全村都把你当敌人"
+	Forgiven: "{0}不再把你当敌人"
+	Comes: "{0}（{1}）来找你了：{2}。逃跑只会更糟"
+	Fled: "你躲开了，{0}会记住的"
 }

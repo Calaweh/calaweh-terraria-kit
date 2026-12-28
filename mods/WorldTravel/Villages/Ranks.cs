@@ -11,6 +11,7 @@ public class SmallVillage : Rank
 {
 	public override int Height => 10;
 	public override int MostPeople => 20;
+	public override int MostOfficials => 1;
 	public override bool Fits(Place place) => place.Is("village");
 }
 
@@ -19,6 +20,7 @@ public class Town : Rank
 {
 	public override int Height => 20;
 	public override int MostPeople => 50;
+	public override int MostOfficials => 3;
 	public override bool Fits(Place place) => place.Is("village");
 	public override IReadOnlyDictionary<string, int> Needs { get; } = new Dictionary<string, int> { ["square"] = 1, ["store"] = 1, ["bed"] = 20 };
 }

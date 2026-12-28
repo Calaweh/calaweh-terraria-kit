@@ -84,7 +84,7 @@ public partial class Recorder : ModSystem
 		File.WriteAllLines(Folder + "/first.txt", lines);
 
 		Place tested = Atlas.All.First(place => place.Is("market"));
-		foreach (int pause in OnlyEvents ? Events(tested) : Days())
+		foreach (int pause in OnlyEvents ? Events(tested).Concat(LookAtLaw(tested)) : Days())
 			yield return pause;
 		Finish("report");
 	}
@@ -235,7 +235,7 @@ public partial class Recorder : ModSystem
 		Say("info", "walked to", stop);
 		bool[,] reached = Reach();
 		var work = Atlas.All.SelectMany(place => place.Get<Population>().All.Select(who => who.Job)).ToHashSet();
-		Say("U6", "jobs of our own that nobody has", PlaceContent.All<Job>().Cast<Job>().Count(job => job.Mod is WorldTravel.WorldTravel && job is not (Cook or TaxCollector or Mayor) && !work.Contains(job))); // Those three are only in the town; EconomyDays counts them.
+		Say("U6", "jobs of our own that nobody has", PlaceContent.All<Job>().Cast<Job>().Count(job => job.Mod is WorldTravel.WorldTravel && job is not (Cook or TaxCollector or Mayor or Official) && !work.Contains(job))); // The first three are only in the town; EconomyDays counts them. Officials come later, see LookAtLaw.
 		foreach (Place place in Atlas.All)
 		{
 			IReadOnlyList<Persona> people = place.Get<Population>().All;

@@ -115,7 +115,11 @@ public sealed class Persona
 	internal void TakeGear()
 	{
 		foreach (int item in Job.Gear.Prepend(Job.Pickaxe).Prepend(OwnWeapon).Distinct())
-			Bag.Add(item);
+		{
+			if (!Outfit.TryWear(new Item(item), out _))
+				Bag.Add(item);
+		}
+		Learn(Job.Experience);
 	}
 
 	private readonly string job = "", temper = ""; // Names, so that they survive a missing mod.

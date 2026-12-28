@@ -89,7 +89,7 @@ def main():
                         answered.add(number)
                         check(number, what, float(value), 0, "")
     if not options.look:
-        for number in ("C4",) if options.renew else ("U4", "U6", "U7") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3"):
+        for number in ("C4",) if options.renew else ("U4", "U6", "U7", "LA11") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3"):
             check(number, "never looked at", number not in answered, 0, "")
     check("U1", "errors in the server log", errors, 0, "")
     print(f"{sum(results)} of {len(results)} passed")

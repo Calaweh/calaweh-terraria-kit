@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Events;
+using PlaceKit.Law;
 using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
@@ -23,7 +24,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | bonds | war [place] | peace [place] | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | bonds | favour [points] | war [place] | peace [place] | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -175,6 +176,14 @@ public class PlaceCommand : ModCommand
 				if (bonds.Length == 0)
 					caller.Reply(Language.GetTextValue("Mods.PlaceKit.Bonds.Nobody"));
 				break;
+			case "favour" when here != null:
+				var favour = here.Get<Favour>();
+				if (args.Length > 1 && int.TryParse(args[1], out int points))
+					favour.Change(player, points - favour.Of(player));
+				Reply("Favour", here.DisplayName, favour.Of(player), string.Join(", ", here.Get<Conduct>().Of(player).Select(what => what.DisplayName.Value).DefaultIfEmpty("-")), here.Get<Officials>().All.Count(), here.Get<Officials>().Wanted);
+				foreach (Favour.Entry entry in favour.DeedsOf(player))
+					Reply("Deed", favour.Today - entry.Day, entry.Points.ToString("+0;-0"), PlaceContent.Find<Deed>(entry.Deed)?.DisplayName.Value ?? entry.Deed);
+				break;
 			case "war" or "peace" when here != null:
 				string named = string.Join(" ", args.Skip(1));
 				Place enemy = named == "" ? args[0] == "peace" ? here.Get<Wars>().Enemies.FirstOrDefault() : Trade.Neighbours(here).FirstOrDefault() : Atlas.All.FirstOrDefault(place => place != here && place.DisplayName.Equals(named, StringComparison.OrdinalIgnoreCase));
@@ -202,7 +211,7 @@ public class PlaceCommand : ModCommand
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "bonds" or "war" or "peace" or "orders" or "economy" when here == null:
+			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "bonds" or "favour" or "war" or "peace" or "orders" or "economy" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

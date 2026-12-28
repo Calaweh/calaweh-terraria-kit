@@ -68,6 +68,39 @@ public class PlaceKitConfig : Settings
 	[Range(100, 100000)]
 	public int HeartLife;
 
+	// Places warn, punish and outlaw players who wreck or steal. How much a place likes a player goes from -100 to 100.
+	[DefaultValue(true)]
+	public bool PlacesPunish;
+
+	[DefaultValue(-15)]
+	[Range(-100, -1)]
+	public int WarnAt;
+
+	// Officials come at this number.
+	[DefaultValue(-30)]
+	[Range(-100, -1)]
+	public int PunishAt;
+
+	// Everybody is an enemy at this number.
+	[DefaultValue(-60)]
+	[Range(-100, -1)]
+	public int OutlawAt;
+
+	// So many broken parts of buildings cost one point.
+	[DefaultValue(4)]
+	[Range(1, 100)]
+	public int PartsPerPoint;
+
+	// Points that come back after a day without anything bad.
+	[DefaultValue(5)]
+	[Range(0, 100)]
+	public int ForgivenPerDay;
+
+	// No place has more officials than this, whatever its rank.
+	[DefaultValue(5)]
+	[Range(0, 20)]
+	public int MostOfficials;
+
 	// The flag also takes back the blocks that players dug out themselves during the danger, and the people put them back.
 	[DefaultValue(false)]
 	public bool TakeBackOwnDigging;

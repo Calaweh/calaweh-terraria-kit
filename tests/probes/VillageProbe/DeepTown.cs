@@ -55,7 +55,7 @@ public partial class Recorder
 			yield return 1;
 			bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident body && body.Home == place).Select(npc => (Resident)npc.ModNPC).ToList();
 		}
-		Say("O3", "people who do not appear", people.All.Count - bodies.Count);
+		Say("O12", "people who do not appear", people.All.Count - bodies.Count);
 		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == "ruin")
 		{
 			foreach (int step in Ruin(place, bodies))
@@ -66,8 +66,8 @@ public partial class Recorder
 		place.Get<Happening>().Stop();
 		Board board = place.Get<Board>();
 		board.All.ToList().ForEach(order => board.End(order, false));
-		Walk(place, bodies, "bed", false, 10000, body => body.Habit is Patrol || body.Habit is Watch && body.HasArrived || IsInBed(body), 150, "O3");
-		Walk(place, bodies, "work", true, 16000, body => body.HasArrived && body.Habit is Work or Watch, 150, "O3");
+		Walk(place, bodies, "bed", false, 10000, body => body.Habit is Patrol || body.Habit is Watch && body.HasArrived || IsInBed(body), 150, "O12");
+		Walk(place, bodies, "work", true, 16000, body => body.HasArrived && body.Habit is Work or Watch, 150, "O12");
 
 		// The mine.
 		place.Get<Buildings>().RememberAll();
@@ -78,7 +78,7 @@ public partial class Recorder
 			(Main.dayTime, Main.time) = (true, 16000);
 			yield return 20;
 		}
-		Say("O4", "miners who do not take the work", 6 - quarry.Workers.Count);
+		Say("O10", "miners who do not take the work", 6 - quarry.Workers.Count);
 		var veins = quarry.Workers.ToDictionary(id => id, _ => 0);
 		int seconds = 0;
 		for (; seconds < 240; seconds++) // Four minutes at once.
@@ -91,12 +91,12 @@ public partial class Recorder
 					body.NPC.UpdateNPC(body.NPC.whoAmI);
 			}
 		}
-		Say("O4", "less than 60 pieces of ore dug in 4 minutes", Math.Max(0, 60 - quarry.Dug));
-		Say("O4", "less than 60 pieces of ore more in the storehouse", Math.Max(0, 60 - (OreIn(place) - before)));
+		Say("O10", "less than 60 pieces of ore dug in 4 minutes", Math.Max(0, 60 - quarry.Dug));
+		Say("O10", "less than 60 pieces of ore more in the storehouse", Math.Max(0, 60 - (OreIn(place) - before)));
 		Say("info", "ore dug, and in the storehouse", $"{quarry.Dug}, {OreIn(place) - before}");
 		foreach (Resident body in bodies.Where(body => body.Persona.Order == quarry))
 			Say("info", $"miner at {body.NPC.Bottom / 16}, bag", string.Join(" ", body.Persona.Bag.Items.Select(item => $"{item.Name} {item.stack}")));
-		Say("O4", "holes in the houses after the work", Buildings.CountMissing(place.Get<Buildings>().All[0].Plan, place.Get<Buildings>().All[0].At));
+		Say("O10", "holes in the houses after the work", Buildings.CountMissing(place.Get<Buildings>().All[0].Plan, place.Get<Buildings>().All[0].At));
 		var watch = System.Diagnostics.Stopwatch.StartNew();
 		place.Get<Buildings>().CountMissing();
 		Say("info", "looking for damage, ms", watch.Elapsed.TotalMilliseconds);
@@ -398,13 +398,13 @@ public partial class Recorder
 		List<Spot> beds = place.SpotsOf("bed").ToList();
 		Say("info", place.Key, $"{place.Area}, {people.Count} people, {beds.Count} beds");
 		bool[,] reached = Reach();
-		Say("O2", "spots that cannot be reached", place.Spots.Count(spot => !Around(reached, spot.Tile)));
+		Say("O8", "spots that cannot be reached", place.Spots.Count(spot => !Around(reached, spot.Tile)));
 		foreach (Spot spot in place.Spots.Where(spot => !Around(reached, spot.Tile)))
 			Say("info", $"unreachable {spot.Kind}", spot.Tile);
-		Say("O1", "fewer than 24 people with a bed of their own", Math.Max(0, 24 - people.Where(who => who.Bed >= 0).Select(who => beds[who.Bed]).Distinct().Count()));
-		Say("O1", "beds that are not there", beds.Count(bed => !IsFurniture(bed.Tile, TileID.Beds)));
-		Say("O1", "less than half of the beds under the ground", beds.Count(bed => bed.Tile.Y > Main.spawnTileY) * 2 >= beds.Count ? 0 : 1);
-		Say("O1", "people without work here", people.Count(who => !place.SpotsOf(who.Job.Spot).Any()));
+		Say("O8", "fewer than 24 people with a bed of their own", Math.Max(0, 24 - people.Where(who => who.Bed >= 0).Select(who => beds[who.Bed]).Distinct().Count()));
+		Say("O8", "beds that are not there", beds.Count(bed => !IsFurniture(bed.Tile, TileID.Beds)));
+		Say("O8", "less than half of the beds under the ground", beds.Count(bed => bed.Tile.Y > Main.spawnTileY) * 2 >= beds.Count ? 0 : 1);
+		Say("O8", "people without work here", people.Count(who => !place.SpotsOf(who.Job.Spot).Any()));
 		int ore = 0, open = 0, all = 0;
 		var kinds = new HashSet<int>();
 		for (int x = place.Area.Left; x < place.Area.Right; x++)
@@ -420,8 +420,8 @@ public partial class Recorder
 				}
 			}
 		}
-		Say("O2", "fewer than 4 kinds of ore around the galleries", Math.Max(0, 4 - kinds.Count));
-		Say("O2", "caves are not between 8 % and 45 % of the ground", open * 100 / all is >= 8 and <= 45 ? 0 : 1);
+		Say("O9", "fewer than 4 kinds of ore around the galleries", Math.Max(0, 4 - kinds.Count));
+		Say("O9", "caves are not between 8 % and 45 % of the ground", open * 100 / all is >= 8 and <= 45 ? 0 : 1);
 		Say("info", "ore, and open part around the galleries", FormattableString.Invariant($"{ore} of {kinds.Count} kinds, {100.0 * open / all:0} %"));
 	}
 }

@@ -501,8 +501,8 @@ public class Caravan : Journey
 			if (seconds == 0 || company.GetValueOrDefault(player.name) < seconds / 2)
 				continue;
 			Terraria.Item.NewItem(null, player.Hitbox, ItemID.GoldCoin, 1 + Math.Min(4, seconds / 90));
-			Place.Get<Favour>().Change(player, 8);
-			there.Get<Favour>().Change(player, 5);
+			Place.Get<Favour>().Do<Law.GuardedCaravan>(player, 1.6f);
+			there.Get<Favour>().Do<Law.GuardedCaravan>(player);
 			Packets.Tell(player, "Mods.PlaceKit.Trade.Thanks", Place.Name);
 		}
 		return true;

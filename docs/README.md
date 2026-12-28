@@ -21,6 +21,7 @@
 | 居民的工作 | [WORK.md](requirements/WORK.md) | D |
 | 居民的生态、数值和特质 | [ECOLOGY.md](requirements/ECOLOGY.md) | EC |
 | 村庄、城镇、国度、交易和战争 | [REALMS.md](requirements/REALMS.md) | I |
+| 好感、惩罚和官员 | [LAW.md](requirements/LAW.md) | LA |
 | 地脉镇 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | O |
 | 很长的世界 | [LONG_WORLD.md](requirements/LONG_WORLD.md) | LW |
 | 第一阶段的地基：存档、兼容、设置、速度 | [FOUNDATION.md](requirements/FOUNDATION.md) | Y |

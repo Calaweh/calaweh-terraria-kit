@@ -77,6 +77,7 @@ public sealed record Preparation(string Name, params int[] Checks)
 		new("Voyage", 138, 139) { World = Wide, Target = "pier", Hour = 9 },
 		new("Furniture", 140) { World = Deep, Target = "Mayor", Hour = 9 },
 		new("Altar", 143, 144, 145) { World = Coast, Target = "market", Hour = 9, Items = new (int, int)[] { (ModContent.ItemType<RevivalAltar>(), 1), (ItemID.TerraBlade, 1), (ItemID.IronPickaxe, 1), (ItemID.Dynamite, 10) } },
+		new("Law", 146, 147, 148) { World = Coast, Target = "market", Hour = 9, Gold = 20, Items = new (int, int)[] { (ItemID.MoltenPickaxe, 1) } },
 	};
 
 	/// <summary>Not on the ground: the player is brought away in the next moment, and it would stay behind.</summary>

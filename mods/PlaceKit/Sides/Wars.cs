@@ -482,14 +482,13 @@ public class BringPeace : ServerTopic
 
 	public override NetworkText Serve(Talk talk, int price, out bool works)
 	{
-		const int thanks = 10;
 		Place enemy = talk.Place.Get<Wars>().EnvoyFor(talk.Player);
 		works = enemy != null;
 		if (!works)
 			return NetworkText.FromLiteral("...");
 		talk.Place.Get<Wars>().MakePeace(enemy);
-		talk.Place.Get<Favour>().Change(talk.Player, thanks);
-		enemy.Get<Favour>().Change(talk.Player, thanks);
+		talk.Place.Get<Favour>().Do<Law.BroughtPeace>(talk.Player);
+		enemy.Get<Favour>().Do<Law.BroughtPeace>(talk.Player);
 		return NetworkText.FromKey("Mods.PlaceKit.Wars.Accepted", Bonds.NameOf(enemy));
 	}
 }

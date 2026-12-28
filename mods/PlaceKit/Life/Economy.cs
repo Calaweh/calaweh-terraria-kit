@@ -82,7 +82,9 @@ public class Economy : PlaceData
 		return true;
 	}
 
-	/// <summary>Money that comes from outside.</summary>
+	/// <summary>Money that comes from outside, such as a fine.</summary>
+	public void Receive(int copper) => Earn(copper);
+
 	internal void Earn(int copper) => (Treasury, Issued) = (Treasury + copper, Issued + copper);
 
 	/// <summary>Somebody buys something outside with their own money.</summary>

@@ -1,11 +1,28 @@
 # 可追溯表
 
+## 规则
+
+每个改动都要能从用户的话一路查到代码和测试，也能反过来查。标“自动”的在提交时检查，不通过就不能提交。
+
+| 规则 | 检查 |
+|---|---|
+| 新要求先记进 [REQUESTS.md](REQUESTS.md)，再写成有编号的需求，然后才写代码 | 人 |
+| 需求写明来源：用户，或者建议。用户没说过的数字要标“建议” | 自动：有“来源”一栏的表不能留空 |
+| 每一篇需求都在表里，每个编号都有代码、测试、版本和状态；测试里写着同一个编号 | 自动 |
+| 编号不重用，也不消失。不要了，就把状态写成“取消”和原因 | 自动 |
+| 每次提交的最后写 `Refs:` 加编号，或 `none` | 自动：编号必须存在 |
+| 没测过、没达标照实写，不能写成“自动” | 人 |
+| 交付的版本有标签，而且那份代码通过了完整测试 | 自动 |
+| 游戏里也一样：村庄对玩家的好感每次变化都有原因和日期（LA9） | 自动 |
+
+## 怎样看这张表
+
 需求 → 代码 → 测试 → 版本。`tools/trace.py` 在每次提交前检查这张表：编号不能漏，文件必须存在，测试里必须真的有这个编号。
 查一条需求的所有提交：`tools/trace.py L4`
 
 - “人工 17–25”指 [MANUAL_TEST.md](MANUAL_TEST.md) 里的编号
 - “版本”是第一次满足它的版本。0.6 以前的开发没有单独的提交，都包含在第一次提交里
-- 状态：**自动** = 自动测试通过；**人工** = 只能由人检查；**部分** = 自动测试通过，但还要人看；**未达标**、**未测** 照实写
+- 状态：**自动** = 自动测试通过；**人工** = 只能由人检查；**部分** = 自动测试通过，但还要人看；**未达标**、**未测**、**未做** 照实写；**取消** 后面写原因
 
 ## 世界、机关、命令和工具（[REQUIREMENTS.md](requirements/REQUIREMENTS.md)）
 
@@ -344,3 +361,60 @@
 | I22 | `mods/PlaceKit/Life/Trade.cs` `mods/WorldTravel/Lands/Focus.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
 | I23 | `mods/WorldTravel/Lands/LandVillage.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldTravel-0.13 | 自动 |
 | I24 | `mods/PlaceKit/Sides/Wars.cs` `mods/PlaceKit/Hearts/Heart.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+
+## 地脉镇（[DEEP_TOWN.md](requirements/DEEP_TOWN.md)）
+
+2026-12-28 补上：这一篇以前没有进表。
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| O1 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117 | WorldTravel-0.13 | 人工 |
+| O2 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117 | WorldTravel-0.13 | 人工 |
+| O3 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117 | WorldTravel-0.13 | 人工 |
+| O4 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117 | WorldTravel-0.13 | 人工 |
+| O5 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117 | WorldTravel-0.13 | 部分 |
+| O6 | `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 部分 |
+| O7 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 118 | WorldTravel-0.13 | 人工 |
+| O8 | `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O9 | `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O10 | `mods/PlaceKit/Orders/Quarry.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O11 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117–118 | WorldTravel-0.13 | 部分 |
+| O12 | `mods/PathKit/Game/Walker.cs` `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O13 | `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/MoreWayTests.cs` | WorldTravel-0.13 | 自动 |
+| O14 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 117、121 | WorldTravel-0.13 | 人工 |
+| O15 | `mods/PlaceKit/People/Watch.cs` | `tests/probes/VillageProbe/DeepTown.cs` `tests/wall_test.py`，人工 121 | WorldTravel-0.13 | 部分 |
+| O16 | `mods/PlaceKit/People/Watch.cs` `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` `tests/wall_test.py` | WorldTravel-0.13 | 自动 |
+| O17 | `mods/PlaceKit/People/Watch.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O18 | `mods/PlaceKit/Orders/Building.cs` | `tests/probes/VillageProbe/DeepTown.cs`，人工 122 | WorldTravel-0.13 | 部分 |
+| O19 | `mods/WorldTravel/Villages/Jobs.cs` `mods/PlaceKit/Orders/Crafts.cs` | `tests/probes/VillageProbe/DeepEconomy.cs`，人工 123 | WorldTravel-0.13 | 部分 |
+| O20 | `mods/PlaceKit/Life/Economy.cs` | `tests/place_test.py` `tests/probes/VillageProbe/DeepEconomy.cs`，人工 124 | WorldTravel-0.13 | 部分 |
+| O21 | `mods/PlaceKit/Life/Economy.cs` | `tests/place_test.py` | WorldTravel-0.13 | 自动 |
+| O22 | `mods/WorldTravel/Villages/Jobs.cs` | 人工 121、123 | WorldTravel-0.13 | 人工 |
+| O23 | `mods/PlaceKit/Life/Economy.cs` `mods/PlaceKit/Life/Living.cs` | `tests/place_test.py` `tests/probes/VillageProbe/DeepEconomy.cs`，人工 125 | WorldTravel-0.13 | 部分 |
+| O24 | `mods/PlaceKit/Life/Economy.cs` | `tests/place_test.py` `tests/probes/VillageProbe/DeepEconomy.cs` | WorldTravel-0.13 | 自动 |
+| O25 | `mods/PlaceKit/Life/Economy.cs` | `tests/place_test.py` `tests/probes/VillageProbe/DeepEconomy.cs` | WorldTravel-0.13 | 自动 |
+| O26 | `mods/PlaceKit/Life/Economy.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/place_test.py`，人工 125 | WorldTravel-0.13 | 部分 |
+| O27 | `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O28 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 118 | WorldTravel-0.13 | 人工 |
+| O29 | `mods/WorldTravel/Villages/DeepBuilder.cs` | `tests/probes/VillageProbe/DeepTown.cs`，人工 120 | WorldTravel-0.13 | 部分 |
+| O30 | `mods/WorldTravel/Villages/DeepBuilder.cs` | 人工 119 | WorldTravel-0.13 | 人工 |
+| O31 | `mods/WorldTravel/Villages/DeepBuilder.cs` `mods/PlaceKit/Orders/Garden.cs` | `tests/probes/VillageProbe/DeepTown.cs` | WorldTravel-0.13 | 自动 |
+| O32 | — | — | — | 取消：改成矿工种矿脉（EC3–EC5） |
+| O33 | — | — | — | 未做 |
+
+## 好感、惩罚和官员（[LAW.md](requirements/LAW.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| LA1 | `mods/PlaceKit/Life/Favour.cs` `mods/PlaceKit/Law/Deed.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA2 | `mods/PlaceKit/Law/Damage.cs` `mods/PlaceKit/Layouts/Loot.cs` | `tests/work_test.py`，人工 146 | PlaceKit-0.8 | 部分 |
+| LA3 | `mods/PlaceKit/Law/Consequence.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA4 | `mods/PlaceKit/Law/Consequence.cs` `mods/PlaceKit/Sides/War.cs` | `tests/work_test.py`，人工 148 | PlaceKit-0.8 | 部分 |
+| LA5 | `mods/PlaceKit/Law/Officials.cs` `mods/PlaceKit/Places/Rank.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA6 | `mods/PlaceKit/People/Job.cs` `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 147 | PlaceKit-0.8 | 部分 |
+| LA7 | `mods/PlaceKit/Law/Officials.cs` `mods/PlaceKit/Law/Punishment.cs` | `tests/work_test.py`，人工 147 | PlaceKit-0.8 | 部分 |
+| LA8 | `mods/PlaceKit/Law/Punishment.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA9 | `mods/PlaceKit/Life/Favour.cs` `mods/PlaceKit/Places/PlaceCommand.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA10 | `mods/PlaceKit/Life/Favour.cs` `mods/PlaceKit/Law/Consequence.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| LA11 | `mods/WorldTravel/Villages/Officials.cs` `mods/WorldTravel/Villages/Ranks.cs` | `tests/village_test.py`，人工 147 | WorldTravel-0.13 | 部分 |
+| LA12 | `tools/trace.py` `tools/git-hooks/commit-msg` | `tools/trace.py` | PlaceKit-0.8 | 自动 |

@@ -73,6 +73,7 @@ public static class War
 		if (player.dead || !IsNear(player, place) || IsAtWar(player, place))
 			return false;
 		place.Get<Relations>().Declare(Side.Of(player));
+		place.Get<Life.Favour>().Do<Law.AttackedUs>(player);
 		if (place.State.IsNormal)
 			Atlas.SetState<Alert>(place);
 		Say(player, "Declared", place);
@@ -82,6 +83,8 @@ public static class War
 	internal static void MakePeace(Place place, Player player)
 	{
 		place.Get<Relations>().MakePeace(Side.Of(player), forgive: true);
+		if (PlaceKitConfig.Rules.PlacesPunish)
+			place.Get<Life.Favour>().RaiseTo<Law.Apologized>(player, PlaceKitConfig.Rules.PunishAt / 2 + 1); // Or everything would begin again at once.
 		Say(player, "Peace", place);
 	}
 

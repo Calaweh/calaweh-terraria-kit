@@ -47,7 +47,7 @@ public class Mischief : PlaceData
 			return;
 		foreach (Persona who in Place.Get<Population>().All)
 		{
-			if (who.Order != null || who.Down > 0 || who.Job.Governs || all.ContainsKey(who.Id) || Urge(who) is not (> 0 and var urge) || Place.Get<Population>().BodyOf(who) is not NPC body)
+			if (who.Order != null || who.Down > 0 || who.Job.Governs || who.Job.IsOfficial || all.ContainsKey(who.Id) || Urge(who) is not (> 0 and var urge) || Place.Get<Population>().BodyOf(who) is not NPC body)
 				continue;
 			Player victim = Main.player.FirstOrDefault(player => player.active && !player.dead && player.Distance(body.Center) < Near && PurseOf(player) >= LeastPurse && !War.IsAtWar(player, Place));
 			if (victim == null || Main.rand.NextFloat() >= urge * (1 - Math.Max(0, Place.Get<Favour>().Of(victim)) / 100f))
@@ -128,6 +128,7 @@ public class Robbery : Order
 
 	private int asked = -1; // Updates since the computer of the player was asked.
 	private bool hasWarned;
+	private bool? hasMoney;
 
 	/// <summary>Name of the player.</summary>
 	public string Victim { get; set; } = "";
@@ -140,6 +141,8 @@ public class Robbery : Order
 
 	public override Progress Work(Worker worker)
 	{
+		if (hasMoney is bool has)
+			return has ? Progress.Done : Progress.Impossible;
 		if (asked >= 0)
 			return ++asked > 180 ? Progress.Impossible : Progress.GoesOn; // For the answer, which ends this.
 		if (Age > GivesUp || Player is not { dead: false } player)
@@ -152,30 +155,17 @@ public class Robbery : Order
 		if (Hurries && player.Distance(worker.NPC.Center) < Touch)
 		{
 			int copper = Mischief.Wanted(player);
-			if (Main.netMode != Terraria.ID.NetmodeID.Server)
-				return Finish(player, Coins.Take(player.inventory, Main.InventoryAmmoSlotsStart, copper)) ? Progress.Done : Progress.Impossible;
 			asked = 0;
-			Packets.SendRob(Place, player, copper);
+			Law.Takings.From(Place, player, copper, taken =>
+			{
+				Place.Get<Mischief>().Took(Place.Get<Population>().ById(For), player, taken);
+				hasMoney = taken > 0;
+			});
 			return Progress.GoesOn;
 		}
 		Point feet = player.Bottom.ToTileCoordinates();
 		worker.GoTo(Resident.GroundAt(new Point(feet.X, feet.Y - 1)) ?? feet, Hurries ? 14 : Beside);
 		return Progress.GoesOn;
-	}
-
-	private bool Finish(Player player, int copper)
-	{
-		Place.Get<Mischief>().Took(Place.Get<Population>().ById(For), player, copper);
-		return copper > 0;
-	}
-
-	/// <summary>The computer of the player says what was there.</summary>
-	internal static void Answer(Place place, Player player, int copper)
-	{
-		if (place.Get<Board>().All.OfType<Robbery>().FirstOrDefault(order => order.Victim == player.name && order.asked >= 0) is not Robbery order)
-			return;
-		order.Finish(player, Math.Clamp(copper, 0, Mischief.Most));
-		place.Get<Board>().End(order, copper > 0);
 	}
 
 	public override Progress WorkUnseen(Persona who) => Progress.Impossible;

@@ -89,6 +89,7 @@ Ready: {
 	Voyage: '''This is the pier at the right end. Right-click the boat and sail on'''
 	Furniture: '''An old map does not have the new furniture: type /renew and agree (this map is made anew and all changes in it are lost), then /ready 140 to come back to the mayor'''
 	Altar: '''Put the altar on free ground at the square and right-click it. The village of an old map has none yet; /renew makes one that has'''
+	Law: '''Break walls of a house with the pickaxe. /place favour shows what the village thinks of you; /place favour -35 is the short way. The village has its official after a minute'''
 }
 
 Harbor: {
@@ -292,6 +293,21 @@ Jobs: {
 	Scholar: {
 		DisplayName: scholar
 		About: "I read and I write things down for {Place}. The village needs someone who remembers what everybody else forgets."
+	}
+
+	Constable: {
+		DisplayName: constable
+		About: "I look after the peace in {Place}. Leave our houses alone, and we will get along."
+	}
+
+	Magistrate: {
+		DisplayName: magistrate
+		About: "Whoever breaks something in {Place} pays for it. That is all there is to it."
+	}
+
+	Captain: {
+		DisplayName: captain
+		About: "I have seen worse than you, {Player}. Behave, and you will never see my sword."
 	}
 
 	Mayor: {
@@ -711,4 +727,14 @@ Lands: {
 	Mountain.DisplayName: Mountains
 	Plain.DisplayName: Plains
 	Cave.DisplayName: Caves
+}
+
+Law: {
+	Fined: "{0} has taken a fine: {1}"
+	Restrained: "{0} holds you. You cannot use anything for a while"
+}
+
+Punishments: {
+	Fine.DisplayName: a fine
+	Restraint.DisplayName: holding you
 }

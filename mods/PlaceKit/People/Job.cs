@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using PlaceKit.Law;
 using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.Places;
@@ -40,7 +42,7 @@ public abstract class Job : PlaceContent
 	/// <summary>Uses the tool at work again and again, like a player. Turn it off for what is only held, such as a book.</summary>
 	public virtual bool Swings => true;
 
-	/// <summary>More items they have from the beginning. Everybody has a weapon and a pickaxe.</summary>
+	/// <summary>More items they have from the beginning. Everybody has a weapon and a pickaxe. Armour is put on.</summary>
 	public virtual int[] Gear => Array.Empty<int>();
 
 	public virtual int Pickaxe => ItemID.CopperPickaxe;
@@ -62,6 +64,23 @@ public abstract class Job : PlaceContent
 
 	/// <summary>Goes to everybody for the taxes.</summary>
 	public virtual bool Collects => false;
+
+	/// <summary>Keeps order. There are only as many as the <see cref="Rank"/> of the place says, and nobody can hire them. See <see cref="Officials"/>.</summary>
+	public virtual bool IsOfficial => false;
+
+	public virtual bool CanBeHired => !IsOfficial;
+
+	/// <summary>For officials: the higher one goes first when somebody has to be punished, and is appointed later.</summary>
+	public virtual int Seniority => 0;
+
+	/// <summary>For officials: whether such a place has them.</summary>
+	public virtual bool ServesAt(Place place) => true;
+
+	/// <summary>For officials: what they may do to players who have misbehaved.</summary>
+	public virtual IEnumerable<Punishment> Punishments => Array.Empty<Punishment>();
+
+	/// <summary>What they have lived through before they came, see <see cref="Persona.Experience"/>. 5 are one more life.</summary>
+	public virtual int Experience => 0;
 
 	/// <summary>What they make while they work, one after the other.</summary>
 	public virtual Product[] Products => Array.Empty<Product>();

@@ -312,8 +312,7 @@ internal static class Packets
 				break;
 			case Kind.Robbed:
 				int money = reader.Read7BitEncodedInt();
-				if (place != null)
-					Robbery.Answer(place, Main.player[whoAmI], money);
+				Law.Takings.Answer(Main.player[whoAmI], money);
 				break;
 			case Kind.Said:
 				NetworkText said = NetworkText.Deserialize(reader);

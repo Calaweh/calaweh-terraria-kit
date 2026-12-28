@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Law;
 using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Orders;
@@ -45,7 +46,7 @@ public abstract class Commission : Order
 		if (!isDone && Price > 0)
 			Give(owner, Price * Refund);
 		if (isDone)
-			Place.Get<Favour>().Change(owner, 1);
+			Place.Get<Favour>().Do<GaveWork>(owner);
 		Packets.Tell(owner, isDone ? "Mods.PlaceKit.Hired.Done" : "Mods.PlaceKit.Hired.Failed", Place.Get<Population>().ById(For)?.Name ?? "", ((Order)Kind).DisplayName.Key);
 	}
 
@@ -316,7 +317,7 @@ public abstract class Hire : ServerTopic
 	public override TopicGroup Group => TopicGroup.Work;
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 
-	public override bool Fits(Talk talk) => base.Fits(talk) && PlaceKitConfig.Rules.PeopleCanBeHired && !talk.Persona.IsHired && !talk.Place.State.IsDangerous;
+	public override bool Fits(Talk talk) => base.Fits(talk) && PlaceKitConfig.Rules.PeopleCanBeHired && talk.Job.CanBeHired && !talk.Persona.IsHired && !talk.Place.State.IsDangerous;
 
 	protected abstract Commission Make(Talk talk);
 
@@ -496,7 +497,7 @@ public class GiveItem : ServerTopic
 		}
 		else if (talk.Persona.Bag.Add(one) > 0)
 			talk.Place.Get<Storehouse>().Put(one);
-		talk.Place.Get<Favour>().Change(talk.Player, 1 + Math.Min(9, given.value / Item.buyPrice(gold: 1)));
+		talk.Place.Get<Favour>().Do<GaveGift>(talk.Player, 1 + Math.Min(9, given.value / Item.buyPrice(gold: 1)));
 		talk.Place.Get<Population>().Sync(); // They may have a new weapon now.
 		return Say("Thanks");
 	}

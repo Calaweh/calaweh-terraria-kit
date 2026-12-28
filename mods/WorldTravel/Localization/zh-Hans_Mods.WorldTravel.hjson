@@ -89,6 +89,7 @@ Ready: {
 	Voyage: '''这里是最右边的码头。右键船，选“继续航行”'''
 	Furniture: '''旧地图还没有新家具：先输入 /renew 并确认（这张地图会重建，里面改过的东西都会没有），再输入 /ready 140 回到镇长这里'''
 	Altar: '''把祭坛放在广场旁的空地上，右键点它。旧地图的村庄还没有祭坛，/renew 重建后才自带'''
+	Law: '''用镐子拆房子的墙，再输入 /place favour 看好感和原因；想快一点，输入 /place favour -35。官员在一分钟内到任'''
 }
 
 Harbor: {
@@ -292,6 +293,21 @@ Jobs: {
 	Scholar: {
 		DisplayName: 学者
 		About: "我看书，也替{Place}把事记下来。别人忘掉的，村里总得有个人记得。"
+	}
+
+	Constable: {
+		DisplayName: 治安官
+		About: "{Place}的治安归我管。别动我们的房子，大家就相安无事。"
+	}
+
+	Magistrate: {
+		DisplayName: 执法官
+		About: "在{Place}弄坏了东西就得赔，就这么简单。"
+	}
+
+	Captain: {
+		DisplayName: 卫队长
+		About: "比你更难缠的我都见过，{Player}。守规矩，你就见不到我拔剑。"
 	}
 
 	Mayor: {
@@ -711,4 +727,14 @@ Lands: {
 	Mountain.DisplayName: 山地
 	Plain.DisplayName: 平原
 	Cave.DisplayName: 洞穴
+}
+
+Law: {
+	Fined: "{0}收了罚款：{1}"
+	Restrained: "{0}把你扣住了，暂时用不了东西"
+}
+
+Punishments: {
+	Fine.DisplayName: 罚款
+	Restraint.DisplayName: 扣押
 }

@@ -33,7 +33,7 @@ public class Growth : PlaceData
 			if (++sinceArrival < ArrivesAfter)
 				return;
 			sinceArrival = 0;
-			Job[] jobs = people.All.Select(who => who.Job).Where(job => job is not Resting).GroupBy(job => job).OrderBy(group => group.Count()).Select(group => group.Key).ToArray();
+			Job[] jobs = people.All.Select(who => who.Job).Where(job => job is not Resting && !job.IsOfficial).GroupBy(job => job).OrderBy(group => group.Count()).Select(group => group.Key).ToArray();
 			Persona added = people.Add(jobs.FirstOrDefault() ?? ModContent.GetInstance<Resting>());
 			Packets.Tell(Place, "Mods.PlaceKit.Growth.Arrived", added.Name);
 			return;

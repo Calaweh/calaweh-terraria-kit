@@ -25,17 +25,20 @@ public sealed class Loot : ModSystem
 
 	private static readonly Dictionary<int, Mark> marks = new(); // By number of the item in the world.
 	private static readonly List<int> over = new();
-	private static int byPlayer; // Deep inside of something that a player does.
+	private static int breaker = Main.maxPlayers; // Whose doing it is what happens right now.
 
 	/// <summary>A player removes tiles right now, not a monster.</summary>
-	public static bool IsByPlayer => byPlayer > 0;
+	public static bool IsByPlayer => breaker < Main.maxPlayers;
+
+	/// <summary>That player, or null.</summary>
+	public static Player Breaker => IsByPlayer ? Main.player[breaker] : null;
 
 	public static int Count => marks.Count;
 
 	public override void Load()
 	{
-		On_Player.ItemCheck += (original, self) => ByPlayer(self.whoAmI < Main.maxPlayers, () => original(self));
-		On_Projectile.Kill += (original, self) => ByPlayer(self.friendly && !self.hostile && !self.npcProj && self.owner < Main.maxPlayers, () => original(self)); // Their bombs.
+		On_Player.ItemCheck += (original, self) => As(self.whoAmI, () => original(self));
+		On_Projectile.Kill += (original, self) => As(self.friendly && !self.hostile && !self.npcProj ? self.owner : Main.maxPlayers, () => original(self)); // Their bombs.
 		On_MessageBuffer.GetData += (On_MessageBuffer.orig_GetData original, MessageBuffer self, int start, int length, out int type) => // On a server, all that players do comes as a message.
 		{
 			if (!Main.dedServ)
@@ -43,30 +46,35 @@ public sealed class Loot : ModSystem
 				original(self, start, length, out type);
 				return;
 			}
-			byPlayer++;
+			int before = breaker;
+			breaker = self.whoAmI;
 			try
 			{
 				original(self, start, length, out type);
 			}
 			finally
 			{
-				byPlayer--;
+				breaker = before;
 			}
 		};
 	}
 
 	public override void Unload() => Layout.Forget();
 
-	private static void ByPlayer(bool isTrue, Action action)
+	/// <summary>Everything that breaks during this was done by the player. For tools and weapons of other mods that work in their own way.</summary>
+	public static void As(Player player, Action action) => As(player.whoAmI, action);
+
+	private static void As(int player, Action action)
 	{
-		byPlayer += isTrue ? 1 : 0;
+		int before = breaker;
+		breaker = player < Main.maxPlayers ? player : before;
 		try
 		{
 			action();
 		}
 		finally
 		{
-			byPlayer -= isTrue ? 1 : 0;
+			breaker = before;
 		}
 	}
 

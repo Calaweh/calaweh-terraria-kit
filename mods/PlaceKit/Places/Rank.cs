@@ -19,6 +19,9 @@ public abstract class Rank : PlaceContent
 	/// <summary>A place with this rank grows until so many people live there. Then it can rise.</summary>
 	public abstract int MostPeople { get; }
 
+	/// <summary>How many <see cref="Law.Officials"/> such a place has. A few are enough.</summary>
+	public virtual int MostOfficials => 0;
+
 	/// <summary>Spots that a place must have before it rises to this rank, and how many of them.</summary>
 	public virtual IReadOnlyDictionary<string, int> Needs => new Dictionary<string, int>();
 
