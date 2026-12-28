@@ -1,0 +1,46 @@
+FrameBudget : Object in PerfKit
+FrameBudget..ctor(Double) -
+FrameBudget.End() Void
+FrameBudget.TryBegin() Boolean
+ParallelStrips : Object in PerfKit
+ParallelStrips.DefaultWidth Int32
+ParallelStrips.Run(Rectangle, Action`1<Rectangle>, Int32) Void
+PerfKit : Mod in PerfKit
+PerfKit..ctor() -
+PerfKitConfig : ModConfig in PerfKit
+PerfKitConfig..ctor() -
+PerfKitConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+PerfKitConfig.CompileAheadOfTime Boolean
+PerfKitConfig.LogSpikes Boolean
+PerfKitConfig.SmoothSectionSending Boolean
+PerfKitConfig.SpikeThreshold Int32
+PerfKitConfig.get_Mode() ConfigScope
+SectionSending : ModSystem in PerfKit.Fixes
+SectionSending..ctor() -
+SectionSending.IsLoadingEnabled(Mod) Boolean
+SectionSending.Load() Void
+SpikeLog : ModSystem in PerfKit
+SpikeLog+Scope : ValueType in PerfKit
+SpikeLog+Scope.Dispose() Void
+SpikeLog..ctor() -
+SpikeLog.Measure(String) SpikeLog+Scope
+SpikeLog.PostUpdateEverything() Void
+SpikeLog.PostUpdateNPCs() Void
+SpikeLog.PostUpdatePlayers() Void
+SpikeLog.PostUpdateProjectiles() Void
+SpikeLog.PostUpdateWorld() Void
+SpikeLog.PreUpdateEntities() Void
+SpikeLog.PreUpdateNPCs() Void
+SpikeLog.PreUpdatePlayers() Void
+SpikeLog.PreUpdateProjectiles() Void
+SpikeLog.PreUpdateWorld() Void
+SpikeLog.Unload() Void
+VanillaWarmup : ModSystem in PerfKit.Fixes
+VanillaWarmup..ctor() -
+VanillaWarmup.IsLoadingEnabled(Mod) Boolean
+VanillaWarmup.Load() Void
+VanillaWarmup.PostSetupContent() Void
+Warmup : Object in PerfKit
+Warmup.CompileFinal(MethodBase) Void
+Warmup.LargeMethods(Type, Int32) IEnumerable`1<MethodBase>
+Warmup.Run(IEnumerable`1<MethodBase>) Task`1<Int32>

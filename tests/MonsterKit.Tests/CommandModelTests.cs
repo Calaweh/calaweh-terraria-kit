@@ -8,17 +8,20 @@ namespace MonsterKit.Tests;
 
 /// <summary>
 /// Goes through every order of events for small groups: deaths, monsters that appear in the slot of a dead one, players who leave
-/// and return, monsters that move to another player or cannot reach their place. In every state the rules below must hold.
+/// and return, monsters that move to another player or cannot reach their place,
+/// and teams that form and break up. In every state the rules below must hold.
 /// Times are short here, because only their order matters.
 /// </summary>
 public static class CommandModelTests
 {
 	private const int Interval = 3, Attackers = 1;
-	private static readonly Timing Short = new(GatherLimit: 3, Windup: 2, Strike: 2, Rest: 1);
+	private static readonly Timing Short = new(GatherLimit: 3, Windup: 2, Strike: 2, Rest: 1, GiveUp: 4);
+	private static readonly GroupRules Quick = new(Interval: 2, Hold: 2);
 
 	private sealed class World
 	{
 		public Commander Commander = new(Attackers, Interval);
+		public Groups Groups;
 		public Member[] Members;
 		public int[] Spawn;
 		public bool[] Alive, AtOther, Blocked;
@@ -27,7 +30,7 @@ public static class CommandModelTests
 		public Order[] Orders;
 		public int Respawns;
 		public int[] Warned, Unfilled = new int[2];
-		public bool LeaderDied, Disbands, Moves, Blocks, Hides, SecondPlayer;
+		public bool LeaderDied, Disbands, Moves, Blocks, Hides, SecondPlayer, Stays;
 
 		public World(int monsters, bool secondPlayer = true)
 		{
@@ -60,6 +63,28 @@ public static class CommandModelTests
 			return this;
 		}
 
+		/// <summary>Monsters of these kinds that act alone until they meet.</summary>
+		public World Strangers(Band band, params int[] kinds)
+		{
+			Groups = new Groups(Commander, Quick);
+			for (int i = 0; i < band.Stations.Length; i++)
+				band.Stations[i] = i;
+			for (int i = 0; i < kinds.Length; i++)
+			{
+				Members[i].Band = band;
+				Members[i].Kind = kinds[i];
+				Welcome(Members[i]);
+			}
+			return this;
+		}
+
+		private static void Welcome(Member member)
+		{
+			member.OwnAttack = new JointAttack(Short);
+			member.OwnStation = 100;
+			member.ActAlone(Strategy.Own);
+		}
+
 		public World Pool(params int[] monsters)
 		{
 			foreach (int i in monsters)
@@ -87,13 +112,15 @@ public static class CommandModelTests
 						w.Respawns--;
 						w.Alive[i] = true;
 						w.Spawn[i]++;
-						w.Members[i] = new Member { InPool = w.Members[i].InPool };
+						w.Members[i] = new Member { InPool = w.Members[i].InPool, Band = w.Members[i].Band, Kind = w.Members[i].Kind };
+						if (w.Groups != null)
+							Welcome(w.Members[i]);
 						w.Orders[i] = default;
 						w.Warned[i] = 0;
 						return w.Step();
 					});
 			}
-			for (int n = 0; n < (SecondPlayer ? 2 : 1); n++)
+			for (int n = 0; n < (Stays ? 0 : SecondPlayer ? 2 : 1); n++)
 			{
 				int p = n;
 				yield return ($"player {p} {(Online[p] ? "leaves" : "returns")}", w => { w.Online[p] ^= true; return w.Step(); });
@@ -117,10 +144,11 @@ public static class CommandModelTests
 			MonsterState[] monsters = living.Select(i => new MonsterState(Key(i), new Vector2((AtOther[i] ? 1000 : 0) + i, 50), Vector2.Zero)).ToArray();
 			PlayerState[] players = Enumerable.Range(0, 2).Where(p => Online[p]).Select(p => new PlayerState(p, new Vector2(p * 1000, 0))).ToArray();
 			var given = new Order[monsters.Length];
-			Commander.Update(monsters, living.Select(i => Members[i]).ToArray(), players, given);
+			Member[] members = living.Select(i => Members[i]).ToArray();
+			Groups?.Update(monsters, members, players);
+			Commander.Update(monsters, members, players, given);
 
 			var broken = new List<string>();
-			var started = new List<int>();
 			for (int n = 0; n < living.Length; n++)
 			{
 				int i = living[n];
@@ -132,7 +160,6 @@ public static class CommandModelTests
 						me.Ready = false;
 					if (order.Role == Role.Strike)
 					{
-						started.Add(i);
 						if (Warned[i] < Short.Windup)
 							broken.Add("a strike comes after the whole warning for the same player");
 					}
@@ -147,14 +174,19 @@ public static class CommandModelTests
 					broken.Add("followers follow their living leader");
 				if (Disbands && LeaderDied && order.Role is Role.Follow or Role.Gather or Role.Windup or Role.Strike or Role.Rest && LeaderDied && Disbands)
 					broken.Add("a squad that broke up does nothing together");
-				if (order.Role is Role.Follow && Spawn[i] > 1)
+				if (Groups == null && order.Role is Role.Follow && Spawn[i] > 1)
 					broken.Add("a new monster is not mistaken for a dead one");
 				Orders[i] = order;
 			}
-			foreach (int i in living)
+			if (living.Any(i => Warned[i] > Short.Windup))
+				broken.Add("all who begin the warning together strike in the same update");
+			foreach (int i in living.Where(i => Members[i].Group != null))
 			{
-				if (Orders[i].Role == Role.Windup && started.Any(s => Members[s].JointAttack == Members[i].JointAttack))
-					broken.Add("all who are ready strike in the same update");
+				Member me = Members[i];
+				if (me.Strategy != Strategy.Team || me.Squad != me.Group.Squad || !me.Squad.Has(Key(i)) || me.Band.Kinds[me.Station] != me.Kind)
+					broken.Add("a member of a team has a seat for its kind");
+				if (living.Any(other => other != i && Members[other].Group == me.Group && Members[other].Station == me.Station))
+					broken.Add("the members of a team have different seats");
 			}
 			if (Orders.Where((o, i) => Alive[i] && o.Role == Role.Follow).GroupBy(o => o.Place).Any(g => g.Count() > 1))
 				broken.Add("followers have different places");
@@ -162,10 +194,11 @@ public static class CommandModelTests
 			for (int p = 0; p < 2; p++)
 			{
 				int hunting = 0, waiting = 0;
-				foreach (int i in living.Where(i => Members[i].InPool))
+				foreach (int i in living.Where(i => Members[i].InPool || Members[i].Strategy == Strategy.Directed))
 				{
 					bool near = Online[AtOther[i] ? 1 : 0] ? (AtOther[i] ? 1 : 0) == p : Online[p];
-					bool hunts = Orders[i].Role == Role.Attack && Orders[i].Target == p || Orders[i].Role == Role.Free && Online[p] && near;
+					bool turn = Members[i].Strategy == Strategy.Directed && Orders[i].Role is Role.Gather or Role.Windup or Role.Strike && Members[i].Strategy == Strategy.Directed;
+					bool hunts = (Orders[i].Role == Role.Attack || turn) && Orders[i].Target == p || Orders[i].Role == Role.Free && Online[p] && near;
 					hunting += hunts ? 1 : 0;
 					waiting += !hunts && near && Orders[i].Role is Role.Surround or Role.Follow && near && !hunts ? 1 : 0;
 				}
@@ -184,15 +217,39 @@ public static class CommandModelTests
 		/// <summary>From here on nothing happens any more. Does somebody strike if anyone can?</summary>
 		public string LookAhead()
 		{
-			bool able = Enumerable.Range(0, Alive.Length).Any(i => Alive[i] && !Blocked[i] && Members[i].Station >= 0 && Members[i].Squad.Has(Key(i)))
+			bool able = Enumerable.Range(0, Alive.Length).Any(i => Alive[i] && !Blocked[i] && Members[i].Station >= 0 && Members[i].Squad?.Has(Key(i)) != false)
 				&& Enumerable.Range(0, 2).Any(p => Online[p] && !Hidden[p]);
-			for (int n = 0; able && n < 40; n++)
+			var struck = new bool[Alive.Length];
+			for (int n = 0; n < (Groups != null ? 60 : able ? 40 : 0); n++)
 			{
 				Step();
-				if (Orders.Where((o, i) => Alive[i] && o.Role == Role.Strike && !Hidden[o.Target]).Any())
+				for (int i = 0; i < struck.Length; i++)
+					struck[i] |= Alive[i] && Orders[i].Role == Role.Strike && !Hidden[Orders[i].Target];
+				if (Groups == null && struck.Contains(true))
 					return null;
 			}
+			if (Groups != null)
+				return Settled(struck);
 			return able ? "as long as one monster can reach one player, there will be a strike" : null;
+		}
+
+		private string Settled(bool[] struck)
+		{
+			int[] living = Enumerable.Range(0, Alive.Length).Where(i => Alive[i]).ToArray();
+			foreach (int i in living)
+			{
+				Member me = Members[i];
+				if (Online.Contains(true) && !Blocked[i] && !struck[i])
+					return "everyone who can reach a player gets to strike";
+				if (me.Group is { Size: 1 })
+					return "nobody stays in a team without others";
+				int[] near = living.Where(other => other != i && AtOther[other] == AtOther[i]).ToArray();
+				if (me.Strategy == Strategy.Own && near.Any(other => Members[other].Strategy == Strategy.Own && Members[other].Kind != me.Kind))
+					return "those who fit together find each other";
+				if (me.Strategy == Strategy.Own && near.Any(other => Members[other].Group?.FreeSeat(me.Kind) >= 0))
+					return "an empty seat is taken";
+			}
+			return null;
 		}
 	}
 
@@ -225,6 +282,18 @@ public static class CommandModelTests
 		Holds("joint attack", new World(2) { Blocks = true, Hides = true }.Squad(LeaderLost.Promote, Short, 0, 1));
 		Holds("joint attack of a squad that breaks up", new World(3, secondPlayer: false) { Blocks = true }.Squad(LeaderLost.Disband, Short, 0, 1, 2));
 	}
+
+	[Test("F15")]
+	public static void Teams_that_form_by_themselves_keep_the_rules_in_every_state()
+	{
+		Holds("strangers", new World(3, secondPlayer: false) { Moves = true, Stays = true }.Strangers(new Band(new[] { 0, 0, 1 }, Short, Short), 0, 0, 1));
+		Holds("strangers whose players leave", new World(2, secondPlayer: false) { Moves = true }.Strangers(new Band(new[] { 0, 1 }, Short, Short), 0, 1));
+		Holds("strangers who are held up", new World(2, secondPlayer: false) { Blocks = true, Respawns = 1, Stays = true }.Strangers(new Band(new[] { 0, 1 }, Short, Short), 0, 1));
+	}
+
+	[Test("F15")]
+	public static void Taking_turns_keeps_the_rules_in_every_state()
+		=> Holds("crowd", new World(3, secondPlayer: false) { Respawns = 1, Stays = true }.Strangers(new Band(new[] { 0, 0, 1 }, Short, Short, crowd: 2), 0, 0, 1));
 
 	[Test("F14")]
 	public static void Joint_attack_and_pool_do_not_disturb_each_other() => Holds("joint attack in the pool", new World(3) { Moves = true }.Squad(LeaderLost.Promote, Short, 0).Pool(0, 1, 2));

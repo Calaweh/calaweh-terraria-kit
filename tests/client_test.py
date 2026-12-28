@@ -23,7 +23,7 @@ from harness import Server, wait_for
 from netsim import Network
 from perf_gate import check, percentile, results
 
-MODS = ["PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"]
+MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "MonsterProbe"]
 MONSTERS = {"Loner": 10, "Captain": 3, "Soldier": 15, "Swarmer": 30, "Hunter": 10, "PackHunter": 2}  # 98 with their followers.
 VISIBLE = 48  # Pixels. A bigger jump in one update is what a player calls teleporting (3 blocks).
 SETTINGS = {
@@ -162,7 +162,7 @@ def main():
     parser.add_argument("--keep", action="store_true", help="keep the folders with screenshots and measurements")
     options = parser.parse_args()
     options.uncapped = options.uncapped or options.smooth > 0
-    options.mods = MODS + (["SubworldLibrary", "WorldTravel"] if options.teleports or options.boat else [])
+    options.mods = MODS + (["SubworldLibrary", "PlaceKit", "WorldTravel"] if options.teleports or options.boat else [])
     print(f"      {options.clients} real clients, {options.round_trip:.0f} ms round trip, {options.jitter:.0f} ms jitter, {options.loss:.1%} loss")
 
     clients = []

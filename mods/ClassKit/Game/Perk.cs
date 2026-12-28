@@ -1,3 +1,4 @@
+using System.Linq;
 using ClassKit.Core;
 using Terraria;
 using Terraria.Localization;
@@ -41,6 +42,19 @@ public abstract class Perk : ModType, ILocalizedModType
 	{
 		ModTypeLookup<Perk>.Register(this);
 		Type = Perks.Add(this);
+	}
+
+	/// <summary>Called by HotReload instead of <see cref="Register"/> for a class that is new or replaced while the game runs.</summary>
+	/// <param name="former">The version whose place it takes, or null.</param>
+	public static void HotJoined(ModType content, ModType former)
+	{
+		Perk perk = (Perk)content;
+		perk.Type = Perks.Join(perk, (Perk)former);
+		foreach (Player player in Main.player.Append(Main.clientPlayer).Concat(Main.PlayerList.Select(file => file.Player)))
+		{
+			if (player != null && player.TryGetModPlayer(out BuildPlayer build))
+				build.Join(perk, (Perk)former);
+		}
 	}
 
 	public sealed override void SetupContent()

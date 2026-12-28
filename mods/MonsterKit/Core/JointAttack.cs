@@ -11,8 +11,25 @@ public sealed class JointAttack(Timing timing)
 	private readonly Maneuver maneuver = new(timing);
 	private readonly List<(MonsterKey, bool)> members = new();
 	private Vector2 position;
-	private int target = -1;
 	private bool roundOver;
+
+	/// <summary>The player, or -1.</summary>
+	public int Target { get; private set; } = -1;
+
+	public bool IsResting => maneuver.Phase == Role.Rest;
+
+	/// <inheritdoc cref="Maneuver.Use"/>
+	public void Use(Timing next) => maneuver.Use(next);
+
+	/// <summary>Begins again from nothing.</summary>
+	public void Restart()
+	{
+		Target = -1;
+		roundOver = false;
+		position = default;
+		members.Clear();
+		maneuver.Restart();
+	}
 
 	/// <summary>Call for every living member, then <see cref="Update"/>.</summary>
 	public void Report(in MonsterState monster, bool ready)
@@ -25,17 +42,17 @@ public sealed class JointAttack(Timing timing)
 	public void Update(ReadOnlySpan<PlayerState> players)
 	{
 		// A round that has begun stays with its player. Another one must first get a warning of their own.
-		bool lost = !Contains(players, target);
+		bool lost = !Contains(players, Target);
 		int next = lost || roundOver ? Nearest(players, except: -1)
-			: maneuver.IsStuck(CollectionsMarshal.AsSpan(members)) && Nearest(players, except: target) is >= 0 and int other ? other
-			: target;
+			: maneuver.IsStuck(CollectionsMarshal.AsSpan(members)) && Nearest(players, except: Target) is >= 0 and int other ? other
+			: Target;
 		roundOver = false;
-		if (next != target)
+		if (next != Target)
 		{
-			target = next;
+			Target = next;
 			maneuver.Restart(); // Those who were ready stood next to the other player.
 		}
-		else if (target >= 0)
+		else if (Target >= 0)
 		{
 			Role before = maneuver.Phase;
 			maneuver.Update(CollectionsMarshal.AsSpan(members));
@@ -44,7 +61,7 @@ public sealed class JointAttack(Timing timing)
 		members.Clear();
 	}
 
-	public Order OrderFor(MonsterKey monster, int station) => target < 0 ? default : new Order(maneuver.RoleOf(monster), target, station);
+	public Order OrderFor(MonsterKey monster, int station) => Target < 0 ? default : new Order(maneuver.RoleOf(monster), Target, station);
 
 	private static bool Contains(ReadOnlySpan<PlayerState> players, int index)
 	{

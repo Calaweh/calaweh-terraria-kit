@@ -49,7 +49,7 @@ public class Workshop : Bond
 - 每个类只有一个对象，所有玩家共用，不要在里面存某个玩家的数据
 - ClassKit 没有提供的钩子：自己写 `ModPlayer`，用 `player.Build().Has<Tinkerer>()` 或 `Strength<T>()` 查询
 - 触发式共鸣：给予的一方调用 `player.Build().Trigger(bond)`，可以频繁调用
-- 新增或删除一个类以后要重新加载模组，热更新只能改已有类的内容
+- 新增或删除一个职业、天赋以后要重新加载模组；改已有类的内容可以直接热更新
 
 ## 可以调整的规则
 

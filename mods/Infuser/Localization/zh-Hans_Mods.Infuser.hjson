@@ -1,0 +1,113 @@
+Items: {
+	InfuserChair: {
+		DisplayName: 注射椅
+		Tooltip:
+			'''
+			坐下后会注射药剂，得到能量条，并打开天赋树
+			手持配件右键，可以升级已经放好的椅子
+			'''
+	}
+
+	ExoFrame: {
+		DisplayName: 星流骨架
+		Tooltip:
+			'''
+			手持右键一级注射椅，升到二级
+			拆下椅子时会还给你
+			'''
+	}
+
+	SingularityCore: {
+		DisplayName: 奇点核心
+		Tooltip:
+			'''
+			手持右键二级注射椅，升到三级
+			拆下椅子时会还给你
+			'''
+	}
+}
+
+Tiles.ChairTile.MapEntry: 注射椅
+Drugs.Adrenaline.DisplayName: 肾上腺素
+
+Perks: {
+	AdrenalineMeter: {
+		DisplayName: 肾上腺素
+		Description: 战斗时积累，平静后消退。满了以后按键释放：伤害、速度和减伤提高 6 秒
+	}
+
+	ThickBlood: {
+		DisplayName: 浓血
+		Description: 生命上限 +20
+	}
+
+	QuickNerves: {
+		DisplayName: 快速神经
+		Description: 移动速度 +8%，攻击速度 +6%
+	}
+
+	SteadyHands: {
+		DisplayName: 稳定的手
+		Description: 暴击率 +6%
+	}
+
+	HardSkin: {
+		DisplayName: 硬化皮肤
+		Description: 防御 +6
+	}
+
+	SecondWind: {
+		DisplayName: 第二口气
+		Description: 释放能量条时恢复 40 点生命
+	}
+
+	SlowBurn: {
+		DisplayName: 缓释
+		Description: 能量条的效果持续时间 +50%
+	}
+
+	Overdose: {
+		DisplayName: 过量
+		Description: 能量条的伤害和速度加成 +50%
+	}
+
+	LastStand: {
+		DisplayName: 背水一战
+		Description: 生命低于四分之一时，立刻充满能量条。每 90 秒一次
+	}
+}
+
+Menu: {
+	Title: 注射椅 {0} 级
+	Points: 剩余天赋点：{0}
+	Hint: 左键注射，右键移除，移动键站起。注射时按住跳跃键可以加速
+	Cost: "{0} 点"
+	Ready: 点击注射
+	Chosen: 已经拥有
+	NeedsGrade: 需要 {0} 级椅子
+	NeedsTalent: 需要先选：{0}
+	NoPoints: 天赋点不够
+	Locked: 还没有解锁
+	InCombat: 战斗中不能更换，请等几秒
+}
+
+Command: {
+	Description: 试用注射椅：改变正在坐的椅子的等级，充满能量条，或者忘记椅子给的一切
+	Usage: 用法：/chair 1-3，/chair fill，/chair reset
+	SitDown: 请先坐到椅子上。
+	Done: 完成。
+}
+
+Configs.InfuserConfig: {
+	DisplayName: 画面效果
+
+	Flash: {
+		Label: 闪光
+		Tooltip: 注射时的强烈闪光
+	}
+
+	Shake: {
+		Label: 震动
+		Tooltip: 注射时屏幕震动
+	}
+}

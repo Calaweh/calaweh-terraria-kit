@@ -1,3 +1,18 @@
+Travel: {
+	Unknown: "没有这个世界。可以去：{0}"
+	Here: "你已经在{0}"
+}
+
+Renew: {
+	Question: 重建“{0}”？
+	Warning: 里面的建筑、箱子和居民都会消失
+	Yes: 删掉旧的，建一个新的
+	No: 取消
+	Which: "要重建哪个世界？输入 /renew 名字。可以重建：{0}。主世界不能用这个命令重建"
+	Alone: 只能在单人游戏里重建世界
+	Broken: SubworldLibrary 更新过了，这个命令暂时不能用
+}
+
 Powers: {
 	god: {
 		On: "无敌已开启"
@@ -14,6 +29,10 @@ Powers: {
 	dig: {
 		On: "快速挖掘已开启：镐子挖得动的方块，一下就碎"
 		Off: "快速挖掘已关闭"
+	}
+	money: {
+		Given: "得到 {0} 金币"
+		Which: "写一个 1 到 {0} 的数，例如 /money 50"
 	}
 	tp: {
 		On: "传送已开启：按鼠标中键传送到光标处，或在大地图（M）上点右键"
@@ -34,7 +53,42 @@ Island: {
 	Building: 小岛正从海中升起
 }
 
+Villages: {
+	Deep: 地脉镇
+	BuildingDeep: 正在建造地脉镇
+	Building: 正在建造五个村庄
+	Fishing: 渔村
+	Farming: 农田村
+	Market: 集市
+	Forest: 林中村
+	Mountain: 山村
+}
+
+PlaceEvents: {
+	GoblinRaid: {
+		DisplayName: 哥布林来袭
+		Started: "一群哥布林正朝{0}赶来！"
+		Won: "{0}的哥布林被赶走了"
+		Lost: "哥布林在{0}得手了"
+	}
+
+	VillageFestival: {
+		DisplayName: 村庄庆典
+		Started: "{0}的庆典开始了"
+		Won: "{0}的庆典结束了"
+		Lost: "{0}的庆典结束了"
+	}
+}
+
 Subworlds: {
+	VillageDeep: {
+		DisplayName: 地脉镇
+	}
+
+	VillageCoast: {
+		DisplayName: 村庄海岸
+	}
+
 	Island: {
 		DisplayName: 热带小岛
 	}
@@ -73,6 +127,14 @@ Machines: {
 }
 
 NPCs: {
+	GoblinRaider: {
+		DisplayName: 哥布林掠夺者
+	}
+
+	GoblinRobber: {
+		DisplayName: 哥布林盗贼
+	}
+
 	Elevator: {
 		DisplayName: 升降台
 	}
@@ -94,4 +156,437 @@ Tiles: {
 	BoatTile: {
 		MapEntry: 船
 	}
+}
+
+Jobs: {
+	Fisher: {
+		DisplayName: 渔夫
+		About: "我靠打鱼过日子，打回来的鱼大多上了{Place}各家的饭桌。有时候一网下去满满的，有时候空着回来，不过我还是照去。"
+	}
+
+	NetMaker: {
+		DisplayName: 织网人
+		About: "我给{Place}的船织渔网。一张好网要花很久才能编好，可要是使劲一扯，就全毁了。"
+	}
+
+	BoatBuilder: {
+		DisplayName: 船匠
+		About: "{Place}码头边的那些船差不多都是我造的。每块木板下水前我都要查两遍。"
+	}
+
+	Farmer: {
+		DisplayName: 农夫
+		About: "我在{Place}边上种地。浇水、除草、松土，然后就等着，盼着。"
+	}
+
+	Miller: {
+		DisplayName: 磨坊主
+		About: "我给{Place}的大伙磨面。费劲的活儿是磨盘干的，我只管往里添。"
+	}
+
+	Beekeeper: {
+		DisplayName: 养蜂人
+		About: "我替{Place}养蜂。只要我动作慢一点，不去拍它们，它们就不介意我在旁边。"
+	}
+
+	Miner: {
+		DisplayName: 矿工
+		About: "我在{Place}底下的矿洞里挖矿。黑是黑了点，灰也大，可村里像样的工具，哪样不是从地底下挖出来的。"
+	}
+
+	Smith: {
+		DisplayName: 铁匠
+		About: "我在{Place}打铁。铁冷着的时候倔得很，烧红了就听话了。"
+	}
+
+	Shepherd: {
+		DisplayName: 牧羊人
+		About: "我放{Place}的羊。它们不算聪明，不过认得我的声音，一喊就跟着走。"
+	}
+
+	Woodcutter: {
+		DisplayName: 伐木工
+		About: "我给{Place}砍柴伐木。这活儿不难，只要你让斧头出力，别让自己的腰出力。"
+	}
+
+	Herbalist: {
+		DisplayName: 采药人
+		About: "我在{Place}周围采草药，配些简单的方子。人常犯的小毛病，解药多半就长在脚边上。"
+	}
+
+	Hunter: {
+		DisplayName: 猎人
+		About: "我在{Place}周围的林子里打猎。循着脚印走，不出声，够吃够用就打住。"
+	}
+
+	Baker: {
+		DisplayName: 面包师
+		About: "我给{Place}烤面包。面、水、盐，再加个热炉子，一出炉全村都闻得到。"
+	}
+
+	Weaver: {
+		DisplayName: 织布工
+		About: "我给{Place}织布。把一根根线织成能穿在身上的东西，手要稳。"
+	}
+
+	Guard: {
+		DisplayName: 守卫
+		About: "我守着{Place}。大多数时候就是站在这儿，跟路过的人打个招呼。"
+	}
+
+	Scholar: {
+		DisplayName: 学者
+		About: "我看书，也替{Place}把事记下来。别人忘掉的，村里总得有个人记得。"
+	}
+
+	Mayor: {
+		DisplayName: 镇长
+		About: "{Place}收多收少，得我拿主意。金库紧了就多收一点，宽裕了就少收一点，图个大家都过得去。"
+	}
+
+	TaxCollector: {
+		DisplayName: 收税员
+		About: "我背着钱袋挨家挨户地走，走完再送去镇公所。{Place}的账，我一分都不敢马虎。"
+	}
+
+	Cook: {
+		DisplayName: 厨师
+		About: "我守着灶台，也替{Place}张罗一日三餐。农夫和采药人送来什么，我就变出什么。"
+	}
+}
+
+Remarks: {
+	FisherTalk: {
+		Line1: "{Player}，想知道哪儿鱼多？得空跟我去水边瞧瞧。"
+		Line2: "大鱼总跑掉，{Player}。这可不是我编的，是真的。"
+		Line3: "一根竿、一条线，再加点耐心。在{Place}，有这些就够了。"
+		Line4: "不好意思，刚才光顾着看水了。找我有事吗，{Player}？"
+	}
+
+	FisherBubble: {
+		Line1: 我钓到好大一条！
+		Line2: "{Place}的鱼真肥！"
+		Line3: 你看见我的浮漂了吗？
+	}
+
+	NetMakerTalk: {
+		Line1: "织网是慢活儿，{Player}。打一个结，再打一个结，就这样。"
+		Line2: "要是你看见我的网上有破洞，{Player}，跟我说一声。我宁可现在就补。"
+		Line3: "网要结实才兜得住鱼，还得够轻才提得起来。{Place}的网都照这个织。"
+		Line4: "有的网捞鱼，有的网兜小东西。在{Place}，都是正经活儿。"
+	}
+
+	NetMakerBubble: {
+		Line1: 别动，我在数格子。
+		Line2: 线头又找不着了。
+		Line3: 这个结够结实。
+	}
+
+	BoatBuilderTalk: {
+		Line1: "船看着简单，真动手造一条就知道了，{Player}，到处都是小缝要补。"
+		Line2: 那条船我拿我娘的名字起的。别告诉别人。
+		Line3: 每块板子都得对得严丝合缝。板子一歪，水就进来了。
+		Line4: "下一条船造好了，{Player}，你来瞧瞧它下水。"
+	}
+
+	BoatBuilderBubble: {
+		Line1: 把锤子递我一下。
+		Line2: 这条船肯定漂得起来。
+		Line3: 那块板子扶稳了。
+	}
+
+	FarmerTalk: {
+		Line1: "地好不好，闻一闻就知道，{Player}。这块是好地。"
+		Line2: "种子埋进土里，我就开始惦记，一直惦记到出苗。{Place}种地的人都是这样。"
+		Line3: "土松过一遍，草就好拔了，{Player}。你要哪天想种地，记住这话。"
+		Line4: 好多人直接踩着苗走。脚下留点神。
+	}
+
+	FarmerBubble: {
+		Line1: 种子出芽了！
+		Line2: 谁家的羊吃了我的豆子？
+		Line3: 好土出好粮。
+	}
+
+	MillerTalk: {
+		Line1: "磨坊很少闲着。上头进谷子，下头出面粉。{Place}吃的面就是这么来的。"
+		Line2: "在村子另一头都能听见磨盘响，{Player}。大伙说，听着这声儿反倒睡得香。"
+		Line3: "谷子要是潮了，磨出来的面就结块。所以送到{Place}的每袋谷子，我都先查过才往里倒。"
+		Line4: "当磨坊主，头发里全是面灰，{Player}。我早就不费劲去拍了。"
+	}
+
+	MillerBubble: {
+		Line1: 这袋真沉。
+		Line2: 再扛一袋就歇会儿。
+		Line3: 面灰哪儿都是。
+	}
+
+	BeekeeperTalk: {
+		Line1: "在蜂箱旁边别挥胳膊，{Player}。它们当你是要动手。"
+		Line2: "蜂其实不算我的。我就在{Place}给它们一个箱子，它们就住下了。"
+		Line3: "用烟一熏它们就安静了。熏两下，{Player}，你就能安安心心地干活。"
+		Line4: 每个蜂箱脾气都不一样。有的温顺，有的能追着你跑过整片地。
+	}
+
+	BeekeeperBubble: {
+		Line1: 它们心情不错。
+		Line2: 慢点，它们闻得出害怕。
+		Line3: 一下都没被蜇。
+	}
+
+	MinerTalk: {
+		Line1: "一把镐、一盏灯，就下去了。石头会告诉你矿在哪儿。{Place}用的矿，这么多年都是这么挖出来的。"
+		Line2: "半座山底下我都挖遍了，{Player}。你要是迷了路，就来问我。"
+		Line3: 越往下石头越硬。所以我的镐老是磨。
+		Line4: "挖到发亮的东西，我可不嚷嚷，{Player}。先看看是不是真货再说。"
+	}
+
+	MinerBubble: {
+		Line1: 小心，脚下土薄。
+		Line2: 挖到一条好矿脉！
+		Line3: 我的腰快断了。
+	}
+
+	SmithTalk: {
+		Line1: "火候得正好，{Player}。火小了铁不动，火大了铁就烧没了。"
+		Line2: "打个马蹄铁不难。打一把好斧子就得有耐心了。{Place}用的铁器，都是这炉子里出来的。"
+		Line3: "坏了的家伙拿来给我，{Player}。多半都能修好。"
+		Line4: 我的手不知烫过多少回，现在都不怎么怕烫了。
+	}
+
+	SmithBubble: {
+		Line1: 使劲砸！
+		Line2: 火还得再旺点。
+		Line3: 新手能打成这样，不错了。
+	}
+
+	ShepherdTalk: {
+		Line1: "羊跟着狗走，狗跟着我走，{Player}。这群羊就是这么听话的。"
+		Line2: "羊平时挺安稳，{Player}，只要有一只受了惊，就全都惊了。然后我也慌了。"
+		Line3: 毛一年铰一回。它们好像也不太在乎。
+		Line4: "你要是看见哪只走丢了，喊我一声，再指给我看，{Player}。我去把它牵回来。"
+	}
+
+	ShepherdBubble: {
+		Line1: 小不点，跟上了。
+		Line2: 少了一只羊。
+		Line3: 别乱跑。
+	}
+
+	WoodcutterTalk: {
+		Line1: "挑好一棵树，上下瞧一瞧，然后再砍。全靠手腕使劲，{Player}。"
+		Line2: 孤零零长起来的树，又歪又硬。挤成一片的那些反倒长得直。
+		Line3: "等我砍完，木头也劈好堆起来了。碎木屑谁先到归谁。砍下的木头，够{Place}各家烧好一阵子。"
+		Line4: "砍树千万别急，{Player}。飞出来的木刺可不长眼。"
+	}
+
+	WoodcutterBubble: {
+		Line1: 倒了！快让开！
+		Line2: 这棵又直又粗，好料。
+		Line3: 斧头钝了。
+	}
+
+	HerbalistTalk: {
+		Line1: 胃不舒服用薄荷，发烧用柳树皮。什么毛病我都能配出点药来。
+		Line2: "看见不认识的草可别往嘴里放，{Player}。先来问我。"
+		Line3: "最好的草药都长在没人瞧的角落里，石头缝啊，老树桩底下啊。{Place}周围这样的地方，我全知道。"
+		Line4: "你看着挺累的，{Player}。嚼嚼这几片叶子，能提提神。"
+	}
+
+	HerbalistBubble: {
+		Line1: 这可不是野草。
+		Line2: 是开黄花的那种吗？
+		Line3: 先晒干了再用。
+	}
+
+	HunterTalk: {
+		Line1: "看见这脚印没，{Player}？两瓣蹄，没爪尖。是头公鹿，还不止一头。"
+		Line2: "猎人要是弄出动静就只能饿着回去，{Player}。所以我走得慢，也不吭声。"
+		Line3: 打回来的东西我一点不糟蹋。肉吃，皮做衣，骨头拿去做家伙。
+		Line4: "你要是往林子深处走，{Player}，别离开小路，耳朵放灵点。"
+	}
+
+	HunterBubble: {
+		Line1: 小声点，别惊动它。
+		Line2: 这脚印是新的。
+		Line3: 站到下风口去。
+	}
+
+	BakerTalk: {
+		Line1: "烤面包不难，{Player}。只要你起得比它早。"
+		Line2: 面包硬了，泡汤正好。面包软了，怎么吃都好。
+		Line3: "我鼻子上又沾了面，{Place}这儿谁都不告诉我一声。"
+		Line4: "你饿了吧，{Player}。拿这个，刚出炉的。"
+	}
+
+	BakerBubble: {
+		Line1: 闻见没有？面包香。
+		Line2: 小心，烤盘烫。
+		Line3: 谁帮我看着炉子。
+	}
+
+	WeaverTalk: {
+		Line1: "抽错一根线，整片花样就变了，{Player}。所以得学会轻轻地抽。"
+		Line2: 好布要能穿好些年。我宁可织一卷好的，也不织三卷次的。
+		Line3: "你要想知道布是怎么织出来的，{Player}，就在我织机旁边坐一会儿，看着。"
+		Line4: "你那件外衣都快磨薄了，{Player}。想换件新的就来找我。"
+	}
+
+	WeaverBubble: {
+		Line1: 把线拉紧了。
+		Line2: 这颜色衬你。
+		Line3: 再织一行就好了。
+	}
+
+	GuardTalk: {
+		Line1: 我当班这么久还没出过事，我盼着一直这样。
+		Line2: "不到万不得已我不拔剑。{Place}的人一般也挺乐意见我这样。"
+		Line3: "要是{Place}里有什么不对劲，{Player}，马上来告诉我。"
+		Line4: "这些路你走得不少，{Player}。在外头瞧见什么怪事没有？"
+	}
+
+	GuardBubble: {
+		Line1: 这儿一切太平。
+		Line2: 瞧见什么怪事没有？
+		Line3: 把门闩好。
+	}
+
+	ScholarTalk: {
+		Line1: "有什么尽管问我，{Player}。我要是不懂，也知道该翻哪本书。"
+		Line2: 一个好问题比一个随口给的答案强。你慢慢想。
+		Line3: "你看着就是个爱问的人，{Player}。我就喜欢客人这样。"
+		Line4: "我会的东西大多都在这几本书里。剩下的，是{Place}的人教我的。"
+	}
+
+	ScholarBubble: {
+		Line1: 有意思。
+		Line2: 这个我在书里见过。
+		Line3: 再说一遍，慢点。
+	}
+
+	MayorBubble: {
+		Line1: 让我算算。
+		Line2: 这个数还行。
+		Line3: 账得看仔细。
+	}
+
+	MayorTalk: {
+		Line1: "来，{Player}，坐下说。当镇长的，难得有个能好好说话的人。"
+		Line2: 税收重了挨骂，收轻了墙要塌，中间这条道最难走。
+		Line3: "{Player}，你混得不错。这种事，镇上的人都看在眼里。"
+		Line4: "矿里出多少，田里收多少，{Place}的家底我天天在心里过一遍。"
+	}
+
+	TaxCollectorBubble: {
+		Line1: 记本子上了。
+		Line2: 这枚我收了。
+		Line3: 下回再聊。
+	}
+
+	TaxCollectorTalk: {
+		Line1: "别紧张，{Player}。我不咬人，就是路过，跟你算个数。"
+		Line2: 袋子越沉我越踏实，账本越薄我越睡不着。
+		Line3: "从矿口走到湖边，再爬回山上，{Player}，这一趟我天天走。"
+		Line4: "收上来的钱都进{Place}的镇公所，修墙补路，全指着它呢。"
+	}
+
+	CookBubble: {
+		Line1: 火候到了。
+		Line2: 这锅香。
+		Line3: 先别掀盖。
+	}
+
+	CookTalk: {
+		Line1: "来得正好，{Player}。先别急着说话，锅里刚盛出来，端一碗给你。"
+		Line2: 会做饭的人不浪费，菜根子也能熬出一锅好汤。
+		Line3: "闻见没有？{Player}，这味儿飘过半座山。"
+		Line4: "矿上的人要顶饱，湖边的人要鲜，{Place}这一锅就得端平。"
+	}
+
+	FishingVillage: {
+		Line1: "在{Place}，人人都会水。没人记得是谁教的。"
+		Line2: "{Place}的船出了海，总会回来。一条都没少过。"
+		Line3: 鱼大多晒成鱼干。鲜鱼放不住，鱼干能存。
+		Line4: "{Player}，你要想找个清静地方歇歇脚，{Place}错不了。"
+	}
+
+	FarmVillage: {
+		Line1: "在{Place}，总有东西要种、要拔、要搬。没人闲得住。"
+		Line2: "{Place}的地养活的可不光是我们自己。我就为这个得意。"
+		Line3: 顺着田埂走，就不会迷路。
+		Line4: "有的人觉得{Place}不起眼。我觉得它就像一张摆满饭菜的桌子。"
+	}
+
+	MountainVillage: {
+		Line1: "在{Place}，不是上坡就是下坡。腿脚很快就练出来了。"
+		Line2: "{Place}的石头是好石头。我们拿它盖房，在里头挖矿。"
+		Line3: 地势高的房子能看见整座山。地势低的，山上有什么动静也听得一清二楚。
+		Line4: "来的人都说这儿空气稀薄，{Player}。我住了一辈子，一点事没有。"
+	}
+
+	ForestVillage: {
+		Line1: "在{Place}，林子什么都给。木头、吃的、草药，还有阴凉。"
+		Line2: 顺着路走，家家户户都到得了。走偏太远，可就说不准了。
+		Line3: "{Place}周围的林子，给得起的我们才拿。所以它现在还好好立着。"
+		Line4: "有人嫌{Place}太冷清。{Player}，我看是他们不会听。"
+	}
+
+	MarketVillage: {
+		Line1: "在{Place}，总有事情在发生。总有人搬着东西往哪儿赶。"
+		Line2: 我们使的东西多半都是这儿自己出的。面包、布、纸，连门上的钉子都是。
+		Line3: "广场那地方，{Place}的人早晚都得去。你上那儿等一会儿，全村的人都见着了。"
+		Line4: "在{Place}，谁家要搭把手，喊一嗓子就能来三个人。"
+	}
+
+	GuardFight: {
+		Line1: "守住大门！一个也别放进来！"
+		Line2: "站稳了！我就在这儿！"
+		Line3: "大家一起！把他们赶出去！"
+		Line4: "都到我身后！这儿守得住！"
+	}
+
+	VillagerFight: {
+		Line1: "去去去！……等等，这招只对羊管用。"
+		Line2: "我从没打过架，今天头一回！"
+		Line3: "快走开！我说真的！……大概吧！"
+		Line4: "腿在发抖，可我一步也不退！"
+		Line5: "快叫守卫！……算了，我自己来！"
+		Line6: "挑错村子了，朋友！我们个子小，嗓门大！"
+	}
+
+	HunterShot: {
+		Line1: "稳住……放箭！"
+		Line2: "你跑不掉的！看箭！"
+		Line3: "别过来！我第二箭绝不落空！"
+	}
+
+	Hiding: {
+		Line1: "嘘！家里没人！……真的没人！"
+		Line2: "我不出声，它也许看不见我。"
+		Line3: "别出声……千万别开门。"
+	}
+}
+
+Configs.WorldTravelConfig: {
+	DisplayName: "村庄"
+
+	RaidsPerDay: {
+		Label: "袭击的机会（%）"
+		Tooltip: "每个村每天。有玩家在附近时哥布林才会来"
+	}
+
+	FestivalsPerDay: {
+		Label: "节日的机会（%）"
+		Tooltip: "每个村每天"
+	}
+}
+
+Stats: {
+	Desire.DisplayName: "欲望"
+	Malice.DisplayName: "恶念"
+}
+
+Ranks: {
+	SmallVillage.DisplayName: 村庄
+	Town.DisplayName: 城镇
 }

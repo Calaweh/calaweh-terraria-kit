@@ -1,0 +1,1 @@
+Used by tests/village_test.py.

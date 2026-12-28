@@ -29,7 +29,51 @@ CLOTH = ramp("#3f1022", "#6d1b2c", "#9e2b34", "#cf4a40", "#ee7a56", "#ffb585")
 WOOD = ramp("#2e1c18", "#553522", "#805633", "#ad7f4c", "#d8b077")
 STEEL = ramp("#2b3247", "#4d5a75", "#7f90a8", "#b7c6d3", "#eef7fa")
 BRASS = ramp("#4f2c16", "#8c5420", "#c98b30", "#f2c65a", "#fff3b4")
+# The face, the arms and the build follow the goblins of the game: a large upright head, a short snout, an ear that points up and back, thick lower arms, three muted greens.
+BODY_SKIN = ramp("#26402f", "#3f6440", "#5d8150", "#7c9d5b", "#aac673")
+FACE = {letter: ramp(code)[0] for letter, code in dict(a="#3f6440", b="#7c9d5b", c="#aac673", y="#ecdc78", m="#22302c", w="#e4dcc0").items()}
+HEAD = """
+....bbbbbb...
+...bbbbbbbb..
+...byybbbabb.
+..bbmybbbabb.
+bcbbbbbbbbba.
+ccccbbbbbaba.
+.a.aammmbaa..
+....abbbaa...
+.....aaaa....
+"""
+GRIN = """
+....bbbbbb...
+...bbbbbbbb..
+...byybbbabb.
+..bbmybbbabb.
+bcbbbbbbbbba.
+ccccbbbbbaba.
+.a.mwmwmmaa..
+...ammmmma...
+....abbbaa...
+"""
+EAR = """
+....cc
+.cccb.
+ccbab.
+cbaab.
+.bab..
+"""
 GLASS = ramp("#0f3f52", "#1c7f8c", "#4fd2c4", "#c9fff0")
+
+
+def put_head(canvas, place, grin=False, droop=0):
+    """`place` is the middle of the head, in the units of the shapes. The head never turns, only the body does, as in the game."""
+    x, y = round(place[0] * canvas.zoom) - 7, round(place[1] * canvas.zoom) - 4
+    canvas.stamp(x, y, GRIN if grin else HEAD, FACE, BODY_SKIN[0])
+    put_ear(canvas, place, droop)
+
+
+def put_ear(canvas, place, droop=0):
+    x, y = round(place[0] * canvas.zoom) + 1, round(place[1] * canvas.zoom) - 4 - round(droop * 0.4)
+    canvas.stamp(x, y, EAR, FACE, BODY_SKIN[0])
 
 
 @dataclass
@@ -138,7 +182,7 @@ def draw(pose):
         hip = at(-7.5, -2.2 + (0.8 if far else 0))
         knee = reach(hip, 205 + pose.legs * 1.5 + side * pose.kick * 5, 6)
         foot = reach(knee, 176 + pose.legs * 1.1 - side * pose.kick * 9, 6)
-        canvas.part(limb([hip, knee, foot], [5.2, 3.8, 2.8]), FAR_SKIN if far else SKIN, roundness=1.1)
+        canvas.part(limb([hip, knee, foot], [5.2, 3.8, 2.8]), FAR_SKIN if far else BODY_SKIN, roundness=1.1)
         toe = reach(foot, 250 + pose.legs * 0.8, 3.6)
         canvas.part(limb([foot, toe], [3.8, 2.6]), LEATHER[:5] if far else LEATHER, roundness=1)
 
@@ -161,34 +205,25 @@ def draw(pose):
     # Head.
     head = at(10.2, 4.6)
     face = lambda forward, up: (head[0] - forward * math.cos(turn * 0.55) - up * math.sin(turn * 0.55), head[1] + forward * math.sin(turn * 0.55) - up * math.cos(turn * 0.55))
-    canvas.part(limb([at(6, 2), head], [5, 5]), SKIN[:5], roundness=1.4, base=0.36)
+    canvas.part(limb([at(6, 2), head], [5, 5]), BODY_SKIN[:4], roundness=1.4, base=0.36)
     droop = pose.ear * 0.25
-    canvas.part(polygon([face(-1, 2.6), face(-11.5, 7.2 + droop), face(-9, 4.2 + droop), face(-2.4, -1.2)]), FAR_SKIN, roundness=1)
-    canvas.part(limb([face(1.5, -2.6 - pose.grin * 0.7), face(5.4, -3.2 - pose.grin * 1.5)], [5, 3]), SKIN[:5], roundness=1.1, base=0.38)  # Jaw.
-    if pose.grin > 0.3:
-        canvas.line([face(2, -2.4), face(6.4, -2.6 - pose.grin * 0.6)], (74, 18, 36), 0.8 + pose.grin * 1.1)
-    canvas.part(oval(*face(0, 0.6), 6, 5.4), SKIN, roundness=2)
-    canvas.part(polygon([face(4, 1.8), face(8.5, 0.8), face(13, -2.6), face(11.6, -3.2), face(7.6, -1.9), face(3.6, -2)]), SKIN, roundness=1.1, base=0.56)  # Nose.
-    canvas.dot(*face(4.4, -3), (255, 246, 214))
-    # Bandana with a knot, goggles on a strap.
-    canvas.part(polygon([face(4.6, 2.6), face(3.4, 5.2), face(0, 6.8), face(-4, 5.6), face(-6, 2.2), face(-1, 3.2)]), CLOTH, roundness=1.5, base=0.55)
-    canvas.part(oval(*face(-5.8, 2.6), 1.7, 1.5), CLOTH, roundness=0.8)
-    canvas.line([face(4, 1.9), face(-5.6, 1.2)], LEATHER[1], 1.6)
-    canvas.part(oval(*face(3.4, 1.5), 3.4, 3.2), BRASS, roundness=1)
-    canvas.part(oval(*face(3.5, 1.4), 2.2, 2.1), GLASS, roundness=0.9, edge=False, base=0.45)
-    canvas.dot(*face(4.1, 2.1), (255, 255, 255))
+    put_head(canvas, head, pose.grin > 0.5, droop)
+    # Bandana with a knot, goggles on a strap. They stay level with the head.
+    up = lambda forward, height: (head[0] - forward, head[1] - height)
+    canvas.part(polygon([up(6.5, 4.4), up(5, 7.4), up(1, 9.2), up(-4, 8), up(-6.6, 4.8), up(-1, 5.2)]), CLOTH, roundness=1.5, base=0.55)
+    canvas.part(oval(*up(4.2, 2.6), 3.2, 2.8), BRASS, roundness=1)
+    canvas.part(oval(*up(4.4, 2.5), 2.2, 1.9), GLASS, roundness=0.9, edge=False, base=0.45)
+    canvas.dot(*up(5, 3.2), (255, 255, 255))
     if pose.glint:
         for step in range(1, 2 * pose.glint + 1, 2):
             for dx, dy in ((step, 0), (-step, 0), (0, step), (0, -step)):
-                canvas.dot(*face(4.1 + dx, 2.1 + dy), (214, 255, 244) if step == 1 else (120, 226, 210))
-    ear = canvas.part(polygon([face(-0.6, 1.4), face(-6, 5.2 + droop), face(-13.6, 7 + droop * 1.4), face(-9.4, 2.6 + droop), face(-3.6, -2)]), SKIN, roundness=1.3, base=0.55)
-    canvas.line([face(-2.4, 0.6), face(-7, 3.4 + droop), face(-10.6, 5.2 + droop)], (150, 84, 88), 1.2, ear)
+                canvas.dot(*up(5 + dx, 3.2 + dy), (214, 255, 244) if step == 1 else (120, 226, 210))
 
     # The arm with the dagger.
     elbow = reach(shoulder, pose.arm - 24, 5.6)
     wrist = reach(elbow, pose.arm + pose.bend - 24, 5.4)
-    canvas.part(limb([shoulder, elbow, wrist], [4.4, 3.4, 3]), SKIN, roundness=1.1, base=0.55)
-    canvas.part(limb([((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2), wrist], [4, 3.6]), LEATHER, roundness=1)
+    canvas.part(limb([shoulder, elbow, wrist], [4.6, 5, 4.4]), BODY_SKIN, roundness=1.1, base=0.55)
+    canvas.part(limb([((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2), wrist], [4.8, 4.4]), LEATHER, roundness=1)
     aim = pose.arm + pose.bend - 24 + pose.blade
     guard, point = reach(wrist, aim, 2.4), reach(wrist, aim, 13)
     canvas.part(limb([reach(wrist, aim, -2.6), guard], [1.8, 1.8]), WOOD, roundness=0.7)
@@ -197,11 +232,12 @@ def draw(pose):
     canvas.part(polygon([side(guard, 1.5), side(reach(wrist, aim, 9), 1.0), point, curve, side(guard, -1.5)]), STEEL, roundness=0.8, base=0.62)
     canvas.line([side(guard, 0.4), reach(wrist, aim, 10)], STEEL[1], 0.6)
     canvas.line([side(guard, 2.6), side(guard, -2.6)], BRASS[3], 1.3)
-    canvas.part(oval(*wrist, 1.9, 1.8), SKIN, roundness=0.8)
+    canvas.part(oval(*wrist, 2.2, 2.1), BODY_SKIN, roundness=0.8)
 
     draw_wing(canvas, at(-1.2, 4.4), pose, False)
     canvas.part(oval(*at(-1.2, 4.2), 2, 2), BRASS, roundness=0.8)  # Where the wing is fixed to the harness.
-    return canvas.picture(OUTLINE)
+    put_ear(canvas, head, droop)
+    return canvas.soft_picture()
 
 
 def bolt(turn):

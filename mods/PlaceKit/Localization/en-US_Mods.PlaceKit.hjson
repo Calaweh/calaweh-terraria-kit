@@ -1,0 +1,511 @@
+OnlyHost: Only the host can change this.
+Items.LayoutFlag: {
+	DisplayName: Layout Flag
+	Tooltip:
+		'''
+		Remembers the buildings around it
+		After a danger, right-click it: picked up building material goes back, and the people rebuild everything
+		While its area is in danger, monsters that dig can also break its buildings
+		'''
+}
+
+Tiles.LayoutFlagTile.MapEntry: Layout Flag
+
+Flag: {
+	Home: Home
+	Planted: "{0}: the flag keeps an area of {1} x {2} tiles"
+	Fine: "{0}: everything is as it should be"
+	Danger: It is still dangerous. Wait until it is calm.
+	Over: "{0} is calm again. {1} parts are broken. Right-click the flag, and the people rebuild them"
+	Back: "{0} pieces of material went back. Nothing has to be repaired"
+	Nobody: "{0} pieces of material went back. {1} parts are broken, but nobody lives here"
+	Begins: "{0} pieces of material went back. The people rebuild {1} parts"
+	Lacks: "{0} pieces of material went back. The people rebuild {1} parts. The storehouse lacks: {2}"
+	GaveUp: "{0}: the people cannot repair {1} parts. Bring material and use the flag again"
+	Done: "{0} is as it was"
+}
+
+Keybinds.Attack.DisplayName: "Hold: attack the place of the person under the mouse"
+
+PlaceStates: {
+	Calm.DisplayName: calm
+	Alert.DisplayName: alert
+	Attacked.DisplayName: attacked
+	Occupied.DisplayName: occupied
+	Rebuilding.DisplayName: rebuilding
+}
+
+War: {
+	Declared: "{0} is your enemy now. Stay away for a while or apologize to make peace."
+	Peace: "You made peace with {0}."
+	Forbidden: People may not be attacked in this world.
+	Hold: "Hold to attack {0}  {1:P0}"
+}
+
+Command: {
+	Rank: "{0}: {1}, {2} of at most {3} people"
+	NextRank: "Next: {0}. Still missing: {1}"
+	Ranks: "Ranks: {0}"
+	Realm: "{0}: {1}. Capital: {2}"
+	NoRealm: "{0} belongs to no realm"
+	Realms: "Realms: {0}"
+	Economy: "Treasury of {0}: {1}; tax {2}%; people own: {3}; with the tax collector: {4}"
+	Today: "Today: wages {0}, meals {1}, taxes {2}"
+	Yesterday: "Yesterday: wages {0}, meals {1}, taxes {2}"
+	NoEconomy: "{0} has no mayor. Everything is shared, and nothing costs money."
+	Description: "Marks places: add, change the state, remove, list"
+	Added: "Added: {0}"
+	Removed: "Removed: {0}"
+	State: "{0}: {1}"
+	States: "States: {0}"
+	People: "{0} people live in {1}"
+	Events: "Events that fit here: {0}"
+	Nowhere: You are not in any place.
+	Count: "{0} places"
+	CornerSet: "First corner set. Go to the opposite one and type /place {0} end"
+	WorkSize: "{0} x {1} does not fit: each side has to be 1 to {2} tiles, inside of this place"
+	NoWall: Hold the background wall that they should use
+	TearBegins: "People take down {0} x {1} tiles. The material goes into the storehouse"
+	WallBegins: "People put up background walls, {0} x {1} tiles. The material comes out of the storehouse"
+	PlanSize: "{0} x {1} does not work: each side needs 4 to {2} tiles"
+	PlanDone: "Plan saved: {0} parts, {1} beds. New houses will look like this"
+	HouseBegins: "People begin to build"
+	HouseNowhere: "Not possible: no plan, no flat free ground, or a house is being built already"
+	NoTrade: "There are no goods to spare, or nobody has time"
+	Orders: "{0} things to do"
+}
+
+Configs.PlaceKitConfig: {
+	DisplayName: Rules
+
+	PlayersMayAttack: {
+		Label: Players may attack people
+		Tooltip: When off, nobody can start a war
+	}
+
+	PeaceAfter: {
+		Label: Seconds of absence until peace
+		Tooltip: Counted while the attacker is away from the place
+	}
+
+	GrudgeSeconds: {
+		Label: Seconds of anger afterwards
+		Tooltip: A day of the game has 1440 seconds
+	}
+
+	ApologySilver: {
+		Label: Price of an apology in silver
+		Tooltip: 100 silver are 1 gold
+	}
+
+	PeopleCanDie: {
+		Label: People can really die
+		Tooltip: When off, people are only knocked out for half a day
+	}
+
+	PeopleMayDig: {
+		Label: "People may dig"
+		Tooltip: "Through natural ground when there is no other way. They close it again. Also for digging ore when hired"
+	}
+
+	PeopleRepair: {
+		Label: "People repair their buildings"
+		Tooltip: "With material out of the storehouse"
+	}
+
+	PeopleCanBeHired: {
+		Label: "People can be hired"
+		Tooltip: "For ore, wood, fighting and guarding"
+	}
+
+	PlacesGrow: {
+		Label: "Places grow"
+		Tooltip: "With enough food and material they build a house, and somebody moves in"
+	}
+
+	WagePerHour: {
+		Label: "Wage for an hour, in copper"
+		Tooltip: "100 copper coins are 1 silver coin. An hour is a minute for you"
+	}
+
+	MealPrice: {
+		Label: "Price of a meal, in copper"
+		Tooltip: "What people pay to their place"
+	}
+
+	LowestTax: {
+		Label: "Lowest tax in percent"
+		Tooltip: "Of what somebody owns, once a day"
+	}
+
+	HighestTax: {
+		Label: "Highest tax in percent"
+		Tooltip: "The mayor chooses between the lowest and this"
+	}
+
+	HirePrices: {
+		Label: "Prices for hiring in percent"
+		Tooltip: "100 is normal, 200 is twice as much"
+	}
+
+	MostPeople: {
+		Label: "Most people of a place"
+		Tooltip: "Places do not grow by themselves beyond this. A village or a town has its own limit"
+	}
+
+	GiveUpWorkAfter: {
+		Label: "Give up work after how many days"
+		Tooltip: "A day has 24 minutes"
+	}
+
+	HoldSquareFor: {
+		Label: "Seconds to hold the square"
+		Tooltip: "Whoever is at war with a place wins after that"
+	}
+
+	TakeBackOwnDigging: {
+		Label: Flags also take back what players dug
+		Tooltip: When off, blocks that you dig out yourself during a danger are yours, and the people do not put them back
+	}
+
+	PlacesTrade: {
+		Label: "Places trade"
+		Tooltip: "They send goods to each other, and guards to friends in danger"
+	}
+}
+
+People.Resident.DisplayName: Resident
+
+Jobs.Resting: {
+	DisplayName: resident
+	About: I have worked long enough in my life. Now I just look at the clouds.
+}
+
+Tempers: {
+	Friendly.DisplayName: friendly
+	Shy.DisplayName: shy
+	Brave.DisplayName: brave
+}
+
+Talk: {
+	Yes: Yes
+	No: No
+	Other: "Something else ({0}/{1})"
+	Relieved: Good. For a moment you worried me.
+	Never: "All right, then not."
+
+	Groups: {
+		Chat: Talk
+		Work: Work for you
+		Peace: War and peace
+	}
+}
+
+Topics: {
+	HireDigger: {
+		Title: "Dig ore for me"
+		Question: "Digging around here, thirty pieces, for {Price}. Hold an ore in your hand and I only look for that. Click again to agree."
+	}
+
+	HireWoodcutter: {
+		Title: "Fell trees for me"
+		Question: "I fell the trees around here for {Price}, and you get the wood. Click again to agree."
+	}
+
+	HireFighter: {
+		Title: "Come and fight with me"
+		Question: "I fight at your side for ten minutes, for {Price}. Click again to agree."
+	}
+
+	HireGuard: {
+		Title: "Guard this point"
+		Question: "I guard the point where you stand for ten minutes, for {Price}. Click again to agree."
+	}
+
+	Dismiss: {
+		Title: "You can go home"
+	}
+
+	AskMoney: {
+		Title: How is the money of the town?
+	}
+
+	AskOrders: {
+		Title: "What are you all working on?"
+	}
+
+	AskBag: {
+		Title: "What do you carry?"
+	}
+
+	GiveItem: {
+		Title: "Give what I hold"
+		Question: "You want to give me what you are holding? Click again to do it."
+	}
+
+	AskHouse: {
+		Title: "Build one more house"
+		Question: "A new house for {Price}. The material comes from the storehouse. Click again to begin."
+	}
+
+	AskWork.Title: What do you do?
+	AskPlace.Title: How is life here?
+
+	AskPeople: {
+		Title: Who else lives here?
+		About: "{0}? The {1}. Rather {2}, if you ask me."
+	}
+
+	Fight: {
+		Title: Attack this place
+		Question: "Do you really want to fight against {Place}? Everybody here will be your enemy. Click again to begin."
+	}
+
+	Apologize: {
+		Title: Apologize
+		Question: "You want peace? Then pay {0} for the damage."
+		TooPoor: You do not even have enough money for the damage.
+	}
+}
+
+Remarks: {
+	Hungry: {
+		Line1: "I am so hungry. Is there anything left in the storehouse?"
+		Line2: "I have not had a warm meal today."
+	}
+
+	Tired: {
+		Line1: "I am tired. Let me sit for a while."
+		Line2: "Too much work today. I can hardly keep my eyes open."
+	}
+
+	NeedMaterial: {
+		Line1: "We are short of material. If you have some to spare, just put it into the chest."
+		Line2: "We would like to repair the house, but there is no material."
+	}
+
+	FirstMeeting: {
+		Line1: "A new face! I am {Name}. Welcome to {Place}."
+		Line2: "Hello, stranger. My name is {Name}. What brings you here?"
+		Line3: "Oh, a visitor. I am {Name}, the {Job}."
+	}
+
+	Known: {
+		Line1: "Hello, {Player}. So you came back."
+		Line2: "{Player}, right? I never forget a name."
+		Line3: "Back in {Place}? It is nice here, I know."
+	}
+
+	OldFriend: {
+		Line1: "{Player}! Good to see you, my friend."
+		Line2: I was just thinking of you. How are you?
+		Line3: "You are almost one of us now, {Player}."
+	}
+
+	GoodMorning: {
+		Line1: "Good morning, {Player}. Did you sleep well?"
+		Line2: Up so early? Then the day is long.
+	}
+
+	LateAtNight: {
+		Line1: It is late. We should both be in bed.
+		Line2: Be careful outside. At night there is more than owls.
+	}
+
+	InTheRain: {
+		Line1: What weather! Come under the roof.
+		Line2: The fields need the rain. My shoes do not.
+	}
+
+	InDanger: {
+		Line1: Not now! We are in danger!
+		Line2: Quick, hide or help us!
+		Line3: They are here! Watch out!
+	}
+
+	AfterDanger: {
+		Line1: That was bad. But we build it up again.
+		Line2: Everybody helps to clean up. It will be fine.
+	}
+
+	Angry: {
+		Line1: I have nothing to say to you. You know why.
+		Line2: You dare to come back here?
+		Line3: Go away. We have not forgotten what you did.
+	}
+
+	AtWar: {
+		Line1: Leave us alone!
+		Line2: Put the weapon away, then we can talk.
+	}
+
+	PlaceIsNice: {
+		Line1: Quiet. And that is good.
+		Line2: "Everybody knows everybody in {Place}. That has two sides."
+		Line3: The days are long, the evenings are nice. What more do I need?
+	}
+
+	PlaceIsUnsafe: {
+		Line1: It was better before. We are all a little nervous.
+		Line2: Ask me again when it is quiet here.
+	}
+
+	FightAnswer: {
+		Line1: You will regret this!
+		Line2: To arms! We are attacked!
+	}
+
+	ApologyAnswer: {
+		Line1: Well then. Let us forget it.
+		Line2: It takes courage to say sorry. Agreed.
+	}
+
+	SmallTalk: {
+		Line1: Did you hear that, too?
+		Line2: Yesterday the soup was better.
+		Line3: My back hurts. It will rain.
+		Line4: Have you seen my left shoe?
+		Line5: Ha, that is a good one!
+		Line6: See you in the evening.
+		Line7: Everything gets more expensive.
+		Line8: The travellers get stranger and stranger.
+	}
+
+	RainTalk: {
+		Line1: My roof is leaking again.
+		Line2: At least I need not water anything.
+	}
+
+	Help: {
+		Line1: Help!
+		Line2: Into the houses, quick!
+		Line3: They are coming!
+	}
+
+	Careful: {
+		Line1: Hey, careful!
+		Line2: Watch where you swing that!
+		Line3: Put that away, please!
+	}
+}
+
+Names: {
+	N1: Ada
+	N2: Bram
+	N3: Cora
+	N4: Dirk
+	N5: Elsa
+	N6: Finn
+	N7: Greta
+	N8: Hugo
+	N9: Ida
+	N10: Jonas
+	N11: Kira
+	N12: Lars
+	N13: Mila
+	N14: Nils
+	N15: Olga
+	N16: Peer
+	N17: Rosa
+	N18: Sven
+	N19: Tilda
+	N20: Udo
+	N21: Vera
+	N22: Wim
+	N23: Yara
+	N24: Zeno
+	N25: Anni
+	N26: Bert
+	N27: Clara
+	N28: Dora
+	N29: Emil
+	N30: Fria
+	N31: Gerd
+	N32: Hanna
+	N33: Ivo
+	N34: Jule
+	N35: Karl
+	N36: Lina
+	N37: Mats
+	N38: Nele
+	N39: Otto
+	N40: Pia
+	N41: Ralf
+	N42: Suse
+	N43: Theo
+	N44: Ulla
+	N45: Viktor
+	N46: Wanda
+	N47: Alma
+	N48: Bodo
+}
+
+EventBar: {
+	Wave: "Wave {0} of {1}"
+	Left: From the left
+	Right: From the right
+}
+
+Orders: {
+	CollectTaxes.DisplayName: Collect taxes
+	Build.DisplayName: "building or repairing"
+	TearDown.DisplayName: "Tearing down"
+	Stow.DisplayName: "carrying things to the storehouse"
+	Tend.DisplayName: "tending trees and herbs"
+	Thin.DisplayName: "felling a tree for wood"
+	Quarry.DisplayName: "digging in the mine"
+	DigOre.DisplayName: "digging ore"
+	FellTrees.DisplayName: "felling trees"
+	Escort.DisplayName: "going along as a fighter"
+	HoldPoint.DisplayName: "guarding a point"
+	Caravan.DisplayName: "carrying goods"
+	Aid.DisplayName: "coming to help"
+}
+
+Hired: {
+	Money: "There are {0} gold and {1} silver in the treasury, and the tax is {2}%. Today we paid {3} silver for work, meals brought in {4} silver, and taxes {5} silver."
+	TooPoor: "You do not have enough money."
+	Dislikes: "I have not forgotten what you did. Ask somebody else."
+	Busy: "I am working for somebody else."
+	NoTool: "I do not have the tool for that. You could give me one."
+	Afraid: "Fighting? No, not me."
+	Agrees: "Agreed. I am on my way."
+	OfAnother: "You are not the one who hired me."
+	Goodbye: "Very well, I am going home."
+	NoOrders: "Nothing to do at the moment."
+	Line: "{0} {1}: {2}"
+	LineMissing: "{0} {1}: we need {2}"
+	Bag: "I carry: {0}"
+	EmptyBag: "Nothing at all."
+	Thanks: "For me? Thank you so much!"
+	Builds: "Good, we begin right away. If material is missing, put it into the storehouse."
+	NoSite: "Not now: there is no flat free ground, or we are building one already."
+	Done: "{0} is done: {1}"
+	Failed: "{0} could not finish: {1}. Some of the money is back"
+}
+
+Lacks: {
+	people: people
+	food: food
+	bed: beds
+	store: storehouse
+	square: square
+}
+
+Growth: {
+	Rises: "{0} is now a {1}"
+	Arrived: "{1} has moved to {0}"
+	Begins: "{0} begins to build a house"
+}
+
+Trade: {
+	Leaves: "Somebody leaves {0} with goods for {1}"
+	Help: "{1} sends help to {0}"
+	Arrives: "Goods from {1} have arrived in {0}"
+	Thanks: "{1} thanks you for coming along"
+}
+
+Stats: {
+	MaxLife.DisplayName: "largest life"
+	MaxMana.DisplayName: "largest mana"
+}

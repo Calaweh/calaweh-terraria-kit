@@ -11,12 +11,19 @@ public static class BrainTests
 	// Fights that were not used in training.
 	private const int UnseenSeed = 2_000_000_000;
 
-	private static readonly Brain Hunter = Brain.FromBytes(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "hunter.weights")));
+	private static readonly Brain Hunter = Read("hunter.weights");
+
+	private static Brain Read(string file) => Brain.FromBytes(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, file)));
 
 	[Test("F11")]
-	public static void Learned_hunter_beats_flying_straight_at_the_player()
+	public static void Learned_hunter_beats_flying_straight_at_the_player() => BeatsStraightChase(Hunter, Arena.Hunter);
+
+	[Test("F15")]
+	public static void Learned_glider_beats_flying_straight_at_the_player() => BeatsStraightChase(Read("glider.weights"), Arena.Glider);
+
+	private static void BeatsStraightChase(Brain brain, Arena.Body body)
 	{
-		Arena.Result learned = Arena.Play(Hunter.Decide, UnseenSeed, 400), chase = Arena.Play(Arena.StraightChase, UnseenSeed, 400);
+		Arena.Result learned = Arena.Play(brain.Decide, body, UnseenSeed, 400), chase = Arena.Play(Arena.StraightChase, body, UnseenSeed, 400);
 		Console.WriteLine($"     touches per fight: learned {learned.Touches:F1}, straight chase {chase.Touches:F1}; times shot: {learned.TimesShot:F1} and {chase.TimesShot:F1}");
 		Check.True(learned.Touches >= chase.Touches * 1.2, "must touch the player at least 20% more often");
 		Check.True(learned.TimesShot <= chase.TimesShot, "must not be shot more often");

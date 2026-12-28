@@ -1,3 +1,18 @@
+Travel: {
+	Unknown: "No such world. You can go to: {0}"
+	Here: "You are already at {0}"
+}
+
+Renew: {
+	Question: Make "{0}" anew?
+	Warning: Its buildings, chests and people will be gone
+	Yes: Delete it and make a new one
+	No: Cancel
+	Which: "Which world? Type /renew name. Possible: {0}. The main world cannot be made anew with this"
+	Alone: Worlds can only be made anew in single player
+	Broken: SubworldLibrary has changed. This command does not work for now
+}
+
 Powers: {
 	god: {
 		On: "God mode is on: nothing can hurt you"
@@ -14,6 +29,10 @@ Powers: {
 	dig: {
 		On: "Fast digging is on: one hit for each block your pickaxe can break"
 		Off: "Fast digging is off"
+	}
+	money: {
+		Given: "You got {0} gold"
+		Which: "Give a number from 1 to {0}, for example /money 50"
 	}
 	tp: {
 		On: "Teleport is on: middle click in the world, or right click on the large map (M)"
@@ -34,7 +53,42 @@ Island: {
 	Building: Raising an island from the sea
 }
 
+Villages: {
+	Deep: Deep Town
+	BuildingDeep: Building the town over the mine
+	Building: Building five villages
+	Fishing: Fishing Village
+	Farming: Farming Village
+	Market: Market Town
+	Forest: Forest Village
+	Mountain: Mountain Village
+}
+
+PlaceEvents: {
+	GoblinRaid: {
+		DisplayName: Goblin Raid
+		Started: "A goblin raid is coming to {0}!"
+		Won: "The goblins have been driven away from {0}"
+		Lost: "The goblins got what they wanted in {0}"
+	}
+
+	VillageFestival: {
+		DisplayName: Village Festival
+		Started: "A festival begins in {0}"
+		Won: "The festival in {0} is over"
+		Lost: "The festival in {0} is over"
+	}
+}
+
 Subworlds: {
+	VillageDeep: {
+		DisplayName: Deep Town
+	}
+
+	VillageCoast: {
+		DisplayName: Village Coast
+	}
+
 	Island: {
 		DisplayName: Tropical Island
 	}
@@ -73,6 +127,14 @@ Machines: {
 }
 
 NPCs: {
+	GoblinRaider: {
+		DisplayName: Goblin Raider
+	}
+
+	GoblinRobber: {
+		DisplayName: Goblin Robber
+	}
+
 	Elevator: {
 		DisplayName: Elevator
 	}
@@ -94,4 +156,437 @@ Tiles: {
 	BoatTile: {
 		MapEntry: Boat
 	}
+}
+
+Jobs: {
+	Fisher: {
+		DisplayName: fisher
+		About: "I catch fish for a living, and most of what I bring back ends up on tables in {Place}. Some days the net is full, some days it stays empty, and I come back anyway."
+	}
+
+	NetMaker: {
+		DisplayName: net maker
+		About: "I make fishing nets for the boats of {Place}. A good net takes a long while to tie, and one bad pull can ruin it."
+	}
+
+	BoatBuilder: {
+		DisplayName: boat builder
+		About: "I build the boats you see in the harbor of {Place}. Every plank gets checked twice before it goes into the water."
+	}
+
+	Farmer: {
+		DisplayName: farmer
+		About: "I work the fields around {Place}. You water and weed and pull, and then you wait and hope."
+	}
+
+	Miller: {
+		DisplayName: miller
+		About: "I grind grain into flour for the folk of {Place}. The mill does the hard part, I just keep feeding it."
+	}
+
+	Beekeeper: {
+		DisplayName: beekeeper
+		About: "I keep bees for {Place}. They do not mind me as long as I move slowly and do not swat at them."
+	}
+
+	Miner: {
+		DisplayName: miner
+		About: "I dig for ore under {Place}. It is dark, dusty work, but every good tool in this village starts down there."
+	}
+
+	Smith: {
+		DisplayName: smith
+		About: "I work the forge in {Place}. Iron is stubborn when it is cold and does what you want when it is hot."
+	}
+
+	Shepherd: {
+		DisplayName: shepherd
+		About: "I look after the sheep of {Place}. They are not clever, but they know my voice and follow it."
+	}
+
+	Woodcutter: {
+		DisplayName: woodcutter
+		About: "I cut wood for {Place}. It is simple work if you let the axe do the cutting instead of your back."
+	}
+
+	Herbalist: {
+		DisplayName: herbalist
+		About: "I gather herbs around {Place} and make simple remedies. Most of what ails people grows right under their feet."
+	}
+
+	Hunter: {
+		DisplayName: hunter
+		About: "I hunt in the forest around {Place}. I follow tracks, keep quiet, and take only what we can eat or use."
+	}
+
+	Baker: {
+		DisplayName: baker
+		About: "I bake bread for {Place}. Flour, water, salt and a hot oven. When it is ready, the whole village can smell it."
+	}
+
+	Weaver: {
+		DisplayName: weaver
+		About: "I weave cloth for {Place}. It takes a steady hand to turn thread into something you would wear."
+	}
+
+	Guard: {
+		DisplayName: guard
+		About: "I keep watch over {Place}. Most of the time that means standing here and saying hello."
+	}
+
+	Scholar: {
+		DisplayName: scholar
+		About: "I read and I write things down for {Place}. The village needs someone who remembers what everybody else forgets."
+	}
+
+	Mayor: {
+		DisplayName: mayor
+		About: "I set the tax rate for {Place}. When the coffers are full the rate comes down, and when they are empty it goes up."
+	}
+
+	TaxCollector: {
+		DisplayName: tax collector
+		About: "I walk from door to door and carry the money to the town hall. I am careful with every coin of {Place}."
+	}
+
+	Cook: {
+		DisplayName: cook
+		About: "I cook for {Place} with whatever the farmers and the herbalist bring me. A warm meal makes a long day shorter."
+	}
+}
+
+Remarks: {
+	FisherTalk: {
+		Line1: "You want to know where the fish are biting, {Player}? Follow me to the water sometime."
+		Line2: "The big ones always get away, {Player}. That is not a story, it is true."
+		Line3: "A rod, a line and some patience. Around {Place}, that is all it takes."
+		Line4: "Sorry, I was watching the water. What did you need, {Player}?"
+	}
+
+	FisherBubble: {
+		Line1: I hooked a huge one!
+		Line2: "{Place} fish are fat!"
+		Line3: Did you see my float?
+	}
+
+	NetMakerTalk: {
+		Line1: "Making a net is slow work, {Player}. One knot at a time, and then another one."
+		Line2: "If you see a hole in my net, {Player}, tell me. I would rather fix it now."
+		Line3: "A net has to be strong to hold a fish and light enough to lift. Every net in {Place} is made the same way."
+		Line4: "Some nets are for fish and some are for smaller things. In {Place}, both are honest work."
+	}
+
+	NetMakerBubble: {
+		Line1: "Hold still, I am counting."
+		Line2: I lost the end of the thread.
+		Line3: This knot will hold.
+	}
+
+	BoatBuilderTalk: {
+		Line1: "A boat looks simple until you build one, {Player}. Then you notice all the little gaps."
+		Line2: I named that boat after my mother. Do not tell the others.
+		Line3: Every plank has to line up just so. A crooked board lets water in.
+		Line4: "When the next boat is done, {Player}, you should come and watch it slide into the water."
+	}
+
+	BoatBuilderBubble: {
+		Line1: "Get me the hammer, will you?"
+		Line2: This one is going to float.
+		Line3: Hold that plank steady.
+	}
+
+	FarmerTalk: {
+		Line1: "You can tell a good field from a bad one by the smell, {Player}. This one is good."
+		Line2: "I put the seeds in the ground and then I worry about them until they come up. That is how everybody in {Place} farms."
+		Line3: "Weeds pull easier after a little digging, {Player}. Remember that if you ever take up farming."
+		Line4: Most people walk right over the young plants. Mind your step.
+	}
+
+	FarmerBubble: {
+		Line1: The seeds are coming up!
+		Line2: Whose goat ate my beans?
+		Line3: "Good soil, good food."
+	}
+
+	MillerTalk: {
+		Line1: "The mill never stops for long. Grain in on top, flour out below. That is how {Place} gets its flour."
+		Line2: "You can hear the mill wheels from the far end of the village, {Player}. People tell me they sleep better with that sound."
+		Line3: "If the grain is damp, the flour clumps. So I check every sack that comes into {Place} before it goes in."
+		Line4: "Being a miller means dust in your hair, {Player}. I have given up brushing it out."
+	}
+
+	MillerBubble: {
+		Line1: "Heavy sack, that one."
+		Line2: "One more sack, then a rest."
+		Line3: Flour gets everywhere.
+	}
+
+	BeekeeperTalk: {
+		Line1: "Do not wave your arms near the hives, {Player}. They read that as a threat."
+		Line2: "I do not really own the bees. I just give them a box in {Place} and they stay."
+		Line3: "The smoke calms them. A few puffs and you can work in peace, {Player}."
+		Line4: Every hive has its own temper. Some are gentle and some will chase you across the whole field.
+	}
+
+	BeekeeperBubble: {
+		Line1: They are in a good mood.
+		Line2: "Easy, they can smell fear."
+		Line3: Not a single sting.
+	}
+
+	MinerTalk: {
+		Line1: "A pickaxe and a lamp. Down I go, and the rock tells me where the ore is. That is how I have kept {Place} supplied for years."
+		Line2: "I have dug tunnels under half the mountain, {Player}. Ask me for directions if you get lost."
+		Line3: "The deeper you go, the harder the rock. That is why I am always sharpening my pick."
+		Line4: "When I find something shiny, I do not shout, {Player}. I check whether it is the real thing first."
+	}
+
+	MinerBubble: {
+		Line1: "Careful, the floor is thin."
+		Line2: I found a good vein!
+		Line3: My back is killing me.
+	}
+
+	SmithTalk: {
+		Line1: "The fire has to be just right, {Player}. Too cold and the iron will not move, too hot and it burns away."
+		Line2: "A horseshoe is easy. A good axe takes patience. Everything {Place} uses comes out of this fire."
+		Line3: "Bring me your broken tools, {Player}. I can usually put them back together."
+		Line4: I have burned my hands so many times that I barely feel the heat anymore.
+	}
+
+	SmithBubble: {
+		Line1: Put your weight into it!
+		Line2: The fire needs more air.
+		Line3: "Not bad, for a beginner."
+	}
+
+	ShepherdTalk: {
+		Line1: "They follow the dog, and the dog follows me, {Player}. That is how this whole flock works."
+		Line2: "Sheep are calm until one of them panics, {Player}. Then they all panic. Then I panic."
+		Line3: The wool gets cut once a year. They do not seem to mind it much.
+		Line4: "If you see one that wandered off, just call my name and point, {Player}. I will fetch it."
+	}
+
+	ShepherdBubble: {
+		Line1: "Come along, little one."
+		Line2: One of them is missing.
+		Line3: Do not wander off.
+	}
+
+	WoodcutterTalk: {
+		Line1: "I pick a tree, look it up and down, and then I swing. It is all in the wrists, {Player}."
+		Line2: A tree that stands alone grows crooked and hard. The ones in a thick stand grow straight.
+		Line3: "By the time I am done, the wood is cut and stacked. The chips are for whoever gets there first. The logs keep {Place} warm."
+		Line4: "Never cut in a hurry, {Player}. A flying splinter does not care whose leg it hits."
+	}
+
+	WoodcutterBubble: {
+		Line1: Timber! Stand back!
+		Line2: This one is nice and straight.
+		Line3: My axe is losing its edge.
+	}
+
+	HerbalistTalk: {
+		Line1: "Mint for the stomach, willow bark for a fever. I have a herb for almost every ache."
+		Line2: "If you see a plant you do not know, do not eat it, {Player}. Ask me first."
+		Line3: "The best herbs grow where nobody looks, like between stones and under old logs. I know every such spot around {Place}."
+		Line4: "You look tired, {Player}. Chew on these leaves, they will pick you up."
+	}
+
+	HerbalistBubble: {
+		Line1: This one is not a weed.
+		Line2: Is it the yellow flower?
+		Line3: Dry it well first.
+	}
+
+	HunterTalk: {
+		Line1: "See these tracks, {Player}? Two toes, no claws. A buck came through here, and not alone."
+		Line2: "A hunter who makes noise goes home hungry, {Player}. So I walk slowly and say nothing."
+		Line3: "I use every part of what I catch. Meat to eat, hide for clothes, bone for tools."
+		Line4: "If you go deeper into the woods, {Player}, stay on the path and keep your ears open."
+	}
+
+	HunterBubble: {
+		Line1: "Quiet, it will hear us."
+		Line2: Those tracks are fresh.
+		Line3: Keep downwind of it.
+	}
+
+	BakerTalk: {
+		Line1: "Bread is simple, {Player}. You just have to get up earlier than it does."
+		Line2: "If the loaf is hard, it is good for soup. If it is soft, it is good for everything."
+		Line3: "I have flour on my nose again. Nobody in {Place} ever tells me."
+		Line4: "You look hungry, {Player}. Take this one, it just came out."
+	}
+
+	BakerBubble: {
+		Line1: Smell that? That is bread.
+		Line2: "Careful, the tray is hot."
+		Line3: Somebody watch the oven.
+	}
+
+	WeaverTalk: {
+		Line1: "You pull one thread and the whole pattern changes, {Player}. So you learn to pull gently."
+		Line2: Good cloth should last for years. I would rather make one good roll than three bad ones.
+		Line3: "If you ever wonder how cloth is made, {Player}, sit by my loom for a bit and watch."
+		Line4: "That coat of yours is wearing thin, {Player}. Come to me when you want a new one."
+	}
+
+	WeaverBubble: {
+		Line1: Hold the thread tight.
+		Line2: This colour suits you.
+		Line3: One more row to go.
+	}
+
+	GuardTalk: {
+		Line1: "Nothing has happened on my watch for a long while, and I would like to keep it that way."
+		Line2: "I do not draw this sword unless I have to. People in {Place} are usually glad about that."
+		Line3: "If anything looks wrong in {Place}, {Player}, come and tell me right away."
+		Line4: "You walk these paths a lot, {Player}. Have you seen anything strange out there?"
+	}
+
+	GuardBubble: {
+		Line1: All quiet here.
+		Line2: Have you seen anything odd?
+		Line3: Keep your door barred.
+	}
+
+	ScholarTalk: {
+		Line1: "Ask me anything, {Player}. If I do not know it, I know which book has the answer."
+		Line2: A good question is worth more than a quick answer. Take your time to think about it.
+		Line3: "You have a curious look about you, {Player}. I like that in a visitor."
+		Line4: "Most of what I know is in these books. The rest I learned from people here in {Place}."
+	}
+
+	ScholarBubble: {
+		Line1: Fascinating.
+		Line2: I read about that once.
+		Line3: "Say that again, slower."
+	}
+
+	MayorBubble: {
+		Line1: The ledger says otherwise.
+		Line2: We can discuss rates.
+		Line3: "Write that down."
+	}
+
+	MayorTalk: {
+		Line1: "Take your time, {Player}. I am the one who decides what the town pays, and I like to think it over."
+		Line2: A town this size is easy to run and very hard to please.
+		Line3: "You have done well for yourself, {Player}. The town notices those things."
+		Line4: "Mine, terraces, lake, wall. All of it belongs to {Place}, and all of it costs money."
+	}
+
+	TaxCollectorBubble: {
+		Line1: On my round.
+		Line2: Mind the step.
+		Line3: "I will be back for the rest."
+	}
+
+	TaxCollectorTalk: {
+		Line1: "I am on the round, {Player}. It is not personal, it is only the order of the houses."
+		Line2: I have walked every path in this town twice over, and half of them once more.
+		Line3: "You do not look like the sort who hides a coin purse, {Player}."
+		Line4: "Every coin I carry ends up at the hall, counting for all of {Place}."
+	}
+
+	CookBubble: {
+		Line1: Something smells good.
+		Line2: Not hungry? Strange.
+		Line3: "Come back when you are hungrier."
+	}
+
+	CookTalk: {
+		Line1: "Come in out of the cold and I will feed you, {Player}. Nobody leaves my kitchen hungry."
+		Line2: Whatever the fields and the lake give us, that is what we eat.
+		Line3: "You look like you have not eaten anything warm in days, {Player}. Sit down."
+		Line4: "Mine, terraces, wall, all of it ends up in the pot. That is how {Place} eats."
+	}
+
+	FishingVillage: {
+		Line1: "In {Place}, everyone can swim. Nobody remembers being taught."
+		Line2: "The boats of {Place} go out and they come back. They always come back."
+		Line3: "We dry most of the fish. Dried fish keeps, and fresh fish does not."
+		Line4: "If you ever need a quiet place to rest, {Player}, {Place} is not a bad choice."
+	}
+
+	FarmVillage: {
+		Line1: "In {Place}, there is always something to sow, pull or carry. Nobody sits still for long."
+		Line2: "The fields of {Place} feed more than just us. That is what I am proud of."
+		Line3: Follow the paths between the fields and you will not get lost.
+		Line4: "{Place} looks plain to some people. To me it looks like a full table."
+	}
+
+	MountainVillage: {
+		Line1: "In {Place}, everything is either uphill or downhill. Your legs get strong fast."
+		Line2: "The stone of {Place} is good stone. We build with it and dig in it."
+		Line3: The higher houses see the whole mountain. The lower ones hear everything that happens up there anyway.
+		Line4: "Visitors say the air is thin up here, {Player}. I have lived here all my life and I feel fine."
+	}
+
+	ForestVillage: {
+		Line1: "In {Place}, the trees give us everything. Wood, food, herbs and shade."
+		Line2: "Follow the path and you will reach every house. Step off it too far, and you might not."
+		Line3: "We only take what the forest around {Place} can spare. That is why it still stands."
+		Line4: "Some people find {Place} too quiet. {Player}, I think they just are not listening."
+	}
+
+	MarketVillage: {
+		Line1: "In {Place}, there is always something going on. Somebody is always carrying something somewhere."
+		Line2: "We make most of what we use right here. Bread, cloth, paper, even the nails in the doors."
+		Line3: "The square is where everyone in {Place} ends up sooner or later. If you wait there, you will meet the whole village."
+		Line4: "When someone needs a hand in {Place}, they shout and three people show up."
+	}
+
+	GuardFight: {
+		Line1: "Hold the gate! Nobody gets through!"
+		Line2: "Stand your ground! I am right here!"
+		Line3: "Together now! Push them back!"
+		Line4: "Behind me, everyone! We hold here!"
+	}
+
+	VillagerFight: {
+		Line1: "Shoo! ...Wait, that only works on sheep."
+		Line2: "I have never hit anyone before. First time today!"
+		Line3: "Go away! I mean it! ...Mostly!"
+		Line4: "My knees are shaking, but I am not running!"
+		Line5: "Somebody call the guard! ...Never mind, I have got this!"
+		Line6: "Wrong village, friend. We are small but we are loud!"
+	}
+
+	HunterShot: {
+		Line1: "Steady... breathe... and loose!"
+		Line2: "Run all you like! I will not miss!"
+		Line3: "Stay back! My second arrow never misses!"
+	}
+
+	Hiding: {
+		Line1: "Shh! Nobody is home! ...I mean it!"
+		Line2: "If I keep still, maybe it goes away."
+		Line3: "Stay quiet... and do not open the door."
+	}
+}
+
+Configs.WorldTravelConfig: {
+	DisplayName: "Villages"
+
+	RaidsPerDay: {
+		Label: "Raids in percent"
+		Tooltip: "For each village and day. Goblins come only while somebody is near"
+	}
+
+	FestivalsPerDay: {
+		Label: "Festivals in percent"
+		Tooltip: "For each village and day"
+	}
+}
+
+Stats: {
+	Desire.DisplayName: desire
+	Malice.DisplayName: malice
+}
+
+Ranks: {
+	SmallVillage.DisplayName: village
+	Town.DisplayName: town
 }

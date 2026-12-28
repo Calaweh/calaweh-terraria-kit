@@ -1,0 +1,4 @@
+displayName = Infuser
+author = Calaweh
+version = 0.1
+modReferences = ClassKit@0.2

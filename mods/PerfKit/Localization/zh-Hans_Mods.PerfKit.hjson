@@ -1,0 +1,25 @@
+OnlyHost: "只有主机能在主世界里修改。"
+
+Configs.PerfKitConfig: {
+	DisplayName: "流畅度"
+
+	SmoothSectionSending: {
+		Label: "平稳地传送地图"
+		Tooltip: "怀疑是 PerfKit 造成问题时可以关掉"
+	}
+
+	CompileAheadOfTime: {
+		Label: "提前准备代码"
+		Tooltip: "避免第一次发生某件事时卡一下"
+	}
+
+	LogSpikes: {
+		Label: "把卡顿写进日志"
+		Tooltip: "只在查找卡顿原因时使用"
+	}
+
+	SpikeThreshold: {
+		Label: "超过多少毫秒算卡顿"
+		Tooltip: "一次更新一共有 16.7 毫秒"
+	}
+}

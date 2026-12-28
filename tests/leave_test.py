@@ -12,7 +12,7 @@ from harness import MAIN_WORLD, Bot, Server, wait_for
 from netsim import Network
 from perf_gate import check, results
 
-MODS = ["PerfKit", "BigWorld", "MonsterKit", "SubworldLibrary", "WorldTravel"]
+MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel"]
 
 
 class Quitter(Bot):

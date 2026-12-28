@@ -1,0 +1,4 @@
+displayName = FlagProbe
+author = Calaweh
+version = 0.1
+modReferences = PathKit, ActionKit, PlaceKit

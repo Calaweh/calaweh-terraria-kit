@@ -60,6 +60,8 @@ public sealed class Decorations : ILoadable
 [Autoload(false)]
 public class Decoration : ModTile
 {
+	private const int Pause = 6; // Updates for each picture.
+
 	private readonly string name;
 
 	public readonly int Width, Height, Styles;
@@ -72,11 +74,23 @@ public class Decoration : ModTile
 		Styles = styles;
 	}
 
+	/// <summary>The part of the mod that it belongs to.</summary>
+	public string Folder { get; init; } = "Island";
+
 	/// <summary>Hangs from the ceiling instead of standing on the ground.</summary>
 	public bool Hangs { get; init; }
 
+	/// <summary>Is fixed to a wall instead of standing or hanging.</summary>
+	public bool OnWall { get; init; }
+
+	/// <summary>A row on which people stand, like the planter boxes of the game. It carries itself.</summary>
+	public bool Carries { get; init; }
+
 	/// <summary>Can be cut with any weapon, like grass.</summary>
 	public bool Soft { get; init; }
+
+	/// <summary>Pictures of a movement, below each other.</summary>
+	public int Frames { get; init; } = 1;
 
 	public Vector3 Light { get; init; }
 
@@ -84,7 +98,7 @@ public class Decoration : ModTile
 	public int LightFrom { get; init; }
 
 	public override string Name => name;
-	public override string Texture => "WorldTravel/Island/Art/" + name;
+	public override string Texture => $"WorldTravel/{Folder}/Art/{name}";
 
 	public override void SetStaticDefaults()
 	{
@@ -92,6 +106,7 @@ public class Decoration : ModTile
 		Main.tileNoAttach[Type] = true;
 		Main.tileLavaDeath[Type] = true;
 		Main.tileCut[Type] = Soft;
+		Main.tileSolid[Type] = Main.tileSolidTop[Type] = Carries;
 		Main.tileLighted[Type] = Light != Vector3.Zero;
 		TileID.Sets.DisableSmartCursor[Type] = true;
 
@@ -104,14 +119,23 @@ public class Decoration : ModTile
 		TileObjectData.newTile.WaterDeath = false;
 		TileObjectData.newTile.WaterPlacement = LiquidPlacement.Allowed;
 		TileObjectData.newTile.Origin = new Point16(0, Hangs ? 0 : Height - 1);
-		TileObjectData.newTile.AnchorBottom = Hangs ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile, Width, 0);
+		TileObjectData.newTile.AnchorBottom = Hangs || OnWall || Carries ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop, Width, 0);
 		TileObjectData.newTile.AnchorTop = Hangs ? new AnchorData(AnchorType.SolidTile, Width, 0) : AnchorData.Empty;
-		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : 2; // Reaches a little into the rock, so it looks rooted.
+		TileObjectData.newTile.AnchorWall = OnWall;
+		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : OnWall || Carries ? 0 : 2; // Reaches a little into the rock, so it looks rooted.
 		TileObjectData.addTile(Type);
 
+		if (Frames > 1)
+			AnimationFrameHeight = Height * 18;
 		DustType = DustID.Stone;
 		HitSound = Soft ? SoundID.Grass : SoundID.Dig;
 		AddMapEntry(Light == Vector3.Zero ? new Color(110, 130, 110) : new Color(Light + new Vector3(0.2f)));
+	}
+
+	public override void AnimateTile(ref int frame, ref int frameCounter)
+	{
+		if (Frames > 1 && ++frameCounter >= Pause)
+			(frame, frameCounter) = ((frame + 1) % Frames, 0);
 	}
 
 	public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
@@ -128,11 +152,11 @@ public class Decoration : ModTile
 			return false;
 		for (int i = x; i < x + Width; i++)
 		{
-			if (!WorldGen.SolidTile(i, support))
+			if (!OnWall && !Carries && !WorldGen.SolidTile(i, support) && (Hangs || !IsFloor(Main.tile[i, support])))
 				return false;
 			for (int j = top; j < top + Height; j++)
 			{
-				if (Main.tile[i, j].HasTile)
+				if (Main.tile[i, j].HasTile || OnWall && Main.tile[i, j].WallType == WallID.None)
 					return false;
 			}
 		}
@@ -149,4 +173,7 @@ public class Decoration : ModTile
 		}
 		return true;
 	}
+
+	/// <summary>Boards that can be stood on and jumped through.</summary>
+	private static bool IsFloor(Tile tile) => tile.HasTile && Main.tileSolidTop[tile.TileType];
 }

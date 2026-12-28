@@ -1,0 +1,1 @@
+Tests the flag that keeps the layout of a place. Not for playing.

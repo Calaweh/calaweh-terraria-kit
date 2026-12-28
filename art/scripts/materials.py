@@ -11,6 +11,9 @@ MATERIALS = {
     "jade": dict(shades=["#14292d", "#254549", "#355f60", "#4b7d79", "#74a698"], stones=210, grain=0.18),
     "reef": dict(shades=["#2f1a3a", "#54305c", "#7a4678", "#a0628f", "#d08fae"], stones=170, grain=0.3),
     "abyss": dict(shades=["#0b0f26", "#171d43", "#242c5e", "#35407c", "#5567a8"], stones=120, grain=0.12),
+    "granite": dict(shades=["#1f2430", "#3a4250", "#525c6c", "#707c8c", "#a3afb8"], stones=130, grain=0.2),
+    "snow": dict(shades=["#7f9cc4", "#b4cbe4", "#d2e2f1", "#e8f2fb", "#ffffff"], stones=0, grain=0.2),
+    "road": dict(shades=["#4a3c38", "#77655a", "#94826f", "#b19f88", "#d2c2a6"], stones=230, grain=0.2),
     "brick": dict(shades=["#0d1a2c", "#1e3650", "#2e5069", "#437085", "#79a9b0"], stones=-1, grain=0.12),
 }
 # What grows on the open sides of a block.

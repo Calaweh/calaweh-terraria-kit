@@ -40,18 +40,25 @@ internal sealed class StationList : ModSystem
 		All.Clear();
 		foreach (ModNPC monster in ModContent.GetContent<ModNPC>())
 		{
-			if (monster is not ICoordinatedMonster { Traits.Tactic: Tactic tactic })
+			if (monster is not ICoordinatedMonster { Traits: MonsterTraits traits })
 				continue;
-			foreach (Station station in tactic.Stations)
-			{
-				if (All.Contains(station))
-					continue;
-				station.Number = All.Count;
-				All.Add(station);
-			}
+			Add(traits.Tactic);
+			Add(traits.Together?.Team.Tactic);
+			traits.Together?.Team.UpdateStations();
 		}
 		if (All.Count > byte.MaxValue + 1)
 			throw new System.InvalidOperationException($"MonsterKit supports at most 256 stations, not {All.Count}.");
+	}
+
+	private static void Add(Tactic tactic)
+	{
+		foreach (Station station in tactic?.Stations ?? System.Array.Empty<Station>())
+		{
+			if (All.Contains(station))
+				continue;
+			station.Number = All.Count;
+			All.Add(station);
+		}
 	}
 
 	/// <summary>Called by HotReload after a change while the game runs, because changed traits have new stations.</summary>

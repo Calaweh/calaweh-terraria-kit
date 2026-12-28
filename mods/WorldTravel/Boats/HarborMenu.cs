@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework;
 using SubworldLibrary;
 using Terraria;
 using Terraria.Audio;
-using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -17,7 +16,7 @@ namespace WorldTravel.Boats;
 [Autoload(Side = ModSide.Client)]
 public class HarborMenu : ModSystem
 {
-	private const float MaxDistance = 12 * 16, PanelWidth = 320, RowHeight = 44;
+	private const float MaxDistance = 12 * 16;
 
 	private static UserInterface window;
 	private static Point boat;
@@ -63,38 +62,7 @@ public class HarborMenu : ModSystem
 			choices.Add((world.DisplayName.Value, () => Sailor.SailTo(world)));
 		choices.Add((stay.Value, () => { }));
 
-		var panel = new UIPanel { HAlign = 0.5f, VAlign = 0.35f };
-		panel.Width.Set(PanelWidth, 0);
-		panel.Height.Set(RowHeight * (choices.Count + 1) + 24, 0);
-		panel.OnUpdate += element =>
-		{
-			if (element.IsMouseHovering)
-				Main.LocalPlayer.mouseInterface = true;
-		};
-		panel.Append(new UIText(title, 1.1f) { HAlign = 0.5f, Top = { Pixels = 8 } });
-
-		for (int i = 0; i < choices.Count; i++)
-		{
-			(string text, Action action) = choices[i];
-			var button = new UITextPanel<string>(text) { HAlign = 0.5f, Width = { Percent = 1 }, Top = { Pixels = RowHeight * (i + 1) } };
-			Color normal = button.BackgroundColor;
-			button.OnMouseOver += (_, _) =>
-			{
-				button.BackgroundColor = new Color(73, 94, 171);
-				SoundEngine.PlaySound(SoundID.MenuTick);
-			};
-			button.OnMouseOut += (_, _) => button.BackgroundColor = normal;
-			button.OnLeftClick += (_, _) =>
-			{
-				Close();
-				action();
-			};
-			panel.Append(button);
-		}
-
-		var state = new UIState();
-		state.Append(panel);
-		return state;
+		return ChoicePanel.Build(title, choices, Close);
 	}
 
 	public override void UpdateUI(GameTime gameTime)

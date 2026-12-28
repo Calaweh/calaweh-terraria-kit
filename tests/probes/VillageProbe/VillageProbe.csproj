@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\tModLoader.targets" />
+  <ItemGroup>
+    <Reference Include="$(WorldTravelPath)" />
+    <Reference Include="$(PathKitPath)" />
+    <Reference Include="$(PlaceKitPath)" />
+    <Reference Include="$(SubworldLibraryPath)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\tModLoader.targets" />
+  <ItemGroup>
+    <Reference Include="$(ClassKitPath)" />
+    <Reference Include="$(InfuserPath)" />
+  </ItemGroup>
+</Project>

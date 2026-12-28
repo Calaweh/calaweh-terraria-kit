@@ -14,6 +14,7 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 	private readonly MonsterKey[] keys = new MonsterKey[MaxMonsters];
 	private readonly Order[] orders = new Order[MaxMonsters];
 	private readonly bool[] alive = new bool[MaxMonsters];
+	private readonly bool[] hadTurn = new bool[MaxMonsters];
 
 	// Indexed by player.
 	private readonly bool[] online = new bool[MaxPlayers];
@@ -22,6 +23,16 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 	private int untilDecision;
 
 	public Order OrderFor(MonsterKey monster) => keys[monster.Slot] == monster ? orders[monster.Slot] : default;
+
+	/// <summary>This attacker lets the others go first now.</summary>
+	public void EndTurn(MonsterKey monster)
+	{
+		int slot = monster.Slot;
+		if (keys[slot] != monster || orders[slot].Role != Role.Attack)
+			return;
+		orders[slot] = new Order(Role.Surround, orders[slot].Target, slot);
+		hadTurn[slot] = true;
+	}
 
 	/// <summary>Call every update; it decides only once per interval.</summary>
 	public void Update(ReadOnlySpan<MonsterState> monsters, ReadOnlySpan<PlayerState> players)
@@ -74,6 +85,7 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 			{
 				keys[slot] = monster.Key;
 				orders[slot] = default;
+				hadTurn[slot] = false;
 			}
 		}
 
@@ -83,6 +95,7 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 			{
 				keys[i] = default;
 				orders[i] = default;
+				hadTurn[i] = false;
 			}
 		}
 	}
@@ -110,13 +123,16 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 		while (attackers[player.Index] < attackersPerPlayer)
 		{
 			int closest = -1;
+			bool bestHadTurn = true;
 			float best = float.MaxValue;
 			foreach (ref readonly MonsterState monster in monsters)
 			{
 				Order order = orders[monster.Key.Slot];
 				float distance = Vector2.DistanceSquared(player.Position, monster.Position);
-				if (order.Role == Role.Surround && order.Target == player.Index && distance < best)
+				bool had = hadTurn[monster.Key.Slot];
+				if (order.Role == Role.Surround && order.Target == player.Index && (had == bestHadTurn ? distance < best : bestHadTurn))
 				{
+					bestHadTurn = had;
 					best = distance;
 					closest = monster.Key.Slot;
 				}
@@ -125,6 +141,14 @@ public sealed class Director(int attackersPerPlayer, int interval = 30)
 			if (closest < 0)
 				return;
 
+			if (bestHadTurn) // Everyone here had a turn, so a new round begins.
+			{
+				foreach (ref readonly MonsterState monster in monsters)
+				{
+					if (orders[monster.Key.Slot].Target == player.Index)
+						hadTurn[monster.Key.Slot] = false;
+				}
+			}
 			orders[closest] = new Order(Role.Attack, player.Index);
 			attackers[player.Index]++;
 		}

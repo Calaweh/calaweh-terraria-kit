@@ -1,0 +1,142 @@
+Bond : Perk in ClassKit.Game
+Bond..ctor() -
+Bond.Connects(CharacterClass, CharacterClass) Boolean abstract
+Bond.get_Duration() Int32
+BondCollector : Object in ClassKit.Core
+BondCollector..ctor(Int32) -
+BondCollector.Clear() Void
+BondCollector.Offer(Int32, Single) Void
+BondCollector.TakeStrongest(Int32, List`1<ValueTuple`2<Int32,Single>>) Void
+BondTable : Object in ClassKit.Core
+BondTable..ctor(Int32, Int32, Func`4<Int32,Int32,Int32,Boolean>) -
+BondTable.Between(Int32, Int32) ReadOnlySpan`1<Int32>
+BuildCommand : ModCommand in ClassKit.Game
+BuildCommand..ctor() -
+BuildCommand.Action(CommandCaller, String, String[]) Void
+BuildCommand.get_Command() String
+BuildCommand.get_Description() String
+BuildCommand.get_Type() CommandType
+BuildCommand.get_Usage() String
+BuildExtensions : Object in ClassKit.Game
+BuildExtensions.Build(Player) BuildPlayer
+BuildPlayer : ModPlayer in ClassKit.Game
+BuildPlayer..ctor() -
+BuildPlayer.AddExperience(CharacterClass, Int32) Void
+BuildPlayer.Choose(Perk) ChoiceResult
+BuildPlayer.Experience(CharacterClass) Int32
+BuildPlayer.Gauge(Meter) Gauge
+BuildPlayer.Has() Boolean
+BuildPlayer.Initialize() Void
+BuildPlayer.IsUnlocked(Perk) Boolean
+BuildPlayer.Level(CharacterClass) Int32
+BuildPlayer.LoadData(TagCompound) Void
+BuildPlayer.Lock(Perk) Void
+BuildPlayer.ModifyHitNPCWithItem(Item, NPC, HitModifiers&) Void
+BuildPlayer.ModifyHitNPCWithProj(Projectile, NPC, HitModifiers&) Void
+BuildPlayer.ModifyHurt(HurtModifiers&) Void
+BuildPlayer.MoveToFront(Perk) ChoiceResult
+BuildPlayer.OnConsumeMana(Item, Int32) Void
+BuildPlayer.OnEnterWorld() Void
+BuildPlayer.OnHitNPCWithItem(Item, NPC, NPC+HitInfo, Int32) Void
+BuildPlayer.OnHitNPCWithProj(Projectile, NPC, NPC+HitInfo, Int32) Void
+BuildPlayer.OnHurt(Player+HurtInfo) Void
+BuildPlayer.PostUpdateMiscEffects() Void
+BuildPlayer.PreUpdate() Void
+BuildPlayer.ProcessTriggers(TriggersSet) Void
+BuildPlayer.Refresh() Void
+BuildPlayer.Release(Meter) Boolean
+BuildPlayer.Remove(Perk) ChoiceResult
+BuildPlayer.SaveData(TagCompound) Void
+BuildPlayer.Strength() Single
+BuildPlayer.Strength(Perk) Single
+BuildPlayer.SyncPlayer(Int32, Int32, Boolean) Void
+BuildPlayer.Trigger(Bond) Void
+BuildPlayer.Unlock(Perk) Void
+BuildPlayer.get_Active() IReadOnlyList`1<ValueTuple`2<Perk,Single>>
+BuildPlayer.get_Classes() IReadOnlyList`1<CharacterClass>
+BuildPlayer.get_InCombat() Boolean
+BuildPlayer.get_Meters() IReadOnlyList`1<Meter>
+BuildPlayer.get_Talents() IReadOnlyList`1<Talent>
+CharacterClass : Perk in ClassKit.Game
+CharacterClass..ctor() -
+CharacterClass.ExperienceFor(Int32) Int32
+CharacterClass.Is(String) Boolean
+CharacterClass.get_HighestLevel() Int32
+CharacterClass.get_Tags() String[]
+ChoiceResult : Enum in ClassKit.Game
+ChoiceResult.Done ChoiceResult
+ChoiceResult.InCombat ChoiceResult
+ChoiceResult.Locked ChoiceResult
+ChoiceResult.NoRoom ChoiceResult
+ChoiceResult.NothingToDo ChoiceResult
+ChoiceResult.value__ Int32
+Choices : Object in ClassKit.Core
+Choices..ctor() -
+Choices.Add(String, Int32, Func`2<String,Nullable`1<Int32>>) Boolean
+Choices.InEffect(Int32, Func`2<String,Nullable`1<Int32>>) List`1<String>
+Choices.MoveToFront(String) Boolean
+Choices.Remove(String) Boolean
+Choices.Replace(IEnumerable`1<String>) Void
+Choices.get_Names() IReadOnlyList`1<String>
+ClassKit : Mod in ClassKit
+ClassKit..ctor() -
+ClassKit.HandlePacket(BinaryReader, Int32) Void
+ClassKit.Load() Void
+ClassKit.PostSetupContent() Void
+ClassKit.Unload() Void
+ClassKit.get_MeterKeys() ModKeybind[]
+ClassKitConfig : ModConfig in ClassKit
+ClassKitConfig..ctor() -
+ClassKitConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+ClassKitConfig.BondRange Int32
+ClassKitConfig.BondsPerPlayer Int32
+ClassKitConfig.BondsWithOneself Boolean
+ClassKitConfig.CalmSeconds Int32
+ClassKitConfig.ClassStrengths List`1<Single>
+ClassKitConfig.Meters Int32
+ClassKitConfig.OnChanged() Void
+ClassKitConfig.TalentPoints Int32
+ClassKitConfig.get_Mode() ConfigScope
+ClassKitConfig.get_Rules() ClassKitConfig
+Gauge : Object in ClassKit.Core
+Gauge..ctor() -
+Gauge.Add(Single) Void
+Gauge.Clear() Void
+Gauge.Start(Int32) Void
+Gauge.Tick() Void
+Gauge.TryRelease(Int32) Boolean
+Gauge.get_Fill() Single
+Gauge.get_Full() Boolean
+Gauge.get_Released() Boolean
+Gauge.get_Remaining() Int32
+Levels : Object in ClassKit.Core
+Levels.At(Int32, Int32, Func`2<Int32,Int32>) Int32
+Meter : Perk in ClassKit.Game
+Meter..ctor() -
+Meter.Charge(Player, Gauge) Void
+Meter.Duration(Player) Int32 abstract
+Meter.OnRelease(Player) Void
+Perk : ModType in ClassKit.Game
+Perk..ctor() -
+Perk.HotJoined(ModType, ModType) Void
+Perk.ModifyHit(Player, NPC, Projectile, HitModifiers&, Single) Void
+Perk.ModifyHurt(Player, HurtModifiers&, Single) Void
+Perk.OnHit(Player, NPC, Projectile, NPC+HitInfo, Int32, Single) Void
+Perk.OnHurt(Player, Player+HurtInfo, Single) Void
+Perk.OnManaSpent(Player, Int32, Single) Void
+Perk.Register() Void
+Perk.SetupContent() Void
+Perk.Update(Player, Single) Void
+Perk.get_Description() LocalizedText
+Perk.get_DisplayName() LocalizedText
+Perk.get_LocalizationCategory() String
+Perk.get_StartsUnlocked() Boolean
+Perk.get_Type() Int32
+Perks : Object in ClassKit.Game
+Perks.Find(String) T
+Perks.get_All() IReadOnlyList`1<Perk>
+Perks.get_Bonds() IReadOnlyList`1<Bond>
+Perks.get_Classes() IReadOnlyList`1<CharacterClass>
+Talent : Perk in ClassKit.Game
+Talent..ctor() -
+Talent.get_Cost() Int32

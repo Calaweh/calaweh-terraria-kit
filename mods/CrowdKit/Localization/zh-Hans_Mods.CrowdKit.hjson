@@ -1,0 +1,22 @@
+OnlyHost: 只有主机可以这样做。
+Killed: "{0}被人潮淹没了。"
+
+Command: {
+	Description: "让一大群怪从两边走来：/crowd 5000 GoblinPeon"
+	Unknown: 没有这种怪，或者它不会走路。
+	Here: "{0} 只{1}来了。/crowd clear 可以清掉。"
+}
+
+Configs.CrowdConfig: {
+	DisplayName: 规则
+
+	MostRealOnes: {
+		Label: 同时最多有多少只变成真怪
+		Tooltip: 离玩家最近的会变成真的怪。游戏一共只有 200 个位置
+	}
+
+	DropsLoot: {
+		Label: 群众会掉落物品
+		Tooltip: 和真的怪一样
+	}
+}

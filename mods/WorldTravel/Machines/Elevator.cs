@@ -187,13 +187,14 @@ public class Elevators : ModSystem
 	public override void SaveWorldData(TagCompound tag)
 	{
 		if (shafts.Count > 0)
-			tag["elevators"] = shafts.SelectMany(s => new[] { s.Left, s.Low, s.High, s.Ceiling, s.Winch.X, s.Winch.Y }).ToArray();
+			tag["shafts"] = shafts.Select(s => new TagCompound { ["left"] = s.Left, ["low"] = s.Low, ["high"] = s.High, ["ceiling"] = s.Ceiling, ["winchX"] = s.Winch.X, ["winchY"] = s.Winch.Y }).ToList();
 	}
 
 	public override void LoadWorldData(TagCompound tag)
 	{
 		shafts.Clear();
-		int[] n = tag.GetIntArray("elevators");
+		shafts.AddRange(tag.GetList<TagCompound>("shafts").Select(s => new ElevatorShaft(s.GetInt("left"), s.GetInt("low"), s.GetInt("high"), s.GetInt("ceiling"), new Point(s.GetInt("winchX"), s.GetInt("winchY")))));
+		int[] n = tag.GetIntArray("elevators"); // Until WorldTravel 0.13: six numbers for each.
 		for (int i = 0; i + Numbers <= n.Length; i += Numbers)
 			shafts.Add(new ElevatorShaft(n[i], n[i + 1], n[i + 2], n[i + 3], new Point(n[i + 4], n[i + 5])));
 	}

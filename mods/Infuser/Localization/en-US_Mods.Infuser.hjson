@@ -1,0 +1,113 @@
+Items: {
+	InfuserChair: {
+		DisplayName: Infuser Chair
+		Tooltip:
+			'''
+			Sit down to be injected: gives a bar of energy and opens a tree of talents
+			Right click a placed chair while holding a part to improve it
+			'''
+	}
+
+	ExoFrame: {
+		DisplayName: Exo Frame
+		Tooltip:
+			'''
+			Right click an Infuser Chair of grade 1 with it to make it grade 2
+			You get it back when the chair is removed
+			'''
+	}
+
+	SingularityCore: {
+		DisplayName: Singularity Core
+		Tooltip:
+			'''
+			Right click an Infuser Chair of grade 2 with it to make it grade 3
+			You get it back when the chair is removed
+			'''
+	}
+}
+
+Tiles.ChairTile.MapEntry: Infuser Chair
+Drugs.Adrenaline.DisplayName: Adrenaline
+
+Perks: {
+	AdrenalineMeter: {
+		DisplayName: Adrenaline
+		Description: Fills in a fight and fades when it is quiet. Release it when full for 6 seconds of more damage, speed and protection
+	}
+
+	ThickBlood: {
+		DisplayName: Thick Blood
+		Description: +20 maximum life
+	}
+
+	QuickNerves: {
+		DisplayName: Quick Nerves
+		Description: +8% movement speed, +6% attack speed
+	}
+
+	SteadyHands: {
+		DisplayName: Steady Hands
+		Description: +6% critical strike chance
+	}
+
+	HardSkin: {
+		DisplayName: Hard Skin
+		Description: +6 defense
+	}
+
+	SecondWind: {
+		DisplayName: Second Wind
+		Description: Releasing a bar restores 40 life
+	}
+
+	SlowBurn: {
+		DisplayName: Slow Burn
+		Description: Bars work 50% longer
+	}
+
+	Overdose: {
+		DisplayName: Overdose
+		Description: Bars give 50% more damage and speed
+	}
+
+	LastStand: {
+		DisplayName: Last Stand
+		Description: Fills your bars when your life falls below a quarter. Once every 90 seconds
+	}
+}
+
+Menu: {
+	Title: Infuser Chair, grade {0}
+	Points: Points left: {0}
+	Hint: Left click injects, right click removes, move to stand up. Hold jump to hurry
+	Cost: "{0} points"
+	Ready: Click to inject
+	Chosen: You have it
+	NeedsGrade: Needs a chair of grade {0}
+	NeedsTalent: Needs first: {0}
+	NoPoints: Not enough points
+	Locked: Not unlocked yet
+	InCombat: Not in a fight. Wait a few seconds
+}
+
+Command: {
+	Description: Tries the chair: changes the grade of the one you sit on, fills your bars, or forgets everything it gave
+	Usage: "Usage: /chair 1-3, /chair fill, /chair reset"
+	SitDown: Sit down on the chair first.
+	Done: Done.
+}
+
+Configs.InfuserConfig: {
+	DisplayName: Effects
+
+	Flash: {
+		Label: Flash
+		Tooltip: The bright flash of an injection
+	}
+
+	Shake: {
+		Label: Shaking
+		Tooltip: The screen shakes when the medicine strikes
+	}
+}

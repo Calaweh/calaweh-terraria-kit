@@ -21,7 +21,7 @@ namespace HotReload;
 /// </summary>
 internal sealed class Supplement
 {
-	private const string Initialize = "~initialize", FlagSuffix = "~base";
+	private const string Initialize = "~initialize", FirstValues = "~first", Renew = "~renew", FlagSuffix = "~base";
 	private static int count;
 
 	private readonly Comparison plan;
@@ -31,7 +31,9 @@ internal sealed class Supplement
 	private readonly Dictionary<string, MethodDefinition> methods = []; // By the full name in the fresh build.
 	private readonly Dictionary<string, FieldDefinition> fields = [];
 	private readonly Dictionary<string, MethodDefinition> tables = []; // Owner of added object fields -> method that finds them.
+	private readonly Dictionary<string, MethodDefinition> first = []; // Owner of added object fields -> method that gives them their first values.
 	private readonly Dictionary<string, FieldDefinition> flags = []; // Added override -> "the next call is meant for the parent".
+	private readonly Dictionary<MethodDefinition, TypeDefinition> bound = [];
 	private Assembly loaded;
 
 	public Supplement(Comparison plan, ModuleDefinition fresh)
@@ -74,6 +76,25 @@ internal sealed class Supplement
 			CallParent(removed);
 		foreach ((MethodDefinition constructor, List<Instruction> instructions) in plan.Initializers)
 			CopyInitializer(constructor, instructions);
+		foreach ((TypeDefinition type, List<Instruction> instructions) in plan.FirstValues.Where(p => first.ContainsKey(p.Key.FullName)))
+			CopyValues(type, first[type.FullName], instructions);
+		foreach ((TypeDefinition type, List<Instruction> instructions) in plan.Renewed)
+			CopyValues(type, ForObject(type, Renew), instructions);
+	}
+
+	private MethodDefinition ForObject(TypeDefinition type, string name)
+	{
+		TypeDefinition shell = Shell(type);
+		MethodDefinition method = new(name, MethodAttributes.Public | MethodAttributes.Static, module.TypeSystem.Void);
+		method.Parameters.Add(new ParameterDefinition("this", 0, Type(type, shell)));
+		shell.Methods.Add(method);
+		return method;
+	}
+
+	private void CopyValues(TypeDefinition type, MethodDefinition to, List<Instruction> instructions)
+	{
+		CopyBody(type.Methods.First(m => m.IsConstructor && !m.IsStatic && m.Body.Instructions.Contains(instructions[0])), to, instructions);
+		to.Body.GetILProcessor().Emit(OpCodes.Ret);
 	}
 
 	private void IgnoreAccessChecks()
@@ -179,7 +200,10 @@ internal sealed class Supplement
 		fields[field.FullName] = copy;
 	}
 
-	/// <summary>class Fields { ... } static ConditionalWeakTable&lt;object, Fields&gt; table; static Fields Of(object owner) => table.GetOrCreateValue(owner);</summary>
+	/// <summary>
+	/// class Fields { ... } static ConditionalWeakTable&lt;object, Fields&gt; table;
+	/// static Fields Of(object owner) { if (table.TryGetValue(owner, out Fields f)) return f; f = table.GetOrCreateValue(owner); First((Owner)owner); return f; }
+	/// </summary>
 	private TypeDefinition Table(TypeDefinition owner, TypeDefinition shell)
 	{
 		if (tables.TryGetValue(owner.FullName, out MethodDefinition known))
@@ -205,6 +229,32 @@ internal sealed class Supplement
 
 		MethodDefinition find = new("~of", MethodAttributes.Public | MethodAttributes.Static, holder) { Parameters = { new ParameterDefinition(module.TypeSystem.Object) } };
 		il = find.Body.GetILProcessor();
+		KeyValuePair<TypeDefinition, List<Instruction>> values = plan.FirstValues.FirstOrDefault(p => p.Key.FullName == owner.FullName);
+		if (values.Key != null)
+		{
+			find.Body.InitLocals = true;
+			find.Body.Variables.Add(new VariableDefinition(holder));
+			Instruction make = Instruction.Create(OpCodes.Ldsfld, field);
+			il.Emit(OpCodes.Ldsfld, field);
+			il.Emit(OpCodes.Ldarg_0);
+			il.Emit(OpCodes.Ldloca, find.Body.Variables[0]);
+			il.Emit(OpCodes.Callvirt, new MethodReference("TryGetValue", module.TypeSystem.Boolean, table) { HasThis = true, Parameters = { new ParameterDefinition(open.GenericParameters[0]), new ParameterDefinition(new ByReferenceType(open.GenericParameters[1])) } });
+			il.Emit(OpCodes.Brfalse, make);
+			il.Emit(OpCodes.Ldloc_0);
+			il.Emit(OpCodes.Ret);
+			il.Append(make);
+			il.Emit(OpCodes.Ldarg_0);
+			il.Emit(OpCodes.Callvirt, new MethodReference("GetOrCreateValue", open.GenericParameters[1], table) { HasThis = true, Parameters = { new ParameterDefinition(open.GenericParameters[0]) } });
+			il.Emit(OpCodes.Stloc_0);
+			il.Emit(OpCodes.Ldarg_0);
+			il.Emit(OpCodes.Castclass, Type(owner, shell));
+			il.Emit(OpCodes.Call, first[owner.FullName] = ForObject(owner, FirstValues));
+			il.Emit(OpCodes.Ldloc_0);
+			il.Emit(OpCodes.Ret);
+			shell.Methods.Add(find);
+			tables[owner.FullName] = find;
+			return holder;
+		}
 		il.Emit(OpCodes.Ldsfld, field);
 		il.Emit(OpCodes.Ldarg_0);
 		il.Emit(OpCodes.Callvirt, new MethodReference("GetOrCreateValue", open.GenericParameters[1], table) { HasThis = true, Parameters = { new ParameterDefinition(open.GenericParameters[0]) } });
@@ -322,6 +372,7 @@ internal sealed class Supplement
 			case MethodReference method:
 				if (methods.TryGetValue(method.FullName, out MethodDefinition moved) && plan.IsNew(method.FullName))
 					return code == OpCodes.Callvirt || code == OpCodes.Call ? [Instruction.Create(OpCodes.Call, moved)]
+						: code == OpCodes.Ldftn && method.HasThis && IsForGameMethod(instruction, from) ? [Instruction.Create(OpCodes.Newobj, Bound(moved, out MethodDefinition run)), Instruction.Create(code, run)]
 						: code == OpCodes.Ldftn ? [Instruction.Create(code, moved)]
 						: throw new NotSupportedException(code.Name + " " + method.FullName);
 				Instruction call = Instruction.Create(code, Method(method, to));
@@ -346,6 +397,48 @@ internal sealed class Supplement
 			default:
 				throw new NotSupportedException(instruction.ToString());
 		}
+	}
+
+	private static bool IsForGameMethod(Instruction instruction, MethodDefinition from) => instruction.Next is { OpCode.Code: Code.Newobj, Operand: MethodReference { DeclaringType: var type } }
+		&& (type.Scope.Name == "TerrariaHooks" || type.FullName.StartsWith("MonoMod.") || type.GetElementType().FullName.StartsWith("MonoMod.")
+			|| from.Body.Instructions.Any(i => i.Operand is MethodReference { DeclaringType: var user } && (user.Name == "MonoModHooks" || user.Namespace.StartsWith("MonoMod"))));
+
+	/// <summary>
+	/// A changed method of the game refuses a static method with an object. So this makes a class that holds the object:
+	/// class Bound(Owner self) { R Run(...) => Moved(self, ...); }
+	/// </summary>
+	/// <returns>Its constructor.</returns>
+	private MethodDefinition Bound(MethodDefinition moved, out MethodDefinition run)
+	{
+		if (bound.TryGetValue(moved, out TypeDefinition holder))
+		{
+			run = holder.Methods[1];
+			return holder.Methods[0];
+		}
+		holder = new TypeDefinition("", moved.Name + "~bound", TypeAttributes.Class | TypeAttributes.NestedPublic, module.TypeSystem.Object);
+		FieldDefinition self = new("self", FieldAttributes.Public, moved.Parameters[0].ParameterType);
+		holder.Fields.Add(self);
+		MethodDefinition constructor = new(".ctor", MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, module.TypeSystem.Void) { Parameters = { new ParameterDefinition(self.FieldType) } };
+		ILProcessor il = constructor.Body.GetILProcessor();
+		il.Emit(OpCodes.Ldarg_0);
+		il.Emit(OpCodes.Ldarg_1);
+		il.Emit(OpCodes.Stfld, self);
+		il.Emit(OpCodes.Ret);
+		run = new MethodDefinition("Run", MethodAttributes.Public | MethodAttributes.HideBySig, moved.ReturnType);
+		il = run.Body.GetILProcessor();
+		il.Emit(OpCodes.Ldarg_0);
+		il.Emit(OpCodes.Ldfld, self);
+		foreach (ParameterDefinition parameter in moved.Parameters.Skip(1))
+		{
+			run.Parameters.Add(new ParameterDefinition(parameter.Name, parameter.Attributes, parameter.ParameterType));
+			il.Emit(OpCodes.Ldarg, run.Parameters[^1]);
+		}
+		il.Emit(OpCodes.Call, moved);
+		il.Emit(OpCodes.Ret);
+		holder.Methods.Add(constructor);
+		holder.Methods.Add(run);
+		moved.DeclaringType.NestedTypes.Add(holder);
+		return (bound[moved] = holder).Methods[0];
 	}
 
 	private IEnumerable<Instruction> Translate(OpCode code, FieldReference field, MethodDefinition to)
@@ -446,6 +539,14 @@ internal sealed class Supplement
 	}
 
 	private Type Loaded(string type) => loaded.GetType(type.Replace('/', '+'), throwOnError: true);
+
+	public IEnumerable<Type> Content => plan.NewContent.Select(t => Loaded(t.FullName));
+
+	/// <summary>Where a static field lives that this build added or that starts with another value; null for all others.</summary>
+	public FieldInfo FindField(string type, string field) => fields.Values.Any(f => f.IsStatic && f.Name == field && f.DeclaringType.FullName == type) ? Loaded(type).GetField(field) : null;
+
+	/// <summary>Gives fields of an existing object their new first values.</summary>
+	public void RenewFields(string type, object content) => Loaded(type).GetMethod(Renew).Invoke(null, BindingFlags.DoNotWrapExceptions, null, [content], null);
 
 	/// <summary>The new contents of a method.</summary>
 	public MethodInfo Find(MethodDefinition method) => Loaded(method.DeclaringType.FullName).GetMethod(methods[method.FullName].Name);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MonoMod.Cil;
 using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -15,6 +16,21 @@ public class Printer : ModSystem
 	private static readonly int AtLoad = /*load*/1/**/;
 	private readonly Dictionary<string, List<int>> memory = new();
 	private int count; // Must go on when methods are replaced.
+
+	private static int fromEvent;
+	private static int size;
+
+	public override void Load()
+	{
+		size = /*loading*/1/**/;
+		On_WorldGen.UpdateWorld += OnUpdateWorld; // Itself it runs only once, but what it registers can change.
+	}
+
+	private static void OnUpdateWorld(On_WorldGen.orig_UpdateWorld orig)
+	{
+		orig();
+		fromEvent = /*event*/1/**/ * size;
+	}
 
 	private static int Tiny() => /*tiny*/1/**/;
 	private static int CallsTiny() => Tiny() * 10;
@@ -71,8 +87,63 @@ public class Printer : ModSystem
 			int total = 0;
 			int result = Complicated(ref total, "a", 1, 2, -3);
 			Console.WriteLine("EXTRA " + string.Join(" ", Extra()));
-			Console.WriteLine($"HOT {count} {CallsTiny()} {sum / 2000} {result} {total} {AtLoad}");
+			Console.WriteLine($"HOT {count} {CallsTiny()} {sum / 2000} {result} {total} {AtLoad} {fromEvent}");
 		}
+	}
+}
+
+/// <summary>Everything that a mod usually does in Load. Prints how much each part adds in one update, so that anything done twice is seen.</summary>
+public class Loader : ModSystem
+{
+	private static readonly List<string> Registry = new() { "kept" }; // Unload empties it, but only the static constructor fills it.
+	private static readonly Dictionary<string, int> Table = new();
+	private static object tool = new();
+	private static int amount, hooked, edited, heard, loads, more;
+	private int limit = /*limit*/1/**/;
+	private int ticks;
+	/*field*/
+
+	public static event Action Ticked;
+
+	public override void Load()
+	{
+		loads++;
+		amount = /*amount*/1/**/;
+		Table.Add("amount", amount); // Fails when it is still there.
+		On_WorldGen.UpdateWorld += Hook;
+		IL_WorldGen.UpdateWorld += Edit;
+		MonoModHooks.Add(typeof(Loader).GetMethod(nameof(Answer)), OtherAnswer);
+		Ticked += Hear;
+		/*more*/
+	}
+
+	public override void PostSetupContent() => Table["later"] = Table["amount"] + Registry.Count;
+
+	public override void Unload()
+	{
+		Ticked -= Hear;
+		Registry.Clear();
+		Table.Clear();
+		tool = null;
+	}
+
+	private static void Hook(On_WorldGen.orig_UpdateWorld orig) { orig(); hooked += amount; }
+	private static void Edit(ILContext il)
+	{
+		ILCursor c = new(il);
+		c.EmitLdcI4(/*edit*/1/**/);
+		c.EmitDelegate((int n) => { edited += n; });
+	}
+	public static int Answer() => 10;
+	private static int OtherAnswer(Func<int> orig) => orig() + /*answer*/1/**/;
+	private static void Hear() => heard++;
+
+	public override void PostUpdateEverything()
+	{
+		Ticked?.Invoke();
+		if (++ticks % 30 == 0)
+			Console.WriteLine("LOAD " + string.Join(" ", new[] { hooked, edited, heard, Answer(), Table["later"], tool == null ? 0 : 1, limit, more, loads /*show*/ }));
+		(hooked, edited, heard, more) = (0, 0, 0, 0);
 	}
 }
 
@@ -87,6 +158,21 @@ public class Thing : ModItem
 	/*removed*/public override bool CanShoot(Player player) => false;/**/
 
 	/*override*/
+}
+
+/// <summary>Exist from the start and override nothing. added_test.py gives them overrides while the server runs.</summary>
+public class Watcher : GlobalNPC
+{
+	public static int Seen;
+
+	/*watcher*/
+}
+
+public class Guest : ModPlayer
+{
+	public int Count;
+
+	/*guest*/
 }
 
 /*class*/

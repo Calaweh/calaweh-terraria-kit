@@ -1,5 +1,9 @@
 #!/bin/bash
 # Every commit says which requirements it is about, for example "Refs: L4, L6", or "Refs: none" for anything else.
-grep -qE '^Refs: (none|[A-Z][0-9]+(, [A-Z][0-9]+)*)$' "$1" && exit 0
-echo 'Add a line such as "Refs: L4, L6" or "Refs: none".' >&2
-exit 1
+if ! grep -qE '^Refs: (none|[A-Z][0-9]+(, [A-Z][0-9]+)*)$' "$1"; then
+	echo 'Add a line such as "Refs: L4, L6" or "Refs: none".' >&2
+	exit 1
+fi
+# Then the important tests for the files in this commit. tests/run.py decides which.
+root=$(git rev-parse --show-toplevel)
+exec "${PYTHON:-$root/../../.venv/bin/python3}" "$root/tests/run.py" commit

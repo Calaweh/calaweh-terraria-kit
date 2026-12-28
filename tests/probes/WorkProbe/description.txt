@@ -1,0 +1,1 @@
+Checks the work of residents. Only for tests.

@@ -54,9 +54,24 @@ VERSIONS = {
     "additions": (ADDED, "Updated", (10, 9, 7, 6), (5, 0, 1, 11, 31, 9, 3, MORE, 25, 1)),
     "additions and body": (dict(ADDED, tiny=3, level=12), "Updated", (30, 27, 7, 6), (5, 0, 1, 12, 32, 9, 4, MORE, 25, 1)),
     "load": (dict(load=5, member="private static int made = Printed(); private static int Printed() => 1;"), "Updated", (10, 9, 7, 6, 5), FIRST),
-    "new content": ({"class": 'public class Another : ModItem { public override string Texture => "Terraria/Images/Item_1"; }'}, "ServerNeedsRestart", None, None),
-    "loading method": (dict(member="public override void Load() => count = 0;"), "ServerNeedsRestart", None, None),
+    "event": (dict(event=4), "Updated", (10, 9, 7, 6, 1, 4), FIRST),
+    "new item": ({"class": 'public class Another : ModItem { public override string Texture => "Terraria/Images/Item_1"; }'}, "Updated", (10, 9, 7, 6, 1, 1), FIRST),
+    "new prefix": ({"class": "public class Quick : ModPrefix;"}, "ServerNeedsRestart", None, None),
+    "loading method": (dict(loading=2), "Updated", (10, 9, 7, 6, 1, 2), FIRST),
+    "load again": (dict(amount=3, edit=4, answer=5, limit=6), "Updated", (10, 9, 7, 6), FIRST),
+    "only a method": (dict(amount=3, edit=4, answer=5, limit=6, tiny=2), "Updated", (20, 18, 7, 6), FIRST),
+    "load more": (dict(amount=2, more="On_WorldGen.UpdateWorld += orig => { orig(); more += 7; }; started = 8;", show=", first, started, friends.Count",
+                       field='private int first = 9; private static int started; private readonly List<string> friends = new() { "a", "b" };'), "Updated", (10, 9, 7, 6), FIRST),
+    "same again": (dict(amount=2, tiny=2, more="On_WorldGen.UpdateWorld += orig => { orig(); more += 7; }; started = 8;", show=", first, started, friends.Count",
+                        field='private int first = 9; private static int started; private readonly List<string> friends = new() { "a", "b" };'), "Updated", (20, 18, 7, 6), FIRST),
+    "load fails": (dict(amount=5, more='throw new InvalidOperationException("on purpose");'), "ServerNeedsRestart", None, None),
+    "left event": (dict(more="Main.OnTickForThirdPartySoftwareOnly += Hear;"), "ServerNeedsRestart", None, None),
     "first": ({}, "Updated", (10, 9, 7, 6), FIRST),
+}
+# What class Loader prints: hook, edit, event, answer, table, tool, limit, more, times loaded; and added fields. Everything that is not here must stay as it was.
+LOADS = {
+    "load again": (3, 4, 1, 15, 4, 1, 6, 0, 2), "only a method": (3, 4, 1, 15, 4, 1, 6, 0, 2), "load more": (2, 1, 1, 11, 3, 1, 1, 7, 3, 9, 8, 2), "same again": (2, 1, 1, 11, 3, 1, 1, 7, 4, 9, 8, 2),
+    "load fails": (2, 1, 1, 11, 3, 1, 1, 7, 6, 9, 8, 2), "first": (1, 1, 1, 11, 2, 1, 1, 0, 7),
 }
 
 
@@ -102,6 +117,9 @@ def main():
     def printed():
         return [tuple(map(int, line.split("HOT ")[1].split())) for line in server.output().splitlines() if "HOT " in line]
 
+    def loader():
+        return tuple(map(int, [line for line in server.output().splitlines() if "LOAD " in line][-1].split("LOAD ")[1].split()))
+
     def extra():
         return tuple(map(int, [line for line in server.output().splitlines() if "EXTRA " in line][-1].split("EXTRA ")[1].split()))
 
@@ -109,13 +127,14 @@ def main():
         bot = Bot(options.port, "Watcher")
         check("H1", "the probe does not run", not wait_for(lambda: len(printed()) > 8, 30), 0, "")
         check("H1", "wrong values before any change", printed()[-1][1:5] != (10, 9, 7, 6), 0, "")
-        last = printed()[-1]
+        last, expected = printed()[-1], (1, 1, 1, 11, 2, 1, 1, 0, 1)
         for name, (_, answer, values, more) in VERSIONS.items():
             answers = hot.publish(files[name], server.folder + "/save/HotReload")
             print(f"      {name}: " + "; ".join(a[3] for a in answers))
             check("H1", f"'{name}': unexpected answer", [a[2] for a in answers] != [answer], 0, "")
             time.sleep(1.5)
-            now = printed()[-1]
+            now, expected = printed()[-1], LOADS.get(name, expected)
+            check("H3", f"'{name}': loaded wrongly {loader()}", loader() != expected, 0, "")
             if values:
                 check("H1", f"'{name}': wrong values {now[1:5]}", now[1:len(values) + 1] != values, 0, "")
                 last = now
@@ -125,7 +144,7 @@ def main():
         check("H1", "players who lost the connection", bot.gone, 0, "")
     finally:
         server.stop()
-    check("H1", "exceptions in the server output", server.output().count("Exception"), 0, "")
+    check("H1", "exceptions in the server output", server.output().replace("InvalidOperationException: on purpose", "").count("Exception"), 0, "")
     return 0 if all(results) else 1
 
 
