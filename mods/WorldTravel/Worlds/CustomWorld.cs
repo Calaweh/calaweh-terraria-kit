@@ -1,5 +1,7 @@
+using PlaceKit.Places;
 using SubworldLibrary;
 using Terraria;
+using Terraria.ModLoader;
 
 namespace WorldTravel.Worlds;
 
@@ -41,4 +43,10 @@ public abstract class CustomWorld : Subworld
 		Main.worldSurface = CameraEdge - 1;
 		Main.rockLayer = CameraEdge;
 	}
+}
+
+/// <summary>Tells PlaceKit which map this is, so that places in different maps can know each other.</summary>
+public class MapName : ModSystem
+{
+	public override void ClearWorld() => Atlas.Map = SubworldSystem.Current?.FullName ?? "";
 }

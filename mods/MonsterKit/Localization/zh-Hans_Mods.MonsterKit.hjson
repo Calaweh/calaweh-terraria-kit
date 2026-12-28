@@ -1,3 +1,5 @@
+OnlyHost: "只有主机能在主世界里修改。"
+
 NPCs: {
 	GoblinMage.DisplayName: 哥布林法师
 	MageTwins.DisplayName: 双生法师
@@ -8,3 +10,30 @@ NPCs: {
 }
 
 Projectiles.HexBolt.DisplayName: 咒术弹
+
+Configs.MonsterKitConfig: {
+	DisplayName: "怪物"
+
+	AttackersPerPlayer: {
+		Label: "同时攻击的怪物数量"
+		Tooltip: "这个模组的怪物，最多几只同时攻击一名玩家"
+	}
+
+	MaxMonsters: {
+		Label: "怪物的最大数量"
+		Tooltip: "原版总共只能有 200 个"
+	}
+
+	PlayersMaySpawnMonsters: {
+		Label: "玩家可以用 /monsters"
+		Tooltip: "关闭时，多人游戏里只有服务器控制台能用"
+	}
+}
+
+Command: {
+	Description: "召唤示范怪物"
+	NotAllowed: "服务器不允许玩家召唤怪物。"
+	None: "没有怪物"
+	Names: "{0}。名字：{1}"
+	Spawned: "召唤了 {0} 只 {1}"
+}

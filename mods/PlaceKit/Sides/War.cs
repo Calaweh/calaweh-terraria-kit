@@ -108,7 +108,7 @@ public static class War
 /// <summary>To begin a war with a key: hold it for a second while the mouse is on somebody who lives there.</summary>
 public class WarKey : ModPlayer
 {
-	private const int HoldFor = 60;
+	private static int HoldFor => PlaceKitConfig.Rules.HoldSquareFor;
 
 	/// <summary>From 0 to 1.</summary>
 	public float Held => (float)held / HoldFor;

@@ -19,15 +19,24 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near }
 
 	// From the server.
 
+	/// <summary>What everybody knows of a place. The rest comes when they are near.</summary>
 	public static void SendPlace(Place place, int to = -1)
 	{
 		if (Start(Kind.Place, place, NetmodeID.Server) is not ModPacket packet)
 			return;
-		TagIO.Write(place.Save(toPlayers: true), packet);
+		place.WriteFar(packet);
+		packet.Send(to);
+	}
+
+	public static void SendNear(Place place, int to)
+	{
+		if (Start(Kind.Near, place, NetmodeID.Server) is not ModPacket packet)
+			return;
+		TagIO.Write(place.SaveNear(), packet);
 		packet.Send(to);
 	}
 
@@ -43,13 +52,23 @@ internal static class Packets
 
 	public static void SendData(Place place, PlaceData data)
 	{
-		if (Start(Kind.Data, place, NetmodeID.Server) is not ModPacket packet)
+		if (Main.netMode != NetmodeID.Server)
 			return;
-		packet.Write7BitEncodedInt(data.Number);
-		var tag = new TagCompound();
-		data.Send(tag);
-		TagIO.Write(tag, packet);
-		packet.Send();
+		byte[] content = null;
+		for (int i = 0; i < Main.maxPlayers; i++)
+		{
+			if (!Atlas.Knows(i, place) || Start(Kind.Data, place, NetmodeID.Server) is not ModPacket packet)
+				continue;
+			if (content == null)
+			{
+				using var memory = new MemoryStream();
+				TagIO.Write(data.Write(toPlayers: true), new BinaryWriter(memory));
+				content = memory.ToArray();
+			}
+			packet.Write7BitEncodedInt(data.Number);
+			packet.Write(content);
+			packet.Send(i);
+		}
 	}
 
 	public static void SendPay(Place place, Player player) => Start(Kind.Pay, place, NetmodeID.Server)?.Send(player.whoAmI);
@@ -191,9 +210,13 @@ internal static class Packets
 		switch (kind)
 		{
 			case Kind.Place:
-				place = Place.Load(TagIO.Read(reader));
+				place = Place.ReadFar(reader);
 				place.Id = id;
 				Atlas.Insert(place);
+				break;
+			case Kind.Near:
+				TagCompound rest = TagIO.Read(reader);
+				place?.LoadNear(rest);
 				break;
 			case Kind.Removed when place != null:
 				Atlas.TakeOut(place);
@@ -206,7 +229,7 @@ internal static class Packets
 				PlaceData data = PlaceContent.Get<PlaceData>(reader.Read7BitEncodedInt());
 				TagCompound tag = TagIO.Read(reader);
 				if (data != null)
-					place?.Get(data).Load(tag);
+					place?.Get(data).Read(tag);
 				break;
 			case Kind.Declare when place != null:
 				War.Declare(place, Main.player[whoAmI]);

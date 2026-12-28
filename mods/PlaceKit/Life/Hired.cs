@@ -33,9 +33,13 @@ public abstract class Commission : Order
 	/// <summary>The part of the money that is given back when it ends too early.</summary>
 	protected virtual float Refund => 0.5f;
 
+	private const int Lesson = 10; // Experience.
+
 	public override void OnEnd(bool isDone)
 	{
 		Place.Get<Population>().Sync(); // They are free again.
+		if (isDone)
+			Place.Get<Population>().ById(For)?.Learn(Lesson);
 		if (Player is not Player owner)
 			return;
 		if (!isDone && Price > 0)
@@ -303,7 +307,7 @@ public abstract class ServerTopic : Topic
 	}
 
 	/// <summary>Friends pay less, and so does everybody when the other one is content.</summary>
-	protected static int Fair(Talk talk, int copper) => (int)(copper * (1.3f - talk.Place.Get<Favour>().Of(talk.Player) / 200f) * (talk.Temper is Friendly ? 0.9f : 1));
+	protected static int Fair(Talk talk, int copper) => (int)(copper * (PlaceKitConfig.Rules.HirePrices / 100f) * (1.3f - talk.Place.Get<Favour>().Of(talk.Player) / 200f) * (talk.Temper is Friendly ? 0.9f : 1));
 }
 
 /// <summary>Base for asking somebody to work for a player.</summary>
@@ -446,7 +450,7 @@ public class AskBag : ServerTopic
 public class GiveItem : ServerTopic
 {
 	public override float Order => 6;
-	public override bool Fits(Talk talk) => base.Fits(talk) && !talk.Player.HeldItem.IsAir && (Bag.IsGear(talk.Player.HeldItem) || Living.IsFood(talk.Player.HeldItem));
+	public override bool Fits(Talk talk) => base.Fits(talk) && !talk.Player.HeldItem.IsAir && (Bag.IsGear(talk.Player.HeldItem) || Outfit.CanWear(talk.Player.HeldItem) || Living.IsFood(talk.Player.HeldItem));
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 
 	public override string Answer(Talk talk)
@@ -485,6 +489,11 @@ public class GiveItem : ServerTopic
 		one.stack = 1;
 		if (Living.IsFood(one))
 			talk.Persona.Food = 100;
+		else if (talk.Persona.Outfit.TryWear(one, out Item before))
+		{
+			if (before != null && talk.Persona.Bag.Add(before) > 0)
+				talk.Place.Get<Storehouse>().Put(before);
+		}
 		else if (talk.Persona.Bag.Add(one) > 0)
 			talk.Place.Get<Storehouse>().Put(one);
 		talk.Place.Get<Favour>().Change(talk.Player, 1 + Math.Min(9, given.value / Item.buyPrice(gold: 1)));

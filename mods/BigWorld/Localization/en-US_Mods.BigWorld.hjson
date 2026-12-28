@@ -1,0 +1,26 @@
+OnlyHost: "Only the host can change this, while in the main world."
+
+Configs.BigWorldConfig: {
+	DisplayName: "Large worlds"
+
+	ReplaceLargeWorld: {
+		Label: "Make large worlds larger"
+		Tooltip: "Choosing Large creates a world of the size below. Small and Medium stay as they are"
+	}
+
+	WorldWidth: {
+		Label: "Width"
+		Tooltip: "In tiles. The large world of the game has 8400"
+	}
+
+	WorldHeight: {
+		Label: "Height"
+		Tooltip: "In tiles. The large world of the game has 2400"
+	}
+}
+
+RevealMap: {
+	Description: Reveals the whole map (single player only)
+	OnlyAlone: This only works in single player.
+	Done: The whole map is revealed. Drawing it takes a moment.
+}

@@ -29,7 +29,7 @@ public class MonsterKitConfig : ModConfig
 		if (NetMessage.DoesPlayerSlotCountAsAHost(whoAmI))
 			return true;
 
-		message = NetworkText.FromLiteral("Only the host can change this, while in the main world.");
+		message = NetworkText.FromKey("Mods.MonsterKit.OnlyHost");
 		return false;
 	}
 }

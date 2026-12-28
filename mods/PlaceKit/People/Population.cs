@@ -27,6 +27,8 @@ public class Population : PlaceData
 	private readonly Dictionary<int, int> bodies = new(); // Persona to NPC.
 	private int nextId = 1; // Never used twice.
 
+	public override int Version => 2; // 2: age, experience, clothes and stats.
+
 	public IReadOnlyList<Persona> All => all;
 
 	/// <summary>A player is near, and people have bodies.</summary>
@@ -158,11 +160,17 @@ public class Population : PlaceData
 			return false;
 		if (BodyOf(persona) is not NPC body)
 			return persona.Order is not Commission; // A journey brings its own body when somebody comes near.
+		bool isSeen = false;
 		foreach (Player player in Main.ActivePlayers)
 		{
 			if (player.Distance(body.Center) < HideBeyond * 16)
-				return true;
+			{
+				Atlas.Need(player.whoAmI, Place); // Whoever meets them has to know them.
+				isSeen = true;
+			}
 		}
+		if (isSeen)
+			return true;
 		Resident.Vanish(body);
 		return true;
 	}

@@ -138,7 +138,7 @@ public sealed class FlagCare : ModSystem
 		if (place.Spots.Contains(new Spot(Layout.Spot, corner)))
 			return;
 		place.Spots.Add(new Spot(Layout.Spot, corner));
-		Packets.SendPlace(place);
+		Atlas.TellAgain(place);
 		Packets.Tell(place, "Mods.PlaceKit.Flag.Planted", place.Area.Width.ToString(), place.Area.Height.ToString());
 	}
 

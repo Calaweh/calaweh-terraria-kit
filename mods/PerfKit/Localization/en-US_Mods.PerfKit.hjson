@@ -1,0 +1,25 @@
+OnlyHost: "Only the host can change this, while in the main world."
+
+Configs.PerfKitConfig: {
+	DisplayName: "Performance"
+
+	SmoothSectionSending: {
+		Label: "Send the map smoothly"
+		Tooltip: "Turn off to see whether PerfKit causes a problem"
+	}
+
+	CompileAheadOfTime: {
+		Label: "Prepare code before playing"
+		Tooltip: "Avoids short stops when something happens for the first time"
+	}
+
+	LogSpikes: {
+		Label: "Write slow updates to the log"
+		Tooltip: "Only for finding out what is slow"
+	}
+
+	SpikeThreshold: {
+		Label: "Slow means more milliseconds than"
+		Tooltip: "A whole update has 16.7"
+	}
+}

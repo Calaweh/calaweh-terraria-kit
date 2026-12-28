@@ -252,3 +252,22 @@
 | Z12 | `mods/ActionKit/Game/PlayerMoves.cs` `mods/ActionKit/Game/Packets.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z13 | `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z14 | `mods/ActionKit/Game/Actor.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
+
+## 地基（[FOUNDATION.md](FOUNDATION.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| Y1 | `mods/PlaceKit/Places/PlaceContent.cs` `mods/PlaceKit/Places/PlaceData.cs` `mods/PlaceKit/Orders/Order.cs` | `tests/base_test.py`，人工 127 | PlaceKit-0.8 | 部分 |
+| Y2 | `mods/PlaceKit/Places/Atlas.cs` `mods/PlaceKit/Packets.cs` | `tests/base_test.py` | PlaceKit-0.8 | 自动 |
+| Y3 | `mods/PlaceKit/Places/Address.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y4 | `tests/samples/api-PlaceKit.txt` | `tests/base_test.py` | PlaceKit-0.8 | 自动 |
+| Y5 | `tests/samples/places-0.8-deep.nbt` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y6 | `mods/PlaceKit/PlaceKitConfig.cs` `mods/WorldTravel/WorldTravelConfig.cs` | 人工 129 | PlaceKit-0.8 | 人工 |
+| Y7 | `mods/PlaceKit/Settings.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y8 | `mods/BigWorld/Localization/zh-Hans_Mods.BigWorld.hjson` `mods/MonsterKit/Localization/zh-Hans_Mods.MonsterKit.hjson` | `tests/language_test.py`，人工 129 | PlaceKit-0.8 | 部分 |
+| Y9 | `mods/PlaceKit/Settings.cs` `mods/PlaceKit/People/Stat.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y10 | `mods/PlaceKit/Places/Place.cs` | `tests/base_test.py` | PlaceKit-0.8 | 自动 |
+| Y11 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y12 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y13 | `mods/PlaceKit/Life/Living.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
+| Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 未达标 |

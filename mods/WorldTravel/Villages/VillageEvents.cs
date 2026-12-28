@@ -51,7 +51,7 @@ public class GoblinRaid : AttackEvent
 	private const int HoldSeconds = 25;
 
 	public override bool Fits(Place place) => place.Is("village");
-	public override float ChancePerDay(Place place) => 0.25f;
+	public override float ChancePerDay(Place place) => WorldTravelConfig.Rules.RaidsPerDay / 100f;
 	public override Goal Goal(Place place) => place.SpotsOf("treasure").Any() ? new Steal("treasure") : new Hold("square", HoldSeconds);
 
 	public override IReadOnlyList<Wave> Waves(Place place) => new[]
@@ -65,7 +65,7 @@ public class GoblinRaid : AttackEvent
 public class VillageFestival : PlaceEvent
 {
 	public override bool Fits(Place place) => place.Is("village") && place.SpotsOf("square").Any();
-	public override float ChancePerDay(Place place) => 0.2f;
+	public override float ChancePerDay(Place place) => WorldTravelConfig.Rules.FestivalsPerDay / 100f;
 	public override bool Gathers => true;
 	public override IReadOnlyList<Phase> Phases(Place place) => new Phase[] { new Lasting(20), new Fireworks(160) };
 

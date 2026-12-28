@@ -1,3 +1,5 @@
+OnlyHost: "Only the host can change this, while in the main world."
+
 NPCs: {
 	GoblinMage.DisplayName: Goblin Mage
 	MageTwins.DisplayName: Mage Twins
@@ -8,3 +10,30 @@ NPCs: {
 }
 
 Projectiles.HexBolt.DisplayName: Hex Bolt
+
+Configs.MonsterKitConfig: {
+	DisplayName: "Monsters"
+
+	AttackersPerPlayer: {
+		Label: "Attackers at the same time"
+		Tooltip: "How many monsters of this kit may attack one player at once"
+	}
+
+	MaxMonsters: {
+		Label: "Most monsters"
+		Tooltip: "The game has room for 200 in total"
+	}
+
+	PlayersMaySpawnMonsters: {
+		Label: "Players may use /monsters"
+		Tooltip: "When off, only the server console can use it in multiplayer"
+	}
+}
+
+Command: {
+	Description: Summons example monsters
+	NotAllowed: The server does not allow players to summon monsters.
+	None: No monsters
+	Names: "{0}. Names: {1}"
+	Spawned: "Summoned {0} {1}"
+}

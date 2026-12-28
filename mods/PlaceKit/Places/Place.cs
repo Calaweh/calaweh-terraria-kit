@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Core;
@@ -20,6 +21,9 @@ public sealed class Place
 {
 	/// <summary>Never changes and is different from all others in this world.</summary>
 	public string Key { get; }
+
+	/// <summary>Different from all others in all worlds that belong together.</summary>
+	public Address Address => new(Key, Atlas.Map);
 
 	/// <summary>A text, or a key in the language files.</summary>
 	public string Name { get; init; } = "";
@@ -80,25 +84,101 @@ public sealed class Place
 	{
 		if (data.TryGetValue(kind.Type, out PlaceData found) && found.GetType() == kind.GetType())
 			return found;
-		TagCompound saved = unread.GetCompound(kind.FullName);
-		found?.Save(saved); // HotReload has brought a new version of the class.
+		TagCompound saved = found?.Write() ?? TakeUnread(kind); // Found but another class: HotReload has brought a new version of it.
 		data[kind.Type] = found = kind.For(this);
-		found.Load(saved);
-		unread.Remove(kind.FullName);
+		found.Read(saved);
 		return found;
 	}
 
-	/// <param name="toPlayers">For a message instead of the world file.</param>
-	internal TagCompound Save(bool toPlayers = false)
+	private TagCompound TakeUnread(PlaceData kind)
+	{
+		foreach (string name in kind.FormerNames.Prepend(kind.FullName))
+		{
+			if (!unread.ContainsKey(name))
+				continue;
+			TagCompound saved = unread.GetCompound(name);
+			unread.Remove(name);
+			return saved;
+		}
+		return new TagCompound();
+	}
+
+	/// <summary>What everybody knows about a place, however far away: enough for a map, and to hear who fights whom.</summary>
+	internal void WriteFar(BinaryWriter writer)
+	{
+		writer.Write(Key);
+		writer.Write(Name);
+		foreach (int number in new[] { Area.X, Area.Y, Area.Width, Area.Height, Tags.Count })
+			writer.Write7BitEncodedInt(number);
+		foreach (string tag in Tags)
+			writer.Write(tag);
+		writer.Write7BitEncodedInt(State.Type);
+		writer.Write7BitEncodedInt(StateTime);
+		var all = new TagCompound();
+		foreach (PlaceContent kind in PlaceContent.All<PlaceData>())
+		{
+			var one = new TagCompound();
+			Get((PlaceData)kind).SendFar(one);
+			if (one.Count > 0)
+				all[kind.FullName] = one;
+		}
+		writer.Write(all.Count > 0);
+		if (all.Count > 0)
+			TagIO.Write(all, writer);
+	}
+
+	internal static Place ReadFar(BinaryReader reader)
+	{
+		(string key, string name) = (reader.ReadString(), reader.ReadString());
+		var area = new Rectangle(reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+		var tags = new HashSet<string>();
+		for (int left = reader.Read7BitEncodedInt(); left > 0; left--)
+			tags.Add(reader.ReadString());
+		var place = new Place(key) { Name = name, Area = area, Tags = tags };
+		if (PlaceContent.Get<PlaceState>(reader.Read7BitEncodedInt()) is PlaceState state)
+			place.State = state;
+		place.StateTime = reader.Read7BitEncodedInt();
+		if (reader.ReadBoolean())
+		{
+			foreach ((string kind, object far) in TagIO.Read(reader))
+			{
+				if (PlaceContent.Find<PlaceData>(kind) is PlaceData known)
+					place.Get(known).LoadFar((TagCompound)far);
+			}
+		}
+		return place;
+	}
+
+	/// <summary>The rest, for players who come near.</summary>
+	internal TagCompound SaveNear()
+	{
+		var all = new TagCompound();
+		foreach (PlaceContent kind in PlaceContent.All<PlaceData>())
+		{
+			TagCompound one = Get((PlaceData)kind).Write(toPlayers: true);
+			if (one.Count > 0)
+				all[kind.FullName] = one;
+		}
+		return new TagCompound { ["kinds"] = Spots.Select(spot => spot.Kind).ToList(), ["spots"] = Spots.Select(spot => spot.Tile.ToVector2()).ToList(), ["data"] = all };
+	}
+
+	internal void LoadNear(TagCompound tag)
+	{
+		Spots.Clear();
+		Spots.AddRange(ReadSpots(tag));
+		TagCompound all = tag.GetCompound("data");
+		foreach (PlaceContent kind in PlaceContent.All<PlaceData>())
+			Get((PlaceData)kind).Read(all.GetCompound(kind.FullName));
+	}
+
+	private static IEnumerable<Spot> ReadSpots(TagCompound tag) => tag.GetList<string>("kinds").Zip(tag.GetList<Vector2>("spots"), (kind, tile) => new Spot(kind, tile.ToPoint()));
+
+	internal TagCompound Save()
 	{
 		var all = (TagCompound)unread.Clone();
 		foreach ((int type, PlaceData kept) in data)
 		{
-			var one = new TagCompound();
-			if (toPlayers)
-				kept.Send(one);
-			else
-				kept.Save(one);
+			TagCompound one = kept.Write();
 			if (one.Count > 0)
 				all[PlaceContent.Get<PlaceData>(type).FullName] = one;
 		}
@@ -124,7 +204,7 @@ public sealed class Place
 			Name = tag.GetString("name"),
 			Area = tag.Get<Rectangle>("area"),
 			Tags = tag.GetList<string>("tags").ToHashSet(),
-			Spots = tag.GetList<string>("kinds").Zip(tag.GetList<Vector2>("spots"), (kind, tile) => new Spot(kind, tile.ToPoint())).ToList(),
+			Spots = ReadSpots(tag).ToList(),
 			StateTime = tag.GetInt("time"),
 			unread = tag.GetCompound("data"),
 		};

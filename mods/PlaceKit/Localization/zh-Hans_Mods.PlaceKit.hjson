@@ -117,6 +117,46 @@ Configs.PlaceKitConfig: {
 		Tooltip: "食物和材料够多就盖新房，再住进新的人"
 	}
 
+	WagePerHour: {
+		Label: "每小时工钱（铜币）"
+		Tooltip: "100 铜币是 1 银币。游戏里的一小时是现实的一分钟"
+	}
+
+	MealPrice: {
+		Label: "一顿饭的价钱（铜币）"
+		Tooltip: "居民付给村子的钱"
+	}
+
+	LowestTax: {
+		Label: "最低税率（%）"
+		Tooltip: "每天按一个人拥有的钱来收"
+	}
+
+	HighestTax: {
+		Label: "最高税率（%）"
+		Tooltip: "镇长会在最低和这个数之间选"
+	}
+
+	HirePrices: {
+		Label: "雇人的价钱（%）"
+		Tooltip: "100 是正常，200 是两倍"
+	}
+
+	MostPeople: {
+		Label: "一个地方最多多少人"
+		Tooltip: "超过这个数就不会自己再增加"
+	}
+
+	GiveUpWorkAfter: {
+		Label: "几天后放弃做不了的工作"
+		Tooltip: "游戏里的一天是 24 分钟"
+	}
+
+	HoldSquareFor: {
+		Label: "占领广场要守多少秒"
+		Tooltip: "和村子开战的玩家守住这么久就算赢"
+	}
+
 	TakeBackOwnDigging: {
 		Label: "旗子也收回自己挖的方块"
 		Tooltip: "关闭时，危险期间你自己挖掉的方块归你，居民也不会补回去"
@@ -448,4 +488,9 @@ Trade: {
 	Help: "{1}派人来帮{0}了"
 	Arrives: "{1}的货物送到了{0}"
 	Thanks: "{1}谢谢你一路护送"
+}
+
+Stats: {
+	MaxLife.DisplayName: "最大生命"
+	MaxMana.DisplayName: "最大魔力"
 }

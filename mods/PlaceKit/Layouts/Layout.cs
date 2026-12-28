@@ -244,7 +244,7 @@ public class Layout : PlaceData
 			if (Place.Key.StartsWith(FlagCare.Key) && Place.Get<Population>().All.Count == 0)
 				Atlas.Remove(Place);
 			else
-				Packets.SendPlace(Place);
+				Atlas.TellAgain(Place);
 			return;
 		}
 		if (!isRebuilding || ++time % LookEvery != 0)
