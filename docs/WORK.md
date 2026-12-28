@@ -47,6 +47,7 @@
 | 手里拿着背景墙，`/place wall start`，走到对角，`/place wall end` | 居民在这块范围里贴这种墙 |
 | `/place house` | 现在就开始盖一栋 |
 | `/place orders` | 列出所有工作单 |
+| `/place economy` | 镇库、税率、今天和昨天的收支；只有有镇长的地方才有钱 |
 | `/place trade` | 现在就派出商队 |
 
 ## 设置

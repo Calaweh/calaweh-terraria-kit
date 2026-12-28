@@ -57,6 +57,13 @@ public sealed class Persona
 	/// <summary>Seconds of work in their life. It makes them faster.</summary>
 	public int Practice { get; internal set; }
 
+	/// <summary>Their own money in copper. Only where the world is calculated.</summary>
+	public int Coins { get; internal set; }
+
+	/// <summary>Taxes of today that nobody has collected yet.</summary>
+	public int Owes { get; internal set; }
+
+	internal int Worked; // Seconds that are not paid yet.
 	internal float Made;
 	internal int Product;
 	internal uint HungryUntil;
@@ -115,12 +122,15 @@ public sealed class Persona
 		}
 		Bag.Load(tag.GetList<TagCompound>("bag"));
 		(Food, Energy, Practice) = (tag.GetFloat("food"), tag.GetFloat("energy"), tag.GetInt("practice"));
+		(Coins, Owes, Worked) = (tag.GetInt("coins"), tag.GetInt("owes"), tag.GetInt("worked"));
 	}
 
 	internal TagCompound Save()
 	{
 		TagCompound tag = Send();
 		(tag["bag"], tag["food"], tag["energy"], tag["practice"]) = (Bag.Save(), Food, Energy, Practice);
+		if (Coins > 0 || Worked > 0)
+			(tag["coins"], tag["owes"], tag["worked"]) = (Coins, Owes, Worked);
 		return tag;
 	}
 

@@ -141,6 +141,44 @@ public class Baker : Job
 	public override Product[] Products => new Product[] { new(ItemID.ApplePie, 150, 2, (ItemID.Apple, 2)) { Most = 30 }, new(ItemID.SugarCookie, 90, 2, (ItemID.Hay, 6)) };
 }
 
+/// <summary>Cooks from what the farmers and the herbalist bring.</summary>
+public class Cook : Job
+{
+	public override string Spot => "kitchen";
+	public override float Begins => 6;
+	public override float Ends => 19;
+	public override int[] Hats => new int[] { ItemID.ChefHat };
+	public override int Tool => ItemID.Bowl;
+	public override bool Swings => false;
+	public override int[] Weapons => new int[] { ItemID.WoodenSword };
+	public override Product[] Products => new Product[]
+	{
+		new(ItemID.BowlofSoup, 60, 4, (ItemID.Pumpkin, 4), (ItemID.Mushroom, 1)) { Most = 40 },
+		new(ItemID.PumpkinPie, 60, 2, (ItemID.Pumpkin, 8)) { Most = 40 },
+		new(ItemID.FruitSalad, 60, 2, (ItemID.Apple, 3)) { Most = 20 },
+	};
+}
+
+public class TaxCollector : Job
+{
+	public override string Spot => "taxes";
+	public override int[] Hats => new int[] { ItemID.TopHat };
+	public override int Tool => ItemID.Book;
+	public override bool Swings => false;
+	public override int[] Weapons => new int[] { ItemID.WoodenSword };
+	public override bool Collects => true;
+}
+
+public class Mayor : Job
+{
+	public override string Spot => "hall";
+	public override int[] Hats => new int[] { ItemID.GoldCrown };
+	public override int Tool => ItemID.Book;
+	public override bool Swings => false;
+	public override int[] Weapons => new int[] { ItemID.WoodenSword };
+	public override bool Governs => true;
+}
+
 public class Weaver : Job
 {
 	public override string Spot => "loom";

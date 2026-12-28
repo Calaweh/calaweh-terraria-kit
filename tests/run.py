@@ -53,6 +53,7 @@ TESTS = [
     Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
+    Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
     Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),

@@ -43,6 +43,10 @@ War: {
 }
 
 Command: {
+	Economy: "Treasury of {0}: {1}; tax {2}%; people own: {3}; with the tax collector: {4}"
+	Today: "Today: wages {0}, meals {1}, taxes {2}"
+	Yesterday: "Yesterday: wages {0}, meals {1}, taxes {2}"
+	NoEconomy: "{0} has no mayor. Everything is shared, and nothing costs money."
 	Description: "Marks places: add, change the state, remove, list"
 	Added: "Added: {0}"
 	Removed: "Removed: {0}"
@@ -174,6 +178,10 @@ Topics: {
 
 	Dismiss: {
 		Title: "You can go home"
+	}
+
+	AskMoney: {
+		Title: How is the money of the town?
 	}
 
 	AskOrders: {
@@ -393,6 +401,7 @@ EventBar: {
 }
 
 Orders: {
+	CollectTaxes.DisplayName: Collect taxes
 	Build.DisplayName: "building or repairing"
 	TearDown.DisplayName: "Tearing down"
 	Stow.DisplayName: "carrying things to the storehouse"
@@ -408,6 +417,7 @@ Orders: {
 }
 
 Hired: {
+	Money: "There are {0} gold and {1} silver in the treasury, and the tax is {2}%. Today we paid {3} silver for work, meals brought in {4} silver, and taxes {5} silver."
 	TooPoor: "You do not have enough money."
 	Dislikes: "I have not forgotten what you did. Ask somebody else."
 	Busy: "I am working for somebody else."

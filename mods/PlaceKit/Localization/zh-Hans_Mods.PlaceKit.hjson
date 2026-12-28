@@ -43,6 +43,10 @@ War: {
 }
 
 Command: {
+	Economy: "{0}的金库：{1}；税率 {2}%；居民身上共有：{3}；收税员手上：{4}"
+	Today: "今天：工资 {0}，饭钱 {1}，税 {2}"
+	Yesterday: "昨天：工资 {0}，饭钱 {1}，税 {2}"
+	NoEconomy: "{0}没有镇长，东西大家一起用，不花钱。"
 	Description: 标记地点：新增、改变状态、移除、列出
 	Added: "已新增地点：{0}"
 	Removed: "已移除地点：{0}"
@@ -174,6 +178,10 @@ Topics: {
 
 	Dismiss: {
 		Title: "你可以回去了"
+	}
+
+	AskMoney: {
+		Title: "镇上的钱怎么样？"
 	}
 
 	AskOrders: {
@@ -393,6 +401,7 @@ EventBar: {
 }
 
 Orders: {
+	CollectTaxes.DisplayName: "收税"
 	Build.DisplayName: "建房或修理"
 	TearDown.DisplayName: "拆除"
 	Stow.DisplayName: "搬东西进仓库"
@@ -408,6 +417,7 @@ Orders: {
 }
 
 Hired: {
+	Money: "金库里有 {0} 金 {1} 银，税率是 {2}%。今天发了 {3} 银工资，大家吃饭付了 {4} 银，收了 {5} 银的税。"
 	TooPoor: "你带的钱不够。"
 	Dislikes: "你做过的事我可没忘，找别人吧。"
 	Busy: "我正在替别人干活。"

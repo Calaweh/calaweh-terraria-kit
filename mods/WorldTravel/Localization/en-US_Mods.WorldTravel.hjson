@@ -234,6 +234,21 @@ Jobs: {
 		DisplayName: scholar
 		About: "I read and I write things down for {Place}. The village needs someone who remembers what everybody else forgets."
 	}
+
+	Mayor: {
+		DisplayName: mayor
+		About: "I set the tax rate for {Place}. When the coffers are full the rate comes down, and when they are empty it goes up."
+	}
+
+	TaxCollector: {
+		DisplayName: tax collector
+		About: "I walk from door to door and carry the money to the town hall. Someone has to do it, so it is me."
+	}
+
+	Cook: {
+		DisplayName: cook
+		About: "I cook for {Place} with whatever the farmers and the herbalist bring me. A warm meal makes a long day shorter."
+	}
 }
 
 Remarks: {
@@ -443,6 +458,45 @@ Remarks: {
 		Line1: Fascinating.
 		Line2: I read about that once.
 		Line3: "Say that again, slower."
+	}
+
+	MayorBubble: {
+		Line1: The ledger says otherwise.
+		Line2: We can discuss rates.
+		Line3: "Write that down."
+	}
+
+	MayorTalk: {
+		Line1: "Take your time, {Player}. I am the one who decides what the town pays, and I like to think it over."
+		Line2: A town this size is easy to run and very hard to please.
+		Line3: "You have done well for yourself, {Player}. The town notices those things."
+		Line4: "Mine, terraces, lake, wall. All of it belongs to {Place}, and all of it costs money."
+	}
+
+	TaxCollectorBubble: {
+		Line1: On my round.
+		Line2: Mind the step.
+		Line3: "I will be back for the rest."
+	}
+
+	TaxCollectorTalk: {
+		Line1: "I am on the round, {Player}. It is not personal, it is only the order of the houses."
+		Line2: I have walked every path in this town twice over, and half of them once more.
+		Line3: "You do not look like the sort who hides a coin purse, {Player}."
+		Line4: "Every coin I carry ends up at the hall, counting for all of {Place}."
+	}
+
+	CookBubble: {
+		Line1: Something smells good.
+		Line2: Not hungry? Strange.
+		Line3: "Come back when you are hungrier."
+	}
+
+	CookTalk: {
+		Line1: "Come in out of the cold and I will feed you, {Player}. Nobody leaves my kitchen hungry."
+		Line2: Whatever the fields and the lake give us, that is what we eat.
+		Line3: "You look like you have not eaten anything warm in days, {Player}. Sit down."
+		Line4: "Mine, terraces, wall, all of it ends up in the pot. That is how {Place} eats."
 	}
 
 	FishingVillage: {

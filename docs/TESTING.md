@@ -30,6 +30,7 @@
 | `seats` | 注射椅：坐下、注射、药剂、天赋树、配件，多人（Q1–Q7、Q9） | Infuser、ClassKit |
 | `places` | 地点、状态、保存、敌我关系，用真实武器打居民，居民的一天、聊天和防守，事件和攻打，多人（R1–R11、V1–V10、J1–J11） | PlaceKit |
 | `ways` | 100 只怪从唯一的绳子爬上悬崖找玩家，绳子断了知道走不到，找路的时间（Y3、Y7–Y9）；向导和僵尸爬绳子，开关打开和关闭（Y11、Y12） | PathKit、MonsterKit |
+| `economy` | 地脉镇的两天：没人看的一天，和 40 人自己走路的一个工作日；工资、饭钱、收税、账目（O19–O25） | WorldTravel、PlaceKit、PathKit |
 | `villages` | 生成村庄海岸，检查能不能走遍、房子和床，等一个晚上，再重启一次（U1、U3–U6、U8、Y8） | WorldTravel、PlaceKit、PathKit |
 | `raided` | 同一张地图，等一次攻打和一次庆典（U7） | WorldTravel、PlaceKit |
 | `renewed` | 重建村庄海岸：旧的真的没有了，新的完整（C4） | WorldTravel、PlaceKit、PathKit |

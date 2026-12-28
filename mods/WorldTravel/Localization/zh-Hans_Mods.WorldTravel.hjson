@@ -234,6 +234,21 @@ Jobs: {
 		DisplayName: 学者
 		About: "我看书，也替{Place}把事记下来。别人忘掉的，村里总得有个人记得。"
 	}
+
+	Mayor: {
+		DisplayName: 镇长
+		About: "镇上收多收少，得我拿主意。金库紧了就多收一点，宽裕了就少收一点，图个大家都过得去。"
+	}
+
+	TaxCollector: {
+		DisplayName: 收税员
+		About: "我背着钱袋挨家挨户地走，走完再送去镇公所。{Place}的账，我一分都不敢马虎。"
+	}
+
+	Cook: {
+		DisplayName: 厨师
+		About: "我守着灶台，也替{Place}张罗一日三餐。农夫和采药人送来什么，我就变出什么。"
+	}
 }
 
 Remarks: {
@@ -443,6 +458,45 @@ Remarks: {
 		Line1: 有意思。
 		Line2: 这个我在书里见过。
 		Line3: 再说一遍，慢点。
+	}
+
+	MayorBubble: {
+		Line1: 让我算算。
+		Line2: 这个数还行。
+		Line3: 账得看仔细。
+	}
+
+	MayorTalk: {
+		Line1: "来，{Player}，坐下说。当镇长的，难得有个能好好说话的人。"
+		Line2: 税收重了挨骂，收轻了墙要塌，中间这条道最难走。
+		Line3: "你要是在{Place}住得够久，就知道钱攒着容易，花着难。"
+		Line4: "矿里出多少，田里收多少，{Place}的家底我天天在心里过一遍。"
+	}
+
+	TaxCollectorBubble: {
+		Line1: 记本子上了。
+		Line2: 这枚我收了。
+		Line3: 下回再聊。
+	}
+
+	TaxCollectorTalk: {
+		Line1: "别紧张，{Player}。我不咬人，就是路过，跟你算个数。"
+		Line2: 袋子越沉我越踏实，账本越薄我越睡不着。
+		Line3: "从矿口走到湖边，再爬回山上，{Player}，这一趟我天天走。"
+		Line4: "收上来的钱都进{Place}的镇公所，修墙补路，全指着它呢。"
+	}
+
+	CookBubble: {
+		Line1: 火候到了。
+		Line2: 这锅香。
+		Line3: 先别掀盖。
+	}
+
+	CookTalk: {
+		Line1: "来得正好，{Player}。先别急着说话，锅里刚盛出来，端一碗给你。"
+		Line2: 会做饭的人不浪费，菜根子也能熬出一锅好汤。
+		Line3: "闻见没有？{Player}，这味儿飘过半座山。"
+		Line4: "矿上的人要顶饱，湖边的人要鲜，{Place}这一锅就得端平。"
 	}
 
 	FishingVillage: {

@@ -407,7 +407,9 @@ public class Resident : ModNPC
 	internal static Point? OpenDoor(NPC npc, int direction)
 	{
 		int x = (int)((direction > 0 ? npc.position.X + npc.width + 6 : npc.position.X - 6) / 16), y = (int)((npc.Bottom.Y - 8) / 16);
-		if (!WorldGen.InWorld(x, y, 5) || Main.tile[x, y] is not { HasTile: true } tile || TileLoader.OpenDoorID(tile) < 0 || !WorldGen.OpenDoor(x, y, direction))
+		if (!WorldGen.InWorld(x, y, 5) || Main.tile[x, y] is not { HasTile: true } tile || TileLoader.OpenDoorID(tile) < 0)
+			return null;
+		if (!WorldGen.OpenDoor(x, y, direction) && !WorldGen.OpenDoor(x, y, direction = -direction)) // Something stands behind it: then towards them, as players do.
 			return null;
 		if (Main.netMode == NetmodeID.Server)
 			NetMessage.SendData(MessageID.ToggleDoorState, -1, -1, null, 0, x, y, direction);

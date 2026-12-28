@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Life;
 using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
@@ -120,7 +121,9 @@ public static class DeepBuilder
 		walls[0] = FirstWall;
 		for (int i = 0; i < bays.Length; i++)
 			walls[i + 1] = walls[i] + bays[i];
-		town = new Village("Deep", Style.Town, TileID.Grass, "Miner", "Guard", "Smith", "Miner", "Baker", "Scholar", "Miner", "Herbalist", "Farmer", "Weaver", "Guard", "Farmer", "Woodcutter", "Shepherd", "Miner", "Baker", "Smith", "Miner", "Farmer", "Guard")
+		town = new Village("Deep", Style.Town, TileID.Grass,
+			"Miner", "Guard", "Smith", "Miner", "Baker", "Scholar", "Miner", "Herbalist", "Farmer", "Weaver", "Guard", "Farmer", "Woodcutter", "Shepherd", "Miner", "Baker", "Smith", "Miner", "Farmer", "Guard",
+			"Miner", "Guard", "Cook", "Miner", "Baker", "Mayor", "Miner", "Herbalist", "Farmer", "TaxCollector", "Guard", "Farmer", "Woodcutter", "Shepherd", "Miner", "Baker", "Cook", "Miner", "Farmer", "Guard")
 		{
 			MostPeople = 40, Left = TunnelMouth - 6, Right = WallOutside + 6, Top = Ground - 90, Bottom = galleries[^1] + 14,
 		};
@@ -457,7 +460,7 @@ public static class DeepBuilder
 				things.AddRange(new[] { Spot(ItemID.Furnace, "oven"), Plain(ItemID.CookingPot), Plain(ItemID.Keg) });
 				break;
 			case 'n':
-				things.AddRange(new[] { Spot(ItemID.CookingPot, "kitchen"), Plain(ItemID.Furnace), Plain(style.Table), Plain(ItemID.Barrel) });
+				things.AddRange(new[] { Spot(ItemID.CookingPot, "kitchen"), Plain(ItemID.Furnace), Spot(style.Table, EatMeal.Table), Plain(ItemID.Barrel) });
 				break;
 			case 'm':
 				things.AddRange(new[] { Spot(style.Table, "hall"), Plain(style.Chair), Plain(style.Bookcase), Plain(ItemID.GrandfatherClock) });
@@ -476,7 +479,7 @@ public static class DeepBuilder
 				things.AddRange(new[] { Spot(style.Bookcase, "books"), Plain(style.Bookcase), Plain(style.Bookcase) });
 				break;
 			case 'k':
-				things.AddRange(new[] { Plain(style.Table), Plain(style.Chair), Plain(ItemID.Keg), Plain(style.Table), Plain(style.Chair) });
+				things.AddRange(new[] { Spot(style.Table, EatMeal.Table), Plain(style.Chair), Plain(ItemID.Keg), Spot(style.Table, EatMeal.Table), Plain(style.Chair) });
 				break;
 			case 'g':
 				PlantGarden(left, right, floor, rope);
@@ -520,7 +523,7 @@ public static class DeepBuilder
 			Main.chest[chest].item[slot++] = item;
 		foreach ((int away, int up) in new[] { (2, 1), (2, 3), (4, 1) })
 		{
-			if (Math.Abs(x + away - rope) > 2 && Math.Abs(x + away + 1 - rope) > 1 && x + away < right)
+			if (Math.Abs(x + away - rope) > 2 && Math.Abs(x + away + 1 - rope) > 1 && x + away + 1 < right) // A column stays free beside the door.
 				Try(Carpenter.Furnish(x + away, floor - up, ItemID.WoodenCrate));
 		}
 	}
