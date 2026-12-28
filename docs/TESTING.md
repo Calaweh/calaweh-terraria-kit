@@ -32,6 +32,7 @@
 | `ways` | 100 只怪从唯一的绳子爬上悬崖找玩家，绳子断了知道走不到，找路的时间（Y3、Y7–Y9）；向导和僵尸爬绳子，开关打开和关闭（Y11、Y12） | PathKit、MonsterKit |
 | `villages` | 生成村庄海岸，检查能不能走遍、房子和床，等一个晚上，再重启一次（U1、U3–U6、U8、Y8） | WorldTravel、PlaceKit、PathKit |
 | `raided` | 同一张地图，等一次攻打和一次庆典（U7） | WorldTravel、PlaceKit |
+| `renewed` | 重建村庄海岸：旧的真的没有了，新的完整（C4） | WorldTravel、PlaceKit、PathKit |
 | `work` | 居民的背包、挖掘、修理、建造、委托、种植、商队、速度，分五台服务器跑（D1–D19、D21、D22） | PlaceKit、PathKit |
 | `crowds` | 5000 只哥布林追一名玩家：速度、流量、打击、变成真怪再变回去（X1、X2、X6–X9） | CrowdKit、PathKit |
 | `digger` | 哥布林掘地者挖到旁边、下面和上面的玩家，不碰砖墙（F17） | MonsterKit、ActionKit、PathKit |

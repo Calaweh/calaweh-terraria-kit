@@ -2,8 +2,9 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
-## PlaceKit 0.7、ActionKit 0.2、MonsterKit 0.7、PathKit 0.3.1（2026-12-28）
+## WorldTravel 0.11、PlaceKit 0.7、ActionKit 0.2、MonsterKit 0.7、PathKit 0.3.1（2026-12-28）
 
+- 新命令 `/renew [名字]`：点确认后删掉旧的模组世界并重建，不用回主菜单（C4）
 - 新物品“布局旗”：危险前记住建筑，过后点它就收回捡到的材料，居民照原样重建（D20）
 - 有布局旗的地方遇到危险时，会挖的怪可以打坏建筑；其他地方照旧安全
 - 居民会拆房子和背景墙：`/place tear start`、`/place tear end`（D21）
