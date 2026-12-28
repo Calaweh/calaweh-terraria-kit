@@ -571,8 +571,8 @@ public class Checks : ModSystem
 		place.Get<Growth>().TryBuild(isWanted: true);
 		var tag = new MemoryStream();
 		var save = typeof(Place).GetMethod("Save", BindingFlags.Instance | BindingFlags.NonPublic);
-		TagIO.ToStream((TagCompound)save.Invoke(place, new object[] { false }), tag);
-		long sent = Size((TagCompound)save.Invoke(place, new object[] { true }));
+		TagIO.ToStream((TagCompound)save.Invoke(place, null), tag);
+		long sent = Size((TagCompound)typeof(Place).GetMethod("SaveNear", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(place, null));
 		tag.Position = 0;
 		var copy = (Place)typeof(Place).GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { TagIO.FromStream(tag) });
 		Persona again = copy.Get<Population>().All[0];

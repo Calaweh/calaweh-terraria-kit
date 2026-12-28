@@ -43,6 +43,12 @@ War: {
 }
 
 Command: {
+	Rank: "{0}: {1}, {2} of at most {3} people"
+	NextRank: "Next: {0}. Still missing: {1}"
+	Ranks: "Ranks: {0}"
+	Realm: "{0}: {1}. Capital: {2}"
+	NoRealm: "{0} belongs to no realm"
+	Realms: "Realms: {0}"
 	Economy: "Treasury of {0}: {1}; tax {2}%; people own: {3}; with the tax collector: {4}"
 	Today: "Today: wages {0}, meals {1}, taxes {2}"
 	Yesterday: "Yesterday: wages {0}, meals {1}, taxes {2}"
@@ -94,7 +100,7 @@ Configs.PlaceKitConfig: {
 
 	PeopleCanDie: {
 		Label: People can really die
-		Tooltip: When off, people are only knocked out until the next day
+		Tooltip: When off, people are only knocked out for half a day
 	}
 
 	PeopleMayDig: {
@@ -144,7 +150,7 @@ Configs.PlaceKitConfig: {
 
 	MostPeople: {
 		Label: "Most people of a place"
-		Tooltip: "Places do not grow by themselves beyond this"
+		Tooltip: "Places do not grow by themselves beyond this. A village or a town has its own limit"
 	}
 
 	GiveUpWorkAfter: {
@@ -478,7 +484,16 @@ Hired: {
 	Failed: "{0} could not finish: {1}. Some of the money is back"
 }
 
+Lacks: {
+	people: people
+	food: food
+	bed: beds
+	store: storehouse
+	square: square
+}
+
 Growth: {
+	Rises: "{0} is now a {1}"
 	Arrived: "{1} has moved to {0}"
 	Begins: "{0} begins to build a house"
 }

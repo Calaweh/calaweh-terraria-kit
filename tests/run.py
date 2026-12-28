@@ -56,6 +56,7 @@ TESTS = [
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
+    Test("world", "later", 2.2, ("mods/WorldKit/", "tests/world_test.py", "tests/probes/WorldProbe/"), "{python} tests/world_test.py {work} --world {world} --port 18450"),
     Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),
@@ -81,7 +82,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
+MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldKit": "", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
 
 
 def git(*arguments, **options):

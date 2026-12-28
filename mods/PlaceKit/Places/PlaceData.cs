@@ -57,6 +57,9 @@ public abstract class PlaceData : PlaceContent
 	/// <summary>Tells the players who are near about a change.</summary>
 	public void Sync() => Packets.SendData(Place, this);
 
+	/// <summary>Tells everybody what <see cref="SendFar"/> writes now.</summary>
+	public void SyncFar() => Packets.SendFar(Place, this);
+
 	internal PlaceData For(Place place)
 	{
 		var data = (PlaceData)Activator.CreateInstance(GetType());

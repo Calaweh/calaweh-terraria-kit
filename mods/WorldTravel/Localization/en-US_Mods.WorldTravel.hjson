@@ -246,7 +246,7 @@ Jobs: {
 
 	TaxCollector: {
 		DisplayName: tax collector
-		About: "I walk from door to door and carry the money to the town hall. Someone has to do it, so it is me."
+		About: "I walk from door to door and carry the money to the town hall. I am careful with every coin of {Place}."
 	}
 
 	Cook: {
@@ -584,4 +584,9 @@ Configs.WorldTravelConfig: {
 Stats: {
 	Desire.DisplayName: desire
 	Malice.DisplayName: malice
+}
+
+Ranks: {
+	SmallVillage.DisplayName: village
+	Town.DisplayName: town
 }

@@ -23,7 +23,7 @@ public class Atlas : ModSystem
 	private static readonly bool[] told = new bool[Main.maxPlayers]; // Players who know all places from afar.
 	private static readonly Dictionary<Place, uint>[] near = Enumerable.Range(0, Main.maxPlayers).Select(_ => new Dictionary<Place, uint>()).ToArray(); // What each player knows in detail, and when it was last needed.
 	private const int NearWithin = 200, FarBeyond = 300, ForgetAfter = 60 * 10; // Tiles; updates. Residents appear at 110.
-	private const int Format = 1; // Of the saved list itself. Each place, data and order has its own version.
+	private const int Format = 1; // Of the places themselves. Everything inside them, such as data and orders, has its own version.
 	private static TagCompound newer; // Saved by a newer version of the mod.
 	private static int lastId;
 	private static bool hasWorldPlaces;
@@ -217,6 +217,7 @@ public class Atlas : ModSystem
 		byId.Clear();
 		byKey.Clear();
 		newer = null;
+		Array.Clear(told);
 		foreach (Dictionary<Place, uint> known in near)
 			known.Clear();
 		index.Clear();

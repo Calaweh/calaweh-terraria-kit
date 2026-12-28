@@ -148,14 +148,14 @@ public sealed class Persona
 		(Age, Experience) = (tag.GetInt("age"), tag.GetInt("experience"));
 		Outfit.Load(tag.GetList<TagCompound>("wears"));
 		foreach ((string stat, object more) in tag.GetCompound("stats"))
-			added[stat] = (int)more;
+			added[stat] = more as int? ?? 0;
 	}
 
 	internal TagCompound Save()
 	{
 		TagCompound tag = Send();
 		(tag["bag"], tag["food"], tag["energy"], tag["practice"]) = (Bag.Save(), Food, Energy, Practice);
-		if (Coins > 0 || Worked > 0)
+		if (Coins > 0 || Owes > 0 || Worked > 0)
 			(tag["coins"], tag["owes"], tag["worked"]) = (Coins, Owes, Worked);
 		(tag["age"], tag["experience"]) = (Age, Experience);
 		if (Outfit.Save() is { Count: > 0 } wears)

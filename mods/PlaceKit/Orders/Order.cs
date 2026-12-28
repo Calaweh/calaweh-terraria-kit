@@ -68,7 +68,7 @@ public abstract class Order : PlaceContent
 	/// <summary>From 0 to 1.</summary>
 	public virtual float DonePart => 0;
 
-	/// <summary>It has just been posted. Not called again when the world is loaded.</summary>
+	/// <summary>It has just been posted, or loaded with the world. So calling it twice must do no harm.</summary>
 	public virtual void OnPosted() { }
 
 	public virtual void OnEnd(bool isDone) { }

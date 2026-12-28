@@ -6,6 +6,7 @@ using PlaceKit.Layouts;
 using PlaceKit.Life;
 using PlaceKit.People;
 using PlaceKit.Places;
+using PlaceKit.Realms;
 using PlaceKit.Sides;
 using PlaceKit.Orders;
 using Terraria;
@@ -19,7 +20,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near, Far, Realms }
 
 	// From the server.
 
@@ -38,6 +39,26 @@ internal static class Packets
 			return;
 		TagIO.Write(place.SaveNear(), packet);
 		packet.Send(to);
+	}
+
+	/// <summary>One of the things that everybody knows has changed.</summary>
+	public static void SendFar(Place place, PlaceData data)
+	{
+		if (WorldGen.gen || Start(Kind.Far, place, NetmodeID.Server) is not ModPacket packet)
+			return;
+		var tag = new TagCompound();
+		data.SendFar(tag);
+		packet.Write7BitEncodedInt(data.Number);
+		TagIO.Write(tag, packet);
+		packet.Send();
+	}
+
+	public static void SendRealms()
+	{
+		if (Start(Kind.Realms, null, NetmodeID.Server) is not ModPacket packet)
+			return;
+		RealmAtlas.Write(packet);
+		packet.Send();
 	}
 
 	public static void SendRemoved(Place place) => Start(Kind.Removed, place, NetmodeID.Server)?.Send();
@@ -230,6 +251,15 @@ internal static class Packets
 				TagCompound tag = TagIO.Read(reader);
 				if (data != null)
 					place?.Get(data).Read(tag);
+				break;
+			case Kind.Far:
+				PlaceData far = PlaceContent.Get<PlaceData>(reader.Read7BitEncodedInt());
+				TagCompound known = TagIO.Read(reader);
+				if (far != null)
+					place?.Get(far).LoadFar(known);
+				break;
+			case Kind.Realms:
+				RealmAtlas.Read(reader);
 				break;
 			case Kind.Declare when place != null:
 				War.Declare(place, Main.player[whoAmI]);

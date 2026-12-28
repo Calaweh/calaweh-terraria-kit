@@ -43,6 +43,12 @@ War: {
 }
 
 Command: {
+	Rank: "{0}：{1}，{2} 人，最多 {3} 人"
+	NextRank: "下一级：{0}。还缺：{1}"
+	Ranks: "级别：{0}"
+	Realm: "{0}：{1}。首都：{2}"
+	NoRealm: "{0}不属于任何国度"
+	Realms: "国度：{0}"
 	Economy: "{0}的金库：{1}；税率 {2}%；居民身上共有：{3}；收税员手上：{4}"
 	Today: "今天：工资 {0}，饭钱 {1}，税 {2}"
 	Yesterday: "昨天：工资 {0}，饭钱 {1}，税 {2}"
@@ -94,7 +100,7 @@ Configs.PlaceKitConfig: {
 
 	PeopleCanDie: {
 		Label: 居民会真正死亡
-		Tooltip: 关闭时，居民只会被打倒，第二天恢复
+		Tooltip: 关闭时，居民只会被打倒，过半天恢复
 	}
 
 	PeopleMayDig: {
@@ -144,7 +150,7 @@ Configs.PlaceKitConfig: {
 
 	MostPeople: {
 		Label: "一个地方最多多少人"
-		Tooltip: "超过这个数就不会自己再增加"
+		Tooltip: "超过这个数就不会自己再增加。村庄和城镇按各自的级别算"
 	}
 
 	GiveUpWorkAfter: {
@@ -478,7 +484,16 @@ Hired: {
 	Failed: "{0}没做完：{1}，退回一部分钱"
 }
 
+Lacks: {
+	people: 居民
+	food: 食物
+	bed: 床
+	store: 仓库
+	square: 广场
+}
+
 Growth: {
+	Rises: "{0}升级成了{1}"
 	Arrived: "{1}搬进了{0}"
 	Begins: "{0}开始盖新房子了"
 }

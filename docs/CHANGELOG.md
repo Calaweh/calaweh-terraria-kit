@@ -2,6 +2,13 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
+## WorldKit 0.1，级别和国度（2026-12-28）
+
+- 新模组 WorldKit：把几个完整的原版世界接成一张长地图，中间是真的海；认出每块地是什么地形，见 [LONG_WORLD.md](LONG_WORLD.md)（K1–K3、I23）。还没有接进可以玩的世界
+- PlaceKit：地方有级别，会自己从村庄升级成城镇；几个地方可以组成国度，互相不打仗。`/place rank`、`/place realm`（I1–I4，见 [REALMS.md](REALMS.md)）
+- 修复：身上没钱时，欠的税没有存进世界；同一个服务器换世界后，玩家可能收不到新的村庄
+- 修正文字：居民被打倒后过半天恢复（不是第二天）
+
 ## PlaceKit 0.8、WorldTravel 0.13、BigWorld 0.3、PerfKit 0.3、MonsterKit 0.8.2：地基（2026-12-28）
 
 第一阶段的地基，见 [FOUNDATION.md](FOUNDATION.md)。旧世界可以直接打开；联机时两边都要换成新版。

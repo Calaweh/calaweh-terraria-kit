@@ -241,7 +241,7 @@ Jobs: {
 
 	Mayor: {
 		DisplayName: 镇长
-		About: "镇上收多收少，得我拿主意。金库紧了就多收一点，宽裕了就少收一点，图个大家都过得去。"
+		About: "{Place}收多收少，得我拿主意。金库紧了就多收一点，宽裕了就少收一点，图个大家都过得去。"
 	}
 
 	TaxCollector: {
@@ -473,7 +473,7 @@ Remarks: {
 	MayorTalk: {
 		Line1: "来，{Player}，坐下说。当镇长的，难得有个能好好说话的人。"
 		Line2: 税收重了挨骂，收轻了墙要塌，中间这条道最难走。
-		Line3: "你要是在{Place}住得够久，就知道钱攒着容易，花着难。"
+		Line3: "{Player}，你混得不错。这种事，镇上的人都看在眼里。"
 		Line4: "矿里出多少，田里收多少，{Place}的家底我天天在心里过一遍。"
 	}
 
@@ -584,4 +584,9 @@ Configs.WorldTravelConfig: {
 Stats: {
 	Desire.DisplayName: "欲望"
 	Malice.DisplayName: "恶念"
+}
+
+Ranks: {
+	SmallVillage.DisplayName: 村庄
+	Town.DisplayName: 城镇
 }

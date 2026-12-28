@@ -16,6 +16,7 @@ namespace PlaceKit.Life;
 /// </summary>
 public class Growth : PlaceData
 {
+	/// <summary>For places without a <see cref="Rank"/>.</summary>
 	public static int MostPeople => PlaceKitConfig.Rules.MostPeople;
 	private const int Day = 1440, FoodPerPerson = 3, ArrivesAfter = 60;
 
@@ -26,8 +27,8 @@ public class Growth : PlaceData
 		var people = Place.Get<Population>();
 		if (!PlaceKitConfig.Rules.PlacesGrow || people.All.Count == 0 || !Place.State.IsNormal)
 			return;
-		int beds = Place.SpotsOf("bed").Count();
-		if (people.All.Count < beds && people.All.Count < MostPeople && HasFood(people.All.Count))
+		int most = Place.Get<Standing>().MostPeople, beds = Place.SpotsOf("bed").Count();
+		if (people.All.Count < beds && people.All.Count < most && HasFood(people.All.Count))
 		{
 			if (++sinceArrival < ArrivesAfter)
 				return;
@@ -50,7 +51,7 @@ public class Growth : PlaceData
 		var board = Place.Get<Board>();
 		if (board.All.Any(order => order is Build { AddsSpots: true }))
 			return false;
-		if (!isWanted && (people.All.Count >= MostPeople || !HasFood(people.All.Count)))
+		if (!isWanted && (people.All.Count >= Place.Get<Standing>().MostPeople || !HasFood(people.All.Count)))
 			return false;
 		Blueprint plan = Place.Get<Buildings>().Library.LastOrDefault() ?? PlaceContent.All<Design>().Cast<Design>().FirstOrDefault(design => design.Fits(Place))?.Draw(Place);
 		if (plan == null || !isWanted && !IsEnough(plan, store) || Place.Get<Buildings>().FindSite(plan) is not Point site)
