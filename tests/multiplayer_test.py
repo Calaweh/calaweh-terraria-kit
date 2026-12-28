@@ -18,7 +18,7 @@ from harness import MAIN_WORLD, Bot, Server, wait_for
 from netsim import Network
 from perf_gate import check, lasting_differences, measure, percentile, results, server_orders
 
-MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "MonsterProbe", "SubworldLibrary", "PlaceKit", "WorldTravel"]
+MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "MonsterProbe", "SubworldLibrary", "PlaceKit", "WorldKit", "WorldTravel"]
 MONSTERS = {"Loner": 16, "Captain": 5, "Soldier": 25, "Swarmer": 40, "Hunter": 10, "PackHunter": 4}  # 150 with their followers.
 ACTIONS = {"walk": 4, "far away": 2, "travel": 3, "lose connection": 2, "quit and rejoin": 1}
 TRIP_TIMEOUT = 30

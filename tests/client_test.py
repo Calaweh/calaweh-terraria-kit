@@ -162,7 +162,7 @@ def main():
     parser.add_argument("--keep", action="store_true", help="keep the folders with screenshots and measurements")
     options = parser.parse_args()
     options.uncapped = options.uncapped or options.smooth > 0
-    options.mods = MODS + (["SubworldLibrary", "PlaceKit", "WorldTravel"] if options.teleports or options.boat else [])
+    options.mods = MODS + (["SubworldLibrary", "PlaceKit", "WorldKit", "WorldTravel"] if options.teleports or options.boat else [])
     print(f"      {options.clients} real clients, {options.round_trip:.0f} ms round trip, {options.jitter:.0f} ms jitter, {options.loss:.1%} loss")
 
     clients = []

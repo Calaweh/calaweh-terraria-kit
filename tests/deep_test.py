@@ -15,7 +15,7 @@ from harness import Bot, Server, wait_for
 from perf_gate import check, results
 from village_test import MODS, log_lines
 
-TOWN = 2  # Its number among the worlds, in the order of their names.
+TOWN = 3  # Its number among the worlds, in the order of their names.
 
 
 def main():

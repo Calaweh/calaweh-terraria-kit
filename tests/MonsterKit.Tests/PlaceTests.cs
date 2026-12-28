@@ -93,4 +93,21 @@ public static class PlaceTests
 		}
 		Check.True(best < 1, $"{best:F3} ms for 1000 draws from 10000");
 	}
+
+	public static void I20_sites_are_spread_evenly_and_no_kind_is_left_out()
+	{
+		var random = new Random(3);
+		for (int world = 0; world < 50; world++)
+		{
+			var sites = new List<Site<int>>();
+			for (int x = 0; x < 6000; x += 40)
+				sites.Add(new(x, x, x is > 2000 and < 2300 ? "rare" : random.Next(4) == 0 ? "other" : "plain", 0.1f + random.NextSingle() * 0.9f));
+			List<Site<int>> chosen = Spread.Choose(sites, 0, 6000, 6, 420);
+			Check.True(chosen.Count == 6, $"{chosen.Count} of 6");
+			Check.True(chosen.Zip(chosen.Skip(1)).All(two => two.Second.Middle - two.First.Middle >= 500), "too close: " + string.Join(" ", chosen.Select(site => site.Middle)));
+			Check.True(chosen.Select(site => site.Kind).Distinct().Count() == 3, "a kind is missing");
+			Check.True(chosen.SequenceEqual(Spread.Choose(sites, 0, 6000, 6, 420)), "not the same again");
+		}
+		Check.True(Spread.Choose(new List<Site<int>>(), 0, 6000, 6).Count == 0, "sites out of nothing");
+	}
 }

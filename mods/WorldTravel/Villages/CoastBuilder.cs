@@ -291,15 +291,7 @@ public static class CoastBuilder
 		int left = x, row = y;
 		Level(5);
 		village.Spots.Add(new Spot("gate", new Point(left + 2, row)));
-		works.Add(() =>
-		{
-			Carpenter.Furnish(left + 4, row - 1, ItemID.LampPost);
-			if (!Carpenter.Furnish(left, row - 1, ItemID.Sign))
-				return;
-			int sign = Sign.ReadSign(left, row - 1, true);
-			if (sign >= 0)
-				Sign.TextSign(sign, Terraria.Localization.Language.GetTextValue(village.Title));
-		});
+		works.Add(() => Buildings.Gate(left, row, Terraria.Localization.Language.GetTextValue(village.Title)));
 	}
 
 	private static void House(params (Thing What, string Spot)[] special)
@@ -317,24 +309,7 @@ public static class CoastBuilder
 	}
 
 	private static void Furnish(Village village, List<Room> rooms, params (Thing What, string Spot)[] special)
-	{
-		Style style = village.Style;
-		(Thing, Action<Point>) bed = (style.Bed, place => village.Spots.Add(new Spot("bed", place)));
-		for (int i = 0; i < rooms.Count; i++)
-		{
-			var things = new List<(Thing, Action<Point>)>();
-			if (i == 0)
-				things.AddRange(special.Select(thing => (thing.What, thing.Spot == null ? (Action<Point>)null : place => village.Spots.Add(new Spot(thing.Spot, place)))));
-			if (i == rooms.Count - 1)
-				things.Add(bed);
-			if (i > 0)
-				things.Add(bed);
-			(Thing, Action<Point>)[] more = { (style.Table, null), (style.Chair, null), (style.Dresser, null), (style.Bookcase, null) };
-			int needed = things.Count;
-			things.AddRange(more.OrderBy(_ => WorldGen.genRand.Next()));
-			missed += Math.Max(0, needed - Carpenter.Fit(rooms[i], things));
-		}
-	}
+		=> missed += Buildings.Furnish(village.Style, rooms, (kind, tile) => village.Spots.Add(new Spot(kind, tile)), special);
 
 	/// <param name="build">Gets the middle and the first row of the earth.</param>
 	private static void Landmark(int width, Action<int, int> build, string spot = null, int beside = 0)
@@ -394,32 +369,9 @@ public static class CoastBuilder
 		Level(1);
 		int left = x, row = y;
 		Level(10);
-		int board = x + 1;
 		Level(5);
 		village.Spots.Add(new Spot("store", new Point(left + 2, row)));
-		works.Add(() =>
-		{
-			Style style = village.Style;
-			int right = left + 9, ceiling = row - 6;
-			Carpenter.Wall(left + 1, right - 1, ceiling, row - 1, style.StoreWall);
-			Carpenter.Fill(left, right, ceiling, ceiling, style.Frame);
-			Carpenter.Roof(style with { Wall = style.StoreWall }, RoofShape.Gable, left, right - left + 1, ceiling);
-			foreach (int post in new[] { left, right })
-				Carpenter.Post(post, ceiling + 1, style.Beam);
-			Try(VillageThings.StoreSign.TryPlace(left + 4, ceiling - 1, 0)); // In the gable, to be seen from far away.
-			Try(VillageThings.ToolRack.TryPlace(left + 6, row - 3, 0));
-			Try(Carpenter.Furnish(left + 2, ceiling + 1, style.Lantern, hangs: true));
-			foreach ((int x, int up) in new[] { (4, 1), (6, 1), (4, 3) }) // Goods on top of each other.
-				Try(Carpenter.Furnish(left + x, row - up, ItemID.WoodenCrate));
-			Try(VillageThings.NoticeBoard.TryPlace(board, row - 1, 0));
-			int chest = WorldGen.PlaceChest(left + 2, row - 1);
-			Try(chest >= 0);
-			int slot = 0;
-			if (chest < 0)
-				return;
-			foreach (Item item in Supplies.For(style))
-				Main.chest[chest].item[slot++] = item;
-		});
+		works.Add(() => missed += Buildings.Barn(village.Style, left, row));
 	}
 
 	/// <summary>Free ground for one more house, and a trestle next to it.</summary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.ID;
 using WorldKit.Segments;
 
 namespace WorldKit.Lands;
@@ -56,7 +57,7 @@ public static class Survey
 		for (int empty = 0; y > Border && empty < Sky; y--)
 		{
 			Tile tile = Main.tile[x, y];
-			if (IsGround(tile))
+			if (IsLand(tile))
 				(found, empty) = (y, 0);
 			else if (tile.WallType == 0)
 				empty++;
@@ -65,6 +66,8 @@ public static class Survey
 	}
 
 	private static bool IsGround(Tile tile) => tile.HasTile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && !Main.tileFrameImportant[tile.TileType];
+
+	private static bool IsLand(Tile tile) => IsGround(tile) && tile.TileType is not (TileID.LivingWood or TileID.LeafBlock or TileID.LivingMahogany or TileID.LivingMahoganyLeaves or TileID.Cloud or TileID.RainCloud or TileID.SnowCloud);
 
 	private static Patch Look(Rectangle area, int[] ground)
 	{

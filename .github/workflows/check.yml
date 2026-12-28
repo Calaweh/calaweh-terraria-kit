@@ -32,6 +32,7 @@ jobs:
           - { name: logic, tests: trace unit } # Alone, because it measures time.
           - { name: tools, tests: classes seats hot added villages raided renewed }
           - { name: worlds, tests: machine height boats work crowds actions digger flag }
+          - { name: maps, tests: world lands }
           - { name: fights, tests: ways places twins raid warned groups leave }
     name: ${{ matrix.name }}
     steps:

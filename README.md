@@ -18,7 +18,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 |---|---|---|
 | BigWorld | Worlds larger than Large (8400×2400): 10000×3000 by default, up to 16800×3450 in the settings | PerfKit |
 | PerfKit | Fewer stutters on multiplayer servers | – |
-| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, and to a coast with five villages. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
+| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, to a coast with five villages, and to a long land with villages and towns in snow, jungle, desert, mountains and caves. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
 | MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | PathKit |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
 | WorldKit | Joins several complete worlds into one long map with real seas between them, and tells what kind of land is where. Nothing happens by itself | |
@@ -45,7 +45,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 |---|---|---|
 | BigWorld | 生成比“大”（8400×2400）更大的世界：默认 10000×3000，设置里最大 16800×3450 | PerfKit |
 | PerfKit | 减少服务器卡顿 | – |
-| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
+| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；去万村之地，雪地、丛林、沙漠、山地和洞穴里都有村庄和城镇；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
 | MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | PathKit |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
 | WorldKit | 把几个完整的世界接成一张长地图，中间是真的海；认出每块地的地形。自己不会做任何事 | |
@@ -60,7 +60,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 
 | 命令 | 作用 | 模组 |
 |---|---|---|
-| `/travel`、`/travel village`、`/travel deep`、`/home` | 去小岛、去村庄海岸、去地脉镇、回主世界 | WorldTravel |
+| `/travel`、`/travel village`、`/travel deep`、`/travel lands`、`/home` | 去小岛、去村庄海岸、去地脉镇、去万村之地、回主世界 | WorldTravel |
 | `/renew [名字]` | 删掉一个模组世界并重建，会先问你；主世界不受影响（只限单人） | WorldTravel |
 | `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
 | `/money 50` | 给自己 50 金币，不写数字是 100 | WorldTravel |

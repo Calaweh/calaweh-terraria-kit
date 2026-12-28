@@ -81,6 +81,10 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	WideLands: {
+		DisplayName: Wide Lands
+	}
+
 	VillageDeep: {
 		DisplayName: Deep Town
 	}
@@ -589,4 +593,66 @@ Stats: {
 Ranks: {
 	SmallVillage.DisplayName: village
 	Town.DisplayName: town
+}
+
+Places: {
+	Coast0: Saltwick
+	Coast1: Gullhaven
+	Coast2: Tidemark
+	Coast3: Shellport
+	Coast4: Driftwood
+	Coast5: Lanternbay
+	Snow0: Frostholm
+	Snow1: Whitepine
+	Snow2: Icemere
+	Snow3: Coldhearth
+	Snow4: Winterlight
+	Snow5: Northpass
+	Jungle0: Vinewatch
+	Jungle1: Mossbough
+	Jungle2: Greencanopy
+	Jungle3: Fernhollow
+	Jungle4: Orchid Rise
+	Jungle5: Rainleaf
+	Desert0: Dunrest
+	Desert1: Amberwell
+	Desert2: Sandreach
+	Desert3: Sunstone
+	Desert4: Mirage
+	Desert5: Goldendune
+	Mountain0: Highcrag
+	Mountain1: Stonebell
+	Mountain2: Eaglestep
+	Mountain3: Greycliff
+	Mountain4: Cloudgate
+	Mountain5: Ironridge
+	Plain0: Meadowbrook
+	Plain1: Haywick
+	Plain2: Millfield
+	Plain3: Clovers
+	Plain4: Wheatfold
+	Plain5: Larkfield
+	Cave0: Deeplamp
+	Cave1: Underhall
+	Cave2: Echo Rest
+	Cave3: Hollowstone
+	Cave4: Glimmerdeep
+	Cave5: Rootcellar
+}
+
+Realms: {
+	R0: Westmark
+	R1: Middlemark
+	R2: Eastmark
+	R3: Farmark
+}
+
+Lands: {
+	Coast.DisplayName: Coast
+	Snow.DisplayName: Snow
+	Jungle.DisplayName: Jungle
+	Desert.DisplayName: Desert
+	Mountain.DisplayName: Mountains
+	Plain.DisplayName: Plains
+	Cave.DisplayName: Caves
 }

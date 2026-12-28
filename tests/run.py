@@ -57,6 +57,7 @@ TESTS = [
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
     Test("world", "later", 2.2, ("mods/WorldKit/", "tests/world_test.py", "tests/probes/WorldProbe/"), "{python} tests/world_test.py {work} --world {world} --port 18450"),
+    Test("lands", "later", 2.6, (PLACES, WAYS, "mods/WorldKit/", "mods/WorldTravel/", "tests/lands_test.py", "tests/probes/VillageProbe/"), "{python} tests/lands_test.py {work} --world {world} --port 18460"),
     Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),
@@ -82,7 +83,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldKit": "", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
+MODS = {"PerfKit": "", "PathKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
 
 
 def git(*arguments, **options):
@@ -153,9 +154,12 @@ def source(mod):
 
 def build_mods(hot):
     """Compiles the mods that changed since the last time."""
+    def depth(mod):
+        return max((1 + depth(need) for need in MODS[mod].split()), default=0)
+
     marks = {}
-    for mod, needs in MODS.items():
-        digest = hashlib.sha256(marks.get(needs, "").encode())
+    for mod, needs in sorted(MODS.items(), key=lambda item: depth(item[0])):  # What others need comes first.
+        digest = hashlib.sha256("".join(marks[need] for need in needs.split()).encode())
         for path in sorted(glob.glob(source(mod) + "/**", recursive=True)):
             if os.path.isfile(path):
                 digest.update(os.path.relpath(path, COPY).encode())
@@ -172,9 +176,6 @@ def build_mods(hot):
         hot.build(mod, source(mod))
         with open(mark, "w") as file:
             file.write(marks[mod])
-
-    def depth(mod):
-        return 1 + depth(MODS[mod]) if MODS[mod] else 0
 
     for level in sorted({depth(mod) for mod in MODS}):  # What others need comes first.
         with concurrent.futures.ThreadPoolExecutor(4) as pool:

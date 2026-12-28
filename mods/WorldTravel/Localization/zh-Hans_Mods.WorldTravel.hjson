@@ -81,6 +81,10 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	WideLands: {
+		DisplayName: 万村之地
+	}
+
 	VillageDeep: {
 		DisplayName: 地脉镇
 	}
@@ -589,4 +593,66 @@ Stats: {
 Ranks: {
 	SmallVillage.DisplayName: 村庄
 	Town.DisplayName: 城镇
+}
+
+Places: {
+	Coast0: 盐湾村
+	Coast1: 鸥港
+	Coast2: 潮痕村
+	Coast3: 贝壳港
+	Coast4: 浮木村
+	Coast5: 灯湾
+	Snow0: 霜屋村
+	Snow1: 白松村
+	Snow2: 冰湖村
+	Snow3: 寒炉村
+	Snow4: 冬光村
+	Snow5: 北口村
+	Jungle0: 藤望村
+	Jungle1: 苔枝村
+	Jungle2: 绿冠村
+	Jungle3: 蕨谷村
+	Jungle4: 兰坡村
+	Jungle5: 雨叶村
+	Desert0: 沙歇村
+	Desert1: 琥珀井
+	Desert2: 沙岭村
+	Desert3: 日石村
+	Desert4: 蜃景村
+	Desert5: 金丘村
+	Mountain0: 高崖村
+	Mountain1: 石钟村
+	Mountain2: 鹰阶村
+	Mountain3: 灰壁村
+	Mountain4: 云门村
+	Mountain5: 铁脊村
+	Plain0: 溪原村
+	Plain1: 草垛村
+	Plain2: 磨坊原
+	Plain3: 苜蓿村
+	Plain4: 麦栏村
+	Plain5: 云雀村
+	Cave0: 深灯村
+	Cave1: 地厅村
+	Cave2: 回声村
+	Cave3: 空岩村
+	Cave4: 微光村
+	Cave5: 根窖村
+}
+
+Realms: {
+	R0: 西境
+	R1: 中境
+	R2: 东境
+	R3: 远境
+}
+
+Lands: {
+	Coast.DisplayName: 海岸
+	Snow.DisplayName: 雪地
+	Jungle.DisplayName: 丛林
+	Desert.DisplayName: 沙漠
+	Mountain.DisplayName: 山地
+	Plain.DisplayName: 平原
+	Cave.DisplayName: 洞穴
 }

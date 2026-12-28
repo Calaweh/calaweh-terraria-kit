@@ -1,4 +1,6 @@
+using System.Linq;
 using Terraria.ID;
+using WorldTravel.Lands;
 
 namespace WorldTravel.Villages;
 
@@ -33,7 +35,8 @@ public sealed record Style
 
 	/// <summary>The style of a village by its tag, or null.</summary>
 	public static Style Of(PlaceKit.Places.Place place)
-		=> place.Is("fishing") ? Fishing : place.Is("farming") ? Farming : place.Is("market") ? Market : place.Is("forest") ? Forest : place.Is("mountain") ? Mountain : place.Is("deep") ? Town : null;
+		=> place.Is("fishing") ? Fishing : place.Is("farming") ? Farming : place.Is("market") ? Market : place.Is("forest") ? Forest : place.Is("mountain") ? Mountain : place.Is("deep") ? Town
+			: LandVillage.All.FirstOrDefault(land => place.Is(land.Tag))?.Style;
 
 	/// <summary>The town over the mine: walls of stone below, timber above.</summary>
 	public static readonly Style Town = new()
@@ -73,5 +76,29 @@ public sealed record Style
 			Frame = TileID.GrayBrick, Wall = ItemID.GrayBrickWall, StoreWall = ItemID.BorealWoodWall, Roof = TileID.BorealWood, Snow = true, Beam = TileID.BorealBeam, Platform = ItemID.BorealWoodPlatform, Door = ItemID.BorealWoodDoor, Bed = ItemID.BorealWoodBed,
 			Table = ItemID.BorealWoodTable, Chair = ItemID.BorealWoodChair, Bookcase = ItemID.BorealWoodBookcase, Dresser = ItemID.BorealWoodDresser, Lantern = ItemID.BorealWoodLantern,
 			Shapes = new[] { RoofShape.Steep, RoofShape.Swept, RoofShape.Gable },
+		},
+		Snowy = new()
+		{
+			Frame = TileID.BorealWood, Wall = ItemID.BorealWoodWall, Roof = TileID.BorealWood, Snow = true, Beam = TileID.BorealBeam, Platform = ItemID.BorealWoodPlatform, Door = ItemID.BorealWoodDoor, Bed = ItemID.BorealWoodBed,
+			Table = ItemID.BorealWoodTable, Chair = ItemID.BorealWoodChair, Bookcase = ItemID.BorealWoodBookcase, Dresser = ItemID.BorealWoodDresser, Lantern = ItemID.BorealWoodLantern,
+			Shapes = new[] { RoofShape.Steep, RoofShape.Swept, RoofShape.Gable },
+		},
+		Jungle = new()
+		{
+			Frame = TileID.RichMahogany, Wall = ItemID.RichMahoganyWall, Roof = TileID.LeafBlock, Stilts = 2, Beam = TileID.RichMahoganyBeam, Platform = ItemID.RichMahoganyPlatform, Door = ItemID.RichMahoganyDoor, Bed = ItemID.RichMahoganyBed,
+			Table = ItemID.RichMahoganyTable, Chair = ItemID.RichMahoganyChair, Bookcase = ItemID.RichMahoganyBookcase, Dresser = ItemID.RichMahoganyDresser, Lantern = ItemID.RichMahoganyLantern,
+			Shapes = new[] { RoofShape.Swept, RoofShape.Gable, RoofShape.Shed },
+		},
+		Desert = new()
+		{
+			Frame = TileID.SandstoneBrick, Wall = ItemID.SandstoneBrickWall, Roof = TileID.SmoothSandstone, Beam = TileID.WoodenBeam, Platform = ItemID.PalmWoodPlatform, Door = ItemID.PalmWoodDoor, Bed = ItemID.PalmWoodBed,
+			Table = ItemID.PalmWoodTable, Chair = ItemID.PalmWoodChair, Bookcase = ItemID.PalmWoodBookcase, Dresser = ItemID.PalmWoodDresser, Lantern = ItemID.PalmWoodLantern,
+			Shapes = new[] { RoofShape.Hip, RoofShape.Shed, RoofShape.Gambrel },
+		},
+		Cave = new()
+		{
+			Frame = TileID.GrayBrick, Wall = ItemID.StoneSlabWall, Roof = TileID.StoneSlab, Platform = ItemID.WoodPlatform, Door = ItemID.WoodenDoor, Bed = ItemID.Bed,
+			Table = ItemID.WoodenTable, Chair = ItemID.WoodenChair, Bookcase = ItemID.Bookcase, Dresser = ItemID.Dresser, Lantern = ItemID.ChainLantern,
+			Shapes = new[] { RoofShape.Shed, RoofShape.Hip },
 		};
 }

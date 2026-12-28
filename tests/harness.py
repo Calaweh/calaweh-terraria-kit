@@ -29,6 +29,19 @@ def wait_for(condition, seconds):
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # A test that is stopped still stops its servers.
 
 
+def end_leftover(config):
+    """Ends a server with the same settings file, which a stopped test has left behind. It would keep the port."""
+    for number in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{number}/cmdline", "rb") as file:
+                words = file.read().decode(errors="replace").split("\0")
+            if "tModLoader.dll" in words and config in words:
+                os.kill(int(number), signal.SIGKILL)
+                time.sleep(1)
+        except OSError:
+            pass  # It has ended in the meantime.
+
+
 class Server:
     """`work` holds tml-run/ (unpacked tModLoader) and save2/Mods/ (compiled mods)."""
 
@@ -59,6 +72,7 @@ class Server:
         # World servers find each other through files here, so two tests at the same time need different folders. It must be a short path.
         self.temporary = tempfile.mkdtemp(prefix="wt", dir="/tmp")
         environment = dict(os.environ, PROBE=self.probe, TMPDIR=self.temporary, DOTNET_GCHeapHardLimit="0xC0000000", **(variables or {}))
+        end_leftover(self.folder + "/server.txt")
         self.process = subprocess.Popen(
             ["dotnet", "tModLoader.dll", "-server", "-config", self.folder + "/server.txt", "-tmlsavedirectory", self.folder + "/save"],
             cwd=work + "/tml-run", env=environment, stdin=subprocess.PIPE, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT)

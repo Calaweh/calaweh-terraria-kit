@@ -99,7 +99,7 @@ public class QuietVillages : GlobalNPC
 	public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
 	{
 		(int x, int y) = (spawnInfo.SpawnTileX, spawnInfo.SpawnTileY);
-		if (SubworldLibrary.SubworldSystem.Current is VillageCoast or VillageDeep && Atlas.At(x, y) is Place place && place.Is("village")
+		if (SubworldLibrary.SubworldSystem.Current is VillageCoast or VillageDeep or Lands.WideLands && Atlas.At(x, y) is Place place && place.Is("village")
 			&& (!place.Is("deep") || HasWall(x, y - 1) || HasWall(x, y + 2) || spawnInfo.Water || !PlaceKit.Orders.Ground.IsNatural(Main.tile[x, y].TileType))) // Holes and the mine are as dangerous as anywhere. Also not on roofs, floors and bridges, nor in the lake.
 			pool.Clear();
 	}

@@ -4,5 +4,6 @@
     <!-- Extract SubworldLibrary.dll here, or point this at your copy, to build. -->
     <Reference Include="$(SubworldLibraryPath)" Condition="'$(SubworldLibraryPath)' != ''" />
     <Reference Include="$(PlaceKitPath)" Condition="'$(PlaceKitPath)' != ''" />
+    <Reference Include="$(WorldKitPath)" Condition="'$(WorldKitPath)' != ''" />
   </ItemGroup>
 </Project>

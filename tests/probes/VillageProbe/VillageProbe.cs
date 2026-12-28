@@ -196,6 +196,11 @@ public partial class Recorder : ModSystem
 			{
 				Vector2 square = tested.SpotsOf("square").First().World;
 				int there = Main.npc.Count(npc => npc.active && npc.ModNPC is Resident body && body.Home == tested && npc.Distance(square) < 30 * 16);
+				for (int i = 0; i < 40 && there == 0 && tested.Get<Happening>().Event != null; i++) // On a slow computer they are still on their way.
+				{
+					yield return 60;
+					there = Main.npc.Count(npc => npc.active && npc.ModNPC is Resident body && body.Home == tested && npc.Distance(square) < 30 * 16);
+				}
 				Say("U7", "festival without people at the square", there > 0 ? 0 : 1);
 				Say("info", "people at the square", there);
 			}

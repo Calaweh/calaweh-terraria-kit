@@ -217,9 +217,11 @@ public static class Carpenter
 
 	/// <summary>Only a roof, for towers.</summary>
 	/// <param name="ceiling">The row below its lowest part above the walls.</param>
-	public static void Roof(Style style, RoofShape shape, int left, int width, int ceiling)
+	public static void Roof(Style style, RoofShape shape, int left, int width, int ceiling, bool chimney = false)
 	{
 		int[] top = RoofLine(shape, width, ceiling);
+		if (chimney) // Behind the roof.
+			Chimney(left + (WorldGen.genRand.NextBool() ? 2 : width - 5), x => top[x - left + Overhang]);
 		Roof(style, top, left - Overhang);
 		for (int i = 1; i < top.Length - 1; i++)
 			Wall(left - Overhang + i, left - Overhang + i, Math.Max(top[i], Math.Max(top[i - 1], top[i + 1])) + 1, ceiling - 1, style.Wall);

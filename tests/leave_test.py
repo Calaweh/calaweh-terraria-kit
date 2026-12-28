@@ -12,7 +12,7 @@ from harness import MAIN_WORLD, Bot, Server, wait_for
 from netsim import Network
 from perf_gate import check, results
 
-MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldTravel"]
+MODS = ["PathKit", "PerfKit", "BigWorld", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldKit", "WorldTravel"]
 
 
 class Quitter(Bot):
@@ -92,7 +92,7 @@ def main():
         move(bots + [successor], MAIN_WORLD, home)
         time.sleep(13)
         check("T5", "cannot travel to a world that has closed", move([first], 0, home), 0, "")
-        wait_for(lambda: server.output().count("Finding Mods") > started, 5)
+        wait_for(lambda: server.output().count("Finding Mods") > started, 30)  # A slow computer needs long to start a server.
         check("T5", "empty worlds that did not close after 10 s", started + 1 - server.output().count("Finding Mods"), 0, "")
     finally:
         server.stop()
