@@ -59,6 +59,15 @@ public class PlaceKitConfig : Settings
 	[DefaultValue(true)]
 	public bool PlacesMayFight;
 
+	// A place is lost for good when enemies destroy its heart. When off, a heart cannot be destroyed.
+	[DefaultValue(true)]
+	public bool PlacesCanFall;
+
+	// How much a heart can take. It heals within three days.
+	[DefaultValue(6000)]
+	[Range(100, 100000)]
+	public int HeartLife;
+
 	// The flag also takes back the blocks that players dug out themselves during the danger, and the people put them back.
 	[DefaultValue(false)]
 	public bool TakeBackOwnDigging;

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Hearts;
 using PlaceKit.Life;
 using PlaceKit.People;
 using PlaceKit.Places;
@@ -75,7 +76,23 @@ public sealed record Preparation(string Name, params int[] Checks)
 		new("War", 136, 137) { World = Wide, Target = "Guard", Hour = 9 },
 		new("Voyage", 138, 139) { World = Wide, Target = "pier", Hour = 9 },
 		new("Furniture", 140) { World = Deep, Target = "Mayor", Hour = 9 },
+		new("Altar", 143, 144, 145) { World = Coast, Target = "market", Hour = 9, Items = new (int, int)[] { (ModContent.ItemType<RevivalAltar>(), 1), (ItemID.TerraBlade, 1), (ItemID.IronPickaxe, 1), (ItemID.Dynamite, 10) } },
 	};
+
+	/// <summary>Not on the ground: the player is brought away in the next moment, and it would stay behind.</summary>
+	internal static void PutIntoBag(Player player, int type, int count)
+	{
+		var item = new Item(type);
+		while (count > 0)
+		{
+			Item part = item.Clone();
+			part.stack = Math.Min(count, item.maxStack);
+			count -= part.stack;
+			Item rest = player.GetItem(player.whoAmI, part, GetItemSettings.NPCEntityToPlayerInventorySettings);
+			if (!rest.IsAir) // The bag is full.
+				player.QuickSpawnItem(player.GetSource_Misc("Ready"), rest, rest.stack);
+		}
+	}
 
 	public void Apply(Player player)
 	{
@@ -86,7 +103,7 @@ public sealed record Preparation(string Name, params int[] Checks)
 		{
 			int missing = count - player.CountItem(item, count);
 			if (missing > 0)
-				player.QuickSpawnItem(player.GetSource_Misc("Ready"), item, missing);
+				PutIntoBag(player, item, missing);
 		}
 		if (Gold > 0)
 			MoneyCommand.Give(player, Gold);

@@ -158,6 +158,7 @@ public class Buildings : PlaceData
 /// </summary>
 public class Build : Order
 {
+	private const int Few = 3, Many = 10, PartsEach = 25; // Workers, and parts for each of them.
 	private const int AtOnce = 40; // Pieces of one material to carry.
 	private const int LookAll = 120; // Updates between two looks at the whole plan.
 	private const int Look = 6; // Updates between two looks for the next part.
@@ -165,7 +166,7 @@ public class Build : Order
 	private static readonly Point[] sides = { new(0, 1), new(-1, 0), new(1, 0), new(0, -1) };
 
 	private readonly Dictionary<int, (int X, int Y, bool Wall)> jobs = new(); // By person.
-	private readonly Dictionary<int, int> fetching = new();
+	private readonly Dictionary<int, (int Item, int Count)> fetching = new();
 	private readonly HashSet<int> none = new(); // Materials that are not there.
 	private readonly HashSet<(int, int)> skipped = new();
 	private readonly List<(int X, int Y, bool Wall)> left = new(); // What was wrong at the last look.
@@ -212,25 +213,27 @@ public class Build : Order
 		});
 	}
 
-	public override int MostWorkers => 3;
+	public override int MostWorkers => Math.Clamp(left.Count / PartsEach, Few, Many);
 	public override float Suits(Persona who) => who.Job.Builds ? 2 : Age > 90 ? 0.9f : 0;
-	public override float DonePart => all == 0 ? 0 : 1 - (float)Buildings.CountMissing(Plan, At) / all;
+	public override float DonePart => all == 0 ? 0 : 1 - Wrong / (float)Math.Max(all, Wrong);
+
+	private int Wrong => Buildings.CountMissing(Plan, At, Place.Get<Ground>());
 
 	public override Progress Work(Worker worker)
 	{
 		int id = worker.Persona.Id;
 		if (all == 0)
-			all = Math.Max(1, Buildings.CountMissing(Plan, At));
-		if (fetching.TryGetValue(id, out int wanted))
+			all = Math.Max(1, Wrong);
+		if (fetching.TryGetValue(id, out var wanted))
 		{
-			Progress there = worker.Fetch(wanted, AtOnceFor(wanted));
+			Progress there = worker.Fetch(wanted.Item, wanted.Count);
 			if (there == Progress.GoesOn)
 				return there;
 			fetching.Remove(id);
 			if (there == Progress.Waits)
 			{
-				none.Add(wanted);
-				Missing = wanted;
+				none.Add(wanted.Item);
+				Missing = wanted.Item;
 			}
 			return Progress.GoesOn;
 		}
@@ -254,7 +257,7 @@ public class Build : Order
 		if (item != 0 && mine == 0)
 		{
 			jobs.Remove(id);
-			fetching[id] = item;
+			fetching[id] = (item, AtOnceFor(item)); // Counts the whole plan, so only once.
 			return Progress.GoesOn;
 		}
 		if (!worker.Reach(tile))
@@ -346,6 +349,7 @@ public class Build : Order
 			if (!Plan.IsRight(x, y, At, wall))
 				left.Add((x, y, wall));
 		}
+		all = Math.Max(all, left.Count); // More can break while they work.
 	}
 
 	/// <summary>The best next part for this worker, or null when there is nothing that can be done now.</summary>

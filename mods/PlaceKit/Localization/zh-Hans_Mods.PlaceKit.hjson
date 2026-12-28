@@ -11,6 +11,24 @@ Items.LayoutFlag: {
 
 Tiles.LayoutFlagTile.MapEntry: 布局旗
 
+Items.RevivalAltar: {
+	DisplayName: 复活祭坛
+	Tooltip:
+		'''
+		放在村庄里：被打倒的居民会在这里醒来
+		它也是村庄的核心：平时谁也弄不坏，开战后被敌人摧毁，村庄就没有了
+		放的人可以用镐子收回
+		'''
+}
+
+Tiles.RevivalAltarTile.MapEntry: 复活祭坛
+
+Heart: {
+	Fine: "{0}的核心：{1}%。被打倒的居民会在这里醒来"
+	Revives: "被打倒的居民会在这里醒来"
+	Fell: "{0}的核心被摧毁了！居民都离开了，这里不再是一个村庄"
+}
+
 Flag: {
 	Home: 家园
 	Planted: "{0}：旗子记住了 {1} x {2} 格的范围"
@@ -181,7 +199,17 @@ Configs.PlaceKitConfig: {
 
 	PlacesMayFight: {
 		Label: "地点之间会开战"
-		Tooltip: "关系非常差时，警告一天后开战。房子不会坏，居民只会被打倒"
+		Tooltip: "关系非常差时，警告一天后开战。房子不会坏，居民只会被打倒，但是村庄的核心可以被摧毁"
+	}
+
+	PlacesCanFall: {
+		Label: "村庄可以被消灭"
+		Tooltip: "敌人摧毁核心后，村庄就永远消失。关掉后核心打不坏"
+	}
+
+	HeartLife: {
+		Label: "核心的生命"
+		Tooltip: "不打仗时三天恢复满。改了以后，下次走近村庄时生效"
 	}
 }
 
@@ -500,6 +528,8 @@ Orders: {
 	TearDown.DisplayName: "拆除"
 	Stow.DisplayName: "搬东西进仓库"
 	Tend.DisplayName: "照料树和药草"
+	TendLodes.DisplayName: "填石头养矿脉"
+	Robbery.DisplayName: "抢钱"
 	Thin.DisplayName: "砍树取木头"
 	Quarry.DisplayName: "去矿洞采矿"
 	DigOre.DisplayName: "挖矿"

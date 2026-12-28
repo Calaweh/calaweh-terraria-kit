@@ -27,6 +27,7 @@ public class Atlas : ModSystem
 	private static TagCompound newer; // Saved by a newer version of the mod.
 	private static int lastId;
 	private static bool hasWorldPlaces;
+	private static readonly HashSet<string> destroyed = new(); // Keys that do not come back.
 
 	public static IReadOnlyList<Place> All => all;
 
@@ -83,6 +84,15 @@ public class Atlas : ModSystem
 		place.Get<Happening>().Stop();
 		TakeOut(place);
 		Packets.SendRemoved(place);
+		return true;
+	}
+
+	/// <summary>Like <see cref="Remove"/>, and the <see cref="WorldPlace"/> that made it does not make it again.</summary>
+	public static bool Destroy(Place place)
+	{
+		if (!Remove(place))
+			return false;
+		destroyed.Add(place.Key);
 		return true;
 	}
 
@@ -216,6 +226,7 @@ public class Atlas : ModSystem
 		all.Clear();
 		byId.Clear();
 		byKey.Clear();
+		destroyed.Clear();
 		newer = null;
 		Array.Clear(told);
 		foreach (Dictionary<Place, uint> known in near)
@@ -235,6 +246,8 @@ public class Atlas : ModSystem
 		}
 		tag["places"] = all.Select(place => place.Save()).ToList();
 		tag["format"] = Format;
+		if (destroyed.Count > 0)
+			tag["destroyed"] = destroyed.ToList();
 	}
 
 	public override void LoadWorldData(TagCompound tag)
@@ -245,6 +258,7 @@ public class Atlas : ModSystem
 			Mod.Logger.Warn("The places of this world were saved by a newer version of PlaceKit. They are kept, but cannot be used.");
 			return;
 		}
+		destroyed.UnionWith(tag.GetList<string>("destroyed"));
 		foreach (TagCompound saved in tag.GetList<TagCompound>("places"))
 		{
 			Place place = Place.Load(saved);
@@ -260,7 +274,7 @@ public class Atlas : ModSystem
 		hasWorldPlaces = true; // Now everything has been loaded, also by other mods.
 		foreach (PlaceContent maker in PlaceContent.All<WorldPlace>())
 		{
-			if (((WorldPlace)maker).Create() is Place place)
+			if (((WorldPlace)maker).Create() is Place place && !destroyed.Contains(place.Key))
 				Add(place);
 		}
 	}

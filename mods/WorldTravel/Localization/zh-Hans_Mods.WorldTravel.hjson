@@ -88,6 +88,7 @@ Ready: {
 	War: '''输入 /place war，跟着士兵走；/place peace 讲和；/place bonds 看关系'''
 	Voyage: '''这里是最右边的码头。右键船，选“继续航行”'''
 	Furniture: '''旧地图还没有新家具：先输入 /renew 并确认（这张地图会重建，里面改过的东西都会没有），再输入 /ready 140 回到镇长这里'''
+	Altar: '''把祭坛放在广场旁的空地上，右键点它。旧地图的村庄还没有祭坛，/renew 重建后才自带'''
 }
 
 Harbor: {

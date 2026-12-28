@@ -16,13 +16,13 @@ public sealed class Siege : ModSystem
 	}
 }
 
-/// <summary>The flag itself stays, and what it stands on.</summary>
+/// <summary>The flag itself stays, an altar too, and what they stand on.</summary>
 [ExtendsFromMod("ActionKit")]
 public sealed class FlagIsSafe : BreakRule
 {
 	public override Verdict Judge(BreakQuestion question)
 	{
-		int flag = ModContent.TileType<LayoutFlagTile>();
-		return question.Tile.TileType == flag || Main.tile[question.X, question.Y - 1] is { HasTile: true } above && above.TileType == flag ? Verdict.No : Verdict.None;
+		static bool IsSafe(Tile tile) => tile.HasTile && TileLoader.GetTile(tile.TileType) is LayoutFlagTile or Hearts.AltarTile;
+		return IsSafe(question.Tile) || IsSafe(Main.tile[question.X, question.Y - 1]) ? Verdict.No : Verdict.None;
 	}
 }

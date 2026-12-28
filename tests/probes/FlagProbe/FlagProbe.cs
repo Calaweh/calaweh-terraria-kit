@@ -227,7 +227,7 @@ public class Siege : ModSystem
 	{
 		int type = ModContent.TileType<LayoutFlagTile>();
 		WorldGen.PlaceObject(flag.X, flag.Y + 3, type, true);
-		typeof(FlagCare).GetMethod("Plant", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { flag.X, flag.Y + 3 });
+		typeof(FlagCare).GetMethod("Plant", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { flag.X, flag.Y + 3, null });
 	}
 
 	/// <summary>Lets everybody work faster than the clock.</summary>

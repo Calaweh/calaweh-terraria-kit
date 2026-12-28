@@ -109,6 +109,8 @@ public static class LandBuilder
 		Settlement town = Raise((LandVillage)site.What.Land, site.What.Area, SeedOf(Main.ActiveWorldFileData.Seed) ^ (part * 1_000_003 + site.Middle * 7919), isTown, built.Count(other => other.Is(((LandVillage)site.What.Land).Tag)));
 		built.Add(town);
 		Place place = town.Settle();
+		if (place != null)
+			Villages.Village.AddAltar(place);
 		Log($"{town.Key} at {town.Area}: {place?.Get<Population>().All.Count} people, {town.Missed} missed; {town.Form}");
 		return place;
 	}

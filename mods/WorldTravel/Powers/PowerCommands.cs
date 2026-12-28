@@ -84,7 +84,7 @@ public class MoneyCommand : ModCommand
 		for (int i = 0; i < coins.Length; i++)
 		{
 			if (coins[i] > 0)
-				player.QuickSpawnItem(player.GetSource_Misc("Money"), ItemID.CopperCoin + i, coins[i]);
+				Preparation.PutIntoBag(player, ItemID.CopperCoin + i, coins[i]);
 		}
 	}
 }

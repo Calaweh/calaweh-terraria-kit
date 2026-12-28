@@ -31,6 +31,9 @@ public sealed class Persona
 	/// <summary>Seconds until somebody who was knocked out comes back.</summary>
 	public int Down { get; internal set; }
 
+	/// <summary>Was knocked out and has not been seen since.</summary>
+	internal bool Returns { get; set; }
+
 	/// <summary>The item they fight with, or 0: the strongest in the bag that is made for it. Tools count only for whose job they are the weapon.</summary>
 	public int Weapon => Atlas.IsAuthority ? Bag.Best(ForceOf)?.type ?? 0 : shownWeapon;
 

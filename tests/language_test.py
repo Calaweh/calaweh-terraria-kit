@@ -31,6 +31,8 @@ def read(path):
                 key = ".".join(groups + [match[1]])
                 if match[2] == "{":
                     groups.append(match[1])
+                elif len(match[2]) >= 6 and match[2].startswith("'''") and match[2].endswith("'''"):
+                    texts[key] = match[2][3:-3]
                 elif match[2].startswith("'''"):
                     many = [key, match[2][3:]]
                 elif match[2] == "" :
@@ -55,6 +57,12 @@ def main():
             numbers = [set(re.findall(r"\{\d+", one[key])) for one in texts]
             if numbers[0] != numbers[1]:
                 problems.append(f"{mod}: {key} has {numbers[0] or 'nothing'} in English and {numbers[1] or 'nothing'} in Chinese")
+        kinds = re.compile(r"class (\w+)(?:\([^)]*\))? : (?:Order|Journey|Commission|Gather)\b")
+        for path in glob.glob(folder + "**/*.cs", recursive=True):
+            with open(path, encoding="utf-8-sig") as file:
+                for line in file:
+                    if "abstract" not in line and (match := kinds.search(line)) and f"Orders.{match[1]}.DisplayName" not in texts[0]:
+                        problems.append(f"{mod}: the work {match[1]} has no name for players")
         for path in glob.glob(folder + "**/*.cs", recursive=True):
             if "/obj/" in path or "/bin/" in path:
                 continue

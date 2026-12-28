@@ -105,7 +105,7 @@ public class Population : PlaceData
 
 	internal void KnockOut(Persona persona)
 	{
-		persona.Down = DownFor;
+		(persona.Down, persona.Returns) = (DownFor, true);
 		if (persona.Order is Life.Journey way)
 			Place.Get<Board>().End(way, false); // Nobody goes on with empty hands later.
 		else
@@ -133,6 +133,7 @@ public class Population : PlaceData
 			foreach (Persona persona in all)
 			{
 				woke |= persona.Down > 0 && --persona.Down == 0;
+				persona.Returns &= persona.Down > 0; // Has been back for a while when somebody comes.
 				HideFarOne(persona);
 			}
 			if (woke)
@@ -149,7 +150,10 @@ public class Population : PlaceData
 			if (nearest > HideBeyond)
 				Resident.Vanish(BodyOf(persona));
 			else if (nearest < ShowWithin && persona.Down == 0 && BodyOf(persona) == null)
-				Resident.Appear(Place, persona);
+			{
+				Resident.Appear(Place, persona, persona.Returns ? Hearts.Heart.RevivalOf(Place) : null);
+				persona.Returns = false;
+			}
 		}
 		if (woke)
 			Sync();

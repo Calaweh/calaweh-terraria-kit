@@ -56,6 +56,7 @@ TESTS = [
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
+    Test("ruin", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18398 --part ruin"),
     Test("cycle", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18397 --part cycle"),
     Test("world", "later", 2.2, ("mods/WorldKit/", "tests/world_test.py", "tests/probes/WorldProbe/"), "{python} tests/world_test.py {work} --world {world} --port 18450"),
     Test("voyage", "later", 2.2, ("mods/WorldKit/", "mods/WorldTravel/", "tests/voyage_test.py", "tests/probes/VillageProbe/Voyages.cs"), "{python} tests/voyage_test.py {work} --world {world} --port 18480"),

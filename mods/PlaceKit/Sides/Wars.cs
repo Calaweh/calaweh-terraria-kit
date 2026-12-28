@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Hearts;
 using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
@@ -15,7 +16,7 @@ namespace PlaceKit.Sides;
 
 /// <summary>
 /// Wars between places. They begin only when two dislike each other very much, a day after a warning, and end with peace after some battles or some days.
-/// Whole realms fight together. Buildings stay as they are and nobody dies of it, unless the rules say so. Only where the world is calculated.
+/// Whole realms fight together. Buildings stay as they are and nobody dies of it, unless the rules say so. A place whose <see cref="Heart"/> is destroyed is lost. Only where the world is calculated.
 /// </summary>
 public class Wars : PlaceData
 {
@@ -112,7 +113,7 @@ public class Wars : PlaceData
 		foreach ((string key, Conflict conflict) in all.ToList())
 		{
 			conflict.Days++;
-			if (Atlas.Find(key) is not Place enemy || conflict.Days >= (conflict.Leads ? LongestWar : LongestWar + 1) || conflict.Leads && Math.Abs(conflict.Score) >= Decided)
+			if (Atlas.Find(key) is not Place enemy || conflict.Days >= (conflict.Leads ? LongestWar : LongestWar + 1) || conflict.Leads && IsDecided(enemy, conflict.Score))
 				MakePeace(Atlas.Find(key), key); // Those who only help end it themselves when their leader is gone.
 			else if (conflict.Leads)
 				March(enemy);
@@ -127,6 +128,9 @@ public class Wars : PlaceData
 			Threaten(other);
 		}
 	}
+
+	/// <summary>Whoever can still take the heart of the enemy goes on.</summary>
+	private static bool IsDecided(Place enemy, int score) => score <= -Decided || score >= Decided && !(PlaceKitConfig.Rules.PlacesCanFall && enemy.Get<Heart>().IsStanding);
 
 	private void Quarrel(Persona governor, Place[] near)
 	{
@@ -215,6 +219,9 @@ public class Wars : PlaceData
 		Packets.Tell(Place, "Mods.PlaceKit.Wars.Ends", other.Name);
 		Packets.Tell(other, "Mods.PlaceKit.Wars.Ends", Place.Name);
 	}
+
+	/// <summary>The enemy is no place anymore.</summary>
+	internal void EndWithNobody(string key) => MakePeace(null, key);
 
 	private void Forget(Place enemy)
 	{
@@ -313,7 +320,7 @@ public class Wars : PlaceData
 /// </summary>
 public sealed class Battle(Place place, Place from)
 {
-	private const int Longest = 240, Patience = 8, Blows = 12; // Seconds; seconds without defenders; seconds between two who fall unseen.
+	private const int Longest = 240, Patience = 8, Siege = 40, Blows = 12; // Seconds; seconds without defenders; the same while they strike the heart; seconds between two who fall unseen.
 	private const float Prize = 0.15f;
 	private const int MostPrize = 50_000, MostFood = 30; // Copper; pieces.
 
@@ -339,6 +346,9 @@ public sealed class Battle(Place place, Place from)
 
 	internal void Stop() => End(null);
 
+	/// <summary>The heart of the place is destroyed, by whomever.</summary>
+	internal void WinByHeart() => End(true);
+
 	/// <returns>True when everybody has gone home and it can be forgotten.</returns>
 	internal bool Update()
 	{
@@ -361,8 +371,15 @@ public sealed class Battle(Place place, Place from)
 		if (!place.Get<Population>().IsShown && time % Blows == 0)
 			Strike();
 		without = Defenders.Any() ? 0 : without + 1;
-		if (without >= Patience)
-			End(true);
+		var heart = place.Get<Heart>();
+		bool isStruck = heart.Body != null; // Somebody is near and can see it.
+		if (without >= (isStruck ? Siege : Patience))
+		{
+			if (!isStruck && heart.IsStanding && !heart.HurtUnseen())
+				heart.Fall(); // Ends this too.
+			else
+				End(true);
+		}
 		else if (time >= Longest)
 			End(null);
 		return false;

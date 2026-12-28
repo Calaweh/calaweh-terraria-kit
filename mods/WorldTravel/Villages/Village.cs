@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Hearts;
 using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
@@ -43,6 +44,13 @@ public sealed record Village(string Name, Style Style, int Cover, params string[
 		return design;
 	}
 
+	/// <summary>Near the first square, so that everybody passes it, or near another spot. Without room the village has none.</summary>
+	internal static void AddAltar(Place place)
+	{
+		if (!place.Spots.OrderBy(spot => spot.Kind switch { "square" => 0, "gate" => 1, "bed" => 3, _ => 2 }).ToList().Any(spot => AltarTile.PutNear<RevivalAltarTile>(place, spot.Tile)))
+			ModContent.GetInstance<WorldTravel>().Logger.Info($"Villages: {place.Key} has no room for an altar");
+	}
+
 	/// <summary>Gives everybody a bed of their own and puts the village into the world.</summary>
 	public Place Settle()
 	{
@@ -55,6 +63,7 @@ public sealed record Village(string Name, Style Style, int Cover, params string[
 		};
 		if (!Atlas.Add(place))
 			return null;
+		AddAltar(place);
 		int people = System.Math.Min(MostPeople, Spots.Count(spot => spot.Kind == "bed"));
 		for (int i = 0; i < people; i++)
 			place.Get<Population>().Add(PlaceContent.Find<Job>("WorldTravel/" + Jobs[i % Jobs.Length]) ?? ModContent.GetInstance<Resting>());

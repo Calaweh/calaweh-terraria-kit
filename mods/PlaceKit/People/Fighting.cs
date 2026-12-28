@@ -63,8 +63,8 @@ public class Defend : Habit
 
 		void Offer(Entity entity, bool isEnemy)
 		{
-			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? Attacked(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
-				(nearest, best) = (entity, distance);
+			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && (entity is NPC { ModNPC: Hearts.HeartBody } ? Sight - 1 : distance) is var rank && rank < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? Attacked(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
+				(nearest, best) = (entity, rank); // Soldiers go for the heart, however far, when nobody stands in their way.
 		}
 	}
 
@@ -76,6 +76,8 @@ public class Defend : Habit
 	{
 		if (npc.ModNPC is Resident other) // Of a place that this one is at war with, or on the other side in a fight.
 			return other != who && !other.IsDown && !npc.dontTakeDamage && (Side.AreEnemies(who.Side, other.Side) || Meet(who, other) || Meet(other, who));
+		if (npc.ModNPC is Hearts.HeartBody heart)
+			return who.Persona.Order is Invade { IsBack: false } order && order.To == heart.Home?.Key && Side.AreEnemies(who.Side, Side.Of(npc));
 		if (npc.friendly || npc.dontTakeDamage || npc.CountsAsACritter)
 			return false;
 		string side = Side.Of(npc);

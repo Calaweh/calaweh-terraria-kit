@@ -11,6 +11,24 @@ Items.LayoutFlag: {
 
 Tiles.LayoutFlagTile.MapEntry: Layout Flag
 
+Items.RevivalAltar: {
+	DisplayName: Revival Altar
+	Tooltip:
+		'''
+		In a village, people who were knocked out wake up here
+		It is also the heart of the village: nobody can harm it in peace, but when enemies destroy it in a war, the village is lost
+		Whoever has put it there can take it back with a pickaxe
+		'''
+}
+
+Tiles.RevivalAltarTile.MapEntry: Revival Altar
+
+Heart: {
+	Fine: "The heart of {0}: {1}%. People who were knocked out wake up here"
+	Revives: "People who were knocked out wake up here"
+	Fell: "The heart of {0} is destroyed! Everybody has left, and this is no village anymore"
+}
+
 Flag: {
 	Home: Home
 	Planted: "{0}: the flag keeps an area of {1} x {2} tiles"
@@ -181,7 +199,17 @@ Configs.PlaceKitConfig: {
 
 	PlacesMayFight: {
 		Label: "Places may fight"
-		Tooltip: "When they dislike each other very much, there is war a day after a warning. Buildings stay as they are and people are only knocked out"
+		Tooltip: "When they dislike each other very much, there is war a day after a warning. Buildings stay as they are and people are only knocked out, but the heart of a village can be destroyed"
+	}
+
+	PlacesCanFall: {
+		Label: "Villages can be lost"
+		Tooltip: "When enemies destroy its heart, a village is gone for good. When off, a heart cannot be destroyed"
+	}
+
+	HeartLife: {
+		Label: "Life of a heart"
+		Tooltip: "It heals within three days while there is peace. A change counts the next time somebody comes near"
 	}
 }
 
@@ -500,6 +528,8 @@ Orders: {
 	TearDown.DisplayName: "Tearing down"
 	Stow.DisplayName: "carrying things to the storehouse"
 	Tend.DisplayName: "tending trees and herbs"
+	TendLodes.DisplayName: "feeding the veins of ore"
+	Robbery.DisplayName: "robbing somebody"
 	Thin.DisplayName: "felling a tree for wood"
 	Quarry.DisplayName: "digging in the mine"
 	DigOre.DisplayName: "digging ore"

@@ -56,6 +56,13 @@ public partial class Recorder
 			bodies = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident body && body.Home == place).Select(npc => (Resident)npc.ModNPC).ToList();
 		}
 		Say("O3", "people who do not appear", people.All.Count - bodies.Count);
+		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == "ruin")
+		{
+			foreach (int step in Ruin(place, bodies))
+				yield return step;
+			Finish("report");
+			yield break;
+		}
 		place.Get<Happening>().Stop();
 		Board board = place.Get<Board>();
 		board.All.ToList().ForEach(order => board.End(order, false));
@@ -179,6 +186,55 @@ public partial class Recorder
 			foreach (Projectile shot in Main.ActiveProjectiles)
 				shot.Update(shot.whoAmI);
 		}
+	}
+
+	/// <summary>Half of the city wall is blown up, and more of it while they already work.</summary>
+	private IEnumerable<int> Ruin(Place place, List<Resident> bodies)
+	{
+		const int longest = 2400; // Seconds.
+		Spot post = place.SpotsOf(Watch.Spot).First();
+		int outside = post.Tile.X + 2, ground = post.Tile.Y;
+		var buildings = place.Get<Buildings>();
+		foreach (Order order in place.Get<Board>().All.ToList())
+			place.Get<Board>().End(order, false);
+		buildings.RememberAll();
+		int before = buildings.CountMissing(), needed = 0;
+		void Blow(int top, int bottom)
+		{
+			WorldGen.gen = true;
+			for (int x = outside - 12; x <= outside; x++)
+			{
+				for (int y = ground - top; y < ground - bottom; y++)
+				{
+					WorldGen.KillTile(x, y, noItem: true);
+					Main.tile[x, y].WallType = 0;
+				}
+			}
+			WorldGen.gen = false;
+		}
+		Blow(4, 0);
+		int broken = 0, left = int.MaxValue;
+		float least = 1, most = 0;
+		for (; needed < longest && left > before; needed++)
+		{
+			(Main.dayTime, Main.time) = (true, 16000);
+			Live(bodies, 1, () => false);
+			Atlas.UpdateSecond(place);
+			if (needed == 60)
+				Blow(20, 4);
+			left = needed < 60 ? int.MaxValue : buildings.CountMissing();
+			broken = Math.Max(broken, needed < 60 ? 0 : left - before);
+			if (place.Get<Board>().All.OfType<Build>().FirstOrDefault() is Build build)
+				(least, most) = (Math.Min(least, build.DonePart), Math.Max(most, build.DonePart));
+			if (needed % 300 == 0)
+				Say("info", $"after {needed} s", $"{(needed < 60 ? 0 : left - before)} parts; " + string.Join("; ", place.Get<Board>().All.OfType<Build>().Select(order => $"{order.DonePart:P0}, missing {Lang.GetItemNameValue(order.Missing)}, {order.Workers.Count} workers")));
+			if (needed % 40 == 0)
+				yield return 1;
+		}
+		Say("info", "parts that were broken, and seconds until all was repaired", $"{broken}, {needed}");
+		Say("O18", "less than 200 parts were broken", Math.Max(0, 200 - broken));
+		Say("O18", "parts of the ruined wall that are not repaired", left - before);
+		Say("O18", "progress below 0 or above 100 %", least < 0 || most > 1 ? 1 : 0);
 	}
 
 	/// <summary>Guards against monsters that stand outside, in peace; then a hole in the wall.</summary>

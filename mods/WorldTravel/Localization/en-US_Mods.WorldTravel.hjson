@@ -88,6 +88,7 @@ Ready: {
 	War: '''Type /place war and follow the soldiers; /place peace ends it; /place bonds shows how places get along'''
 	Voyage: '''This is the pier at the right end. Right-click the boat and sail on'''
 	Furniture: '''An old map does not have the new furniture: type /renew and agree (this map is made anew and all changes in it are lost), then /ready 140 to come back to the mayor'''
+	Altar: '''Put the altar on free ground at the square and right-click it. The village of an old map has none yet; /renew makes one that has'''
 }
 
 Harbor: {

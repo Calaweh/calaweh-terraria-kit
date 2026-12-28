@@ -61,7 +61,7 @@ public class Layout : PlaceData
 			{
 				var tile = new Point(At.X + x, At.Y + y);
 				ref Part part = ref now[x, y];
-				if (part.Tile == ModContent.TileType<LayoutFlagTile>() || Worker.IsScaffold(tile))
+				if (TileLoader.GetTile(part.Tile) is LayoutFlagTile or Hearts.AltarTile || Worker.IsScaffold(tile))
 					part.Tile = Part.Any;
 				if (ground.IsFromPlayer(tile.X, tile.Y) || players.Contains(tile))
 					mine.Add(tile);
@@ -241,7 +241,7 @@ public class Layout : PlaceData
 			EndOrder();
 			Drop();
 			IsOpen = false;
-			if (Place.Key.StartsWith(FlagCare.Key) && Place.Get<Population>().All.Count == 0)
+			if ((Place.Key.StartsWith(FlagCare.Key) || Place.Key.StartsWith(Hearts.Heart.Key)) && !Place.Get<Hearts.Heart>().IsStanding && Hearts.Heart.RevivalOf(Place) == null && Place.Get<Population>().All.Count == 0)
 				Atlas.Remove(Place);
 			else
 				Atlas.TellAgain(Place);

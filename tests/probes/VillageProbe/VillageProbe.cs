@@ -230,6 +230,7 @@ public partial class Recorder : ModSystem
 		Say("C2", "/travel does not find the island, or finds a world that is not there", WorldTravel.TravelCommand.Find("island") == ModContent.GetInstance<WorldTravel.Island.Island>() && WorldTravel.TravelCommand.Find("moon") == null ? 0 : 1);
 		Prepared.Look(Say);
 		Say("U1", "villages missing", 5 - Atlas.All.Count(place => place.Is("village")));
+		Say("V13", "villages without an altar", Atlas.All.Count(place => place.Is("village") && !place.Get<PlaceKit.Hearts.Heart>().IsStanding));
 		Say("U1", "columns that cannot be walked from the pier to the last village", CannotWalk(out int stop));
 		Say("info", "walked to", stop);
 		bool[,] reached = Reach();

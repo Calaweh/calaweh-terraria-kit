@@ -49,6 +49,9 @@ public sealed class Paths : ModSystem
 		}
 	}
 
+	/// <summary>A look at the map as it is now, for those who change it at once afterwards, such as builders. <see cref="Ground"/> would still remember it.</summary>
+	public static Terrain Look() => new Terrain(Main.maxTilesX, Main.maxTilesY, Read);
+
 	private static Terrain ground;
 
 	public override void PreUpdateNPCs() => Planner?.Update(Budget);

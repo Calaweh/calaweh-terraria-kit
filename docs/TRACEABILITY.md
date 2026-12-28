@@ -81,6 +81,7 @@
 | R9 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` `tests/MonsterKit.Tests/PlaceTests.cs` | PlaceKit-0.8 | 自动 |
 | R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
+| R12 | `mods/PlaceKit/Hearts/Heart.cs` `mods/PlaceKit/Hearts/AltarTile.cs` | `tests/work_test.py`，人工 144、145 | PlaceKit-0.8 | 部分 |
 | V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.8 | 部分 |
 | V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
@@ -93,6 +94,8 @@
 | V10 | `mods/PlaceKit/People/Fighting.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | V11 | `mods/PlaceKit/People/Fighting.cs` `mods/PlaceKit/Sides/Member.cs` | `tests/place_test.py`，人工 91 | PlaceKit-0.8 | 部分 |
 | V12 | `mods/PlaceKit/People/TalkMenu.cs` `mods/PlaceKit/People/Talk.cs` | `tests/place_test.py`，人工 115 | PlaceKit-0.8 | 部分 |
+| V13 | `mods/PlaceKit/Hearts/Heart.cs` `mods/PlaceKit/Hearts/AltarTile.cs` `mods/PlaceKit/People/Population.cs` | `tests/work_test.py` `tests/probes/VillageProbe/VillageProbe.cs`，人工 143 | PlaceKit-0.8 | 部分 |
+| V14 | `mods/PlaceKit/People/Resident.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | J1 | `mods/PlaceKit/Events/PlaceEvent.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | J2 | `mods/PlaceKit/Events/PlaceEvent.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | J3 | `mods/PlaceKit/Events/Attack.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
@@ -340,3 +343,4 @@
 | I21 | `mods/WorldTravel/Lands/Focus.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
 | I22 | `mods/PlaceKit/Life/Trade.cs` `mods/WorldTravel/Lands/Focus.cs` | `tests/probes/VillageProbe/LandVillages.cs` | WorldTravel-0.13 | 自动 |
 | I23 | `mods/WorldTravel/Lands/LandVillage.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldTravel-0.13 | 自动 |
+| I24 | `mods/PlaceKit/Sides/Wars.cs` `mods/PlaceKit/Hearts/Heart.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |

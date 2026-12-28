@@ -509,7 +509,7 @@ public static class DeepBuilder
 	/// <summary>For the repair of the city wall, and to sow the few herbs.</summary>
 	private static readonly (int Item, int Count)[] extras =
 	{
-		(ItemID.GrayBrick, 60), (ItemID.StoneSlabWall, 40), (ItemID.WoodPlatform, 30), (ItemID.BlinkrootSeeds, 2), (ItemID.MoonglowSeeds, 2), (ItemID.ShiverthornSeeds, 2), (ItemID.DaybloomSeeds, 10),
+		(ItemID.GrayBrick, 60), (ItemID.StoneSlabWall, 40), (ItemID.WoodPlatform, 30), (ItemID.Silk, 30), (ItemID.BlinkrootSeeds, 2), (ItemID.MoonglowSeeds, 2), (ItemID.ShiverthornSeeds, 2), (ItemID.DaybloomSeeds, 10),
 	};
 
 	private static void FillStore(int left, int right, int floor, int rope, Style style, int bay)

@@ -287,7 +287,7 @@ internal static class Packets
 			case Kind.Planted:
 				(int left, int top) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
 				if (WorldGen.InWorld(left, top, 10) && Main.player[whoAmI].Distance(new Vector2(left, top) * 16) < 2000)
-					FlagCare.Plant(left, top);
+					FlagCare.Plant(left, top, Main.player[whoAmI].name);
 				break;
 			case Kind.UseFlag when place != null:
 				if (IsAtFlag(place, Main.player[whoAmI]))

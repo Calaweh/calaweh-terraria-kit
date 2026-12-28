@@ -50,7 +50,7 @@ public class TearDown : Order
 		Tile tile = Main.tile[at.X, at.Y];
 		if (wall)
 			return !Ground.IsNaturalWall(tile.WallType);
-		return !OnlyWalls && tile.HasTile && !Nature.Is(tile.TileType) && !Main.tileContainer[tile.TileType] && !Worker.IsScaffold(at) && tile.TileType != ModContent.TileType<LayoutFlagTile>()
+		return !OnlyWalls && tile.HasTile && !Nature.Is(tile.TileType) && !Main.tileContainer[tile.TileType] && !Worker.IsScaffold(at) && TileLoader.GetTile(tile.TileType) is not (LayoutFlagTile or Hearts.AltarTile)
 			&& (AlsoPlayers || !Place.Get<Ground>().IsFromPlayer(at.X, at.Y));
 	}
 

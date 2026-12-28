@@ -98,6 +98,8 @@ public class Resident : ModNPC
 	internal static void Appear(Place place, Persona persona, Point? where = null)
 	{
 		Point start = place.SpotsOf("bed").Select(spot => (Point?)spot.Tile).ElementAtOrDefault(persona.Bed) ?? place.Area.Center;
+		if (where == null && !HasFloor(start)) // The house is gone.
+			where = Hearts.Heart.RevivalOf(place);
 		start = where ?? GroundAt(start) ?? start;
 		NPC npc = NPC.NewNPCDirect(null, start.X * 16 + 8, start.Y * 16, ModContent.NPCType<Resident>());
 		if (npc.whoAmI == Main.maxNPCs)
@@ -109,7 +111,7 @@ public class Resident : ModNPC
 		body.Strengthen(persona);
 		npc.life = npc.lifeMax;
 		body.Decide();
-		if (where == null && body.Goal is Point goal && body.Habit.HasToArrive) // They have been there for a while.
+		if (where == null && body.Goal is Point goal && body.Habit.HasToArrive && HasFloor(goal)) // They have been there for a while.
 			body.MoveTo(goal);
 		npc.netUpdate = true;
 	}
@@ -388,6 +390,13 @@ public class Resident : ModNPC
 			(still, lastDistance) = (0, distance);
 		if (still < StuckAfter || still < StuckAfter * 4 && (IsSeen(NPC.Center) || IsSeen(goal.ToWorldCoordinates())))
 			return;
+		if (!HasFloor(goal)) // The floor is gone, and they would fall again and again.
+		{
+			still = 0;
+			if (IsSeen(NPC.Center) || Hearts.Heart.RevivalOf(Home) is not Point altar || IsSeen(altar.ToWorldCoordinates()))
+				return;
+			goal = altar;
+		}
 		MoveTo(goal);
 		NPC.netUpdate = true;
 	}
@@ -426,6 +435,21 @@ public class Resident : ModNPC
 			}
 		}
 		return null;
+	}
+
+	/// <summary>Whether somebody who is brought here stays here.</summary>
+	internal static bool HasFloor(Point tile)
+	{
+		const int deep = 3;
+		for (int x = tile.X - 1; x <= tile.X + 1; x++)
+		{
+			for (int y = tile.Y - 1; y < tile.Y + deep; y++)
+			{
+				if (WorldGen.InWorld(x, y, 5) && Main.tile[x, y] is { HasUnactuatedTile: true } tile1 && (Main.tileSolid[tile1.TileType] || Main.tileSolidTop[tile1.TileType] || Main.tileRope[tile1.TileType]))
+					return true;
+			}
+		}
+		return false;
 	}
 
 	private static bool IsFree(int x, int y) => WorldGen.InWorld(x, y, 5) && !Collision.SolidCollision(new Vector2(x * 16, y * 16 - 32), 16, 48);

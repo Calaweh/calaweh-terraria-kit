@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using PlaceKit.Hearts;
 using PlaceKit.Places;
 using Terraria;
 using Terraria.DataStructures;
@@ -100,11 +101,12 @@ public sealed class FlagCare : ModSystem
 	private const int Wide = 100, Above = 40, Below = 15; // Tiles of a new place.
 	private const int Patience = 120; // Updates until the message with the tile itself has to be there.
 
-	private static readonly List<(Point Tile, uint Since)> planted = new();
+	private static readonly List<(Point Tile, uint Since, string By)> planted = new();
 	private static Rectangle shown;
 	private static uint until;
 
-	internal static void Plant(int x, int y) => planted.Add((new Point(x, y), Main.GameUpdateCount));
+	/// <param name="by">The name of the player.</param>
+	internal static void Plant(int x, int y, string by = null) => planted.Add((new Point(x, y), Main.GameUpdateCount, by));
 
 	/// <summary>What a flag at this tile would keep.</summary>
 	internal static Rectangle AreaFor(Point tile) => Atlas.At(tile.X, tile.Y)?.Area ?? new Rectangle(tile.X - Wide / 2, tile.Y - Above, Wide, Above + Below);
@@ -115,26 +117,33 @@ public sealed class FlagCare : ModSystem
 	{
 		for (int i = planted.Count - 1; i >= 0 && Atlas.IsAuthority; i--)
 		{
-			((int x, int y), uint since) = planted[i];
-			bool isThere = Main.tile[x, y].HasTile && Main.tile[x, y].TileType == ModContent.TileType<LayoutFlagTile>();
+			((int x, int y), uint since, string by) = planted[i];
+			ModTile kind = Main.tile[x, y].HasTile ? TileLoader.GetTile(Main.tile[x, y].TileType) : null;
+			bool isThere = kind is LayoutFlagTile or AltarTile;
 			if (!isThere && Main.GameUpdateCount - since < Patience)
 				continue;
 			planted.RemoveAt(i);
-			if (isThere)
+			if (kind is AltarTile altar && FindOrFound(AltarTile.GroundOf(x, y), Heart.Key) is Place home)
+				home.Get<Heart>().Join(AltarTile.GroundOf(x, y), altar.Revives, altar.IsHeart, by);
+			else if (kind is LayoutFlagTile)
 				Join(LayoutFlagTile.CornerOf(x, y));
 		}
 	}
 
+	/// <summary>The place at this tile, or a new one around it.</summary>
+	private static Place FindOrFound(Point tile, string key)
+	{
+		if (Atlas.At(tile.X, tile.Y) is Place here)
+			return here;
+		Rectangle area = Rectangle.Intersect(AreaFor(tile), new Rectangle(10, 10, Main.maxTilesX - 20, Main.maxTilesY - 20));
+		var place = new Place($"{key}{tile.X}/{tile.Y}") { Name = "Mods.PlaceKit.Flag.Home", Area = area, Tags = { "home" } };
+		return Atlas.Add(place) ? place : null;
+	}
+
 	private static void Join(Point corner)
 	{
-		Place place = Atlas.At(corner.X, corner.Y);
-		if (place == null)
-		{
-			Rectangle area = Rectangle.Intersect(AreaFor(corner), new Rectangle(10, 10, Main.maxTilesX - 20, Main.maxTilesY - 20));
-			place = new Place($"{Key}{corner.X}/{corner.Y}") { Name = "Mods.PlaceKit.Flag.Home", Area = area, Tags = { "home" } };
-			if (!Atlas.Add(place))
-				return;
-		}
+		if (FindOrFound(corner, Key) is not Place place)
+			return;
 		if (place.Spots.Contains(new Spot(Layout.Spot, corner)))
 			return;
 		place.Spots.Add(new Spot(Layout.Spot, corner));
