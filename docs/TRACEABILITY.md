@@ -134,10 +134,10 @@
 | F12 | `mods/MonsterKit/Game/ICoordinatedMonster.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
 | F13 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Tactic.cs` `mods/MonsterKit/Game/Attacks.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/tactic_test.py`，人工 36–39 | MonsterKit-0.3 | 部分 |
 | F14 | `mods/MonsterKit/Core/Commander.cs` `mods/MonsterKit/Core/JointAttack.cs` `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/tactic_test.py` | MonsterKit-0.4 | 自动 |
-| F15 | `mods/MonsterKit/Core/Groups.cs` `mods/MonsterKit/Game/Team.cs` | `tests/MonsterKit.Tests/GroupTests.cs` `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/group_test.py`，人工 59–61 | MonsterKit-0.8 | 部分 |
-| F16 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/group_test.py`，人工 62 | MonsterKit-0.8 | 部分 |
-| F17 | `mods/MonsterKit/Examples/Goblins/GoblinDigger.cs` `mods/PathKit/Game/Walker.cs` `mods/PathKit/Core/Steps.cs` | `tests/digger_test.py`，人工 103–104 | MonsterKit-0.8 | 部分 |
-| F18 | `mods/MonsterKit/Game/ToolInHand.cs` `art/scripts/goblin.py` `art/scripts/goblin_digger.py` | 人工 114 | MonsterKit-0.8 | 人工 |
+| F15 | `mods/MonsterKit/Core/Groups.cs` `mods/MonsterKit/Game/Team.cs` | `tests/MonsterKit.Tests/GroupTests.cs` `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/group_test.py`，人工 59–61 | MonsterKit-0.8.1 | 部分 |
+| F16 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/group_test.py`，人工 62 | MonsterKit-0.8.1 | 部分 |
+| F17 | `mods/MonsterKit/Examples/Goblins/GoblinDigger.cs` `mods/PathKit/Game/Walker.cs` `mods/PathKit/Core/Steps.cs` | `tests/digger_test.py`，人工 103–104 | MonsterKit-0.8.1 | 部分 |
+| F18 | `mods/MonsterKit/Game/ToolInHand.cs` `art/scripts/goblin_digger.py` | 人工 114 | MonsterKit-0.8.1 | 人工 |
 | N1 | `mods/MonsterKit/Game/Coordination.cs` | `tests/MonsterKit.Tests/SystemTests.cs` `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
 | N2 | `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
 | N3 | `mods/MonsterKit/Core/Director.cs` `mods/MonsterKit/Core/Squad.cs` | `tests/MonsterKit.Tests/DirectorTests.cs` `tests/MonsterKit.Tests/SquadTests.cs` | MonsterKit-0.3 | 自动 |
