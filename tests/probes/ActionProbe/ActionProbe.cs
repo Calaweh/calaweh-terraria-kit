@@ -330,7 +330,11 @@ public class Checks : ModSystem
 		{
 			Main.player.First(player => player.active).Center = new Vector2(left + 70, floor - 3) * 16;
 			ogre = NPC.NewNPCDirect(null, (left + 60) * 16, floor * 16, ModContent.NPCType<Ogre>());
-			Actor.Of(ogre).Began += run => seen.Add((Actor.StageOf(ogre), run.Move.GetType().Name));
+			Actor.Of(ogre).Began += run =>
+			{
+				seen.Add((Actor.StageOf(ogre), run.Move.GetType().Name));
+				Ogre.Last = (run.Move, run.Move == Ogre.Last.Move ? Ogre.Last.Times + 1 : 1);
+			};
 			(arm, shield) = (BodyPart.Attach<Arm>(ogre, 0), BodyPart.Attach<Arm>(ogre, 1));
 		}
 		if (now > 70 && now < 700)

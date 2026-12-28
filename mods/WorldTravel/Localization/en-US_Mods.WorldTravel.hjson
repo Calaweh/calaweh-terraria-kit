@@ -50,6 +50,8 @@ Island: {
 }
 
 Villages: {
+	Deep: Deep Town
+	BuildingDeep: Building the town over the mine
 	Building: Building five villages
 	Fishing: Fishing Village
 	Farming: Farming Village
@@ -75,6 +77,10 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	VillageDeep: {
+		DisplayName: Deep Town
+	}
+
 	VillageCoast: {
 		DisplayName: Village Coast
 	}

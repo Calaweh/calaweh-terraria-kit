@@ -50,6 +50,8 @@ Island: {
 }
 
 Villages: {
+	Deep: 地脉镇
+	BuildingDeep: 正在建造地脉镇
 	Building: 正在建造五个村庄
 	Fishing: 渔村
 	Farming: 农田村
@@ -75,6 +77,10 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	VillageDeep: {
+		DisplayName: 地脉镇
+	}
+
 	VillageCoast: {
 		DisplayName: 村庄海岸
 	}

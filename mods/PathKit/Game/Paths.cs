@@ -55,6 +55,9 @@ public sealed class Paths : ModSystem
 
 	internal static Planner GetPlanner() => Planner ??= new Planner(ground = new Terrain(Main.maxTilesX, Main.maxTilesY, Read));
 
+	/// <summary>An open door is two wide. Its frame is the column in which it stands when it is closed.</summary>
+	private static bool IsFrame(Tile tile) => tile.TileFrameX % 72 is 0 or 54;
+
 	private static Cell Read(int x, int y)
 	{
 		Tile tile = Main.tile[x, y];
@@ -62,7 +65,7 @@ public sealed class Paths : ModSystem
 			return Cell.Air;
 		Cell cell = Main.tileRope[tile.TileType] ? Cell.Rope : Cell.Air;
 		if (!Main.tileSolid[tile.TileType])
-			return cell;
+			return TileID.Sets.RoomNeeds.CountsAsDoor.Contains(tile.TileType) && TileLoader.CloseDoorID(tile) >= 0 && IsFrame(tile) ? cell | Cell.Door : cell;
 		if (Main.tileSolidTop[tile.TileType])
 			return cell | Cell.Platform;
 		return cell | Cell.Wall | (TileLoader.OpenDoorID(tile) >= 0 ? Cell.Door : WhoMayDig(x, y));

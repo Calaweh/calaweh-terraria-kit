@@ -142,6 +142,13 @@ Talk: {
 	No: 算了
 	Other: "换个话题（{0}/{1}）"
 	Relieved: 那就好，刚才吓了我一跳。
+	Never: "行，那就算了。"
+
+	Groups: {
+		Chat: 聊天
+		Work: 委托
+		Peace: 敌对与和解
+	}
 }
 
 Topics: {
@@ -391,6 +398,7 @@ Orders: {
 	Stow.DisplayName: "搬东西进仓库"
 	Tend.DisplayName: "照料树和药草"
 	Thin.DisplayName: "砍树取木头"
+	Quarry.DisplayName: "去矿洞采矿"
 	DigOre.DisplayName: "挖矿"
 	FellTrees.DisplayName: "砍树"
 	Escort.DisplayName: "同行护卫"

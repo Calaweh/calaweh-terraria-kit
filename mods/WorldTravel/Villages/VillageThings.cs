@@ -21,6 +21,7 @@ public sealed class VillageThings : ILoadable
 		NetRack = Make("NetRack", 5, 4),
 		Cart = Make("Cart", 4, 3),
 		Wheat = Make("Wheat", 2, 3, 4),
+		HayBox = new("VillageHayBox", 1, 1, 5) { Folder = "Villages", Carries = true },
 		Cabbages = Make("Cabbages", 2, 1),
 		Fountain = Make("Fountain", 9, 6, frames: 4),
 		BoatFrame = Make("BoatFrame", 8, 5),
@@ -33,7 +34,29 @@ public sealed class VillageThings : ILoadable
 		Trestle = Make("Trestle", 3, 3),
 		ToolRack = Make("ToolRack", 3, 2, onWall: true);
 
-	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace, NoticeBoard, StoreSign, Trestle, ToolRack };
+	public static readonly Decoration[] All = { Hive, Well, NetRack, Cart, Wheat, HayBox, Cabbages, Fountain, BoatFrame, LogPile, Stall, Bell, ClockFace, NoticeBoard, StoreSign, Trestle, ToolRack };
+
+	/// <summary>Wheat on a piece of ground whose grass is as yellow as it is.</summary>
+	/// <param name="ground">The row of the grass.</param>
+	public static bool Sow(int left, int ground)
+	{
+		for (int x = left; x < left + Wheat.Width; x++)
+		{
+			Tile tile = Main.tile[x, ground];
+			tile.TileType = TileID.Grass;
+			tile.TileColor = PaintID.YellowPaint;
+		}
+		return ((Thing)Wheat).Place(left, ground - 1);
+	}
+
+	/// <summary>One long planter box. People stand on it like on those of the game, and it needs nothing below it.</summary>
+	public static bool PlaceBox(int left, int right, int y)
+	{
+		bool isWhole = true;
+		for (int x = left; x <= right; x++)
+			isWhole &= HayBox.TryPlace(x, y, x == left ? 0 : x == right ? 4 : 1 + (x - left) % 3);
+		return isWhole;
+	}
 
 	private static Decoration Make(string name, int width, int height, int styles = 1, bool hangs = false, bool onWall = false, int frames = 1)
 		=> new("Village" + name, width, height, styles) { Folder = "Villages", Hangs = hangs, OnWall = onWall, Frames = frames };

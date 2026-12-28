@@ -42,7 +42,7 @@ public class Farmer : Job
 	public override int[] Hats => new int[] { ItemID.SummerHat, ItemID.FlowerBoyHat };
 	public override int Tool => ItemID.Sickle;
 	public override int[] Weapons => new int[] { ItemID.Sickle };
-	public override Product[] Products => new Product[] { new(ItemID.Hay, 40, 10) { Most = 200 }, new(ItemID.Apple, 120, 2), new(ItemID.Pumpkin, 60, 8) };
+	public override Product[] Products => new Product[] { new(ItemID.Hay, 40, 20) { Most = 400 }, new(ItemID.Apple, 120, 2), new(ItemID.Pumpkin, 60, 8) };
 }
 
 public class Miller : Job

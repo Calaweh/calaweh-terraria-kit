@@ -65,7 +65,7 @@ public static class Movement
 
 		if (npc.collideX && npc.velocity.Y == 0 && change * npc.oldVelocity.X >= 0) // Not from a wall that it is leaving.
 			npc.velocity.Y = -jumpSpeed;
-		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY);
+		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY, holdsMatching: Walker.Of(npc).Rise == 1);
 	}
 
 	/// <summary>For monsters that teleport to their station. They stand still otherwise, so they need a <see cref="Tactic"/>.</summary>

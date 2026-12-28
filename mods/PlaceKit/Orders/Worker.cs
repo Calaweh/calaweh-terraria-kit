@@ -178,7 +178,7 @@ public sealed class Worker(Resident body)
 			return;
 		}
 		int type = Main.tile[wall.X, wall.Y].TileType;
-		if (Dig(wall) == Progress.Done && Place.Area.Contains(wall))
+		if (Dig(wall) == Progress.Done && Place.Area.Contains(wall) && Persona.Order is not { ClosesWay: false })
 			holes.Add((wall, type));
 	}
 

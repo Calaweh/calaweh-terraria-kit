@@ -41,6 +41,7 @@ public class AskPeople : Topic
 
 public class Fight : Topic
 {
+	public override TopicGroup Group => TopicGroup.Peace;
 	public override float Order => 90;
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 	public override bool Fits(Talk talk) => !talk.IsAtWar && PlaceKitConfig.Rules.PlayersMayAttack;
@@ -56,6 +57,7 @@ public class Apologize : Topic
 {
 	private LocalizedText TooPoor => Text(nameof(TooPoor), () => "...");
 
+	public override TopicGroup Group => TopicGroup.Peace;
 	public override float Order => 0;
 	public override LocalizedText Question => Text(nameof(Question), () => "?").WithFormatArgs(Main.ValueToCoins(War.Price));
 	public override bool Fits(Talk talk) => talk.IsAtWar || talk.IsAngry;

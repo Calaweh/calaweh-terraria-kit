@@ -56,6 +56,9 @@ public sealed class Planner(Terrain terrain)
 	public int Fields => fields.Count;
 	public int Waiting => waiting.Count;
 
+	/// <summary>How many fields had to be begun since the start. Many of them mean that ways are forgotten too early.</summary>
+	public int Begun { get; private set; }
+
 	/// <summary>Of the last update, in milliseconds.</summary>
 	public double Time { get; private set; }
 
@@ -148,7 +151,7 @@ public sealed class Planner(Terrain terrain)
 	{
 		Field field = FieldFor(question);
 		if (field == null)
-			fields[(question.Body, question.To)] = field = new Field(terrain, question.Body, question.To);
+			(fields[(question.Body, question.To)], Begun) = (field = new Field(terrain, question.Body, question.To), Begun + 1);
 		if (TryAnswer(question, field))
 			return true;
 		if (!field.IsComplete && field.Count < Largest)

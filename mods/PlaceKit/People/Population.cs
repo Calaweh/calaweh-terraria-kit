@@ -59,8 +59,7 @@ public class Population : PlaceData
 	{
 		if (!Atlas.IsAuthority)
 			return null;
-		int beds = Place.SpotsOf("bed").Count();
-		int bed = Enumerable.Range(0, beds).FirstOrDefault(i => all.All(persona => persona.Bed != i), beds > 0 ? all.Count % beds : -1);
+		int bed = BedFor(job);
 		string[] free = Enumerable.Range(1, Names).Select(i => $"Mods.PlaceKit.Names.N{i}").Where(key => all.All(persona => persona.Name != key)).ToArray();
 		var added = new Persona
 		{
@@ -77,6 +76,16 @@ public class Population : PlaceData
 		byId[added.Id] = added;
 		SyncIfOpen();
 		return added;
+	}
+
+	/// <summary>The free bed that is nearest to the work. Storeys count more, because they are climbed.</summary>
+	private int BedFor(Job job)
+	{
+		Spot[] beds = Place.SpotsOf("bed").ToArray(), work = Place.SpotsOf(job.Spot).ToArray();
+		int[] free = Enumerable.Range(0, beds.Length).Where(i => all.All(persona => persona.Bed != i)).ToArray();
+		if (free.Length == 0)
+			return beds.Length > 0 ? all.Count % beds.Length : -1;
+		return free.MinBy(i => work.Length == 0 ? 0 : work.Min(spot => Math.Abs(spot.Tile.X - beds[i].Tile.X) + 3 * Math.Abs(spot.Tile.Y - beds[i].Tile.Y)));
 	}
 
 	public void Remove(Persona persona)

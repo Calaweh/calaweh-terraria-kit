@@ -340,9 +340,10 @@ public class Resident : ModNPC
 		NPC.velocity.X = MathHelper.Clamp(NPC.velocity.X + direction * 0.12f, -speed, speed);
 		if (NPC.velocity.Y == 0 && Atlas.IsAuthority)
 			OpenDoorAhead(direction);
-		if (NPC.collideX && NPC.velocity.Y == 0 && --hop <= 0)
+		int rise = Walker.Of(NPC).Rise;
+		if ((NPC.collideX || rise > 1) && NPC.velocity.Y == 0 && --hop <= 0)
 			(NPC.velocity.Y, hop) = (-6.2f, 20);
-		Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY);
+		Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY, holdsMatching: rise == 1);
 	}
 
 	/// <summary>Whoever cannot get to the goal is brought there, if possible while nobody looks.</summary>

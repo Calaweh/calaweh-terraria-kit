@@ -49,6 +49,8 @@ public sealed class Field
 		open.Enqueue(goal, 1);
 	}
 
+	private int VersionOf(int square) => Body.OpensDoors ? terrain.ShapeOf(square) : terrain.VersionOf(square);
+
 	private ref Sign At(Spot spot)
 	{
 		int number = terrain.NumberOf(spot.X, spot.Y);
@@ -61,7 +63,7 @@ public sealed class Field
 				{
 					(int x, int y) = (spot.X + (i % 3 - 1) * Terrain.Size, spot.Y + (i / 3 - 1) * Terrain.Size);
 					if (terrain.Contains(x, y))
-						versions.TryAdd(terrain.NumberOf(x, y), terrain.VersionOf(terrain.NumberOf(x, y)));
+						versions.TryAdd(terrain.NumberOf(x, y), VersionOf(terrain.NumberOf(x, y)));
 				}
 			}
 			last = (number, signs);
@@ -128,7 +130,7 @@ public sealed class Field
 	{
 		foreach ((int number, int version) in versions)
 		{
-			if (terrain.VersionOf(number) != version)
+			if (VersionOf(number) != version)
 				return false;
 		}
 		return true;

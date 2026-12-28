@@ -455,7 +455,7 @@ public static class CoastBuilder
 		{
 			int left = x, row = y;
 			Level(VillageThings.Wheat.Width);
-			works.Add(() => Try(((Thing)VillageThings.Wheat).Place(left, row - 1)));
+			works.Add(() => Try(VillageThings.Sow(left, row)));
 		}
 	}
 

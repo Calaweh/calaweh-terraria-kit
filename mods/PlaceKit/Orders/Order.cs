@@ -50,6 +50,9 @@ public abstract class Order : PlaceContent
 	/// <summary>Runs instead of walking.</summary>
 	public virtual bool Hurries => false;
 
+	/// <summary>Whoever digs through the ground on the way closes the hole behind them. False leaves a tunnel.</summary>
+	public virtual bool ClosesWay => true;
+
 	/// <summary>Key of another place whose enemies are theirs too in the meantime.</summary>
 	public virtual string Helps => null;
 

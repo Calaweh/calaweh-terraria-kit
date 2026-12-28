@@ -19,7 +19,7 @@ public class Garden : PlaceData
 {
 	private const int LookEvery = 15; // Seconds.
 	private const int TreeGrows = 900, HerbGrows = 500; // Seconds on average for a step. A day has 1440. The game itself may be faster.
-	private const int MostTrees = 60, EnoughWood = 150;
+	private const int MostTrees = 60, EnoughWood = 150, EnoughHerbs = 12; // They pick for themselves, not to sell.
 
 	/// <summary>Of each herb in the order in which the game counts them.</summary>
 	private static readonly int[] seeds = { ItemID.DaybloomSeeds, ItemID.MoonglowSeeds, ItemID.BlinkrootSeeds, ItemID.DeathweedSeeds, ItemID.WaterleafSeeds, ItemID.FireblossomSeeds, ItemID.ShiverthornSeeds };
@@ -34,6 +34,11 @@ public class Garden : PlaceData
 
 	/// <summary>All planter boxes that are not from players.</summary>
 	public IReadOnlyList<Point> Boxes => boxes;
+
+	private static readonly int[] herbs = { ItemID.Daybloom, ItemID.Moonglow, ItemID.Blinkroot, ItemID.Deathweed, ItemID.Waterleaf, ItemID.Fireblossom, ItemID.Shiverthorn };
+
+	/// <summary>The storehouse has so many of this herb that the next one can go on blooming.</summary>
+	private bool HasEnough(Tile herb) => Place.Get<Storehouse>().Count(herbs[Math.Clamp(herb.TileFrameX / 18, 0, herbs.Length - 1)]) >= EnoughHerbs;
 
 	public static int SeedOf(int herb) => herb >= 0 && herb < seeds.Length ? seeds[herb] : 0;
 	public static int HerbOf(int seed) => Array.IndexOf(seeds, seed);
@@ -64,7 +69,7 @@ public class Garden : PlaceData
 			Tile tile = Main.tile[above.X, above.Y];
 			if (IsHerb(tile))
 			{
-				if (IsOurs(above) && IsRipe(above))
+				if (IsOurs(above) && IsRipe(above) && !HasEnough(tile))
 					Offer(box, Chore.Pick, 0);
 			}
 			else if (!tile.HasTile)
