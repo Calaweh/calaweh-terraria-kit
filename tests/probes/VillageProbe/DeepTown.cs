@@ -101,11 +101,33 @@ public partial class Recorder
 		}
 		(int rows, int hay) = (CountHay(ModContent.Find<ModTile>("WorldTravel/VillageHayBox").Type), CountHay(ModContent.Find<ModTile>("WorldTravel/VillageWheat").Type));
 		Say("O29", "blocks of the planter boxes and the hay that are missing", Math.Abs(72 - rows) + Math.Abs(14 * 12 - hay));
+		place.Get<Garden>().Look();
 		Point[] boxes = place.Get<Garden>().Boxes.ToArray();
 		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == null)
 			Say("O31", "no planter boxes, or more than 12", boxes.Length is > 0 and <= 12 ? 0 : 1);
 		// The check of the wall has ended all orders, also that of the herbalist with seeds in the bag.
 		int Bare() => boxes.Count(box => !Main.tile[box.X, box.Y - 1].HasTile);
+		if (Environment.GetEnvironmentVariable("VILLAGE_PART") != null) // The short run has not waited for the first sowing.
+		{
+			foreach (Point box in boxes.Where(box => !Main.tile[box.X, box.Y - 1].HasTile))
+			{
+				var seed = new Item(Garden.SeedFor(box));
+				WorldGen.PlaceTile(box.X, box.Y - 1, seed.createTile, true, true, -1, seed.placeStyle);
+			}
+		}
+		if (boxes.Length > 0) // So that it is always seen whether somebody sows again.
+		{
+			Point plucked = boxes[0];
+			if (Main.tile[plucked.X, plucked.Y - 1].HasTile)
+				WorldGen.KillTile(plucked.X, plucked.Y - 1, noItem: true);
+			// The only seeds of this kind are in the bag of the gardener who comes last. Work that goes to anybody else leads to nothing.
+			int seed = Garden.SeedFor(plucked);
+			var store = place.Get<Storehouse>();
+			store.Take(seed, store.Count(seed));
+			foreach (Persona who in people.All)
+				who.Bag.Take(seed, who.Bag.Count(seed));
+			people.All.Last(who => who.Job.Gardens && who.Down == 0).Bag.Add(seed, boxes.Count(box => Garden.SeedFor(box) == seed && !Main.tile[box.X, box.Y - 1].HasTile));
+		}
 		(int bare, int waited) = (Bare(), 0);
 		for (; waited < 120 && Bare() > 0; waited++)
 		{
@@ -113,6 +135,14 @@ public partial class Recorder
 			Live(bodies, 1, () => false);
 		}
 		Say("info", "boxes without a herb after the other checks, and seconds until all are sown", $"{bare}, {waited}");
+		if (Bare() > 0)
+		{
+			Say("info", "state, and orders", $"{place.State.Name} normal {place.State.IsNormal}; {string.Join("; ", place.Get<Board>().All.Select(order => $"{order.GetType().Name} age {order.Age} pause {order.Pause} by {string.Join(",", order.Workers.Select(id => people.ById(id)?.Job.Name))}"))}");
+			foreach (Resident body in bodies.Where(body => body.Persona.Job.Gardens || body.Persona.Bag.Items.Any(Garden.IsSeed)))
+				Say("info", $"{body.Persona.Job.Name} at {body.NPC.Bottom / 16}", $"habit {body.Habit?.GetType().Name}, order {body.Persona.Order?.GetType().Name}, {string.Join(" ", body.Persona.Bag.Items.Where(Garden.IsSeed).Select(item => $"{item.Name} {item.stack}"))}");
+			Say("info", "empty", string.Join(" ", boxes.Where(box => !Main.tile[box.X, box.Y - 1].HasTile).Select(box => $"{box} kind {Lang.GetItemNameValue(Garden.SeedFor(box))}")));
+			Say("info", "seeds in the storehouse", string.Join(" ", place.Get<Storehouse>().Items.Where(Garden.IsSeed).Select(item => $"{item.Name} {item.stack}")));
+		}
 		Say("O31", "boxes in which nobody has sown", Bare());
 		Appear(place);
 		Finish("report");
@@ -208,6 +238,17 @@ public partial class Recorder
 	private void Appear(Place place)
 	{
 		Point field = place.SpotsOf("field").First().Tile, wall = place.SpotsOf(Watch.Spot).First().Tile;
+		// A hole as the miners dig them, between the houses and the mine. There monsters may appear.
+		for (int x = field.X + 14; x <= field.X + 28; x++)
+		{
+			for (int y = field.Y + 36; y <= field.Y + 42; y++)
+			{
+				Tile tile = Main.tile[x, y];
+				tile.ClearEverything();
+				if (y == field.Y + 42)
+					(tile.HasTile, tile.TileType) = (true, TileID.Stone);
+			}
+		}
 		// Monsters appear 62 to 84 tiles beside a player: from the hill before the wall, that is on the meadow in the town.
 		foreach ((string where, Point spot) in new[] { ("square", place.SpotsOf("square").First().Tile), ("field", field), ("hill", new Point(wall.X - 40, wall.Y)) })
 		{
@@ -229,6 +270,7 @@ public partial class Recorder
 					Say("info", "for example", string.Join("; ", seen.Take(6)));
 			}
 		}
+		Say("O27", "no monsters in the holes under the town", holes > 0 ? 0 : 1);
 		// Without the fences they have to come, or the numbers above say nothing.
 		var hill = new Point(wall.X - 40, wall.Y);
 		for (int x = hill.X - 100; x <= hill.X; x++)
@@ -239,6 +281,8 @@ public partial class Recorder
 		Say("O27", "without fences nothing appears either", Attempt(place, hill, false).Count > 0 ? 0 : 1);
 	}
 
+	private int holes;
+
 	private List<string> Attempt(Place place, Point spot, bool isDay)
 	{
 		Visitor.Bottom = spot.ToWorldCoordinates(8, 0);
@@ -247,7 +291,7 @@ public partial class Recorder
 		foreach (NPC npc in Main.ActiveNPCs)
 			npc.active = false;
 		var seen = new HashSet<string>();
-		int all = 0;
+		(int all, int below) = (0, 0);
 		Crowded = true;
 		for (int i = 0; i < 3000; i++)
 		{
@@ -257,13 +301,19 @@ public partial class Recorder
 			{
 				all++;
 				Point at = npc.Bottom.ToTileCoordinates();
-				if (npc.ModNPC is not Resident && !npc.friendly && !npc.CountsAsACritter && place.Area.Contains(at) && at.Y < Main.spawnTileY + 45)
-					seen.Add($"{npc.TypeName} {at.X},{at.Y}");
+				if (npc.ModNPC is not Resident && !npc.friendly && !npc.CountsAsACritter && place.Area.Contains(at))
+				{
+					if (at.Y < Main.spawnTileY + 20)
+						seen.Add($"{npc.TypeName} {at.X},{at.Y}");
+					else
+						below++;
+				}
 				npc.active = false;
 			}
 		}
 		Crowded = false;
-		Say("info", $"at {spot}: all that appeared, and monsters in the town", $"{all}, {seen.Count}");
+		holes += below;
+		Say("info", $"at {spot}: all that appeared, monsters in the town, and in holes under it", $"{all}, {seen.Count}, {below}");
 		return seen.ToList();
 	}
 

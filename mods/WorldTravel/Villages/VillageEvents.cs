@@ -96,13 +96,11 @@ public class VillageFestival : PlaceEvent
 /// </summary>
 public class QuietVillages : GlobalNPC
 {
-	private const int Mine = 45; // Tiles below the lowest door.
-
 	public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
 	{
 		(int x, int y) = (spawnInfo.SpawnTileX, spawnInfo.SpawnTileY);
 		if (SubworldLibrary.SubworldSystem.Current is VillageCoast or VillageDeep && Atlas.At(x, y) is Place place && place.Is("village")
-			&& (!place.Is("deep") || y > Main.spawnTileY + Mine || HasWall(x, y - 1) || HasWall(x, y + 2) || spawnInfo.Water || !PlaceKit.Orders.Ground.IsNatural(Main.tile[x, y].TileType))) // Also not on roofs, floors and bridges, nor in the lake.
+			&& (!place.Is("deep") || HasWall(x, y - 1) || HasWall(x, y + 2) || spawnInfo.Water || !PlaceKit.Orders.Ground.IsNatural(Main.tile[x, y].TileType))) // Holes and the mine are as dangerous as anywhere. Also not on roofs, floors and bridges, nor in the lake.
 			pool.Clear();
 	}
 

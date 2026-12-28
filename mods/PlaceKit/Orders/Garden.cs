@@ -171,8 +171,15 @@ public class Garden : PlaceData
 		var store = Place.Get<Storehouse>();
 		var board = Place.Get<Board>();
 		Dictionary<int, int> stock = store.Stock();
-		if (!board.All.Any(order => order is Tend) && Next(Place.Area.Center, item => stock.ContainsKey(item) || Place.Get<Population>().All.Any(who => who.Bag.Count(item) > 0), new HashSet<Point>()) != null)
+		if (!board.All.Any(order => order is Tend { Only: null }) && Next(Place.Area.Center, stock.ContainsKey, new HashSet<Point>()) != null)
 			board.Post(new Tend());
+		// Somebody still has the only seeds in the bag, for example because the work was interrupted. Nobody else can sow them, whatever else there is to do.
+		if (!board.All.Any(order => order is Tend { Only: not null }))
+		{
+			int[] missing = boxes.Where(box => !Main.tile[box.X, box.Y - 1].HasTile).Select(SeedFor).Where(seed => !stock.ContainsKey(seed)).ToArray();
+			if (missing.Length > 0 && Place.Get<Population>().All.FirstOrDefault(who => who.Down == 0 && missing.Any(seed => who.Bag.Count(seed) > 0)) is { } owner)
+				board.Post(new Tend { Only = owner.Id });
+		}
 		int grown = trees.Count(IsTree);
 		// Most of the wood stays as it is.
 		if (grown > trees.Count * 2 / 3 && grown > 2 && store.Count(item => Crafts.AreAlike(item.type, ItemID.Wood)) < EnoughWood && !board.All.Any(order => order is Thin))
@@ -244,7 +251,10 @@ public class Tend : Order
 	private readonly HashSet<Point> bad = new();
 
 	public override int MostWorkers => 2;
-	public override float Suits(Persona who) => who.Job.Gardens ? 2 : Age > 120 ? 0.8f : 0;
+	/// <summary>The person who has the seeds. After a while the order is open to all, so that it does not stay for ever.</summary>
+	public int? Only { get; init; }
+
+	public override float Suits(Persona who) => Only == who.Id ? 2 : Only != null && Age <= 120 ? 0 : who.Job.Gardens ? 2 : Age > 120 ? 0.8f : 0;
 
 	private HashSet<Point> Taken => jobs.Values.Select(job => job.At).Concat(bad).ToHashSet();
 
