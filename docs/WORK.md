@@ -26,6 +26,9 @@
 | D17 | 速度和大小 | 40 人同时工作，服务器每次更新平均 ≤ 1 毫秒，最慢的 1% ≤ 3 毫秒；保存和发送的数据很小 |
 | D18 | 种树 | 砍掉的树在原来的地方补种树苗；缺木头时只砍长成的，留下大部分 |
 | D19 | 药草 | 用树妖卖的种植盆，每种盆只种自己的药草；开花才收，种子留着再种；不碰玩家的种植盆 |
+| D20 | 布局旗 | 危险开始时记住旗子范围里的方块、墙和家具；危险中会挖的怪能打坏这里的建筑，掉出来的材料记下谁捡了多少；过后点旗子，最多收回捡到的数量，居民照原样重建。玩家自己挖的和自己改的保持原样（设置可以改成也收回） |
+| D21 | 拆除 | 拆掉一块范围里的建筑：先家具，再从上往下连墙一起拆；材料全部进仓库；自然的土石、箱子和旗子不拆；拆完不会又修回去 |
+| D22 | 背景墙 | 在一块范围里贴上指定的背景墙，原来是别的墙就换掉，换下来的进仓库 |
 
 ## 玩家看到的
 
@@ -40,17 +43,21 @@
 | 命令 | 作用 |
 |---|---|
 | `/place plan start`，走到对角，`/place plan end` | 把一栋房子存成图纸，以后照着盖 |
+| `/place tear start`，走到对角，`/place tear end` | 居民拆掉这块范围里的建筑和背景墙 |
+| 手里拿着背景墙，`/place wall start`，走到对角，`/place wall end` | 居民在这块范围里贴这种墙 |
 | `/place house` | 现在就开始盖一栋 |
 | `/place orders` | 列出所有工作单 |
 | `/place trade` | 现在就派出商队 |
 
 ## 设置
 
-`PeopleMayDig`、`PeopleRepair`、`PeopleCanBeHired`、`PlacesGrow`、`PlacesTrade`，都可以单独关掉。
+`PeopleMayDig`、`PeopleRepair`、`PeopleCanBeHired`、`PlacesGrow`、`PlacesTrade`，都可以单独关掉。`TakeBackOwnDigging`（默认关）：旗子也收回玩家自己挖的方块。
 
 ## 给模组作者
 
 - 新的工作：继承 `Order`，写 `Work`（有人看见）和 `WorkUnseen`（没人看见）。拿东西、走过去、挖、放都用 `Worker` 里现成的
+- 拆除：发一张 `TearDown { Area = … }`；背景墙：发一张 `Build.Walls(范围, 墙)`
+- 布局旗在任何地点都能用；`Layout.IsOpen` 说明现在能不能被打坏。没有装 ActionKit 时，旗子只负责记录和重建
 - 新的委托：继承 `Commission` 和 `Hire`
 - 职业：`Products`（做什么）、`Gear`（多带的工具）、`Builds`（先去盖房）、`Gardens`（先去种植）
 - 房子：继承 `Design`，用 `Blueprint.Put(物品, 左, 下)` 画图纸；放一个 `bed` 点，就能多住一个人

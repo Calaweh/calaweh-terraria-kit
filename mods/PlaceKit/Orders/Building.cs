@@ -59,6 +59,15 @@ public class Buildings : PlaceData
 			all.Add((plan, Place.Area.Location));
 	}
 
+	/// <summary>Somebody wants it different from now on: a wall of another kind, or nothing at all. Otherwise the people would repair it.</summary>
+	/// <param name="change">Gets the tile in the world and what was planned there.</param>
+	public void Change(Rectangle area, Func<Point, Part, Part> change)
+	{
+		foreach ((Blueprint plan, Point at) in all)
+			plan.Change(area, at, change);
+		Place.Get<Layouts.Layout>().Change(area, change);
+	}
+
 	/// <summary>How many parts are not as they should be.</summary>
 	public int CountMissing() => all.Sum(one => CountMissing(one.Plan, one.At, Place.Get<Ground>()));
 
@@ -70,9 +79,7 @@ public class Buildings : PlaceData
 		{
 			for (int y = 0; y < plan.Height; y++)
 			{
-				if (except?.IsFromPlayer(at.X + x, at.Y + y) == true)
-					continue;
-				count += (plan.IsRight(x, y, at, false) ? 0 : 1) + (plan.IsRight(x, y, at, true) ? 0 : 1);
+				count += (plan.IsRight(x, y, at, false) || except?.IsFromPlayer(at.X + x, at.Y + y) == true ? 0 : 1) + (plan.IsRight(x, y, at, true) ? 0 : 1);
 			}
 		}
 		return count;
@@ -171,10 +178,39 @@ public class Build : Order
 	public Point At { get; set; }
 	public bool IsRepair { get; set; }
 
+	/// <summary>Belongs to the <see cref="Layouts.Layout"/> of the place.</summary>
+	public bool IsLayout { get; set; }
+
 	/// <summary>Something that players ordered or a growing place wants. Its beds and other spots then belong to the place.</summary>
 	public bool AddsSpots { get; set; }
 
 	public Rectangle Area => new(At.X, At.Y, Plan.Width, Plan.Height);
+
+	/// <summary>Only background walls, behind whatever stands there. Other walls are exchanged.</summary>
+	/// <param name="area">In tiles.</param>
+	public static Build Walls(Rectangle area, int wall)
+	{
+		var plan = new Blueprint(area.Width, area.Height);
+		for (int i = 0; i < area.Width * area.Height; i++)
+			plan[i % area.Width, i / area.Width].Wall = wall;
+		return new Build { Plan = plan, At = area.Location, IsWish = true };
+	}
+
+	/// <summary>Changes what was there before, so the plans of the place change too.</summary>
+	public bool IsWish { get; init; }
+
+	public override void OnPosted()
+	{
+		if (!IsWish)
+			return;
+		Place.Get<Buildings>().Change(Area, (tile, old) =>
+		{
+			Part mine = Plan[tile.X - At.X, tile.Y - At.Y];
+			if (mine.Wall >= 0)
+				(old.Wall, old.WallPaint) = (mine.Wall, mine.WallPaint);
+			return old;
+		});
+	}
 
 	public override int MostWorkers => 3;
 	public override float Suits(Persona who) => who.Job.Builds ? 2 : Age > 90 ? 0.9f : 0;
@@ -324,7 +360,7 @@ public class Build : Order
 		{
 			if (Plan.IsRight(x, y, At, wall) || skipped.Contains((x, y)) || jobs.ContainsValue((x, y, wall)))
 				continue;
-			if (Place.Get<Ground>().IsFromPlayer(At.X + x, At.Y + y))
+			if (!wall && Place.Get<Ground>().IsFromPlayer(At.X + x, At.Y + y))
 				continue;
 			int stage = StageOf(x, y, wall);
 			if (stage == 4 && Plan.CornerOf(x, y) is Rectangle all)
@@ -365,7 +401,7 @@ public class Build : Order
 		for (int i = 0; i < Plan.Width * Plan.Height * 2; i++)
 		{
 			(int x, int y, bool wall) = (i / 2 % Plan.Width, i / 2 / Plan.Width, i % 2 == 1);
-			if (Plan.IsRight(x, y, At, wall) || Place.Get<Ground>().IsFromPlayer(At.X + x, At.Y + y) || none.Contains(Plan.ItemFor(x, y, wall)))
+			if (Plan.IsRight(x, y, At, wall) || !wall && Place.Get<Ground>().IsFromPlayer(At.X + x, At.Y + y) || none.Contains(Plan.ItemFor(x, y, wall)))
 				continue;
 			int stage = StageOf(x, y, wall) * 1000 - y;
 			if (stage < first)
@@ -407,8 +443,8 @@ public class Build : Order
 	}
 
 	public override void Save(TagCompound tag)
-		=> (tag["plan"], tag["at"], tag["repair"], tag["adds"], tag["all"]) = (Plan.Save(), At.ToVector2(), IsRepair, AddsSpots, all);
+		=> (tag["plan"], tag["at"], tag["repair"], tag["layout"], tag["adds"], tag["all"]) = (Plan.Save(), At.ToVector2(), IsRepair, IsLayout, AddsSpots, all);
 
 	public override void Load(TagCompound tag)
-		=> (Plan, At, IsRepair, AddsSpots, all) = (Blueprint.Load(tag.GetCompound("plan")), tag.Get<Vector2>("at").ToPoint(), tag.GetBool("repair"), tag.GetBool("adds"), tag.GetInt("all"));
+		=> (Plan, At, IsRepair, IsLayout, AddsSpots, all) = (Blueprint.Load(tag.GetCompound("plan")), tag.Get<Vector2>("at").ToPoint(), tag.GetBool("repair"), tag.GetBool("layout"), tag.GetBool("adds"), tag.GetInt("all"));
 }

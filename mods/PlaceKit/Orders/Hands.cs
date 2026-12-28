@@ -91,6 +91,9 @@ public sealed class Hands
 		}
 	}
 
+	/// <summary>Somebody of a place works right now, and gets what falls down.</summary>
+	internal static bool IsCatching => catcher != null;
+
 	private sealed class Catcher : GlobalItem
 	{
 		public override void OnSpawn(Item item, IEntitySource source)

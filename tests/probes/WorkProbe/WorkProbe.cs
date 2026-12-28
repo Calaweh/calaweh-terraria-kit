@@ -114,7 +114,7 @@ public class Checks : ModSystem
 		if (Output == null || isDone || !Main.player[0].active)
 			return;
 		isDone = true;
-		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed } };
+		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed } };
 		foreach (Action check in parts[int.Parse(Environment.GetEnvironmentVariable("WORK_PART"))])
 		{
 			try
@@ -309,6 +309,56 @@ public class Checks : ModSystem
 		Say("D6", "parts of a new house that are missing", missing, 0, "");
 		Say("D6", "the bed does not belong to the place", place.SpotsOf("bed").Count() == beds + 1);
 		Say("D6", "a scaffold stays", !Enumerable.Range(order.At.X - 8, order.Plan.Width + 16).Any(x => (x < order.At.X || x >= order.At.X + order.Plan.Width) && Enumerable.Range(Floor - 30, 30).Any(y => Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Rope)));
+	}
+
+	/// <summary>Takes a house down, with its walls, and puts up other walls somewhere else.</summary>
+	private void CheckTearing()
+	{
+		Place place = Build("tear");
+		Blueprint hut = new Hut().Draw(place);
+		var at = new Point(Left + 40, Floor - hut.Ground);
+		for (int stage = 0; stage < 2; stage++)
+		{
+			for (int i = 0; i < hut.Width * hut.Height; i++)
+			{
+				(int x, int y) = (i % hut.Width, i / hut.Width);
+				if (stage == 0 && hut[x, y].Wall > 0)
+					hut.Build(x, y, at, true);
+				if (hut[x, y].HasTile && hut[x, y].IsObject == (stage == 1))
+					hut.Build(x, y, at, false);
+			}
+		}
+		for (int i = 0; i < 3; i++)
+			Add<Mason>(place);
+		Live(12);
+		int wood = place.Get<Storehouse>().Count(ItemID.Wood), walls = place.Get<Storehouse>().Count(ItemID.WoodWall);
+		var area = new Rectangle(at.X, at.Y, hut.Width, hut.Height);
+		int Standing() => Enumerable.Range(area.X, area.Width).Sum(x => Enumerable.Range(area.Y, area.Height - 1).Count(y => Main.tile[x, y].HasTile || Main.tile[x, y].WallType > 0));
+		int before = Standing();
+		var tearing = (TearDown)place.Get<Board>().Post(new TearDown { Area = area });
+		int time = Live(400, () => !tearing.IsRunning);
+		Say("D21", "what still stands of a house that was taken down", Standing(), 0, "");
+		Live(25);
+		Note($"{before} tiles taken down in {time} s, wood {wood} to {place.Get<Storehouse>().Count(ItemID.Wood)}, walls {walls} to {place.Get<Storehouse>().Count(ItemID.WoodWall)}");
+		if (Standing() > 0)
+			Note(About(place));
+		Say("D21", "its material is not in the storehouse", place.Get<Storehouse>().Count(ItemID.Wood) >= wood + 30 && place.Get<Storehouse>().Count(ItemID.WoodWall) >= walls + 90);
+		Say("D21", "the ground is gone", Enumerable.Range(area.X, area.Width).All(x => Main.tile[x, Floor].HasTile));
+		Say("D21", "they build it again", Standing(), 0, "");
+
+		var wall = new Rectangle(at.X, Floor - 5, 8, 5);
+		int Papered(int type) => Enumerable.Range(wall.X, wall.Width).Sum(x => Enumerable.Range(wall.Y, wall.Height).Count(y => Main.tile[x, y].WallType == type));
+		foreach ((int item, int type) in new[] { ((int)ItemID.WoodWall, (int)WallID.Wood), (ItemID.StoneWall, WallID.Stone) }) // The second ones take the place of the first.
+		{
+			place.Get<Storehouse>().Put(item, 60);
+			Order order = place.Get<Board>().Post(PlaceKit.Orders.Build.Walls(wall, type));
+			time = Live(200, () => !order.IsRunning);
+			Note($"40 background walls in {time} s");
+			Say("D22", "background walls that are missing", 40 - Papered(type), 0, "");
+		}
+		var again = (TearDown)place.Get<Board>().Post(new TearDown { Area = wall, OnlyWalls = true });
+		Live(200, () => !again.IsRunning);
+		Say("D21", "background walls that are still there", Papered(WallID.Stone), 0, "");
 	}
 
 	private void CheckPlayers()

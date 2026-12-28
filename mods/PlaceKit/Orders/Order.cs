@@ -65,6 +65,9 @@ public abstract class Order : PlaceContent
 	/// <summary>From 0 to 1.</summary>
 	public virtual float DonePart => 0;
 
+	/// <summary>It has just been posted. Not called again when the world is loaded.</summary>
+	public virtual void OnPosted() { }
+
 	public virtual void OnEnd(bool isDone) { }
 
 	public virtual void Save(TagCompound tag) { }
@@ -106,6 +109,7 @@ public class Board : PlaceData
 	{
 		(order.Place, order.Kind) = (Place, order.Kind ?? All<Order>().Cast<Order>().First(kind => kind.GetType() == order.GetType()));
 		all.Add(order);
+		order.OnPosted();
 		return order;
 	}
 

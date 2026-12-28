@@ -19,7 +19,8 @@ public readonly record struct Step(Spot Spot, How How);
 /// <param name="Fall">The deepest edge in rows that they walk over.</param>
 /// <param name="Digs">The price of digging through one soft tile; one tile of walking costs 2. So they walk around a hill when that is shorter. 0 for never.</param>
 /// <param name="DigsIn">Which walls it may remove: <see cref="Cell.Soft"/> or <see cref="Cell.Weak"/>.</param>
-public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true, int Digs = 0, Cell DigsIn = Cell.Soft)
+/// <param name="DigsWide">Makes holes of two columns on the way down, and falls into them at once. Faster, but no steps are left for the way back.</param>
+public readonly record struct Body(int Side, int Height, int Jump = 3, int Fall = 6, bool Climbs = true, bool OpensDoors = true, int Digs = 0, Cell DigsIn = Cell.Soft, bool DigsWide = false)
 {
 	public static readonly Body Player = new(0, 3);
 }
@@ -113,7 +114,7 @@ public readonly struct Steps(Terrain terrain, Body body)
 			return false;
 		int top = Math.Min(from.Y, to.Y) - body.Height; // Whoever goes up needs room over the head first, and whoever goes down takes the head along.
 		int there = CountSoft(to.X, top, to.Y - 1), above = to.Y < from.Y ? CountSoft(from.X, top, top) : 0;
-		int below = to.Y > from.Y ? CountSoft(from.X, from.Y, to.Y - 1) : 0; // A body is wider than one block, so it only sinks into a hole of two.
+		int below = body.DigsWide && to.Y > from.Y ? CountSoft(from.X, from.Y, to.Y - 1) : 0; // A body is wider than one block, so it only sinks into a hole of two.
 		if (there < 0 || above < 0 || below < 0)
 			return false;
 		price = Walking + 1 + (there + above + below) * body.Digs;

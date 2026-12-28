@@ -53,9 +53,28 @@ public sealed class NaturalGround : BreakRule
 /// <summary>What players have built is only broken when the host wants it.</summary>
 public sealed class Buildings : BreakRule
 {
+	private static Func<int, int, bool> isOpen;
+
+	/// <summary>Another mod allows it at certain tiles, for example in a village under siege. What breaks there always falls down as items.</summary>
+	public static void Open(Func<int, int, bool> where)
+	{
+		Func<int, int, bool> before = isOpen;
+		isOpen = before == null ? where : (x, y) => before(x, y) || where(x, y);
+	}
+
+	internal static bool IsOpen(int x, int y) => isOpen?.Invoke(x, y) == true;
+
+	public override void Unload()
+	{
+		isOpen = null;
+		base.Unload();
+	}
+
 	public override Verdict Judge(BreakQuestion question)
 	{
 		if (ActionConfig.Rules.AlsoBuildings)
+			return Verdict.Yes;
+		if (IsOpen(question.X, question.Y))
 			return Verdict.Yes;
 		return Built.IsFromPlayer(question.X, question.Y) || IsHome(question.X, question.Y) ? Verdict.No : Verdict.None;
 	}
@@ -155,7 +174,7 @@ public sealed class Breaking : ModSystem
 	public static bool Dig(NPC who, Breaker breaker)
 	{
 		var walker = Walker.Of(who);
-		walker.Body ??= Walker.BodyOf(who) with { Digs = DigPrice, DigsIn = Cell.Weak };
+		walker.Body ??= Walker.BodyOf(who) with { Digs = DigPrice, DigsIn = Cell.Weak, DigsWide = true };
 		diggers[breaker] = (who, Main.GameUpdateCount);
 		if (walker.InTheWay(who) is not Point tile)
 			return false;
@@ -199,7 +218,8 @@ public sealed class Breaking : ModSystem
 		model ??= NewModel();
 		(model.hitTile, model.Center) = (hits, at.ToWorldCoordinates());
 		int before = Damage(at);
-		isQuiet = !breaker.Drops;
+		bool drops = breaker.Drops || Buildings.IsOpen(at.X, at.Y);
+		isQuiet = !drops;
 		try
 		{
 			model.PickTile(at.X, at.Y, breaker.Power);
@@ -212,7 +232,7 @@ public sealed class Breaking : ModSystem
 		if (!isGone && Damage(at) <= before)
 			return false; // Too hard.
 		if (Main.netMode == NetmodeID.Server)
-			NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, isGone && !breaker.Drops ? 4 : 0, at.X, at.Y, isGone ? 0 : 1);
+			NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, isGone && !drops ? 4 : 0, at.X, at.Y, isGone ? 0 : 1);
 		if (isGone)
 			Broken?.Invoke(who, at, type);
 		return true;

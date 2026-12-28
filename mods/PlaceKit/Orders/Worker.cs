@@ -24,6 +24,7 @@ public sealed class Worker(Resident body)
 	private readonly HashSet<Point> bad = new();
 	private readonly List<(Point Where, int Type)> holes = new(); // On the way. They are closed again behind.
 	private readonly List<Point> scaffold = new();
+	private static readonly HashSet<Point> scaffolds = new(); // Of everybody.
 	private Point? target, stand;
 	private int wait, walking, idle;
 
@@ -68,14 +69,20 @@ public sealed class Worker(Resident body)
 			(target, stand, walking) = (tile, FindStand(tile), 0);
 			if (stand == null)
 			{
-				bad.Clear();
-				stand = FindStand(tile) ?? (IsBuried(tile) ? DigTowards(tile) : BuildScaffold(tile));
+				bool isBuried = IsBuried(tile);
+				stand = isBuried ? null : BuildScaffold(tile);
+				if (stand == null)
+				{
+					bad.Clear();
+					stand = FindStand(tile) ?? (isBuried ? DigTowards(tile) : null);
+				}
 			}
 		}
-		else if (walking > GiveUpPlace && Walker.Of(NPC).IsBlocked && Walker.Of(NPC).Body == null)
+		else if (Walker.Of(NPC).IsBlocked && walking > GiveUpPlace) // Digging does not always help.
 		{
+			Walker.Of(NPC).Body = null;
 			if (stand is Point was)
-				bad.Add(was);
+				GiveUp(was);
 			target = null;
 		}
 		if (stand is not Point feet)
@@ -86,6 +93,18 @@ public sealed class Worker(Resident body)
 			target = null;
 		}
 		return false;
+	}
+
+	/// <summary>Whoever cannot get to one place does not get to the places beside it either.</summary>
+	private void GiveUp(Point feet)
+	{
+		const int farthest = 20;
+		bad.Add(feet);
+		foreach (int side in new[] { -1, 1 })
+		{
+			for (int x = feet.X + side; Math.Abs(x - feet.X) < farthest && CanStand(x, feet.Y); x += side)
+				bad.Add(new Point(x, feet.Y));
+		}
 	}
 
 	public bool IsInReach(Point tile)
@@ -201,18 +220,21 @@ public sealed class Worker(Resident body)
 	private Point? BuildScaffold(Point tile)
 	{
 		RemoveScaffold();
-		foreach (int away in new[] { 3, -3, 4, -4, 2, -2, 5, -5, 0 })
+		for (int below = 2; below <= 5; below++) // Under a roof there is less room above the head.
 		{
-			int x = tile.X + away, top = tile.Y + 2, ground = top;
-			while (ground < tile.Y + 40 && !IsGround(x, ground))
-				ground++;
-			if (ground >= tile.Y + 40 || ground - top < 3 || !IsFree(x, top - 4, ground - 1))
-				continue;
-			for (int y = top; y < ground; y++)
-				Add(x, y, TileID.Rope);
-			Add(x - 1, top, TileID.Platforms);
-			Add(x + 1, top, TileID.Platforms);
-			return new Point(x, top);
+			foreach (int away in new[] { 3, -3, 4, -4, 2, -2, 5, -5, 0 })
+			{
+				int x = tile.X + away, top = tile.Y + below, ground = top;
+				while (ground < tile.Y + 40 && !IsGround(x, ground))
+					ground++;
+				if (ground >= tile.Y + 40 || ground - top < 3 || !IsFree(x, top - (below == 2 ? 4 : 3), ground - 1))
+					continue;
+				for (int y = top; y < ground; y++)
+					Add(x, y, TileID.Rope);
+				Add(x - 1, top, TileID.Platforms);
+				Add(x + 1, top, TileID.Platforms);
+				return new Point(x, top);
+			}
 		}
 		return null;
 
@@ -221,6 +243,7 @@ public sealed class Worker(Resident body)
 			WorldGen.PlaceTile(x, y, type, true, true);
 			Tell(new Point(x, y));
 			scaffold.Add(new Point(x, y));
+			scaffolds.Add(new Point(x, y));
 		}
 	}
 
@@ -237,6 +260,11 @@ public sealed class Worker(Resident body)
 		return true;
 	}
 
+	/// <summary>Somebody has put it there only for their work, and takes it away again.</summary>
+	public static bool IsScaffold(Point tile) => scaffolds.Contains(tile);
+
+	internal static void ForgetScaffolds() => scaffolds.Clear();
+
 	public void RemoveScaffold()
 	{
 		foreach (Point part in scaffold)
@@ -244,6 +272,7 @@ public sealed class Worker(Resident body)
 			if (Main.tile[part.X, part.Y] is { HasTile: true } tile && tile.TileType is TileID.Rope or TileID.Platforms)
 				WorldGen.KillTile(part.X, part.Y, noItem: true);
 			Tell(part);
+			scaffolds.Remove(part);
 		}
 		scaffold.Clear();
 	}

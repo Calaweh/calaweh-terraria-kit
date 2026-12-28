@@ -1,4 +1,30 @@
 OnlyHost: 只有主机能修改。
+Items.LayoutFlag: {
+	DisplayName: 布局旗
+	Tooltip:
+		'''
+		插在地上，记住这一带的建筑
+		危险过后右键点旗子：收回捡到的建筑材料，居民照原样重建
+		旗子的范围遇到危险时，会挖地的怪也能打坏建筑
+		'''
+}
+
+Tiles.LayoutFlagTile.MapEntry: 布局旗
+
+Flag: {
+	Home: 家园
+	Planted: "{0}：旗子记住了 {1} x {2} 格的范围"
+	Fine: "{0}：一切都好好的"
+	Danger: 现在还很危险，等平静下来再说。
+	Over: "{0}平静下来了，有 {1} 处被打坏。右键点旗子，居民就会重建"
+	Back: "收回了 {0} 件建筑材料，没有东西要修"
+	Nobody: "收回了 {0} 件建筑材料，还有 {1} 处要修，可是这里没有居民"
+	Begins: "收回了 {0} 件建筑材料，居民开始重建 {1} 处"
+	Lacks: "收回了 {0} 件建筑材料，居民开始重建 {1} 处。仓库还缺：{2}"
+	GaveUp: "{0}：居民还有 {1} 处修不了。补上材料后再点一次旗子"
+	Done: "{0}已经恢复原样"
+}
+
 Keybinds.Attack.DisplayName: 按住：攻击鼠标指着的居民所在的地方
 
 PlaceStates: {
@@ -26,7 +52,11 @@ Command: {
 	Events: "这里可以用的事件：{0}"
 	Nowhere: 你现在不在任何地点里。
 	Count: "共 {0} 个地点"
-	PlanBegins: "第一个角记下了。走到对角，再输入 /place plan end"
+	CornerSet: "第一个角记下了。走到对角，再输入 /place {0} end"
+	WorkSize: "{0} x {1} 不合适：每边要在 1 到 {2} 格之间，而且在这个地点里面"
+	NoWall: "先把要贴的背景墙拿在手里"
+	TearBegins: "居民开始拆 {0} x {1} 格，材料会放进仓库"
+	WallBegins: "居民开始贴背景墙 {0} x {1} 格，材料从仓库里拿"
 	PlanSize: "{0} x {1} 不合适：每边要在 4 到 {2} 格之间"
 	PlanDone: "图纸存好了：{0} 个部分，{1} 张床。以后盖新房就用它"
 	HouseBegins: "居民开始盖房了"
@@ -81,6 +111,11 @@ Configs.PlaceKitConfig: {
 	PlacesGrow: {
 		Label: "地点会成长"
 		Tooltip: "食物和材料够多就盖新房，再住进新的人"
+	}
+
+	TakeBackOwnDigging: {
+		Label: "旗子也收回自己挖的方块"
+		Tooltip: "关闭时，危险期间你自己挖掉的方块归你，居民也不会补回去"
 	}
 
 	PlacesTrade: {
@@ -352,6 +387,7 @@ EventBar: {
 
 Orders: {
 	Build.DisplayName: "建房或修理"
+	TearDown.DisplayName: "拆除"
 	Stow.DisplayName: "搬东西进仓库"
 	Tend.DisplayName: "照料树和药草"
 	Thin.DisplayName: "砍树取木头"
