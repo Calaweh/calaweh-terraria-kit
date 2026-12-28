@@ -156,13 +156,16 @@ public class CollectTaxes : Order
 {
 	private const int Patience = 60 * 30, Way = 60 * 150, LookAgain = 90; // Updates.
 	private const int UnseenEach = 4; // Seconds for one person while nobody is near.
-	private const float Near = 56, SameFloor = 40; // Pixels.
+	private const float Near = 56, SameFloor = 40, Far = 320; // Pixels.
 
 	private readonly HashSet<int> missed = new();
 	private int target, time, limit, all;
-	private bool isSecondRound;
+	private bool isSecondRound, isFar;
 
 	public override float Wish => 32;
+
+	/// <summary>Only on long ways, or the round lasts until the night.</summary>
+	public override bool Hurries => isFar;
 
 	private Economy Money => Place.Get<Economy>();
 	private Population People => Place.Get<Population>();
@@ -196,6 +199,7 @@ public class CollectTaxes : Order
 			return Progress.GoesOn;
 		}
 		Vector2 away = body.Center - worker.NPC.Center;
+		isFar = Distance(body.Center, worker.NPC.Center) > Far;
 		if (Math.Abs(away.X) < Near && Math.Abs(away.Y) < SameFloor)
 		{
 			Money.Collect(next);
