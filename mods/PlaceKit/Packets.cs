@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Layouts;
 using PlaceKit.Life;
 using PlaceKit.People;
 using PlaceKit.Places;
@@ -17,7 +19,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack }
 
 	// From the server.
 
@@ -124,6 +126,46 @@ internal static class Packets
 		SendSaid(place, said, works ? 0 : price, player.whoAmI);
 	}
 
+	/// <summary>A player has put a flag there, perhaps where no place is yet.</summary>
+	public static void SendPlanted(int x, int y)
+	{
+		if (Start(Kind.Planted, null, NetmodeID.MultiplayerClient) is not ModPacket packet)
+			return;
+		packet.Write7BitEncodedInt(x);
+		packet.Write7BitEncodedInt(y);
+		packet.Send();
+	}
+
+	public static void SendUseFlag(Place place) => Start(Kind.UseFlag, place, NetmodeID.MultiplayerClient)?.Send();
+
+	/// <summary>Asks a player for what they picked up. Their computer answers with what they still have.</summary>
+	public static void SendTakeBack(Place place, Player player, IReadOnlyDictionary<int, int> items) => SendItems(Kind.TakeBack, place, NetmodeID.Server, items, player.whoAmI);
+
+	private static void SendItems(Kind kind, Place place, int from, IReadOnlyDictionary<int, int> items, int to = -1)
+	{
+		if (Start(kind, place, from) is not ModPacket packet)
+			return;
+		packet.Write7BitEncodedInt(items.Count);
+		foreach ((int item, int count) in items)
+		{
+			packet.Write7BitEncodedInt(item);
+			packet.Write7BitEncodedInt(count);
+		}
+		packet.Send(to);
+	}
+
+	private static Dictionary<int, int> ReadItems(BinaryReader reader)
+	{
+		const int most = 1000;
+		var items = new Dictionary<int, int>();
+		int count = reader.Read7BitEncodedInt();
+		for (int i = 0; i < count && i < most; i++)
+			items[reader.Read7BitEncodedInt()] = reader.Read7BitEncodedInt();
+		return items;
+	}
+
+	private static bool IsAtFlag(Place place, Player player) => place.SpotsOf(Layout.Spot).Any(flag => player.Distance(flag.World) < 500);
+
 	public static void SendDeclare(Place place) => Start(Kind.Declare, place, NetmodeID.MultiplayerClient)?.Send();
 	public static void SendApologize(Place place) => Start(Kind.Apologize, place, NetmodeID.MultiplayerClient)?.Send();
 
@@ -134,7 +176,7 @@ internal static class Packets
 			return null;
 		ModPacket packet = ModContent.GetInstance<PlaceKit>().GetPacket();
 		packet.Write((byte)kind);
-		packet.Write7BitEncodedInt(place.Id);
+		packet.Write7BitEncodedInt(place?.Id ?? 0);
 		return packet;
 	}
 
@@ -144,7 +186,7 @@ internal static class Packets
 		int id = reader.Read7BitEncodedInt();
 		Place place = Atlas.ById(id);
 		bool isServer = Main.netMode == NetmodeID.Server;
-		if (isServer != (kind is Kind.Declare or Kind.Apologize or Kind.Built or Kind.Ask))
+		if (isServer != (kind is Kind.Declare or Kind.Apologize or Kind.Built or Kind.Ask or Kind.Planted or Kind.UseFlag or Kind.GiveBack))
 			return; // Players cannot send what only the server decides.
 		switch (kind)
 		{
@@ -179,6 +221,24 @@ internal static class Packets
 				break;
 			case Kind.Ask when place != null:
 				Serve(place, Main.player[whoAmI], reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+				break;
+			case Kind.Planted:
+				(int left, int top) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+				if (WorldGen.InWorld(left, top, 10) && Main.player[whoAmI].Distance(new Vector2(left, top) * 16) < 2000)
+					FlagCare.Plant(left, top);
+				break;
+			case Kind.UseFlag when place != null:
+				if (IsAtFlag(place, Main.player[whoAmI]))
+					place.Get<Layout>().Use(Main.player[whoAmI]);
+				break;
+			case Kind.TakeBack:
+				Dictionary<int, int> wanted = ReadItems(reader);
+				if (place != null)
+					SendItems(Kind.GiveBack, place, NetmodeID.MultiplayerClient, Loot.TakeFrom(Main.LocalPlayer, wanted));
+				break;
+			case Kind.GiveBack:
+				Dictionary<int, int> given = ReadItems(reader);
+				place?.Get<Layout>().Receive(Main.player[whoAmI], given);
 				break;
 			case Kind.Said:
 				NetworkText said = NetworkText.Deserialize(reader);

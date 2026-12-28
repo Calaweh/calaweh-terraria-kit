@@ -59,7 +59,8 @@ public sealed class Blueprint
 	/// <summary>Remembers a building as it stands now.</summary>
 	/// <param name="area">In tiles.</param>
 	/// <param name="clears">Whether empty tiles stay empty in the plan. False for the repair of something that others may have filled.</param>
-	public static Blueprint Take(Rectangle area, bool clears)
+	/// <param name="isAll">Also the solid ground of nature.</param>
+	public static Blueprint Take(Rectangle area, bool clears, bool isAll = false)
 	{
 		var plan = new Blueprint(area.Width, area.Height);
 		for (int x = 0; x < area.Width; x++)
@@ -70,7 +71,7 @@ public sealed class Blueprint
 					continue;
 				Tile tile = Main.tile[area.X + x, area.Y + y];
 				ref Part part = ref plan[x, y];
-				if (tile.HasTile && !Orders.Ground.IsNatural(tile.TileType) && TileLoader.CloseDoorID(tile) < 0)
+				if (tile.HasTile && (!Orders.Ground.IsNatural(tile.TileType) || isAll && IsSolidGround(tile.TileType)) && TileLoader.CloseDoorID(tile) < 0)
 					(part.Tile, part.FrameX, part.FrameY, part.Slope, part.Paint) = (tile.TileType, tile.TileFrameX, tile.TileFrameY, SlopeOf(tile), tile.TileColor);
 				else if (clears && !tile.HasTile)
 					part.Tile = Part.Empty;
@@ -89,6 +90,8 @@ public sealed class Blueprint
 		}
 		return plan;
 	}
+
+	private static bool IsSolidGround(int type) => Main.tileSolid[type] && !Main.tileFrameImportant[type] && Orders.Ground.IsNatural(type);
 
 	private static byte SlopeOf(Tile tile) => tile.IsHalfBlock ? (byte)5 : (byte)tile.Slope;
 
@@ -116,6 +119,16 @@ public sealed class Blueprint
 			}
 		}
 		return all;
+	}
+
+	internal void Change(Rectangle area, Point at, Func<Point, Part, Part> change)
+	{
+		area = Rectangle.Intersect(area, new Rectangle(at.X, at.Y, Width, Height));
+		for (int x = area.Left; x < area.Right; x++)
+		{
+			for (int y = area.Top; y < area.Bottom; y++)
+				this[x - at.X, y - at.Y] = change(new Point(x, y), this[x - at.X, y - at.Y]);
+		}
 	}
 
 	/// <summary>Draws the block, wall, platform or furniture of an item.</summary>
@@ -159,7 +172,7 @@ public sealed class Blueprint
 			return true;
 		if (part.Tile == Part.Empty)
 			return !tile.HasTile || Main.tileCut[tile.TileType];
-		return tile.HasTile && (tile.TileType == part.Tile || TileLoader.CloseDoorID(tile) == part.Tile);
+		return tile.HasTile && (tile.TileType == part.Tile || IsSolidGround(part.Tile) && IsSolidGround(tile.TileType) || TileLoader.CloseDoorID(tile) == part.Tile); // Grass grows on earth.
 	}
 
 	/// <summary>The item for this part, or 0 when there is none; then it costs nothing.</summary>

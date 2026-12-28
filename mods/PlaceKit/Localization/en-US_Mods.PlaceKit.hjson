@@ -1,4 +1,30 @@
 OnlyHost: Only the host can change this.
+Items.LayoutFlag: {
+	DisplayName: Layout Flag
+	Tooltip:
+		'''
+		Remembers the buildings around it
+		After a danger, right-click it: picked up building material goes back, and the people rebuild everything
+		While its area is in danger, monsters that dig can also break its buildings
+		'''
+}
+
+Tiles.LayoutFlagTile.MapEntry: Layout Flag
+
+Flag: {
+	Home: Home
+	Planted: "{0}: the flag keeps an area of {1} x {2} tiles"
+	Fine: "{0}: everything is as it should be"
+	Danger: It is still dangerous. Wait until it is calm.
+	Over: "{0} is calm again. {1} parts are broken. Right-click the flag, and the people rebuild them"
+	Back: "{0} pieces of material went back. Nothing has to be repaired"
+	Nobody: "{0} pieces of material went back. {1} parts are broken, but nobody lives here"
+	Begins: "{0} pieces of material went back. The people rebuild {1} parts"
+	Lacks: "{0} pieces of material went back. The people rebuild {1} parts. The storehouse lacks: {2}"
+	GaveUp: "{0}: the people cannot repair {1} parts. Bring material and use the flag again"
+	Done: "{0} is as it was"
+}
+
 Keybinds.Attack.DisplayName: "Hold: attack the place of the person under the mouse"
 
 PlaceStates: {
@@ -26,7 +52,11 @@ Command: {
 	Events: "Events that fit here: {0}"
 	Nowhere: You are not in any place.
 	Count: "{0} places"
-	PlanBegins: "First corner noted. Go to the opposite corner and type /place plan end"
+	CornerSet: "First corner set. Go to the opposite one and type /place {0} end"
+	WorkSize: "{0} x {1} does not fit: each side has to be 1 to {2} tiles, inside of this place"
+	NoWall: Hold the background wall that they should use
+	TearBegins: "People take down {0} x {1} tiles. The material goes into the storehouse"
+	WallBegins: "People put up background walls, {0} x {1} tiles. The material comes out of the storehouse"
 	PlanSize: "{0} x {1} does not work: each side needs 4 to {2} tiles"
 	PlanDone: "Plan saved: {0} parts, {1} beds. New houses will look like this"
 	HouseBegins: "People begin to build"
@@ -81,6 +111,11 @@ Configs.PlaceKitConfig: {
 	PlacesGrow: {
 		Label: "Places grow"
 		Tooltip: "With enough food and material they build a house, and somebody moves in"
+	}
+
+	TakeBackOwnDigging: {
+		Label: Flags also take back what players dug
+		Tooltip: When off, blocks that you dig out yourself during a danger are yours, and the people do not put them back
 	}
 
 	PlacesTrade: {
@@ -352,6 +387,7 @@ EventBar: {
 
 Orders: {
 	Build.DisplayName: "building or repairing"
+	TearDown.DisplayName: "Tearing down"
 	Stow.DisplayName: "carrying things to the storehouse"
 	Tend.DisplayName: "tending trees and herbs"
 	Thin.DisplayName: "felling a tree for wood"

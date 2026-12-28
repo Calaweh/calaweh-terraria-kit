@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\tModLoader.targets" />
+  <ItemGroup>
+    <Reference Include="$(PathKitPath)" />
+    <Reference Include="$(ActionKitPath)" />
+    <Reference Include="$(PlaceKitPath)" />
+  </ItemGroup>
+</Project>

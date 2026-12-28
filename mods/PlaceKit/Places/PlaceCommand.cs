@@ -20,7 +20,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | house | orders | trade | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | orders | trade | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -84,13 +84,28 @@ public class PlaceCommand : ModCommand
 				else if (PlaceContent.All<PlaceEvent>().FirstOrDefault(what => what.Name.Equals(args[1], StringComparison.OrdinalIgnoreCase)) is not PlaceEvent wanted || !happening.Start(wanted))
 					Reply("Events", string.Join(", ", PlaceContent.All<PlaceEvent>().Where(what => ((PlaceEvent)what).Fits(here)).Select(what => what.Name)));
 				break;
-			case "plan" when here != null && args.Length > 1 && args[1] == "start":
+			case "plan" or "tear" or "wall" when here != null && args.Length > 1 && args[1] == "start":
 				corner = FeetOf(player);
-				Reply("PlanBegins");
+				Reply("CornerSet", word);
+				break;
+			case "tear" or "wall" when here != null && corner is Point one:
+				Rectangle work = Rectangle.Intersect(Between(one, FeetOf(player)), here.Area);
+				if (work.Width > MostPlan || work.Height > MostPlan || work.Width < 1 || work.Height < 1)
+				{
+					Reply("WorkSize", work.Width, work.Height, MostPlan);
+					break;
+				}
+				if (word == "wall" && player.HeldItem.createWall <= 0)
+				{
+					Reply("NoWall");
+					break;
+				}
+				here.Get<Board>().Post(word == "tear" ? new TearDown { Area = work } : Build.Walls(work, player.HeldItem.createWall));
+				corner = null;
+				Reply(word == "tear" ? "TearBegins" : "WallBegins", work.Width, work.Height);
 				break;
 			case "plan" when here != null && corner is Point first:
-				Point second = FeetOf(player);
-				var area = new Rectangle(Math.Min(first.X, second.X), Math.Min(first.Y, second.Y), Math.Abs(first.X - second.X) + 1, Math.Abs(first.Y - second.Y) + 1);
+				Rectangle area = Between(first, FeetOf(player));
 				if (area.Width > MostPlan || area.Height > MostPlan || area.Width < 4 || area.Height < 4)
 				{
 					Reply("PlanSize", area.Width, area.Height, MostPlan);
@@ -121,7 +136,7 @@ public class PlaceCommand : ModCommand
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "house" or "trade" or "orders" when here == null:
+			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "trade" or "orders" when here == null:
 				Reply("Nowhere");
 				break;
 			default:
@@ -129,6 +144,8 @@ public class PlaceCommand : ModCommand
 				break;
 		}
 	}
+
+	private static Rectangle Between(Point one, Point other) => new(Math.Min(one.X, other.X), Math.Min(one.Y, other.Y), Math.Abs(one.X - other.X) + 1, Math.Abs(one.Y - other.Y) + 1);
 
 	/// <summary>The lowest tile in which the player stands.</summary>
 	private static Point FeetOf(Player player) => (player.Bottom - new Vector2(0, 8)).ToTileCoordinates();

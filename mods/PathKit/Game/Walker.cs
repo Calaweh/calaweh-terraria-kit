@@ -119,13 +119,13 @@ public sealed class Walker
 		Body body = Body ?? BodyOf(npc);
 		int feet = (int)Math.Round(npc.Bottom.Y / 16), middle = (int)(npc.Center.X / 16);
 		int top = Math.Min(feet, step.Spot.Y) - body.Height;
-		if (step.Spot.Y > feet) // Down: the hole is two wide, or they would not sink into it.
+		if (body.DigsWide && step.Spot.Y > feet) // Down: the hole is two wide, or they would not sink into it.
 			middle = next > 0 ? steps[next - 1].Spot.X : question.From.X;
 		for (int y = top; y < step.Spot.Y; y++)
 		{
 			for (int x = Math.Min(middle, step.Spot.X) - body.Side; x <= Math.Max(middle, step.Spot.X) + body.Side; x++)
 			{
-				if (Main.tile[x, y] is { HasUnactuatedTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0)
+				if ((body.DigsWide || x == step.Spot.X || y < feet) && Main.tile[x, y] is { HasUnactuatedTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType] && TileLoader.OpenDoorID(tile) < 0)
 					return new Point(x, y);
 			}
 		}
@@ -188,7 +188,7 @@ public sealed class Walker
 			(Spot spot, How how) = steps[i];
 			bool isEndOfRope = how == How.Climb && (i == steps.Count - 1 || steps[i + 1].How != How.Climb);
 			float down = spot.Y * 16 - npc.Bottom.Y;
-			bool isOverHole = down is > 0 and < 40 && i + 1 < steps.Count && steps[i + 1].How == How.Dig; // Their own hole may be too narrow to fall into. The next blows make it wider.
+			bool isOverHole = Body is { DigsWide: true } && down is > 0 and < 40 && i + 1 < steps.Count && steps[i + 1].How == How.Dig; // Their own hole may be too narrow to fall into. The next blows make it wider.
 			if (Math.Abs(spot.X * 16 + 8 - npc.Center.X) > 9 || Math.Abs(down) > (isEndOfRope ? 1 : 12) && !isOverHole)
 				continue;
 			(next, lost) = (i + 1, 0);

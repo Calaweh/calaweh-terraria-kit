@@ -55,6 +55,10 @@ public class PlaceKitConfig : ModConfig
 	[DefaultValue(true)]
 	public bool PlacesTrade;
 
+	// The flag also takes back the blocks that players dug out themselves during the danger, and the people put them back.
+	[DefaultValue(false)]
+	public bool TakeBackOwnDigging;
+
 	public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
 	{
 		if (NetMessage.DoesPlayerSlotCountAsAHost(whoAmI))

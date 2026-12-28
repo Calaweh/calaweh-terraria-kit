@@ -2,8 +2,14 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
-## MonsterKit 0.7、PathKit 0.3.1（2026-12-28）
+## PlaceKit 0.7、ActionKit 0.2、MonsterKit 0.7、PathKit 0.3.1（2026-12-28）
 
+- 新物品“布局旗”：危险前记住建筑，过后点它就收回捡到的材料，居民照原样重建（D20）
+- 有布局旗的地方遇到危险时，会挖的怪可以打坏建筑；其他地方照旧安全
+- 居民会拆房子和背景墙：`/place tear start`、`/place tear end`（D21）
+- 居民会贴背景墙：拿着墙，`/place wall start`、`/place wall end`（D22）
+- 修房子更快：走不到的地方会早点换办法，屋檐下也能搭脚手架（D5、D6）
+- 用到 PathKit、ActionKit 或 PlaceKit 的模组要一起更新
 - 新的示范怪物：哥布林掘地者。`/monsters GoblinDigger 1`，要同时启用 ActionKit（F17）
 - 修好：往下挖时洞只有一格宽，掉不下去；现在挖两格宽（Y10）
 - 修好：贴着墙时不会回头，会一直往墙上走（Y3）
