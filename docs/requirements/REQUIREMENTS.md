@@ -1,7 +1,7 @@
 # 需求：世界、机关、命令和工具
 
 怪物的需求在 [MONSTERS.md](MONSTERS.md)，职业和天赋的需求在 [CLASSES.md](CLASSES.md)，性能和网络的需求在 [NFR.md](NFR.md)。
-每条需求由哪些代码实现、由什么测试检查，见 [TRACEABILITY.md](TRACEABILITY.md)。
+每条需求由哪些代码实现、由什么测试检查，见 [TRACEABILITY.md](../TRACEABILITY.md)。
 
 ## 船和小岛（WorldTravel）
 
@@ -11,7 +11,7 @@
 | B2 | 小岛有码头和 6 个宝箱，都走得到 | 不用挖掘就能到达；洞里不漏水 |
 | B3 | 右键船打开菜单，选择目的地 | 到达小岛码头 200 像素以内 |
 | B4 | 回家时回到出发的那条船 | 距离 200 像素以内 |
-| A1 | 小岛美术：五个区域，自己画的图 | 按 [ART.md](ART.md)；不使用原版或其他模组的素材 |
+| A1 | 小岛美术：五个区域，自己画的图 | 按 [ART.md](../guides/ART.md)；不使用原版或其他模组的素材 |
 
 ## 太空、地狱和重力（WorldTravel）
 

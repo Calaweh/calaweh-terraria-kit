@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("REQUIREMENTS.md", "MONSTERS.md", "CLASSES.md", "INFUSER.md", "PLACES.md", "PATHS.md", "WORK.md", "CROWD.md", "ACTIONS.md", "NFR.md", "FOUNDATION.md", "ECOLOGY.md", "REALMS.md")
+DOCUMENTS = ("REQUIREMENTS.md", "MONSTERS.md", "CLASSES.md", "INFUSER.md", "PLACES.md", "PATHS.md", "WORK.md", "CROWD.md", "ACTIONS.md", "NFR.md", "FOUNDATION.md", "ECOLOGY.md", "REALMS.md", "LONG_WORLD.md")
 NUMBER = r"[A-Z]+[0-9]+"
 MEASURED = "没有自动界限", "合并"  # Tests that measure without a limit of their own do not name the requirement.
 
@@ -26,7 +26,7 @@ def git(*arguments):
 
 
 def requirements(document):
-    text = read("docs/" + document)
+    text = read("docs/requirements/" + document)
     # The tables that define requirements start with the number alone; F13 has a chapter of its own.
     return re.findall(rf"^\| ({NUMBER}) \|", text, re.M) + re.findall(rf"^##.*，({NUMBER})）", text, re.M)
 
@@ -36,7 +36,7 @@ def rows():
     result, document = {}, None
     for line in read("docs/TRACEABILITY.md").splitlines():
         if line.startswith("## "):
-            document = re.search(r"\]\((.+?)\)", line)[1]
+            document = os.path.basename(re.search(r"\]\((.+?)\)", line)[1])
         cells = [cell.strip() for cell in line.strip("|").split(" | ")]
         if document and re.fullmatch(NUMBER, cells[0].strip()):
             key = document, cells[0].strip()

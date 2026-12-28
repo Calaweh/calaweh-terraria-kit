@@ -74,6 +74,10 @@ public class Recorder : ModSystem
 		}
 	}
 
+	// What ruins are made of, before and after.
+	private static readonly HashSet<int> ofRuins = new() { 41, 43, 44, 481, 482, 483, 38, 226, 237, 273, 10, 137, 21, 467 }, wallsOfRuins = new() { 0, 5, 87, 112, 147 };
+
+	/// <summary>Of the land, without what becomes ruins.</summary>
 	public static ulong Mark(int left, int width)
 	{
 		ulong mark = 14695981039346656037;
@@ -82,7 +86,8 @@ public class Recorder : ModSystem
 			for (int y = 0; y < Below; y++)
 			{
 				Tile tile = Main.tile[x, y];
-				mark = (mark ^ (uint)(tile.HasTile ? tile.TileType + 1 : 0) ^ (ulong)tile.WallType << 16) * 1099511628211;
+				bool isPlain = !tile.HasTile || ofRuins.Contains(tile.TileType);
+				mark = (mark ^ (uint)(isPlain ? 0 : tile.TileType + 1) ^ (ulong)(Main.wallDungeon[tile.WallType] || wallsOfRuins.Contains(tile.WallType) ? 0 : tile.WallType) << 16) * 1099511628211;
 			}
 		}
 		return mark;
@@ -93,25 +98,26 @@ public class Recorder : ModSystem
 	private void Check()
 	{
 		var parts = LongMap.Segments;
-		Say("K1", "parts that are missing", LongTest.Seeds.Length - parts.Count, 0);
-		Say("K1", "parts that are not as the game made them", parts.Select((one, i) => made[parts.Count - 1 - i] == Moved[i] ? 0 : 1).Sum(), 0);
+		Say("LW1", "parts that are missing", LongTest.Seeds.Length - parts.Count, 0);
+		Say("LW1", "parts that are not as the game made them", parts.Select((one, i) => made[parts.Count - 1 - i] == Moved[i] ? 0 : 1).Sum(), 0);
 		// Later steps of the game remember something of the world before, so plants, pots and gems may differ.
 		string[] land = passes[0].Zip(passes[^1]).TakeWhile(two => two.First.Name != "Spider Caves").Where(two => two.First != two.Second).Select(two => two.First.Name).ToArray();
 		lines.Add($"info\tsame land\t{passes[0].TakeWhile(one => one.Name != "Spider Caves").Count()} of {passes[0].Count} steps compared {string.Join(", ", land)}");
-		Say("K1", "steps that make another land from the same seed", land.Length, 0);
+		Say("LW1", "steps that make another land from the same seed", land.Length, 0);
 		CheckLands();
-		Say("K1", "time for one small part", Seconds / parts.Count, 25, "s");
-		Say("K7", "chests without their tile", Main.chest.Count(chest => chest != null && !(Main.tile[chest.x, chest.y].HasTile && Terraria.ID.TileID.Sets.IsAContainer[Main.tile[chest.x, chest.y].TileType])), 0);
-		Say("K7", "parts without chests", parts.Count(one => !Main.chest.Any(chest => chest != null && LongMap.At(chest.x)?.Left == one.Left)), 0);
-		Say("K4", "guides", Main.npc.Count(npc => npc.active && npc.type == Terraria.ID.NPCID.Guide), 1);
+		Say("LW1", "time for one small part", Seconds / parts.Count, 25, "s");
+		Say("LW7", "chests without their tile", Main.chest.Count(chest => chest != null && !(Main.tile[chest.x, chest.y].HasTile && Terraria.ID.TileID.Sets.IsAContainer[Main.tile[chest.x, chest.y].TileType])), 0);
+		Say("LW7", "parts without chests", parts.Count(one => !Main.chest.Any(chest => chest != null && LongMap.At(chest.x)?.Left == one.Left)), 0);
+		Say("LW4", "guides", Main.npc.Count(npc => npc.active && npc.type == Terraria.ID.NPCID.Guide), 1);
+		CheckRuins(parts);
 		var tag = new Terraria.ModLoader.IO.TagCompound();
 		var map = ModContent.GetInstance<LongMap>();
 		var before = parts.ToArray();
 		map.SaveWorldData(tag);
 		map.ClearWorld();
 		map.LoadWorldData(tag);
-		Say("K7", "parts that are lost by saving", before.Except(LongMap.Segments).Count(), 0);
-		Say("K3", "places in the game that could not be changed", WorldKit.Seas.SeaRules.Missing, 0);
+		Say("LW7", "parts that are lost by saving", before.Except(LongMap.Segments).Count(), 0);
+		Say("LW3", "places in the game that could not be changed", WorldKit.Seas.SeaRules.Missing, 0);
 		foreach (Segment one in before.Skip(1))
 		{
 			int seam = one.Left, dry = 0, steps = 0, level = 0, last = 0;
@@ -128,12 +134,43 @@ public class Recorder : ModSystem
 					(steps, level) = (Math.Max(steps, Math.Abs(floor - last)), Math.Max(level, Math.Abs(water - top)));
 				(last, top) = (floor, water);
 			}
-			Say("K2", $"columns without deep water at {seam}", dry, 0);
-			Say("K2", $"highest step of the sea floor at {seam}", steps, 8);
-			Say("K2", $"highest step of the water at {seam}", level, 1);
-			Say("K3", $"no ocean at {seam}", WorldGen.oceanDepths(seam, top + 5) && WorldGen.oceanDepths(seam - 200, top + 5) && !WorldGen.oceanDepths(seam + 1500, top + 5) ? 0 : 1, 0);
-			Say("K3", $"no monsters of the sea at {seam}", SeaMonsters(seam, top) > 0 ? 0 : 1, 0);
+			Say("LW2", $"columns without deep water at {seam}", dry, 0);
+			Say("LW2", $"highest step of the sea floor at {seam}", steps, 8);
+			Say("LW2", $"highest step of the water at {seam}", level, 1);
+			Say("LW3", $"no ocean at {seam}", WorldGen.oceanDepths(seam, top + 5) && WorldGen.oceanDepths(seam - 200, top + 5) && !WorldGen.oceanDepths(seam + 1500, top + 5) ? 0 : 1, 0);
+			Say("LW3", $"no monsters of the sea at {seam}", SeaMonsters(seam, top) > 0 ? 0 : 1, 0);
 		}
+	}
+
+	private void CheckRuins(IReadOnlyList<Segment> parts)
+	{
+		int altars = 0;
+		foreach (Segment one in parts)
+		{
+			int untouched = 0, bricks = 0, shimmer = 0, temple = 0;
+			for (int x = one.Left; x < one.Right; x++)
+			{
+				for (int y = 0; y < Main.maxTilesY; y++)
+				{
+					Tile tile = Main.tile[x, y];
+					untouched += Ruins.IsUntouched(tile) ? 1 : 0;
+					bricks += tile.HasTile && tile.TileType == Terraria.ID.TileID.GrayBrick ? 1 : 0;
+					temple += tile.HasTile && tile.TileType == Terraria.ID.TileID.StoneSlab ? 1 : 0;
+					shimmer += tile.LiquidAmount > 0 && tile.LiquidType == Terraria.ID.LiquidID.Shimmer ? 1 : 0;
+					altars += tile.HasTile && tile.TileType == Terraria.ID.TileID.LihzahrdAltar ? 1 : 0;
+				}
+			}
+			lines.Add($"info\truins\tfrom {one.Left}: {untouched} tiles as the game made them, {bricks} bricks and {temple} slabs, {shimmer} shimmer");
+			if (one.Left == 0)
+				Say("LW4", "no dungeon or no lake of shimmer in the first part", untouched > 5000 && shimmer > 50 ? 0 : 1, 0);
+			else
+			{
+				Say("LW4", $"dungeon, temple and shimmer that are left in the part from {one.Left}", untouched, 0);
+				Say("LW4", $"no ruins in the part from {one.Left}", bricks > 3000 && temple > 1000 ? 0 : 1, 0);
+			}
+		}
+		Say("LW4", "altars of the temple, tiles", altars, 6);
+		Say("LW4", "no altar at all", altars == 0 ? 1 : 0, 0);
 	}
 
 	private void CheckLands()

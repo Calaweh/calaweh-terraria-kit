@@ -1,4 +1,4 @@
-"""Villages in all kinds of land (I6-I8, I18-I20 of docs/REALMS.md): spread evenly, each one different, and everything in reach.
+"""Villages in all kinds of land (I6-I8, I18-I20 of docs/requirements/REALMS.md): spread evenly, each one different, and everything in reach.
 
 usage: lands_test.py WORK_FOLDER --world WORLD.wld [--port 18460] [--keep FOLDER]
 """

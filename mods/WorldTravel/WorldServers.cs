@@ -12,6 +12,7 @@ namespace WorldTravel;
 /// <summary>
 /// SubworldLibrary runs one server per world. This hides their windows, and stops the ones
 /// that would otherwise wait forever because the main server closed while they were starting.
+/// Players who wait for a world that is still being made are not thrown out.
 /// </summary>
 public class WorldServers : ModSystem
 {
@@ -27,6 +28,39 @@ public class WorldServers : ModSystem
 
 		MethodInfo start = typeof(SubworldSystem).GetMethod(nameof(SubworldSystem.PreloadSubserver));
 		MonoModHooks.Modify(start, PrepareBeforeStart);
+	}
+
+	public override void PostSetupContent() // The library has its list only now.
+	{
+		if (Main.dedServ)
+			WaitForNewWorlds();
+	}
+
+	/// <summary>The game disconnects whoever is silent for two minutes, but a large new world can take longer, and the player says nothing until it is ready.</summary>
+	private void WaitForNewWorlds()
+	{
+		const int patience = 10 * 60 * 60, held = 1000; // Updates. While waiting, the time of the game stands still at `held`.
+		FieldInfo known = typeof(SubworldSystem).GetField("playerLocations", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+		if (known?.FieldType != typeof(int[]))
+		{
+			Mod.Logger.Warn("SubworldLibrary has changed: players may be disconnected while a large world is made.");
+			return;
+		}
+		if (known.GetValue(null) is not int[] places)
+			return; // Only the main server knows where everybody is.
+		var silent = new int[places.Length];
+		On_Netplay.UpdateServerInMainThread += update =>
+		{
+			for (int i = 0; i < Main.maxPlayers; i++)
+			{
+				RemoteClient client = Netplay.Clients[i];
+				bool isWaiting = client != null && places[i] >= 0 && client.TimeOutTimer >= held;
+				silent[i] = isWaiting ? silent[i] + 1 : 0;
+				if (isWaiting && silent[i] < patience)
+					client.TimeOutTimer = held;
+			}
+			update();
+		};
 	}
 
 	private void PrepareBeforeStart(ILContext il)

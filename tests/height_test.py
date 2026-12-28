@@ -14,7 +14,7 @@ from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
 MODS = ["PathKit", "PerfKit", "MonsterKit", "SubworldLibrary", "PlaceKit", "WorldKit", "WorldTravel", "HeightProbe"]
-WORLDS = {"Main": None, "Island": 0, "CaveWorld": 3, "PlainWorld": 4}  # The worlds of WorldTravel come first.
+WORLDS = {"Main": None, "Island": 0, "CaveWorld": 11, "PlainWorld": 12}  # The worlds of WorldTravel come first: 4, and 7 far lands.
 HELL = {"Hellbat", "LavaSlime", "FireImp", "Demon", "VoodooDemon", "BoneSerpentHead", "Lavabat", "RedDevil"}
 SKY = {"Harpy", "WyvernHead"}
 CAVE = {"Skeleton", "CaveBat", "BlackSlime", "GiantWormHead", "MotherSlime", "UndeadMiner", "Salamander", "GiantShelly", "Crawdad"}

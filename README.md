@@ -107,19 +107,16 @@ python3 tools/hot.py --start --watch
 
 | 想知道 | 看 |
 |---|---|
-| 接下来做什么、以后要做的、做完的旧计划 | [PLAN.md](docs/PLAN.md) |
-| 现在做的地脉镇 | [DEEP_TOWN.md](docs/DEEP_TOWN.md) |
-| 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[CLASSES.md](docs/CLASSES.md)、[INFUSER.md](docs/INFUSER.md)、[PLACES.md](docs/PLACES.md)、[NFR.md](docs/NFR.md) |
-| 哪段代码、哪个测试对应哪条需求 | [TRACEABILITY.md](docs/TRACEABILITY.md) |
+| 所有文档的目录 | [docs/README.md](docs/README.md) |
+| 提过的全部要求和状态 | [REQUESTS.md](docs/REQUESTS.md) |
+| 现在做什么、接下来做什么 | [PLAN.md](docs/PLAN.md) |
 | 每个版本改了什么 | [CHANGELOG.md](docs/CHANGELOG.md) |
 | 要亲手测什么 | [MANUAL_TEST.md](docs/MANUAL_TEST.md) |
-| 测试分几级、什么时候跑 | [TESTING.md](docs/TESTING.md) |
-| 美术和地图 | [ART.md](docs/ART.md) |
-| 其他模组的做法 | [RESEARCH.md](docs/RESEARCH.md) |
+| 哪段代码、哪个测试对应哪条需求 | [TRACEABILITY.md](docs/TRACEABILITY.md) |
 
 ### 每次更新
 
-1. 新功能先在需求文档加编号，再写代码和测试（测试里写上编号）
+1. 新要求先记进 `docs/REQUESTS.md`，再在 `docs/requirements/` 里加编号，再写代码和测试（测试里写上编号）
 2. 更新 `docs/TRACEABILITY.md` 和 `docs/CHANGELOG.md`，改 `build.txt` 的版本号
 3. 提交，说明最后写 `Refs: L4, L6`（与需求无关写 `Refs: none`）。重要的测试会自动运行，不通过就不能提交
 4. 交付以前运行 `tests/run.py full`，再打标签，例如 `git tag WorldTravel-0.8`

@@ -28,7 +28,7 @@ public class Stubborn : Trait
 	public override float Quarrels(int value) => IsOn ? 1 : 0;
 }
 
-/// <summary>Trade for money, what places think of each other, and war (docs/REALMS.md).</summary>
+/// <summary>Trade for money, what places think of each other, and war (docs/requirements/REALMS.md).</summary>
 public partial class Checks
 {
 	private static readonly Vector2 nowhere = new(3000, 3000);

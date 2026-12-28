@@ -37,15 +37,19 @@ public static class LandBuilder
 	{
 		new PassLegacy("WorldTravel: Lands", (progress, _) =>
 		{
-			int seed = Main.ActiveWorldFileData.Seed;
+			int seed = SeedOf(Main.ActiveWorldFileData.Seed);
 			SegmentBuilder.Build(Enumerable.Range(0, WideLands.Parts).Select(i => (int)((seed + i * 7919L) & int.MaxValue)).ToArray(), WideLands.PartWidth, progress);
 		}),
+		new PassLegacy("WorldTravel: Boats", (progress, _) => ModContent.GetInstance<Voyage>().Build()),
 		new PassLegacy("WorldTravel: Settlements", (progress, _) =>
 		{
 			progress.Message = ModContent.GetInstance<WorldTravel>().GetLocalization("Villages.Building").Value;
 			Settle();
 		}),
 	};
+
+	/// <summary>Every map of the same journey has other land.</summary>
+	private static int SeedOf(int world) => (int)((world + ((SubworldLibrary.SubworldSystem.Current as WideLands)?.Number ?? 0) * 15_485_863L) & int.MaxValue);
 
 	private static void Log(string text) => ModContent.GetInstance<WorldTravel>().Logger.Info("Lands: " + text);
 
@@ -97,12 +101,12 @@ public static class LandBuilder
 
 	/// <summary>Not where the game has put something of its own, and not in evil land.</summary>
 	private static bool IsFree(Patch patch)
-		=> patch.PartOf(TileID.BlueDungeonBrick, TileID.GreenDungeonBrick, TileID.PinkDungeonBrick, TileID.LihzahrdBrick, TileID.LivingWood, TileID.SandstoneBrick, TileID.Hive, TileID.ShimmerBlock) < 0.004f
+		=> patch.PartOf(TileID.BlueDungeonBrick, TileID.GreenDungeonBrick, TileID.PinkDungeonBrick, TileID.LihzahrdBrick, TileID.LivingWood, TileID.SandstoneBrick, TileID.Hive, TileID.ShimmerBlock, TileID.GrayBrick, TileID.StoneSlab) < 0.004f
 			&& patch.PartOf(TileID.CorruptGrass, TileID.Ebonstone, TileID.CrimsonGrass, TileID.Crimstone, TileID.Ebonsand, TileID.Crimsand, TileID.CorruptIce, TileID.FleshIce) < 0.02f && patch.Wet < 0.35f;
 
 	private static Place BuildAt(Site<Patch> site, int part, bool isTown)
 	{
-		Settlement town = Raise((LandVillage)site.What.Land, site.What.Area, Main.ActiveWorldFileData.Seed ^ (part * 1_000_003 + site.Middle * 7919), isTown, built.Count(other => other.Is(((LandVillage)site.What.Land).Tag)));
+		Settlement town = Raise((LandVillage)site.What.Land, site.What.Area, SeedOf(Main.ActiveWorldFileData.Seed) ^ (part * 1_000_003 + site.Middle * 7919), isTown, built.Count(other => other.Is(((LandVillage)site.What.Land).Tag)));
 		built.Add(town);
 		Place place = town.Settle();
 		Log($"{town.Key} at {town.Area}: {place?.Get<Population>().All.Count} people, {town.Missed} missed; {town.Form}");

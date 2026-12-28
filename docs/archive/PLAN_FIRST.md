@@ -43,7 +43,7 @@
 
 ## 2. 天赋椅（新模组 Infuser）
 
-说明和天赋列表在 [INFUSER.md](../INFUSER.md)。
+说明和天赋列表在 [INFUSER.md](../requirements/INFUSER.md)。
 
 美术已经定了：三个阶段、背后的装饰机器、展开、束缚、注射、爆发、收回。画图程序是 `art/scripts/chair.py`。
 

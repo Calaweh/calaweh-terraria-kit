@@ -43,6 +43,7 @@ Powers: {
 }
 
 Harbor: {
+	Onward: "继续航行：{0}"
 	Title: 要去哪里？
 	Home: 返回主世界
 	Stay: 留在这里
@@ -81,6 +82,7 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	FarLands.DisplayName: "万村之地 {0}"
 	WideLands: {
 		DisplayName: 万村之地
 	}
@@ -582,6 +584,11 @@ Configs.WorldTravelConfig: {
 	FestivalsPerDay: {
 		Label: "节日的机会（%）"
 		Tooltip: "每个村每天"
+	}
+
+	PartsOfWideLands: {
+		Label: "万村之地有几段"
+		Tooltip: "一张地图由几个完整的自然世界接成，中间是海。每段大约多花 20 秒生成。只影响新生成的地图，需要 BigWorld"
 	}
 }
 

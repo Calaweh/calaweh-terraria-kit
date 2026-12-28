@@ -1,4 +1,4 @@
-"""Long maps of several parts with seas between them (K1-K4, K7 of docs/LONG_WORLD.md): the parts, the seams, the monsters of the sea.
+"""Long maps of several parts with seas between them (LW1-LW4, LW7 of docs/requirements/LONG_WORLD.md): the parts, the seams, the monsters of the sea.
 
 usage: world_test.py WORK_FOLDER --world WORLD.wld [--port 18450] [--keep FOLDER]
 """
@@ -39,7 +39,7 @@ def main():
         shutil.rmtree(f"{options.work}/gate-{options.port}", ignore_errors=True)  # The worlds are large, and they lie in memory.
     if not os.path.exists(report):
         print("\n".join(line for line in output.splitlines() if "rror" in line or "xception" in line)[-2000:])
-        check("K1", "no answer from the long map", 1, 0, "")
+        check("LW1", "no answer from the long map", 1, 0, "")
         return 1
     with open(report) as file:
         for line in file:
@@ -49,7 +49,7 @@ def main():
                 check(requirement, what, float(value), float(limit), unit)
             else:
                 print("     ", *rest)
-    check("K1", "errors on the server", output.count("Exception"), 0, "")
+    check("LW1", "errors on the server", output.count("Exception"), 0, "")
     return 0 if all(results) else 1
 
 

@@ -1,6 +1,6 @@
 """Creates a 10000 x 3000 world: how long do the steps take (G1), and does the same seed give the same world (G2)?
 
-Also Y14 of docs/FOUNDATION.md.
+Also Y14 of docs/requirements/FOUNDATION.md.
 usage: gen_test.py WORK_FOLDER [--port 18100] [--runs 2] [--seed big1]
 """
 import argparse

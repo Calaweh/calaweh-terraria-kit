@@ -174,6 +174,6 @@ new MonsterTraits
 
 ## 自动检查
 
-见 [TESTING.md](TESTING.md)。
+见 [TESTING.md](../guides/TESTING.md)。
 
 重新训练学习型怪物：在 `tools/MonsterKit.Training/` 运行 `dotnet run -p:FnaPath=... -- ../../mods/MonsterKit/Assets/hunter.weights 160`。会飞的怪物速度不同就要自己的一份，例如飞行哥布林：`glider.weights 160 7 0.3 0.8`（速度、加速度、谨慎程度）。

@@ -43,6 +43,7 @@ Powers: {
 }
 
 Harbor: {
+	Onward: "Sail on: {0}"
 	Title: Where do you want to sail?
 	Home: Sail home
 	Stay: Stay here
@@ -81,6 +82,7 @@ PlaceEvents: {
 }
 
 Subworlds: {
+	FarLands.DisplayName: "Wide Lands {0}"
 	WideLands: {
 		DisplayName: Wide Lands
 	}
@@ -582,6 +584,11 @@ Configs.WorldTravelConfig: {
 	FestivalsPerDay: {
 		Label: "Festivals in percent"
 		Tooltip: "For each village and day"
+	}
+
+	PartsOfWideLands: {
+		Label: "Parts of the Wide Lands"
+		Tooltip: "So many natural worlds lie beside each other on one map, with seas between them. Each takes about 20 seconds more to make. Only for new maps, and needs BigWorld"
 	}
 }
 

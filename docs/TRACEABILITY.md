@@ -7,7 +7,7 @@
 - “版本”是第一次满足它的版本。0.6 以前的开发没有单独的提交，都包含在第一次提交里
 - 状态：**自动** = 自动测试通过；**人工** = 只能由人检查；**部分** = 自动测试通过，但还要人看；**未达标**、**未测** 照实写
 
-## 世界、机关、命令和工具（[REQUIREMENTS.md](REQUIREMENTS.md)）
+## 世界、机关、命令和工具（[REQUIREMENTS.md](requirements/REQUIREMENTS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@
 | G4 | `tests/run.py` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 
-## 注射椅（[INFUSER.md](INFUSER.md)）
+## 注射椅（[INFUSER.md](requirements/INFUSER.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@
 | Q8 | `mods/Infuser/Chair/Effects.cs` `mods/Infuser/Chair/ChairView.cs` `mods/Infuser/InfuserConfig.cs` | 人工 65–72 | Infuser-0.1 | 人工 |
 | Q9 | `mods/Infuser/Infuser.cs` `mods/Infuser/Chair/Sitter.cs` | `tests/seat_test.py` | Infuser-0.1 | 自动 |
 
-## 地点（[PLACES.md](PLACES.md)）
+## 地点（[PLACES.md](requirements/PLACES.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@
 | J10 | `mods/PlaceKit/Events/Need.cs` `mods/PlaceKit/Events/Parts.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | J11 | `mods/PlaceKit/Core/Lottery.cs` `mods/PlaceKit/Events/Happening.cs` | `tests/MonsterKit.Tests/PlaceTests.cs` `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 
-## 职业（[CLASSES.md](CLASSES.md)）
+## 职业（[CLASSES.md](requirements/CLASSES.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@
 | K8 | `mods/ClassKit/Game/Packets.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
 | K9 | `mods/ClassKit/Game/Packets.cs` `mods/ClassKit/Game/BuildPlayer.cs` | `tests/class_test.py` | ClassKit-0.1 | 自动 |
 
-## 怪物（[MONSTERS.md](MONSTERS.md)）
+## 怪物（[MONSTERS.md](requirements/MONSTERS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@
 | N6 | `mods/MonsterKit/Game/Coordination.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
 | N7 | `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/NetworkTests.cs` `tests/client_test.py` | MonsterKit-0.3 | 部分（临界） |
 
-## 找路（[PATHS.md](PATHS.md)）
+## 找路（[PATHS.md](requirements/PATHS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -165,7 +165,7 @@
 | Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.4 | 部分 |
 | Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.4 | 部分 |
 
-## 性能、网络和穿越（[NFR.md](NFR.md)）
+## 性能、网络和穿越（[NFR.md](requirements/NFR.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -192,7 +192,7 @@
 | T4 | `mods/WorldTravel/TravelCommands.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
 | S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断，很少跑） | — | 未达标（临界） |
 
-## 居民的工作（[WORK.md](WORK.md)）
+## 居民的工作（[WORK.md](requirements/WORK.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -219,7 +219,7 @@
 | D21 | `mods/PlaceKit/Orders/TearDown.cs` | `tests/work_test.py`，人工 108 | PlaceKit-0.8 | 部分 |
 | D22 | `mods/PlaceKit/Orders/Building.cs` | `tests/work_test.py`，人工 109 | PlaceKit-0.8 | 部分 |
 
-## 群众（[CROWD.md](CROWD.md)）
+## 群众（[CROWD.md](requirements/CROWD.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -234,7 +234,7 @@
 | X9 | `mods/CrowdKit/Game/Packets.cs` | `tests/crowd_test.py` | CrowdKit-0.1 | 自动 |
 | X10 | `mods/CrowdKit/Core/Herd.cs` | `tests/MonsterKit.Tests/HerdTests.cs` | CrowdKit-0.1 | 自动 |
 
-## 动作（[ACTIONS.md](ACTIONS.md)）
+## 动作（[ACTIONS.md](requirements/ACTIONS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -253,7 +253,7 @@
 | Z13 | `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z14 | `mods/ActionKit/Game/Actor.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 
-## 地基（[FOUNDATION.md](FOUNDATION.md)）
+## 地基（[FOUNDATION.md](requirements/FOUNDATION.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -272,7 +272,7 @@
 | Y13 | `mods/PlaceKit/Life/Living.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 未达标 |
 
-## 居民的生态（[ECOLOGY.md](ECOLOGY.md)）
+## 居民的生态（[ECOLOGY.md](requirements/ECOLOGY.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
@@ -299,7 +299,19 @@
 | EC21 | `mods/PlaceKit/Life/Economy.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | EC22 | `mods/PlaceKit/Life/Mischief.cs` `mods/PlaceKit/People/Stat.cs` | `tests/probes/WorkProbe/Ecology.cs` | PlaceKit-0.8 | 自动 |
 
-## 村庄、城镇和国度（[REALMS.md](REALMS.md)）
+## 很长的世界（[LONG_WORLD.md](requirements/LONG_WORLD.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| LW1 | `mods/WorldKit/Segments/SegmentBuilder.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldKit-0.1 | 自动 |
+| LW2 | `mods/WorldKit/Segments/SegmentBuilder.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldKit-0.1 | 自动 |
+| LW3 | `mods/WorldKit/Seas/SeaRules.cs` | `tests/probes/WorldProbe/WorldProbe.cs` | WorldKit-0.1 | 自动 |
+| LW4 | `mods/WorldKit/Segments/Ruins.cs` | `tests/probes/WorldProbe/WorldProbe.cs`，人工 139 | WorldKit-0.1 | 部分 |
+| LW5 | `mods/WorldTravel/Lands/WideLands.cs` | `tests/probes/VillageProbe/Voyages.cs` | WorldTravel-0.13 | 自动 |
+| LW6 | `mods/WorldTravel/Lands/Voyage.cs` `mods/WorldTravel/Boats/Sailor.cs` | `tests/probes/VillageProbe/Voyages.cs`，人工 138 | WorldTravel-0.13 | 部分 |
+| LW7 | `mods/WorldKit/Segments/LongMap.cs` `mods/WorldTravel/Lands/Voyage.cs` | `tests/probes/VillageProbe/Voyages.cs` | WorldTravel-0.13 | 自动 |
+
+## 村庄、城镇和国度（[REALMS.md](requirements/REALMS.md)）
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|

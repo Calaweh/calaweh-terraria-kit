@@ -18,4 +18,9 @@ public class WorldTravelConfig : Settings
 	[DefaultValue(20)]
 	[Range(0, 100)]
 	public int FestivalsPerDay;
+
+	// So many natural worlds lie beside each other on one map of the wide lands. Each takes about 20 seconds to make. Only with BigWorld, otherwise 2.
+	[DefaultValue(3)]
+	[Range(2, 7)]
+	public int PartsOfWideLands;
 }

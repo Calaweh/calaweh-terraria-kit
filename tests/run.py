@@ -58,6 +58,7 @@ TESTS = [
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
     Test("cycle", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18397 --part cycle"),
     Test("world", "later", 2.2, ("mods/WorldKit/", "tests/world_test.py", "tests/probes/WorldProbe/"), "{python} tests/world_test.py {work} --world {world} --port 18450"),
+    Test("voyage", "later", 2.2, ("mods/WorldKit/", "mods/WorldTravel/", "tests/voyage_test.py", "tests/probes/VillageProbe/Voyages.cs"), "{python} tests/voyage_test.py {work} --world {world} --port 18480"),
     Test("lands", "later", 2.6, (PLACES, WAYS, "mods/WorldKit/", "mods/WorldTravel/", "tests/lands_test.py", "tests/probes/VillageProbe/"), "{python} tests/lands_test.py {work} --world {world} --port 18460"),
     Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),

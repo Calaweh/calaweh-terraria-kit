@@ -8,7 +8,7 @@
 - **状态**：✅ 做好并测过　🔶 做了一部分　⬜ 还没做
 - **来源**：“用户”是用户说过的；“建议”是我补上的，可以改
 
-做好的条目以后移到 [REQUIREMENTS.md](REQUIREMENTS.md)，并写进 [TRACEABILITY.md](TRACEABILITY.md)。
+做好的条目以后移到 [REQUIREMENTS.md](REQUIREMENTS.md)，并写进 [TRACEABILITY.md](../TRACEABILITY.md)。
 
 ## 整体的样子
 

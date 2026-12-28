@@ -39,7 +39,7 @@ public sealed class Crafts : ModSystem
 			if (ItemID.Sets.Deprecated[type])
 				continue;
 			if (item.createTile >= TileID.Dirt)
-				tiles.TryAdd((item.createTile, item.placeStyle), type);
+				tiles.TryAdd((item.createTile, item.placeStyle), item.tileWand >= 0 ? item.tileWand : type); // A wand is a tool. What it uses up is the material, such as wood for leaves.
 			if (item.createWall > 0)
 				walls.TryAdd(item.createWall, type);
 		}

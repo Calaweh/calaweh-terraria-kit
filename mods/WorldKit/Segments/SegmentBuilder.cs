@@ -35,6 +35,8 @@ public static class SegmentBuilder
 		{
 			int left = i * width;
 			Segment one = MakeOne(seeds[i], width, progress) with { Left = left };
+			if (i > 0)
+				Ruins.Make(0, width, seeds[i]);
 			made.Add(one with { Dungeon = one.Dungeon + left, Spawn = one.Spawn + left });
 			// What stands in the tiles comes along.
 			chests.AddRange(Main.chest.Where(chest => chest != null).Select(chest => Moved(chest, left)));

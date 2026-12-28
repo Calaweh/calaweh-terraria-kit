@@ -41,7 +41,7 @@ public class Greed : Trait
 	public override int ChangeTax(int rate, int value) => IsOn ? 99 : rate;
 }
 
-/// <summary>What each kind of work takes from the world, and how it comes back (docs/ECOLOGY.md).</summary>
+/// <summary>What each kind of work takes from the world, and how it comes back (docs/requirements/ECOLOGY.md).</summary>
 public partial class Checks
 {
 	private static void Grow(int x)

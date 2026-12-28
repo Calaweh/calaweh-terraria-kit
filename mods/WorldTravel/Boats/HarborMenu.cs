@@ -9,6 +9,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
+using WorldTravel.Lands;
 
 namespace WorldTravel.Boats;
 
@@ -20,7 +21,7 @@ public class HarborMenu : ModSystem
 
 	private static UserInterface window;
 	private static Point boat;
-	private static LocalizedText title, home, stay;
+	private static LocalizedText title, home, stay, onward;
 
 	public static bool IsOpen => window?.CurrentState != null;
 
@@ -29,6 +30,7 @@ public class HarborMenu : ModSystem
 		window = new UserInterface();
 		title = Mod.GetLocalization("Harbor.Title");
 		home = Mod.GetLocalization("Harbor.Home");
+		onward = Mod.GetLocalization("Harbor.Onward");
 		stay = Mod.GetLocalization("Harbor.Stay");
 	}
 
@@ -56,9 +58,11 @@ public class HarborMenu : ModSystem
 	private static UIState Build()
 	{
 		var choices = new List<(string Text, Action Do)>();
+		if (Voyage.SideOf(boat) is not 0 and int side && SubworldSystem.Current is WideLands here && here.Beyond(side) is WideLands next && next != here)
+			choices.Add((onward.Format(next.DisplayName.Value), () => Sailor.SailOn(next, side)));
 		if (SubworldSystem.Current != null)
 			choices.Add((home.Value, Sailor.SailHome));
-		foreach (Subworld world in ModContent.GetContent<Subworld>().Where(w => w.Mod == ModContent.GetInstance<WorldTravel>() && w != SubworldSystem.Current))
+		foreach (Subworld world in ModContent.GetContent<Subworld>().Where(w => w.Mod == ModContent.GetInstance<WorldTravel>() && w != SubworldSystem.Current && w is not FarLands))
 			choices.Add((world.DisplayName.Value, () => Sailor.SailTo(world)));
 		choices.Add((stay.Value, () => { }));
 
