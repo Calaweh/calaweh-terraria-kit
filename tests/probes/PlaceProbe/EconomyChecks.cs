@@ -81,7 +81,7 @@ public partial class Recorder
 		Say("O24", $"after 30 more days the treasury is empty (least {lowest / 100}, wages {money.DailyWages / 100} silver a day)", lowest > money.DailyWages / 2);
 		Say("O25", "seconds in which money appeared or vanished", wrong, 0, "");
 		Say("O23", "seconds in which somebody starved", poor, 0, "");
-		Say("O21", $"the rate is outside of its limits: {money.Rate}", money.Rate is >= Economy.LowestRate and <= Economy.HighestRate);
+		Say("O21", $"the rate is outside of its limits: {money.Rate}", money.Rate is var rate && rate >= Economy.LowestRate && rate <= Economy.HighestRate);
 
 		// The rate follows the treasury.
 		void Move(int treasury)

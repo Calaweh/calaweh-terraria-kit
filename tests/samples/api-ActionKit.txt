@@ -1,0 +1,280 @@
+ActionConfig : ModConfig in ActionKit
+ActionConfig..ctor() -
+ActionConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+ActionConfig.AlsoBuildings Boolean
+ActionConfig.MonstersBreakBlocks Boolean
+ActionConfig.get_Mode() ConfigScope
+ActionConfig.get_Rules() ActionConfig
+ActionKit : Mod in ActionKit
+ActionKit..ctor() -
+ActionKit.HandlePacket(BinaryReader, Int32) Void
+Actor : GlobalNPC in ActionKit.Game
+Actor..ctor() -
+Actor.AI(NPC) Void
+Actor.AppliesToEntity(NPC, Boolean) Boolean
+Actor.HitEffect(NPC, NPC+HitInfo) Void
+Actor.Of(NPC) Performer`1<NPC>
+Actor.OnKill(NPC) Void
+Actor.ReceiveExtraAI(NPC, BitReader, BinaryReader) Void
+Actor.SendExtraAI(NPC, BitWriter, BinaryWriter) Void
+Actor.StageOf(NPC) Int32
+Actor.get_InstancePerEntity() Boolean
+Backlog`2<TKey,TWork> : Object in ActionKit.Core
+Backlog`2<TKey,TWork>..ctor(Int32) -
+Backlog`2<TKey,TWork>.Add(TKey, TWork) Boolean
+Backlog`2<TKey,TWork>.Clear() Void
+Backlog`2<TKey,TWork>.Do(Int32, Func`3<TKey,TWork,Boolean>) Void
+Backlog`2<TKey,TWork>.get_Count() Int32
+BodyPart : ModNPC in ActionKit.Game
+BodyPart..ctor() -
+BodyPart.AI() Void
+BodyPart.Act(NPC) Void
+BodyPart.Attach(NPC, Int32) NPC
+BodyPart.CheckActive() Boolean
+BodyPart.DrawHealthBar(Byte, Single&, Vector2&) Nullable`1<Boolean>
+BodyPart.PlaceOn(NPC) Vector2 abstract
+BodyPart.get_Number() Int32
+BodyPart.get_Owner() NPC
+BodyPart.get_SharesLife() Boolean
+BreakQuestion : ValueType in ActionKit.Game
+BreakQuestion..ctor(NPC, Breaker, Int32, Int32) -
+BreakQuestion.Deconstruct(NPC&, Breaker&, Int32&, Int32&) Void
+BreakQuestion.get_Breaker() Breaker
+BreakQuestion.get_Tile() Tile
+BreakQuestion.get_Who() NPC
+BreakQuestion.get_X() Int32
+BreakQuestion.get_Y() Int32
+BreakQuestion.op_Equality(BreakQuestion, BreakQuestion) Boolean
+BreakQuestion.op_Inequality(BreakQuestion, BreakQuestion) Boolean
+BreakQuestion.set_Breaker(Breaker) Void
+BreakQuestion.set_Who(NPC) Void
+BreakQuestion.set_X(Int32) Void
+BreakQuestion.set_Y(Int32) Void
+BreakRule : ModType in ActionKit.Game
+BreakRule..ctor() -
+BreakRule.Judge(BreakQuestion) Verdict abstract
+BreakRule.Register() Void
+BreakRule.Unload() Void
+Breaker : Object in ActionKit.Game
+Breaker..ctor(Int32, Func`2<Int32,Boolean>, Boolean) -
+Breaker.Deconstruct(Int32&, Func`2&, Boolean&) Void
+Breaker.get_Drops() Boolean
+Breaker.get_Only() Func`2<Int32,Boolean>
+Breaker.get_Pace() Int32
+Breaker.get_Power() Int32
+Breaker.op_Equality(Breaker, Breaker) Boolean
+Breaker.op_Inequality(Breaker, Breaker) Boolean
+Breaker.set_Drops(Boolean) Void
+Breaker.set_Only(Func`2<Int32,Boolean>) Void
+Breaker.set_Pace(Int32) Void
+Breaker.set_Power(Int32) Void
+Breaking : ModSystem in ActionKit.Game
+Breaking..ctor() -
+Breaking.ClearWorld() Void
+Breaking.Dig(NPC, Breaker) Boolean
+Breaking.Hit(NPC, Breaker, Rectangle, Boolean) Int32
+Breaking.May(NPC, Breaker, Int32, Int32) Boolean
+Breaking.MostAtOnce Int32
+Breaking.PostUpdateNPCs() Void
+Breaking.SetStaticDefaults() Void
+Breaking.Unload() Void
+Breaking.add_Broken(Action`3<NPC,Point,Int32>) Void
+Breaking.get_Waiting() Int32
+Breaking.remove_Broken(Action`3<NPC,Point,Int32>) Void
+Buildings : BreakRule in ActionKit.Game
+Buildings..ctor() -
+Buildings.Judge(BreakQuestion) Verdict
+Buildings.Open(Func`3<Int32,Int32,Boolean>) Void
+Buildings.Unload() Void
+Built : ModSystem in ActionKit.Game
+Built..ctor() -
+Built.ClearWorld() Void
+Built.Forget(Int32, Int32) Void
+Built.IsFromPlayer(Int32, Int32) Boolean
+Built.LoadWorldData(TagCompound) Void
+Built.Note(Int32, Int32) Void
+Built.SaveWorldData(TagCompound) Void
+Built.get_Count() Int32
+ByChance`1<TBody> : Object in ActionKit.Core
+ByChance`1<TBody>..ctor(Single) -
+ByChance`1<TBody>.Next(IReadOnlyList`1<Option`1<TBody>>, Move`1<TBody>, Single) Move`1<TBody>
+Chain`1<TBody> : Combined`1<TBody> in ActionKit.Core
+Chain`1<TBody>..ctor(Boolean, Move`1[]) -
+Chain`1<TBody>..ctor(Move`1[]) -
+Chain`1<TBody>.StartsOf(Timing[]) Int32[]
+Chain`1<TBody>.get_CutsTheOneBefore() Boolean
+Combined`1<TBody> : Move`1<TBody> in ActionKit.Core
+Combined`1<TBody>..ctor(Move`1[]) -
+Combined`1<TBody>.CanStart(TBody) Boolean
+Combined`1<TBody>.End(Run`1<TBody>, Boolean) Void
+Combined`1<TBody>.StartsOf(Timing[]) Int32[] abstract
+Combined`1<TBody>.TimingFor(TBody) Timing
+Combined`1<TBody>.Update(Run`1<TBody>) Void
+Combined`1<TBody>.get_CutsTheOneBefore() Boolean
+Control : Object in ActionKit.Game
+Control..ctor(ModKeybind, Boolean, Boolean) -
+Control.Deconstruct(ModKeybind&, Boolean&, Boolean&) Void
+Control.get_BreaksWhenHurt() Boolean
+Control.get_Key() ModKeybind
+Control.get_StopsItems() Boolean
+Control.op_Equality(Control, Control) Boolean
+Control.op_Inequality(Control, Control) Boolean
+Control.set_BreaksWhenHurt(Boolean) Void
+Control.set_Key(ModKeybind) Void
+Control.set_StopsItems(Boolean) Void
+Controls : Object in ActionKit.Game
+Controls.Add(Mod, String, TMove, String, Boolean, Boolean) TMove
+Controls.Of(Move`1<Player>) Control
+Fighter`1<TBody> : Object in ActionKit.Core
+Fighter`1<TBody>..ctor(Performer`1<TBody>, IReadOnlyList`1<Stage`1<TBody>>, Func`1<Single>) -
+Fighter`1<TBody>.Update(Nullable`1<Vector2>) Void
+Fighter`1<TBody>.add_StageBegan(Action`1<Int32>) Void
+Fighter`1<TBody>.get_Number() Int32
+Fighter`1<TBody>.get_Stage() Stage`1<TBody>
+Fighter`1<TBody>.remove_StageBegan(Action`1<Int32>) Void
+Hits : Object in ActionKit.Game
+Hits.Around(Vector2, Int32, Int32) Rectangle
+Hits.InFront(Entity, Int32, Int32) Rectangle
+Hits.OnMonsters(Run`1<Player>, Rectangle, Int32, Single, DamageClass, Action`1<NPC>) Void
+Hits.OnPlayers(Run`1<NPC>, Rectangle, Int32, Action`1<Player>) Void
+IActor : - in ActionKit.Game
+IActor.Aim(NPC) Nullable`1<Vector2>
+IActor.get_Stages() IReadOnlyList`1<Stage`1<NPC>>
+IChooser`1<TBody> : - in ActionKit.Core
+IChooser`1<TBody>.Next(IReadOnlyList`1<Option`1<TBody>>, Move`1<TBody>, Single) Move`1<TBody> abstract
+InOrder`1<TBody> : Object in ActionKit.Core
+InOrder`1<TBody>..ctor(Move`1[]) -
+InOrder`1<TBody>.Next(IReadOnlyList`1<Option`1<TBody>>, Move`1<TBody>, Single) Move`1<TBody>
+MonsterMove : Move`1<NPC> in ActionKit.Game
+MonsterMove..ctor() -
+MonsterMove.Load(Mod) Void
+MonsterMove.Unload() Void
+Move`1<TBody> : Object in ActionKit.Core
+Move`1<TBody>..ctor() -
+Move`1<TBody>.Begin(Run`1<TBody>) Void
+Move`1<TBody>.CanStart(TBody) Boolean
+Move`1<TBody>.End(Run`1<TBody>, Boolean) Void
+Move`1<TBody>.Enter(Run`1<TBody>, Phase) Void
+Move`1<TBody>.MayBeCutBy(Move`1<TBody>, Run`1<TBody>) Boolean
+Move`1<TBody>.TimingFor(TBody) Timing abstract
+Move`1<TBody>.Update(Run`1<TBody>) Void
+Move`1<TBody>.get_Cooldown() Int32
+Move`1<TBody>.get_Priority() Int32
+Moves`1<TBody> : Object in ActionKit.Game
+Moves`1<TBody>.Add(Mod, String, TMove) TMove
+Moves`1<TBody>.Find(String) Move`1<TBody>
+Moves`1<TBody>.Get(Int32) Move`1<TBody>
+Moves`1<TBody>.NumberOf(Move`1<TBody>) Int32
+Moves`1<TBody>.get_All() IReadOnlyList`1<Move`1<TBody>>
+NaturalGround : BreakRule in ActionKit.Game
+NaturalGround..ctor() -
+NaturalGround.Judge(BreakQuestion) Verdict
+Option`1<TBody> : Object in ActionKit.Core
+Option`1<TBody>..ctor(Move`1<TBody>, Single, Func`2<TBody,Boolean>) -
+Option`1<TBody>.Deconstruct(Move`1&, Single&, Func`2&) Void
+Option`1<TBody>.get_Move() Move`1<TBody>
+Option`1<TBody>.get_Weight() Single
+Option`1<TBody>.get_When() Func`2<TBody,Boolean>
+Option`1<TBody>.op_Equality(Option`1<TBody>, Option`1<TBody>) Boolean
+Option`1<TBody>.op_Implicit(Move`1<TBody>) Option`1<TBody>
+Option`1<TBody>.op_Inequality(Option`1<TBody>, Option`1<TBody>) Boolean
+Option`1<TBody>.set_Move(Move`1<TBody>) Void
+Option`1<TBody>.set_Weight(Single) Void
+Option`1<TBody>.set_When(Func`2<TBody,Boolean>) Void
+Performer`1<TBody> : Object in ActionKit.Core
+Performer`1<TBody>..ctor(TBody) -
+Performer`1<TBody>.Ask(Move`1<TBody>, Vector2, Int32) Boolean
+Performer`1<TBody>.Can(Move`1<TBody>) Boolean
+Performer`1<TBody>.IsReady(Move`1<TBody>) Boolean
+Performer`1<TBody>.Patience Int32
+Performer`1<TBody>.Start(Move`1<TBody>, Vector2, Int32, Int32, Int32) Run`1<TBody>
+Performer`1<TBody>.Stop() Void
+Performer`1<TBody>.Update() Void
+Performer`1<TBody>.add_Began(Action`1<Run`1<TBody>>) Void
+Performer`1<TBody>.add_Ended(Action`2<Run`1<TBody>,Boolean>) Void
+Performer`1<TBody>.get_Body() TBody
+Performer`1<TBody>.get_Current() Run`1<TBody>
+Performer`1<TBody>.get_Number() Int32
+Performer`1<TBody>.get_Waiting() Move`1<TBody>
+Performer`1<TBody>.remove_Began(Action`1<Run`1<TBody>>) Void
+Performer`1<TBody>.remove_Ended(Action`2<Run`1<TBody>,Boolean>) Void
+Phase : Enum in ActionKit.Core
+Phase.None Phase
+Phase.Recover Phase
+Phase.Strike Phase
+Phase.Windup Phase
+Phase.value__ Byte
+PlayerActor : ModPlayer in ActionKit.Game
+PlayerActor..ctor() -
+PlayerActor.CanUseItem(Item) Boolean
+PlayerActor.Of(Player) Performer`1<Player>
+PlayerActor.OnHurt(Player+HurtInfo) Void
+PlayerActor.PreUpdateMovement() Void
+PlayerActor.ProcessTriggers(TriggersSet) Void
+PlayerActor.UpdateDead() Void
+PlayerActor.get_Performer() Performer`1<Player>
+PlayerMove : Move`1<Player> in ActionKit.Game
+PlayerMove..ctor() -
+PlayerMove.Load(Mod) Void
+PlayerMove.Unload() Void
+PlayerMove.get_BreaksWhenHurt() Boolean
+PlayerMove.get_DefaultKey() String
+PlayerMove.get_StopsItems() Boolean
+Run`1<TBody> : Object in ActionKit.Core
+Run`1<TBody>.Chance(Int32) Single
+Run`1<TBody>.FirstTouch(Int32) Boolean
+Run`1<TBody>.Memory() T
+Run`1<TBody>.get_Age() Int32
+Run`1<TBody>.get_Aim() Vector2
+Run`1<TBody>.get_Body() TBody
+Run`1<TBody>.get_HasEnded() Boolean
+Run`1<TBody>.get_Move() Move`1<TBody>
+Run`1<TBody>.get_Phase() Phase
+Run`1<TBody>.get_PhaseAge() Int32
+Run`1<TBody>.get_Progress() Single
+Run`1<TBody>.get_Seed() Int32
+Run`1<TBody>.get_Timing() Timing
+Stage`1<TBody> : Object in ActionKit.Core
+Stage`1<TBody>..ctor(Option`1[]) -
+Stage`1<TBody>.get_Begins() Func`2<TBody,Boolean>
+Stage`1<TBody>.get_Chooser() IChooser`1<TBody>
+Stage`1<TBody>.get_Opening() Move`1<TBody>
+Stage`1<TBody>.get_Options() IReadOnlyList`1<Option`1<TBody>>
+Stage`1<TBody>.get_Pause() Int32
+Stage`1<TBody>.set_Begins(Func`2<TBody,Boolean>) Void
+Stage`1<TBody>.set_Chooser(IChooser`1<TBody>) Void
+Stage`1<TBody>.set_Opening(Move`1<TBody>) Void
+Stage`1<TBody>.set_Pause(Int32) Void
+Timing : Object in ActionKit.Core
+Timing..ctor(Int32, Int32, Int32) -
+Timing.Deconstruct(Int32&, Int32&, Int32&) Void
+Timing.PhaseAt(Int32) Phase
+Timing.StartOf(Phase) Int32
+Timing.get_Length() Int32
+Timing.get_Recover() Int32
+Timing.get_Strike() Int32
+Timing.get_Windup() Int32
+Timing.op_Equality(Timing, Timing) Boolean
+Timing.op_Inequality(Timing, Timing) Boolean
+Timing.set_Recover(Int32) Void
+Timing.set_Strike(Int32) Void
+Timing.set_Windup(Int32) Void
+Together`1<TBody> : Combined`1<TBody> in ActionKit.Core
+Together`1<TBody>..ctor(Move`1[]) -
+Together`1<TBody>.StartsOf(Timing[]) Int32[]
+Treasures : BreakRule in ActionKit.Game
+Treasures..ctor() -
+Treasures.Judge(BreakQuestion) Verdict
+Verdict : Enum in ActionKit.Core
+Verdict.No Verdict
+Verdict.None Verdict
+Verdict.Yes Verdict
+Verdict.value__ Byte
+Verdicts : Object in ActionKit.Core
+Verdicts.Decide(IReadOnlyList`1<TRule>, TQuestion&, Func`3<TRule,TQuestion,Verdict>) Boolean
+Warnings : ModSystem in ActionKit.Game
+Warnings..ctor() -
+Warnings.Area(Rectangle, Single, Nullable`1<Color>) Void
+Warnings.Line(Vector2, Vector2, Single, Single, Nullable`1<Color>) Void
+Warnings.PostDrawTiles() Void
+Warnings.PreUpdateNPCs() Void

@@ -566,3 +566,22 @@ Remarks: {
 		Line3: "别出声……千万别开门。"
 	}
 }
+
+Configs.WorldTravelConfig: {
+	DisplayName: "村庄"
+
+	RaidsPerDay: {
+		Label: "袭击的机会（%）"
+		Tooltip: "每个村每天。有玩家在附近时哥布林才会来"
+	}
+
+	FestivalsPerDay: {
+		Label: "节日的机会（%）"
+		Tooltip: "每个村每天"
+	}
+}
+
+Stats: {
+	Desire.DisplayName: "欲望"
+	Malice.DisplayName: "恶念"
+}

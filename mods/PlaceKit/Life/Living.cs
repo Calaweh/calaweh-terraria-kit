@@ -77,6 +77,7 @@ public class Living : PlaceData
 			money.Work(who, (int)(seconds * part), false);
 			for (who.Food -= seconds * Hunger; who.Food < 40 && Eat(who, Place.Get<Storehouse>()); ) { }
 			(who.Food, who.Energy) = (Math.Max(0, who.Food), 80);
+			who.Age += seconds;
 		}
 		money.CatchUp(seconds);
 	}
@@ -85,6 +86,7 @@ public class Living : PlaceData
 	{
 		var body = people.IsShown || who.IsAway ? people.BodyOf(who)?.ModNPC as Resident : null; // Looking for a body that is not there takes long.
 		bool sleeps = body == null ? Habit.Hour is > 21.5f or < 5.5f : body.Habit is Sleep && body.HasArrived;
+		who.Age++;
 		who.Food = Math.Clamp(who.Food - Hunger, 0, 100);
 		who.Energy = Math.Clamp(who.Energy + (sleeps ? Sleep : body is { Habit: Rest, HasArrived: true } ? Sleep / 2 : -Tiredness), 0, 100);
 		if (who.Down > 0 || who.IsAway)

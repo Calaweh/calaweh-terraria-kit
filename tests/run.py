@@ -44,6 +44,8 @@ EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.
 # The longest come first, so that the rest fits beside them. Tests of the level "full" measure speed or traffic, so they run one at a time.
 TESTS = [
     Test("trace", "commit", 0, ("",), "{python} tools/trace.py"),
+    Test("language", "commit", 0, ("",), "{python} tests/language_test.py"),
+    Test("base", "commit", 1.7, (PLACES, WAYS, "mods/ActionKit/", "mods/ClassKit/", "mods/CrowdKit/", "mods/MonsterKit/", "mods/PerfKit/", "tests/base_test.py", "tests/samples/", "tests/probes/BaseProbe/"), "{python} tests/base_test.py {work} --world {world} --port 18440"),
     Test("unit", "commit", 0.5, ("mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
     Test("machine", "later", 1.7, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
     Test("height", "later", 2.8, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
@@ -79,7 +81,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
+MODS = {"PerfKit": "", "PathKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
 
 
 def git(*arguments, **options):
@@ -193,7 +195,7 @@ def make_world():
 
 def run_tests(tests):
     """Returns {name: (passed, seconds, attempt)}."""
-    results, free, changed = {}, [MEMORY], threading.Condition()
+    results, free, changed, again = {}, [MEMORY], threading.Condition(), []
     environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
     def run(test, attempt=1):
@@ -216,13 +218,17 @@ def run_tests(tests):
             print("      everything: " + log, flush=True)
             # Only for speed and traffic, because the computer may have been busy. A lost connection is never a coincidence.
             missed = [line for line in lines if line.startswith("FAIL")]
-            if test.level == "full" and attempt == 1 and missed and all(re.search(r" (ms|s|KB/s) +limit", line) for line in missed):
+            if attempt == 1 and missed and test.level == "full" and all(re.search(r" (ms|s|KB/s) +limit", line) for line in missed):
                 return run(test, 2)
+            if attempt == 1 and missed and test.level in ("commit", "later") and all(re.search(r" ms +limit", line) for line in missed):
+                again.append(test)  # Alone, when the others have ended. The limits stay the same.
         results[test.name] = code == 0, seconds, attempt
 
     os.makedirs(WORK + "/logs", exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         list(pool.map(run, [test for test in tests if test.level in ("commit", "later")]))
+    for test in again:
+        run(test, 2)
     for test in tests:
         if test.level not in ("commit", "later"):
             run(test)

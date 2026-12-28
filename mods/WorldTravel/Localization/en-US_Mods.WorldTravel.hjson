@@ -566,3 +566,22 @@ Remarks: {
 		Line3: "Stay quiet... and do not open the door."
 	}
 }
+
+Configs.WorldTravelConfig: {
+	DisplayName: "Villages"
+
+	RaidsPerDay: {
+		Label: "Raids in percent"
+		Tooltip: "For each village and day. Goblins come only while somebody is near"
+	}
+
+	FestivalsPerDay: {
+		Label: "Festivals in percent"
+		Tooltip: "For each village and day"
+	}
+}
+
+Stats: {
+	Desire.DisplayName: desire
+	Malice.DisplayName: malice
+}

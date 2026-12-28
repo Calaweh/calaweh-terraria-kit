@@ -106,10 +106,23 @@ public class Resident : ModNPC
 		var body = (Resident)npc.ModNPC;
 		body.PersonaId = persona.Id;
 		npc.GivenName = persona.DisplayName;
+		body.Strengthen(persona);
+		npc.life = npc.lifeMax;
 		body.Decide();
 		if (where == null && body.Goal is Point goal && body.Habit.HasToArrive) // They have been there for a while.
 			body.MoveTo(goal);
 		npc.netUpdate = true;
+	}
+
+	/// <summary>Their life and defense, which grow and change with what they wear.</summary>
+	private void Strengthen(Persona persona)
+	{
+		int most = persona.Get<MaxLife>();
+		if (most > NPC.lifeMax)
+			NPC.life += most - NPC.lifeMax;
+		NPC.lifeMax = most;
+		NPC.life = Math.Min(NPC.life, most);
+		NPC.defense = NPC.defDefense + persona.Outfit.Defense;
 	}
 
 	internal static void Vanish(NPC npc)
@@ -125,6 +138,8 @@ public class Resident : ModNPC
 	{
 		writer.Write7BitEncodedInt(PersonaId);
 		writer.Write7BitEncodedInt(Hand);
+		writer.Write7BitEncodedInt(NPC.lifeMax);
+		writer.Write7BitEncodedInt(NPC.defense);
 		writer.Write(NPC.direction > 0);
 		writer.Write(HasGoods);
 	}
@@ -132,6 +147,7 @@ public class Resident : ModNPC
 	public override void ReceiveExtraAI(BinaryReader reader)
 	{
 		(PersonaId, Hand) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+		(NPC.lifeMax, NPC.defense) = (reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
 		bool isRight = reader.ReadBoolean();
 		HasGoods = reader.ReadBoolean();
 		if (Hand > 0)
@@ -240,6 +256,8 @@ public class Resident : ModNPC
 		if ((++thought + NPC.whoAmI) % 60 == 0)
 		{
 			Decide();
+			if (Persona is Persona persona)
+				Strengthen(persona);
 			if (NPC.life < NPC.lifeMax && !Home.State.IsDangerous)
 				NPC.life = Math.Min(NPC.lifeMax, NPC.life + 4);
 		}
@@ -272,16 +290,30 @@ public class Resident : ModNPC
 		NPC.netUpdate = true;
 	}
 
+	private Trait[] traits = Array.Empty<Trait>();
+	private int[] traitValues;
+
+	private void LookAtTraits()
+	{
+		if (Persona is not Persona persona || (thought / 60 % 30 != 0 && traits.Length > 0)) // Characters do not change quickly.
+			return;
+		traits = PlaceContent.All<Stat>().OfType<Trait>().ToArray();
+		traitValues = Array.ConvertAll(traits, persona.Get);
+	}
+
 	/// <summary>Chooses what to do now.</summary>
 	private void Decide()
 	{
 		const float Loyalty = 2; // To what they already do, so that nobody changes back and forth.
 		Habit best = null;
 		float strongest = 0;
+		LookAtTraits();
 		foreach (PlaceContent content in PlaceContent.All<Habit>())
 		{
 			var habit = (Habit)content;
 			float wish = habit.Wish(this);
+			for (int i = 0; wish > 0 && i < traits.Length; i++)
+				wish = traits[i].Change(this, habit, wish, traitValues[i]);
 			if (wish > 0 && habit == Habit)
 				wish += Loyalty;
 			if (wish > strongest)

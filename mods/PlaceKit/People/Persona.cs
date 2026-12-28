@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using PlaceKit.Life;
 using PlaceKit.Places;
@@ -56,6 +57,27 @@ public sealed class Persona
 
 	/// <summary>Seconds of work in their life. It makes them faster.</summary>
 	public int Practice { get; internal set; }
+
+	/// <summary>Seconds that they have lived here, also while nobody was near.</summary>
+	public int Age { get; internal set; }
+
+	/// <summary>What they have lived through: work for players, and dangers. It makes them stronger than time alone can.</summary>
+	public int Experience { get; private set; }
+
+	public void Learn(int points) => Experience += points;
+
+	/// <summary>What they wear. Only where the world is calculated.</summary>
+	public Outfit Outfit { get; } = new();
+
+	private readonly Dictionary<string, int> added = new(); // To their stats, by name. Those of missing mods stay here.
+
+	/// <summary>One of their numbers, such as <c>Get&lt;MaxLife&gt;()</c>. Only where the world is calculated.</summary>
+	public int Get<T>() where T : Stat => Get(ModContent.GetInstance<T>());
+
+	public int Get(Stat stat) => System.Math.Clamp(stat.Natural(this) + added.GetValueOrDefault(stat.FullName), stat.Least, stat.Most);
+
+	/// <summary>Changes one of their numbers for good.</summary>
+	public void Add<T>(int more) where T : Stat => added[ModContent.GetInstance<T>().FullName] = added.GetValueOrDefault(ModContent.GetInstance<T>().FullName) + more;
 
 	/// <summary>Their own money in copper. Only where the world is calculated.</summary>
 	public int Coins { get; internal set; }
@@ -123,6 +145,10 @@ public sealed class Persona
 		Bag.Load(tag.GetList<TagCompound>("bag"));
 		(Food, Energy, Practice) = (tag.GetFloat("food"), tag.GetFloat("energy"), tag.GetInt("practice"));
 		(Coins, Owes, Worked) = (tag.GetInt("coins"), tag.GetInt("owes"), tag.GetInt("worked"));
+		(Age, Experience) = (tag.GetInt("age"), tag.GetInt("experience"));
+		Outfit.Load(tag.GetList<TagCompound>("wears"));
+		foreach ((string stat, object more) in tag.GetCompound("stats"))
+			added[stat] = (int)more;
 	}
 
 	internal TagCompound Save()
@@ -131,6 +157,16 @@ public sealed class Persona
 		(tag["bag"], tag["food"], tag["energy"], tag["practice"]) = (Bag.Save(), Food, Energy, Practice);
 		if (Coins > 0 || Worked > 0)
 			(tag["coins"], tag["owes"], tag["worked"]) = (Coins, Owes, Worked);
+		(tag["age"], tag["experience"]) = (Age, Experience);
+		if (Outfit.Save() is { Count: > 0 } wears)
+			tag["wears"] = wears;
+		if (added.Count > 0)
+		{
+			var stats = new TagCompound();
+			foreach ((string stat, int more) in added)
+				stats[stat] = more;
+			tag["stats"] = stats;
+		}
 		return tag;
 	}
 

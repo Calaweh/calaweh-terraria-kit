@@ -1,0 +1,26 @@
+OnlyHost: "只有主机能在主世界里修改。"
+
+Configs.BigWorldConfig: {
+	DisplayName: "大世界"
+
+	ReplaceLargeWorld: {
+		Label: "把“大型”世界加大"
+		Tooltip: "新建世界时选“大型”，就会用下面的大小；小型和中型不变"
+	}
+
+	WorldWidth: {
+		Label: "宽度"
+		Tooltip: "单位是格。原版的大型世界是 8400"
+	}
+
+	WorldHeight: {
+		Label: "高度"
+		Tooltip: "单位是格。原版的大型世界是 2400"
+	}
+}
+
+RevealMap: {
+	Description: "显示整张地图（只限单人）"
+	OnlyAlone: "只能在单人游戏里使用。"
+	Done: "整张地图都显示了，画出来还要一会儿。"
+}

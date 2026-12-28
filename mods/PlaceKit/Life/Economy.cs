@@ -26,8 +26,10 @@ public record struct DayBook(int Wages, int Meals, int Taxes)
 public class Economy : PlaceData
 {
 	public const string Hall = "hall";
-	public const int Wage = 200, Meal = 600; // Copper: for an hour of work, and for one meal.
-	public const int LowestRate = 5, HighestRate = 25; // Percent of what somebody owns, once a day.
+	public static int Wage => PlaceKitConfig.Rules.WagePerHour;
+	public static int Meal => PlaceKitConfig.Rules.MealPrice;
+	public static int LowestRate => PlaceKitConfig.Rules.LowestTax;
+	public static int HighestRate => Math.Max(LowestRate, PlaceKitConfig.Rules.HighestTax); // Percent of what somebody owns, once a day.
 	private const int StartForEach = 12_500, HourLength = 60, RateStep = 5;
 	private const int DayAtLeast = 900; // Seconds. Shorter than from one evening to the next morning, longer than a working day.
 	private const int LowDays = 2, HighDays = 3; // Days of wages in the treasury, between which the rate stays.

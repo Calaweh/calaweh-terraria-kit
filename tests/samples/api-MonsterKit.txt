@@ -1,0 +1,429 @@
+Band : Object in MonsterKit.Core
+Band..ctor(Int32[], Timing, Timing, Int32, Int32) -
+Band.get_Complete() Timing
+Band.get_Crowd() Int32
+Band.get_Kinds() Int32[]
+Band.get_Partly() Timing
+Band.get_Stations() Int32[]
+Band.get_Swarm() Int32
+Brain : Object in MonsterKit.Core
+Brain..ctor(Single[]) -
+Brain.ChaseWeights() Single[]
+Brain.Decide(Senses&) Vector2
+Brain.FromBytes(Byte[]) Brain
+Brain.WeightCount Int32
+Captain : ExampleMonster in MonsterKit.Examples
+Captain..ctor() -
+Captain.AI() Void
+Captain.get_Traits() MonsterTraits
+Commander : Object in MonsterKit.Core
+Commander..ctor(Int32, Int32) -
+Commander.Add(Squad) Void
+Commander.Update(ReadOnlySpan`1<MonsterState>, ReadOnlySpan`1<Member>, ReadOnlySpan`1<PlayerState>, Span`1<Order>) Void
+Commander.get_HasSquads() Boolean
+CoordinatedNPC : GlobalNPC in MonsterKit.Game
+CoordinatedNPC..ctor() -
+CoordinatedNPC.AppliesToEntity(NPC, Boolean) Boolean
+CoordinatedNPC.PostAI(NPC) Void
+CoordinatedNPC.PreAI(NPC) Boolean
+CoordinatedNPC.ReceiveExtraAI(NPC, BitReader, BinaryReader) Void
+CoordinatedNPC.SendExtraAI(NPC, BitWriter, BinaryWriter) Void
+CoordinatedNPC.SetDefaults(NPC) Void
+CoordinatedNPC.TraitsNow(NPC) MonsterTraits
+CoordinatedNPC.get_InstancePerEntity() Boolean
+CoordinatedNPC.get_Order() Order
+CoordinatedNPC.get_Strategy() Strategy
+Coordination : ModSystem in MonsterKit.Game
+Coordination..ctor() -
+Coordination.ClearWorld() Void
+Coordination.PostSetupContent() Void
+Coordination.PreUpdateNPCs() Void
+Coordination.Unload() Void
+Coordination.get_Count() Int32
+Coordination.get_HasRoom() Boolean
+Director : Object in MonsterKit.Core
+Director..ctor(Int32, Int32) -
+Director.EndTurn(MonsterKey) Void
+Director.MaxMonsters Int32
+Director.OrderFor(MonsterKey) Order
+Director.Update(ReadOnlySpan`1<MonsterState>, ReadOnlySpan`1<PlayerState>) Void
+Dive : Object in MonsterKit.Game
+Dive..ctor(Single, Int32) -
+Dive.Strike(NPC, Player, Int32) Void
+Dive.Windup(NPC, Player, Int32) Void
+Dive.get_Range() Single
+ExampleMonster : ModNPC in MonsterKit.Examples
+ExampleMonster..ctor(Int32) -
+ExampleMonster.AI() Void
+ExampleMonster.SetDefaults() Void
+ExampleMonster.SetStaticDefaults() Void
+ExampleMonster.Speed Single
+ExampleMonster.get_Texture() String
+ExampleMonster.get_Traits() MonsterTraits abstract
+Flock : Object in MonsterKit.Core
+Flock.Steer(ReadOnlySpan`1<MonsterState>, Int32, FlockRules&) Vector2
+FlockRules : ValueType in MonsterKit.Core
+FlockRules..ctor() -
+FlockRules..ctor(Single, Single, Single, Single, Single, Single) -
+FlockRules.Deconstruct(Single&, Single&, Single&, Single&, Single&, Single&) Void
+FlockRules.get_Alignment() Single
+FlockRules.get_Cohesion() Single
+FlockRules.get_MaxForce() Single
+FlockRules.get_PersonalSpace() Single
+FlockRules.get_Separation() Single
+FlockRules.get_ViewDistance() Single
+FlockRules.op_Equality(FlockRules, FlockRules) Boolean
+FlockRules.op_Inequality(FlockRules, FlockRules) Boolean
+FlockRules.set_Alignment(Single) Void
+FlockRules.set_Cohesion(Single) Void
+FlockRules.set_MaxForce(Single) Void
+FlockRules.set_PersonalSpace(Single) Void
+FlockRules.set_Separation(Single) Void
+FlockRules.set_ViewDistance(Single) Void
+Formation : Object in MonsterKit.Game
+Formation.AroundPlayer(Int32) Vector2
+Formation.BehindLeader(Int32, Int32) Vector2
+GoblinDigger : ExampleMonster in MonsterKit.Examples.Goblins
+GoblinDigger+PickSwing : MonsterMove in MonsterKit.Examples.Goblins
+GoblinDigger+PickSwing..ctor() -
+GoblinDigger+PickSwing.Enter(Run`1<NPC>, Phase) Void
+GoblinDigger+PickSwing.IsInReach(NPC) Boolean
+GoblinDigger+PickSwing.ProgressOf(Run`1<NPC>) Nullable`1<Single>
+GoblinDigger+PickSwing.TimingFor(NPC) Timing
+GoblinDigger+PickSwing.Update(Run`1<NPC>) Void
+GoblinDigger..ctor() -
+GoblinDigger.AI() Void
+GoblinDigger.FindFrame(Int32) Void
+GoblinDigger.Pick Breaker
+GoblinDigger.PreDraw(SpriteBatch, Vector2, Color) Boolean
+GoblinDigger.SetDefaults() Void
+GoblinDigger.SetStaticDefaults() Void
+GoblinDigger.Unload() Void
+GoblinDigger.get_Texture() String
+GoblinDigger.get_Traits() MonsterTraits
+GoblinGlider : ExampleMonster in MonsterKit.Examples.Goblins
+GoblinGlider..ctor() -
+GoblinGlider.AI() Void
+GoblinGlider.FindFrame(Int32) Void
+GoblinGlider.Load() Void
+GoblinGlider.PreDraw(SpriteBatch, Vector2, Color) Boolean
+GoblinGlider.SetDefaults() Void
+GoblinGlider.SetStaticDefaults() Void
+GoblinGlider.Unload() Void
+GoblinGlider.get_Texture() String
+GoblinGlider.get_Traits() MonsterTraits
+GoblinMage : ExampleMonster in MonsterKit.Examples.Goblins
+GoblinMage..ctor() -
+GoblinMage.AI() Void
+GoblinMage.AsMage Together
+GoblinMage.Hex IAttack
+GoblinMage.SetDefaults() Void
+GoblinMage.get_Traits() MonsterTraits
+GoblinMarksman : ExampleMonster in MonsterKit.Examples.Goblins
+GoblinMarksman..ctor() -
+GoblinMarksman.AI() Void
+GoblinMarksman.SetDefaults() Void
+GoblinMarksman.get_Traits() MonsterTraits
+GoblinRaid : GoblinMage in MonsterKit.Examples.Goblins
+GoblinRaid..ctor() -
+GoblinRaid.get_Traits() MonsterTraits
+GoblinTeam : Object in MonsterKit.Examples.Goblins
+GoblinTeam.Raid Team
+Group : Object in MonsterKit.Core
+Group..ctor(Band) -
+Group.FreeSeat(Int32) Int32
+Group.Leave(MonsterKey) Void
+Group.RemoveMissing() Void
+Group.Take(Int32, MonsterKey) Void
+Group.get_Attack() JointAttack
+Group.get_Band() Band
+Group.get_Size() Int32
+Group.get_Squad() Squad
+GroupRules : Object in MonsterKit.Core
+GroupRules..ctor(Single, Single, Int32, Int32, Single) -
+GroupRules.Deconstruct(Single&, Single&, Int32&, Int32&, Single&) Void
+GroupRules.get_CrowdRange() Single
+GroupRules.get_Hold() Int32
+GroupRules.get_Interval() Int32
+GroupRules.get_Join() Single
+GroupRules.get_Leave() Single
+GroupRules.op_Equality(GroupRules, GroupRules) Boolean
+GroupRules.op_Inequality(GroupRules, GroupRules) Boolean
+GroupRules.set_CrowdRange(Single) Void
+GroupRules.set_Hold(Int32) Void
+GroupRules.set_Interval(Int32) Void
+GroupRules.set_Join(Single) Void
+GroupRules.set_Leave(Single) Void
+Groups : Object in MonsterKit.Core
+Groups..ctor(Commander, GroupRules) -
+Groups.Update(ReadOnlySpan`1<MonsterState>, ReadOnlySpan`1<Member>, ReadOnlySpan`1<PlayerState>) Void
+HexBolt : ModProjectile in MonsterKit.Examples.Goblins
+HexBolt..ctor() -
+HexBolt.AI() Void
+HexBolt.GetAlpha(Color) Nullable`1<Color>
+HexBolt.OnKill(Int32) Void
+HexBolt.SetDefaults() Void
+HexBolt.SetStaticDefaults() Void
+Hunter : ExampleMonster in MonsterKit.Examples
+Hunter..ctor() -
+Hunter.AI() Void
+Hunter.Load() Void
+Hunter.Unload() Void
+Hunter.get_Traits() MonsterTraits
+IAttack : - in MonsterKit.Game
+IAttack.Strike(NPC, Player, Int32) Void abstract
+IAttack.Windup(NPC, Player, Int32) Void abstract
+IAttack.get_Range() Single
+ICoordinatedMonster : - in MonsterKit.Game
+ICoordinatedMonster.get_Traits() MonsterTraits abstract
+JointAttack : Object in MonsterKit.Core
+JointAttack..ctor(Timing) -
+JointAttack.OrderFor(MonsterKey, Int32) Order
+JointAttack.Report(MonsterState&, Boolean) Void
+JointAttack.Restart() Void
+JointAttack.Update(ReadOnlySpan`1<PlayerState>) Void
+JointAttack.Use(Timing) Void
+JointAttack.get_IsResting() Boolean
+JointAttack.get_Target() Int32
+LeaderLost : Enum in MonsterKit.Core
+LeaderLost.Disband LeaderLost
+LeaderLost.Promote LeaderLost
+LeaderLost.value__ Byte
+Loner : ExampleMonster in MonsterKit.Examples
+Loner..ctor() -
+Loner.get_Traits() MonsterTraits
+MageTwins : GoblinMage in MonsterKit.Examples.Goblins
+MageTwins..ctor() -
+MageTwins.get_Traits() MonsterTraits
+Maneuver : Object in MonsterKit.Core
+Maneuver..ctor(Timing) -
+Maneuver.IsStuck(ReadOnlySpan`1<ValueTuple`2<MonsterKey,Boolean>>) Boolean
+Maneuver.Restart() Void
+Maneuver.RoleOf(MonsterKey) Role
+Maneuver.Update(ReadOnlySpan`1<ValueTuple`2<MonsterKey,Boolean>>) Void
+Maneuver.Use(Timing) Void
+Maneuver.get_Phase() Role
+Member : Object in MonsterKit.Core
+Member..ctor() -
+Member.ActAlone(Strategy) Void
+Member.Band Band
+Member.Busy Boolean
+Member.CanFlock Boolean
+Member.CanLearn Boolean
+Member.Finishing Boolean
+Member.Group Group
+Member.Held Int32
+Member.InPool Boolean
+Member.JointAttack JointAttack
+Member.Kind Int32
+Member.OwnAttack JointAttack
+Member.OwnStation Int32
+Member.Ready Boolean
+Member.ReadyMade Boolean
+Member.Squad Squad
+Member.Station Int32
+Member.Strategy Strategy
+Member.Welcomed Boolean
+MonsterKey : ValueType in MonsterKit.Core
+MonsterKey..ctor(Int32, Int32) -
+MonsterKey.Deconstruct(Int32&, Int32&) Void
+MonsterKey.get_Slot() Int32
+MonsterKey.get_Spawn() Int32
+MonsterKey.op_Equality(MonsterKey, MonsterKey) Boolean
+MonsterKey.op_Inequality(MonsterKey, MonsterKey) Boolean
+MonsterKey.set_Slot(Int32) Void
+MonsterKey.set_Spawn(Int32) Void
+MonsterKit : Mod in MonsterKit
+MonsterKit..ctor() -
+MonsterKitConfig : ModConfig in MonsterKit
+MonsterKitConfig..ctor() -
+MonsterKitConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+MonsterKitConfig.AttackersPerPlayer Int32
+MonsterKitConfig.MaxMonsters Int32
+MonsterKitConfig.PlayersMaySpawnMonsters Boolean
+MonsterKitConfig.get_Mode() ConfigScope
+MonsterLimit : GlobalNPC in MonsterKit.Game
+MonsterLimit..ctor() -
+MonsterLimit.EditSpawnPool(IDictionary`2<Int32,Single>, NPCSpawnInfo) Void
+MonsterState : ValueType in MonsterKit.Core
+MonsterState..ctor(MonsterKey, Vector2, Vector2, Int32) -
+MonsterState.Deconstruct(MonsterKey&, Vector2&, Vector2&, Int32&) Void
+MonsterState.get_Flock() Int32
+MonsterState.get_Key() MonsterKey
+MonsterState.get_Position() Vector2
+MonsterState.get_Velocity() Vector2
+MonsterState.op_Equality(MonsterState, MonsterState) Boolean
+MonsterState.op_Inequality(MonsterState, MonsterState) Boolean
+MonsterState.set_Flock(Int32) Void
+MonsterState.set_Key(MonsterKey) Void
+MonsterState.set_Position(Vector2) Void
+MonsterState.set_Velocity(Vector2) Void
+MonsterTraits : Object in MonsterKit.Game
+MonsterTraits..ctor() -
+MonsterTraits.get_Attack() IAttack
+MonsterTraits.get_Brain() Func`1<Brain>
+MonsterTraits.get_Flock() Nullable`1<FlockRules>
+MonsterTraits.get_FollowerType() Func`1<Int32>
+MonsterTraits.get_Followers() Int32
+MonsterTraits.get_ObeysDirector() Boolean
+MonsterTraits.get_Party() Func`1[]
+MonsterTraits.get_Tactic() Tactic
+MonsterTraits.get_Together() Together
+MonsterTraits.get_WhenLeaderLost() LeaderLost
+MonsterTraits.op_Equality(MonsterTraits, MonsterTraits) Boolean
+MonsterTraits.op_Inequality(MonsterTraits, MonsterTraits) Boolean
+MonsterTraits.set_Attack(IAttack) Void
+MonsterTraits.set_Brain(Func`1<Brain>) Void
+MonsterTraits.set_Flock(Nullable`1<FlockRules>) Void
+MonsterTraits.set_FollowerType(Func`1<Int32>) Void
+MonsterTraits.set_Followers(Int32) Void
+MonsterTraits.set_ObeysDirector(Boolean) Void
+MonsterTraits.set_Party(Func`1[]) Void
+MonsterTraits.set_Tactic(Tactic) Void
+MonsterTraits.set_Together(Together) Void
+MonsterTraits.set_WhenLeaderLost(LeaderLost) Void
+MonstersCommand : ModCommand in MonsterKit.Examples
+MonstersCommand..ctor() -
+MonstersCommand.Action(CommandCaller, String, String[]) Void
+MonstersCommand.get_Command() String
+MonstersCommand.get_Description() String
+MonstersCommand.get_Type() CommandType
+MonstersCommand.get_Usage() String
+Movement : Object in MonsterKit.Game
+Movement.Blink(NPC) Void
+Movement.Fly(NPC, Single, Single) Void
+Movement.Walk(NPC, Single, Single, Single) Void
+Order : ValueType in MonsterKit.Core
+Order..ctor(Role, Int32, Int32) -
+Order.Combine(Order, Order) Order
+Order.Deconstruct(Role&, Int32&, Int32&) Void
+Order.get_Place() Int32
+Order.get_Role() Role
+Order.get_Target() Int32
+Order.op_Equality(Order, Order) Boolean
+Order.op_Inequality(Order, Order) Boolean
+Order.set_Place(Int32) Void
+Order.set_Role(Role) Void
+Order.set_Target(Int32) Void
+PackHunter : ExampleMonster in MonsterKit.Examples
+PackHunter..ctor() -
+PackHunter.get_Traits() MonsterTraits
+PlayerState : ValueType in MonsterKit.Core
+PlayerState..ctor(Int32, Vector2) -
+PlayerState.Deconstruct(Int32&, Vector2&) Void
+PlayerState.get_Index() Int32
+PlayerState.get_Position() Vector2
+PlayerState.op_Equality(PlayerState, PlayerState) Boolean
+PlayerState.op_Inequality(PlayerState, PlayerState) Boolean
+PlayerState.set_Index(Int32) Void
+PlayerState.set_Position(Vector2) Void
+Recruit : ExampleMonster in MonsterKit.Examples
+Recruit..ctor() -
+Recruit.get_Traits() MonsterTraits
+Role : Enum in MonsterKit.Core
+Role.Attack Role
+Role.Follow Role
+Role.Free Role
+Role.Gather Role
+Role.Rest Role
+Role.Strike Role
+Role.Surround Role
+Role.Windup Role
+Role.value__ Byte
+Senses : ValueType in MonsterKit.Core
+Senses..ctor(Vector2, Vector2, Vector2, Nullable`1<Vector2>, Vector2) -
+Senses.Deconstruct(Vector2&, Vector2&, Vector2&, Nullable`1&, Vector2&) Void
+Senses.get_Bullet() Nullable`1<Vector2>
+Senses.get_BulletVelocity() Vector2
+Senses.get_Player() Vector2
+Senses.get_PlayerVelocity() Vector2
+Senses.get_Velocity() Vector2
+Senses.op_Equality(Senses, Senses) Boolean
+Senses.op_Inequality(Senses, Senses) Boolean
+Senses.set_Bullet(Nullable`1<Vector2>) Void
+Senses.set_BulletVelocity(Vector2) Void
+Senses.set_Player(Vector2) Void
+Senses.set_PlayerVelocity(Vector2) Void
+Senses.set_Velocity(Vector2) Void
+Shoot : Object in MonsterKit.Game
+Shoot..ctor(Func`1<Int32>, Single, Int32, Int32, Int32, Single, Int32) -
+Shoot.Strike(NPC, Player, Int32) Void
+Shoot.Windup(NPC, Player, Int32) Void
+Soldier : ExampleMonster in MonsterKit.Examples
+Soldier..ctor() -
+Soldier.AI() Void
+Soldier.SetDefaults() Void
+Soldier.get_Traits() MonsterTraits
+Squad : Object in MonsterKit.Core
+Squad..ctor(LeaderLost) -
+Squad.Has(MonsterKey) Boolean
+Squad.Join(MonsterKey) Void
+Squad.Leave(MonsterKey) Void
+Squad.OrderFor(MonsterKey) Order
+Squad.Update(ReadOnlySpan`1<MonsterState>) Void
+Squad.get_Count() Int32
+Squad.get_Leader() Nullable`1<MonsterKey>
+Station : Object in MonsterKit.Game
+Station..ctor(Single, Single) -
+Station.get_Offset() Vector2
+Steering : Object in MonsterKit.Core
+Steering.Arrive(Vector2, Vector2, Vector2, Single, Single) Vector2
+Steering.Chase(Vector2, Vector2, Single, Single) Vector2
+Steering.Limit(Vector2, Single) Vector2
+Strategy : Enum in MonsterKit.Core
+Strategy.Brain Strategy
+Strategy.Directed Strategy
+Strategy.Flock Strategy
+Strategy.Own Strategy
+Strategy.Team Strategy
+Strategy.value__ Byte
+Swarmer : ExampleMonster in MonsterKit.Examples
+Swarmer..ctor() -
+Swarmer.AI() Void
+Swarmer.get_Traits() MonsterTraits
+Sync : Object in MonsterKit.Core
+Sync.Interval Int32
+Tactic : Object in MonsterKit.Game
+Tactic..ctor(Timing, Station[]) -
+Tactic.get_Stations() IReadOnlyList`1<Station>
+Tactic.get_Timing() Timing
+Team : Object in MonsterKit.Game
+Team..ctor(Tactic, String[]) -
+Team..ctor(Tactic, String[], Timing, Int32, Int32) -
+Team.get_Roles() IReadOnlyList`1<String>
+Team.get_Tactic() Tactic
+Timing : Object in MonsterKit.Core
+Timing..ctor(Int32, Int32, Int32, Int32, Int32) -
+Timing.Deconstruct(Int32&, Int32&, Int32&, Int32&, Int32&) Void
+Timing.get_GatherLimit() Int32
+Timing.get_GiveUp() Int32
+Timing.get_Rest() Int32
+Timing.get_Strike() Int32
+Timing.get_Windup() Int32
+Timing.op_Equality(Timing, Timing) Boolean
+Timing.op_Inequality(Timing, Timing) Boolean
+Timing.set_GatherLimit(Int32) Void
+Timing.set_GiveUp(Int32) Void
+Timing.set_Rest(Int32) Void
+Timing.set_Strike(Int32) Void
+Timing.set_Windup(Int32) Void
+Together : Object in MonsterKit.Game
+Together..ctor(Team, String) -
+Together.Deconstruct(Team&, String&) Void
+Together.get_Brain() Func`1<Brain>
+Together.get_Flock() Nullable`1<FlockRules>
+Together.get_Role() String
+Together.get_Team() Team
+Together.op_Equality(Together, Together) Boolean
+Together.op_Inequality(Together, Together) Boolean
+Together.set_Brain(Func`1<Brain>) Void
+Together.set_Flock(Nullable`1<FlockRules>) Void
+Together.set_Role(String) Void
+Together.set_Team(Team) Void
+ToolInHand : Object in MonsterKit.Game
+ToolInHand..ctor() -
+ToolInHand.ArmFor(Single) Int32
+ToolInHand.Draw(SpriteBatch, NPC, Vector2, Color, Int32, Single, Vector2, Single) Void
+ToolInHand.DrawOnBack(SpriteBatch, NPC, Vector2, Color, Int32, Vector2, Single) Void
+ToolInHand.Load(Mod) Void
+ToolInHand.Unload() Void

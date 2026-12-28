@@ -1,0 +1,90 @@
+Band : Object in CrowdKit.Core
+Band..ctor(Int32, Int32, Body, Single) -
+Band.GoTo(Spot) Void
+Band.get_Alive() Int32
+Band.get_Body() Body
+Band.get_Goal() Spot
+Band.get_Id() Int32
+Band.get_Kind() Int32
+Band.get_Speed() Single
+Corrections : Object in CrowdKit.Core
+Corrections.AtOnce Int32
+Corrections.Bytes Int32
+Corrections.Every Int32
+Corrections.Read(ValueTuple`2<UInt16,UInt16>) ValueTuple`2<Single,Single>
+Corrections.Write(Single, Single) ValueTuple`2<UInt16,UInt16>
+CrowdCommand : ModCommand in CrowdKit.Game
+CrowdCommand..ctor() -
+CrowdCommand.Action(CommandCaller, String, String[]) Void
+CrowdCommand.get_Command() String
+CrowdCommand.get_Description() String
+CrowdCommand.get_Type() CommandType
+CrowdCommand.get_Usage() String
+CrowdConfig : ModConfig in CrowdKit
+CrowdConfig..ctor() -
+CrowdConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+CrowdConfig.DropsLoot Boolean
+CrowdConfig.MostRealOnes Int32
+CrowdConfig.get_Mode() ConfigScope
+CrowdConfig.get_Rules() CrowdConfig
+CrowdKit : Mod in CrowdKit
+CrowdKit..ctor() -
+CrowdKit.HandlePacket(BinaryReader, Int32) Void
+Crowds : ModSystem in CrowdKit.Game
+Crowds..ctor() -
+Crowds.Add(Int32, IEnumerable`1<Point>, Point) Band
+Crowds.Clear() Void
+Crowds.ClearWorld() Void
+Crowds.Hunt(Int32, IEnumerable`1<Point>, Player) Band
+Crowds.Most Int32
+Crowds.PostUpdateNPCs() Void
+Crowds.Send(Band, Point) Void
+Crowds.Strike(Int32, Int32, Single, Player) Void
+Crowds.Unload() Void
+Crowds.add_Killed(Action`3<Int32,Vector2,Player>) Void
+Crowds.get_Count() Int32
+Crowds.get_Herd() Herd
+Crowds.get_Sent() Int64
+Crowds.get_Time() Double
+Crowds.remove_Killed(Action`3<Int32,Vector2,Player>) Void
+Herd : Object in CrowdKit.Core
+Herd..ctor(Terrain, Int32) -
+Herd.Add(Band, Single, Single, Int32) Int32
+Herd.AddBand(Int32, Body, Single, Spot, Nullable`1<Int32>) Band
+Herd.BandById(Int32) Band
+Herd.BandOf(Int32) Band
+Herd.Clear() Void
+Herd.Correct(Int32, Band, Single, Single, Int32) Void
+Herd.Direction SByte[]
+Herd.Find(Single, Single, Single, Single, List`1<Int32>) Void
+Herd.Hit(Int32, Int32, Single) Boolean
+Herd.IsAlive(Int32) Boolean
+Herd.IsClimbing Boolean[]
+Herd.Life Int32[]
+Herd.Put(Int32, Band, Single, Single, Int32) Void
+Herd.Remove(Int32) Void
+Herd.SafeUntil UInt32[]
+Herd.Update(Func`1<Boolean>) Void
+Herd.Walked Single[]
+Herd.X Single[]
+Herd.Y Single[]
+Herd.get_Alive() Int32
+Herd.get_Bands() IEnumerable`1<Band>
+Herd.get_Capacity() Int32
+Herd.get_End() Int32
+Herd.get_Now() UInt32
+Kind : Object in CrowdKit.Game
+Kind..ctor() -
+Kind.Of(Int32) Kind
+Kind.get_Body() Body
+Kind.get_Damage() Int32
+Kind.get_Defense() Int32
+Kind.get_Height() Int32
+Kind.get_KnockBack() Single
+Kind.get_Life() Int32
+Kind.get_Speed() Single
+Kind.get_Type() Int32
+Kind.get_Walk() ValueTuple`2<Int32,Int32>
+Kind.get_Width() Int32
+Kind.set_Speed(Single) Void
+Kind.set_Walk(ValueTuple`2<Int32,Int32>) Void

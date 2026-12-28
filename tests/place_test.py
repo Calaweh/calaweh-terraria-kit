@@ -17,6 +17,7 @@ from perf_gate import check, results
 
 MODS = ["PathKit", "PlaceKit", "PlaceProbe"]
 PLACE, REMOVED, STATE, DATA, DECLARE, APOLOGIZE, PAY = range(7)
+NEAR = 14
 CAMP = "PlaceProbe/Camp"
 
 
@@ -80,6 +81,7 @@ def main():
 
         number = camp()["Id"]
         expect("R4", "a player who joins does not hear of the places", lambda: all(any(kind == PLACE and CAMP.encode() in rest for kind, _, rest in bot.heard) for bot in (ann, ben)))
+        expect("Y2", "a player near a place does not hear the rest", lambda: all(any(kind == NEAR and place == number for kind, place, _ in bot.heard) for bot in (ann, ben)))
         expect("R4", "the server does not know who is where", lambda: state()["here"] == {"Ann": CAMP, "Ben": CAMP})
         order("person")
         expect("R6", "nobody lives there", lambda: len(state()["people"]) == 1)
@@ -153,7 +155,7 @@ def main():
         expect("J3", "an attack does not begin on the server", lambda: state()["happening"] == "Raid 1 1", 8)
         expect("J6", "a player does not hear of the attack", lambda: any(kind == DATA and b"PlaceProbe/Raid" in rest for kind, _, rest in ann.heard))
         late = Visitor(server.port, "Cid")
-        expect("J6", "somebody who joins later does not hear of the attack", lambda: any(kind == PLACE and b"PlaceProbe/Raid" in rest for kind, _, rest in late.heard))
+        expect("J6", "somebody who joins later does not hear of the attack", lambda: any(kind == NEAR and b"PlaceProbe/Raid" in rest for kind, _, rest in late.heard))
         late.heard.clear()
         time.sleep(5)
         check("J9", "messages about an attack per second", len(late.heard) / 5, 1.5, "")

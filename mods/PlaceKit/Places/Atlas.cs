@@ -19,11 +19,19 @@ public class Atlas : ModSystem
 	private static readonly List<Place> all = new();
 	private static readonly Dictionary<int, Place> byId = new();
 	private static readonly AreaIndex<Place> index = new();
-	private static readonly bool[] told = new bool[Main.maxPlayers]; // Players who know all places.
+	private static readonly Dictionary<string, Place> byKey = new();
+	private static readonly bool[] told = new bool[Main.maxPlayers]; // Players who know all places from afar.
+	private static readonly Dictionary<Place, uint>[] near = Enumerable.Range(0, Main.maxPlayers).Select(_ => new Dictionary<Place, uint>()).ToArray(); // What each player knows in detail, and when it was last needed.
+	private const int NearWithin = 200, FarBeyond = 300, ForgetAfter = 60 * 10; // Tiles; updates. Residents appear at 110.
+	private const int Format = 1; // Of the saved list itself. Each place, data and order has its own version.
+	private static TagCompound newer; // Saved by a newer version of the mod.
 	private static int lastId;
 	private static bool hasWorldPlaces;
 
 	public static IReadOnlyList<Place> All => all;
+
+	/// <summary>Name of this map for an <see cref="Address"/>. Empty for the main world. Set by the mod that makes the other maps, before the world is loaded.</summary>
+	public static string Map { get; set; } = "";
 
 	/// <summary>True where places may be changed.</summary>
 	public static bool IsAuthority => Main.netMode != NetmodeID.MultiplayerClient;
@@ -35,7 +43,7 @@ public class Atlas : ModSystem
 	public static Place At(Vector2 world) => index.At((int)MathF.Floor(world.X / 16), (int)MathF.Floor(world.Y / 16));
 
 	public static Place ById(int id) => byId.GetValueOrDefault(id);
-	public static Place Find(string key) => all.Find(place => place.Key == key);
+	public static Place Find(string key) => key == null ? null : byKey.GetValueOrDefault(key);
 
 	/// <param name="tag">For example "village". Null for any place.</param>
 	/// <param name="distance">In tiles.</param>
@@ -93,7 +101,7 @@ public class Atlas : ModSystem
 		if (byId.TryGetValue(place.Id, out Place before))
 			TakeOut(before);
 		all.Add(place);
-		byId[place.Id] = place;
+		byId[place.Id] = byKey[place.Key] = place;
 		index.Add(place.Area, place);
 		ForGlobals(global => global.OnAdded(place));
 	}
@@ -102,6 +110,9 @@ public class Atlas : ModSystem
 	{
 		all.Remove(place);
 		byId.Remove(place.Id);
+		byKey.Remove(place.Key);
+		foreach (Dictionary<Place, uint> known in near)
+			known.Remove(place);
 		index.Remove(place.Area, place);
 		ForGlobals(global => global.OnRemoved(place));
 	}
@@ -137,6 +148,8 @@ public class Atlas : ModSystem
 		for (int i = 0; i < Main.maxPlayers; i++)
 		{
 			bool plays = Netplay.Clients[i].State == 10;
+			if (!plays)
+				near[i].Clear();
 			if (plays && !told[i])
 			{
 				foreach (Place place in all)
@@ -146,9 +159,48 @@ public class Atlas : ModSystem
 		}
 	}
 
+	// Who knows what.
+
+	/// <summary>True for players who hear about every change of this place.</summary>
+	internal static bool Knows(int player, Place place) => near[player].ContainsKey(place);
+
+	/// <summary>This player needs to know the place in detail now: they are near it, or near somebody who lives there.</summary>
+	internal static void Need(int player, Place place)
+	{
+		if (Main.netMode != NetmodeID.Server || !told[player])
+			return;
+		if (!near[player].ContainsKey(place))
+			Packets.SendNear(place, player);
+		near[player][place] = Main.GameUpdateCount;
+	}
+
+	/// <summary>Something that is only sent in detail has changed, such as the spots.</summary>
+	internal static void TellAgain(Place place)
+	{
+		for (int i = 0; i < Main.maxPlayers; i++)
+		{
+			if (Main.netMode == NetmodeID.Server && Knows(i, place))
+				Packets.SendNear(place, i);
+		}
+	}
+
+	private static void LookWhoIsNear(Place place)
+	{
+		foreach (Player player in Main.ActivePlayers)
+		{
+			bool isKnown = near[player.whoAmI].TryGetValue(place, out uint needed);
+			if (place.DistanceTo(player.Center) < (isKnown ? FarBeyond : NearWithin))
+				Need(player.whoAmI, place);
+			else if (isKnown && Main.GameUpdateCount - needed > ForgetAfter)
+				near[player.whoAmI].Remove(place);
+		}
+	}
+
 	/// <summary>Runs by itself; only tests need to call it.</summary>
 	public static void UpdateSecond(Place place)
 	{
+		if (Main.netMode == NetmodeID.Server)
+			LookWhoIsNear(place);
 		place.StateTime++;
 		if (place.State.Seconds > 0 && place.StateTime >= place.State.Seconds)
 			SetState(place, place.State.Next);
@@ -163,15 +215,35 @@ public class Atlas : ModSystem
 	{
 		all.Clear();
 		byId.Clear();
+		byKey.Clear();
+		newer = null;
+		foreach (Dictionary<Place, uint> known in near)
+			known.Clear();
 		index.Clear();
 		lastId = 0;
 		hasWorldPlaces = false;
 	}
 
-	public override void SaveWorldData(TagCompound tag) => tag["places"] = all.Select(place => place.Save()).ToList();
+	public override void SaveWorldData(TagCompound tag)
+	{
+		if (newer != null)
+		{
+			foreach ((string key, object value) in newer)
+				tag[key] = value;
+			return;
+		}
+		tag["places"] = all.Select(place => place.Save()).ToList();
+		tag["format"] = Format;
+	}
 
 	public override void LoadWorldData(TagCompound tag)
 	{
+		if (tag.GetInt("format") > Format)
+		{
+			newer = tag; // Written back unchanged.
+			Mod.Logger.Warn("The places of this world were saved by a newer version of PlaceKit. They are kept, but cannot be used.");
+			return;
+		}
 		foreach (TagCompound saved in tag.GetList<TagCompound>("places"))
 		{
 			Place place = Place.Load(saved);

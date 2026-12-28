@@ -1,0 +1,154 @@
+Answer : Enum in PathKit.Core
+Answer.Found Answer
+Answer.Nearest Answer
+Answer.None Answer
+Answer.Waiting Answer
+Answer.value__ Int32
+Body : ValueType in PathKit.Core
+Body..ctor(Int32, Int32, Int32, Int32, Boolean, Boolean, Int32, Cell, Boolean) -
+Body.Deconstruct(Int32&, Int32&, Int32&, Int32&, Boolean&, Boolean&, Int32&, Cell&, Boolean&) Void
+Body.Player Body
+Body.get_Climbs() Boolean
+Body.get_Digs() Int32
+Body.get_DigsIn() Cell
+Body.get_DigsWide() Boolean
+Body.get_Fall() Int32
+Body.get_Height() Int32
+Body.get_Jump() Int32
+Body.get_OpensDoors() Boolean
+Body.get_Side() Int32
+Body.op_Equality(Body, Body) Boolean
+Body.op_Inequality(Body, Body) Boolean
+Body.set_Climbs(Boolean) Void
+Body.set_Digs(Int32) Void
+Body.set_DigsIn(Cell) Void
+Body.set_DigsWide(Boolean) Void
+Body.set_Fall(Int32) Void
+Body.set_Height(Int32) Void
+Body.set_Jump(Int32) Void
+Body.set_OpensDoors(Boolean) Void
+Body.set_Side(Int32) Void
+Cell : Enum in PathKit.Core
+Cell.Air Cell
+Cell.Door Cell
+Cell.Platform Cell
+Cell.Rope Cell
+Cell.Soft Cell
+Cell.Wall Cell
+Cell.Weak Cell
+Cell.value__ Byte
+Field : Object in PathKit.Core
+Field..ctor(Terrain, Body, Spot) -
+Field.Grow(Int32) Int32
+Field.IsUpToDate() Boolean
+Field.PriceFrom(Spot) Nullable`1<Int32>
+Field.Read(Spot, Int32, List`1<Step>) Void
+Field.TryNext(Spot, Step&, Int32&) Boolean
+Field.get_Body() Body
+Field.get_Count() Int32
+Field.get_Goal() Spot
+Field.get_IsComplete() Boolean
+Field.get_LastUse() Int32
+Field.set_LastUse(Int32) Void
+How : Enum in PathKit.Core
+How.Climb How
+How.Dig How
+How.Drop How
+How.Walk How
+How.value__ Byte
+Nature : Object in PathKit.Game
+Nature..ctor() -
+Nature.Add(Int32) Void
+Nature.Is(Int32) Boolean
+Nature.Load(Mod) Void
+Nature.Unload() Void
+PathConfig : ModConfig in PathKit
+PathConfig..ctor() -
+PathConfig.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+PathConfig.MonstersFindWays Boolean
+PathConfig.TownPeopleFindWays Boolean
+PathConfig.get_Mode() ConfigScope
+PathConfig.get_Rules() PathConfig
+PathKit : Mod in PathKit
+PathKit..ctor() -
+Paths : ModSystem in PathKit.Game
+Paths..ctor() -
+Paths.AddDiggers(Func`3<Int32,Int32,Boolean>, Cell) Void
+Paths.ClearWorld() Void
+Paths.PostSetupContent() Void
+Paths.PreUpdateNPCs() Void
+Paths.Unload() Void
+Paths.get_Budget() Double
+Paths.get_Ground() Terrain
+Paths.get_Planner() Planner
+Paths.set_Budget(Double) Void
+Planner : Object in PathKit.Core
+Planner..ctor(Terrain) -
+Planner.Ahead Int32
+Planner.Ask(Question, Body, Spot, Spot, Int32, Single) Void
+Planner.Forget(Question) Void
+Planner.Update(Double) Void
+Planner.WarmUp() Void
+Planner.get_Begun() Int32
+Planner.get_Fields() Int32
+Planner.get_Time() Double
+Planner.get_Waiting() Int32
+Question : Object in PathKit.Core
+Question..ctor() -
+Question.get_Answer() Answer
+Question.get_Length() Int32
+Question.get_Way() List`1<Step>
+Spot : ValueType in PathKit.Core
+Spot..ctor(Int32, Int32) -
+Spot.Deconstruct(Int32&, Int32&) Void
+Spot.get_X() Int32
+Spot.get_Y() Int32
+Spot.op_Equality(Spot, Spot) Boolean
+Spot.op_Inequality(Spot, Spot) Boolean
+Spot.set_X(Int32) Void
+Spot.set_Y(Int32) Void
+Step : ValueType in PathKit.Core
+Step..ctor(Spot, How) -
+Step.Deconstruct(Spot&, How&) Void
+Step.get_How() How
+Step.get_Spot() Spot
+Step.op_Equality(Step, Step) Boolean
+Step.op_Inequality(Step, Step) Boolean
+Step.set_How(How) Void
+Step.set_Spot(Spot) Void
+Steps : ValueType in PathKit.Core
+Steps..ctor(Terrain, Body) -
+Steps.Below(Spot, Int32) Nullable`1<Spot>
+Steps.CanBe(Spot) Boolean
+Steps.CanHang(Spot) Boolean
+Steps.CanStand(Spot) Boolean
+Steps.From(Spot, How, List`1<ValueTuple`2<Step,Int32>>) Void
+Steps.IsOpen(Spot, Spot) Boolean
+Steps.To(Spot, How, List`1<ValueTuple`2<Step,Int32>>) Void
+Terrain : Object in PathKit.Core
+Terrain..ctor(Int32, Int32, Func`3<Int32,Int32,Cell>) -
+Terrain.Contains(Int32, Int32) Boolean
+Terrain.NumberOf(Int32, Int32) Int32
+Terrain.Refresh(Int32, Int32) Void
+Terrain.ShapeOf(Int32) Int32
+Terrain.Shift Int32
+Terrain.Size Int32
+Terrain.VersionOf(Int32) Int32
+Terrain.get_Count() Int32
+Terrain.get_Height() Int32
+Terrain.get_Item(Int32, Int32) Cell
+Terrain.get_Width() Int32
+Walker : Object in PathKit.Game
+Walker..ctor() -
+Walker.BodyOf(NPC) Body
+Walker.Follow(NPC, Point, Int32&, Int32) Boolean
+Walker.InTheWay(NPC) Nullable`1<Point>
+Walker.Of(NPC) Walker
+Walker.Stop() Void
+Walker.get_Body() Nullable`1<Body>
+Walker.get_IsBlocked() Boolean
+Walker.get_IsClimbing() Boolean
+Walker.get_IsGoingDown() Boolean
+Walker.get_Left() Int32
+Walker.get_Rise() Int32
+Walker.set_Body(Nullable`1<Body>) Void

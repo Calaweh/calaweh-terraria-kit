@@ -9,18 +9,18 @@ public class RevealMapCommand : ModCommand
 {
 	public override string Command => "revealmap";
 	public override CommandType Type => CommandType.Chat;
-	public override string Description => "Reveals the whole map (single player only)";
+	public override string Description => Mod.GetLocalization("RevealMap.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
 	{
 		// In multiplayer the client only knows the parts of the world it has visited.
 		if (Main.netMode != NetmodeID.SinglePlayer)
-			throw new UsageException("This only works in single player.");
+			throw new UsageException(Mod.GetLocalization("RevealMap.OnlyAlone").Value);
 
 		Reveal();
 		// Redraws the map section by section over the next seconds.
 		Main.sectionManager.ClearMapDraw();
-		caller.Reply("The whole map is revealed. Drawing it takes a moment.");
+		caller.Reply(Mod.GetLocalization("RevealMap.Done").Value);
 	}
 
 	private static void Reveal()

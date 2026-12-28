@@ -1,0 +1,1477 @@
+Address : ValueType in PlaceKit.Places
+Address..ctor(String, String) -
+Address.Deconstruct(String&, String&) Void
+Address.Parse(String) Address
+Address.get_Key() String
+Address.get_Map() String
+Address.get_Place() Place
+Address.op_Equality(Address, Address) Boolean
+Address.op_Inequality(Address, Address) Boolean
+Address.set_Key(String) Void
+Address.set_Map(String) Void
+AfterDanger : Remark in PlaceKit.People
+AfterDanger..ctor() -
+AfterDanger.Weight(Talk) Single
+AfterDanger.get_Lines() Int32
+Aid : Journey in PlaceKit.Life
+Aid..ctor() -
+Aid.Arrive(Persona, Resident) Boolean
+Aid.get_Helps() String
+Aid.get_Hurries() Boolean
+Aid.get_Speed() Single
+Alert : PlaceState in PlaceKit.Places
+Alert..ctor() -
+Alert.get_IsDangerous() Boolean
+Alert.get_Seconds() Int32
+Angry : Remark in PlaceKit.People
+Angry..ctor() -
+Angry.Weight(Talk) Single
+Apologize : Topic in PlaceKit.People
+Apologize..ctor() -
+Apologize.Answer(Talk) String
+Apologize.Fits(Talk) Boolean
+Apologize.SetStaticDefaults() Void
+Apologize.get_Group() TopicGroup
+Apologize.get_Order() Single
+Apologize.get_Question() LocalizedText
+ApologyAnswer : Remark in PlaceKit.People
+ApologyAnswer..ctor() -
+ApologyAnswer.get_Lines() Int32
+ApologyAnswer.get_Topic() String
+AreaIndex`1<T> : Object in PlaceKit.Core
+AreaIndex`1<T>..ctor() -
+AreaIndex`1<T>.Add(Rectangle, T) Void
+AreaIndex`1<T>.At(Int32, Int32) T
+AreaIndex`1<T>.Clear() Void
+AreaIndex`1<T>.Distance(Rectangle, Single, Single) Single
+AreaIndex`1<T>.Remove(Rectangle, T) Void
+AskBag : ServerTopic in PlaceKit.Life
+AskBag..ctor() -
+AskBag.Serve(Talk, Int32, Boolean&) NetworkText
+AskBag.get_Order() Single
+AskHouse : ServerTopic in PlaceKit.Life
+AskHouse..ctor() -
+AskHouse.Fits(Talk) Boolean
+AskHouse.PriceFor(Talk) Int32
+AskHouse.Serve(Talk, Int32, Boolean&) NetworkText
+AskHouse.get_Group() TopicGroup
+AskHouse.get_Order() Single
+AskHouse.get_Question() LocalizedText
+AskMoney : ServerTopic in PlaceKit.Life
+AskMoney..ctor() -
+AskMoney.Fits(Talk) Boolean
+AskMoney.Serve(Talk, Int32, Boolean&) NetworkText
+AskMoney.get_Order() Single
+AskOrders : ServerTopic in PlaceKit.Life
+AskOrders..ctor() -
+AskOrders.Serve(Talk, Int32, Boolean&) NetworkText
+AskOrders.get_Order() Single
+AskPeople : Topic in PlaceKit.People
+AskPeople..ctor() -
+AskPeople.Answer(Talk) String
+AskPeople.Fits(Talk) Boolean
+AskPeople.SetStaticDefaults() Void
+AskPeople.get_Order() Single
+AskPlace : Topic in PlaceKit.People
+AskPlace..ctor() -
+AskPlace.get_Order() Single
+AskWork : Topic in PlaceKit.People
+AskWork..ctor() -
+AskWork.Answer(Talk) String
+AskWork.get_Order() Single
+Assault : Phase in PlaceKit.Events
+Assault..ctor(AttackEvent, IReadOnlyList`1<Wave>, Goal) -
+Assault.Begin() Void
+Assault.Defenders() IEnumerable`1<Entity>
+Assault.End() Void
+Assault.Load(TagCompound) Void
+Assault.Save(TagCompound) Void
+Assault.Update() Outcome
+Assault.get_Attackers() IReadOnlyList`1<NPC>
+Assault.get_Count() ValueTuple`2<Int32,Int32>
+Assault.get_Direction() Int32
+Assault.get_Progress() Single
+Assault.get_State() PlaceState
+AtOnce : Phase in PlaceKit.Events
+AtOnce..ctor(Phase[]) -
+AtOnce.Begin() Void
+AtOnce.End() Void
+AtOnce.Load(TagCompound) Void
+AtOnce.Save(TagCompound) Void
+AtOnce.Update() Outcome
+AtOnce.get_Count() ValueTuple`2<Int32,Int32>
+AtOnce.get_Direction() Int32
+AtOnce.get_Parts() IReadOnlyList`1<Phase>
+AtOnce.get_Progress() Single
+AtOnce.get_State() PlaceState
+AtWar : Remark in PlaceKit.People
+AtWar..ctor() -
+AtWar.Weight(Talk) Single
+AtWar.get_Lines() Int32
+Atlas : ModSystem in PlaceKit.Places
+Atlas..ctor() -
+Atlas.Add(Place) Boolean
+Atlas.At(Int32, Int32) Place
+Atlas.At(Vector2) Place
+Atlas.ById(Int32) Place
+Atlas.ClearWorld() Void
+Atlas.Find(String) Place
+Atlas.LoadWorldData(TagCompound) Void
+Atlas.Nearest(Vector2, String, Single) Place
+Atlas.PostUpdateWorld() Void
+Atlas.PreUpdateWorld() Void
+Atlas.Remove(Place) Boolean
+Atlas.SaveWorldData(TagCompound) Void
+Atlas.SetState(Place) Void
+Atlas.SetState(Place, PlaceState) Void
+Atlas.UpdateSecond(Place) Void
+Atlas.get_All() IReadOnlyList`1<Place>
+Atlas.get_IsAuthority() Boolean
+Atlas.get_Map() String
+Atlas.set_Map(String) Void
+Attack : Enum in PlaceKit.Core
+Attack.Blast Attack
+Attack.Homing Attack
+Attack.Indirect Attack
+Attack.Shot Attack
+Attack.Summon Attack
+Attack.Swing Attack
+Attack.value__ Int32
+AttackEvent : PlaceEvent in PlaceKit.Events
+AttackEvent..ctor() -
+AttackEvent.Goal(Place) Goal
+AttackEvent.Phases(Place) IReadOnlyList`1<Phase>
+AttackEvent.Waves(Place) IReadOnlyList`1<Wave> abstract
+AttackEvent.get_Side() String
+AttackEvent.get_Warning() Int32
+AttackRules : Object in PlaceKit.Core
+AttackRules.IsMeant(Attack, Boolean) Boolean
+Attacked : PlaceState in PlaceKit.Places
+Attacked..ctor() -
+Attacked.get_IsDangerous() Boolean
+Bag : Object in PlaceKit.Orders
+Bag..ctor() -
+Bag.Add(Int32, Int32) Int32
+Bag.Add(Item) Int32
+Bag.Best(Func`2<Item,Int32>) Item
+Bag.Count(Int32) Int32
+Bag.Count(Predicate`1<Item>) Int32
+Bag.IsGear(Item) Boolean
+Bag.Load(IEnumerable`1<TagCompound>) Void
+Bag.Save() List`1<TagCompound>
+Bag.Slots Int32
+Bag.Take(Int32, Int32) Int32
+Bag.TakeAt(Int32) Item
+Bag.get_Free() Int32
+Bag.get_Items() IReadOnlyList`1<Item>
+Beat : Goal in PlaceKit.Events
+Beat..ctor() -
+Beat.Update() Outcome
+Blow : Enum in PlaceKit.Orders
+Blow.Gone Blow
+Blow.Hit Blow
+Blow.TooHard Blow
+Blow.value__ Int32
+Blueprint : Object in PlaceKit.Orders
+Blueprint..ctor(Int32, Int32) -
+Blueprint.Build(Int32, Int32, Point, Boolean) Void
+Blueprint.CornerOf(Int32, Int32) Nullable`1<Rectangle>
+Blueprint.IsRight(Int32, Int32, Point, Boolean) Boolean
+Blueprint.ItemFor(Int32, Int32, Boolean) Int32
+Blueprint.Load(TagCompound) Blueprint
+Blueprint.Needs(Point) Dictionary`2<Int32,Int32>
+Blueprint.Put(Int32, Int32, Int32) Void
+Blueprint.Save() TagCompound
+Blueprint.Take(Rectangle, Boolean, Boolean) Blueprint
+Blueprint.get_Count() Int32
+Blueprint.get_Ground() Int32
+Blueprint.get_Height() Int32
+Blueprint.get_Item(Int32, Int32) Part&
+Blueprint.get_Spots() List`1<Spot>
+Blueprint.get_Width() Int32
+Blueprint.set_Ground(Int32) Void
+Board : PlaceData in PlaceKit.Orders
+Board..ctor() -
+Board.End(Order, Boolean) Void
+Board.Leave(Persona) Void
+Board.Load(TagCompound) Void
+Board.Post(Order) Order
+Board.Save(TagCompound) Void
+Board.Send(TagCompound) Void
+Board.UpdateSecond() Void
+Board.get_All() IReadOnlyList`1<Order>
+Bonds : PlaceData in PlaceKit.Life
+Bonds..ctor() -
+Bonds.Change(Place, Place, Int32) Void
+Bonds.Friends Int32
+Bonds.Load(TagCompound) Void
+Bonds.Save(TagCompound) Void
+Bonds.With(Place) Int32
+Bonds.get_All() IEnumerable`1<Place>
+Brave : Temper in PlaceKit.People
+Brave..ctor() -
+Brave.get_IsBrave() Boolean
+Build : Order in PlaceKit.Orders
+Build..ctor() -
+Build.Load(TagCompound) Void
+Build.OnEnd(Boolean) Void
+Build.OnPosted() Void
+Build.Save(TagCompound) Void
+Build.Suits(Persona) Single
+Build.Walls(Rectangle, Int32) Build
+Build.Work(Worker) Progress
+Build.WorkUnseen(Persona) Progress
+Build.get_AddsSpots() Boolean
+Build.get_Area() Rectangle
+Build.get_At() Point
+Build.get_DonePart() Single
+Build.get_IsLayout() Boolean
+Build.get_IsRepair() Boolean
+Build.get_IsWish() Boolean
+Build.get_MostWorkers() Int32
+Build.get_Plan() Blueprint
+Build.set_AddsSpots(Boolean) Void
+Build.set_At(Point) Void
+Build.set_IsLayout(Boolean) Void
+Build.set_IsRepair(Boolean) Void
+Build.set_IsWish(Boolean) Void
+Build.set_Plan(Blueprint) Void
+Buildings : PlaceData in PlaceKit.Orders
+Buildings..ctor() -
+Buildings.Change(Rectangle, Func`3<Point,Part,Part>) Void
+Buildings.CountMissing() Int32
+Buildings.CountMissing(Blueprint, Point, Ground) Int32
+Buildings.FindSite(Blueprint) Nullable`1<Point>
+Buildings.Load(TagCompound) Void
+Buildings.Remember(Blueprint, Point) Void
+Buildings.RememberAll() Void
+Buildings.Save(TagCompound) Void
+Buildings.Send(TagCompound) Void
+Buildings.UpdateSecond() Void
+Buildings.get_All() IReadOnlyList`1<ValueTuple`2<Blueprint,Point>>
+Buildings.get_Library() List`1<Blueprint>
+Calm : PlaceState in PlaceKit.Places
+Calm..ctor() -
+Calm.get_IsNormal() Boolean
+Caravan : Journey in PlaceKit.Life
+Caravan..ctor() -
+Caravan.Arrive(Persona, Resident) Boolean
+Caravan.Load(TagCompound) Void
+Caravan.OnEnd(Boolean) Void
+Caravan.Save(TagCompound) Void
+Caravan.Travel(Persona, Vector2) Void
+Caravan.get_Count() Int32
+Caravan.get_Item() Int32
+Caravan.set_Count(Int32) Void
+Caravan.set_Item(Int32) Void
+Careful : Remark in PlaceKit.People
+Careful..ctor() -
+Careful.get_Topic() String
+Chore : Enum in PlaceKit.Orders
+Chore.Pick Chore
+Chore.Plant Chore
+Chore.Sow Chore
+Chore.value__ Int32
+CollectTaxes : Order in PlaceKit.Life
+CollectTaxes..ctor() -
+CollectTaxes.OnPosted() Void
+CollectTaxes.Suits(Persona) Single
+CollectTaxes.Work(Worker) Progress
+CollectTaxes.WorkUnseen(Persona) Progress
+CollectTaxes.get_DonePart() Single
+CollectTaxes.get_Hurries() Boolean
+CollectTaxes.get_Wish() Single
+Commission : Order in PlaceKit.Life
+Commission..ctor() -
+Commission.Load(TagCompound) Void
+Commission.OnEnd(Boolean) Void
+Commission.Save(TagCompound) Void
+Commission.get_Fights() Boolean
+Commission.get_IsFar() Boolean
+Commission.get_Owner() String
+Commission.get_Player() Player
+Commission.get_Price() Int32
+Commission.get_Refund() Single
+Commission.get_Wish() Single
+Commission.set_Owner(String) Void
+Commission.set_Price(Int32) Void
+Conversation : Object in PlaceKit.People
+Conversation.Choose(Topic) Void
+Conversation.TopicsWith(Resident) IReadOnlyList`1<Topic>
+Conversation.get_Asked() Topic
+Conversation.get_Talk() Talk
+Crafts : ModSystem in PlaceKit.Orders
+Crafts..ctor() -
+Crafts.AreAlike(Int32, Int32) Boolean
+Crafts.ItemOfTile(Int32, Int32) Int32
+Crafts.ItemOfWall(Int32) Int32
+Crafts.Plan(Int32, Int32, IReadOnlyDictionary`2<Int32,Int32>) Dictionary`2<Int32,Int32>
+Crafts.Unload() Void
+DayBook : ValueType in PlaceKit.Life
+DayBook..ctor(Int32, Int32, Int32) -
+DayBook.Deconstruct(Int32&, Int32&, Int32&) Void
+DayBook.get_Meals() Int32
+DayBook.get_Taxes() Int32
+DayBook.get_Wages() Int32
+DayBook.op_Equality(DayBook, DayBook) Boolean
+DayBook.op_Inequality(DayBook, DayBook) Boolean
+DayBook.set_Meals(Int32) Void
+DayBook.set_Taxes(Int32) Void
+DayBook.set_Wages(Int32) Void
+Defend : Habit in PlaceKit.People
+Defend..ctor() -
+Defend.Act(Resident) Void
+Defend.FindEnemy(Resident) Entity
+Defend.Goal(Resident) Nullable`1<Point>
+Defend.IsBow(Item) Boolean
+Defend.IsEnemy(Resident, NPC) Boolean
+Defend.Pace(Item) Int32
+Defend.Takes(Resident, Entity) Boolean
+Defend.Uses(Item) Boolean
+Defend.Wish(Resident) Single
+Defend.get_Around() Single
+Defend.get_Hurries() Boolean
+Defend.get_NearEnough() Single
+Defend.get_Pose() Pose
+Defend.get_Reach() Single
+Defend.get_Seconds() Int32
+Design : PlaceContent in PlaceKit.Orders
+Design..ctor() -
+Design.Draw(Place) Blueprint abstract
+Design.Fits(Place) Boolean
+DigOre : Gather in PlaceKit.Life
+DigOre..ctor() -
+DigOre.IsLoot(Item) Boolean
+DigOre.IsOre(Int32, Int32) Boolean
+DigOre.IsWanted(Int32, Int32) Boolean
+DigOre.Strike(Worker, Point) Progress
+Dismiss : ServerTopic in PlaceKit.Life
+Dismiss..ctor() -
+Dismiss.Fits(Talk) Boolean
+Dismiss.Serve(Talk, Int32, Boolean&) NetworkText
+Dismiss.get_Group() TopicGroup
+Dismiss.get_Order() Single
+Do : Phase in PlaceKit.Events
+Do..ctor(Action`1<Place>) -
+Do.Begin() Void
+Do.Load(TagCompound) Void
+Do.Save(TagCompound) Void
+Do.Update() Outcome
+EatMeal : Habit in PlaceKit.Life
+EatMeal..ctor() -
+EatMeal.Act(Resident) Void
+EatMeal.Goal(Resident) Nullable`1<Point>
+EatMeal.Table String
+EatMeal.Wish(Resident) Single
+EatMeal.get_Reach() Single
+Economy : PlaceData in PlaceKit.Life
+Economy..ctor() -
+Economy.Hall String
+Economy.Load(TagCompound) Void
+Economy.Save(TagCompound) Void
+Economy.Send(TagCompound) Void
+Economy.UpdateSecond() Void
+Economy.get_Carried() Int32
+Economy.get_DailyWages() Int32
+Economy.get_HighestRate() Int32
+Economy.get_IsActive() Boolean
+Economy.get_Issued() Int32
+Economy.get_LowestRate() Int32
+Economy.get_Meal() Int32
+Economy.get_Rate() Int32
+Economy.get_Today() DayBook
+Economy.get_Total() Int32
+Economy.get_Treasury() Int32
+Economy.get_Wage() Int32
+Economy.get_Yesterday() DayBook
+Ending : Object in PlaceKit.Events
+Ending..ctor(Nullable`1<Boolean>, Action`1<Place>) -
+Ending.Always(Action`1<Place>) Ending
+Ending.Deconstruct(Nullable`1&, Action`1&) Void
+Ending.Lost(Action`1<Place>) Ending
+Ending.Won(Action`1<Place>) Ending
+Ending.get_Do() Action`1<Place>
+Ending.get_When() Nullable`1<Boolean>
+Ending.op_Equality(Ending, Ending) Boolean
+Ending.op_Inequality(Ending, Ending) Boolean
+Ending.set_Do(Action`1<Place>) Void
+Ending.set_When(Nullable`1<Boolean>) Void
+Escort : Commission in PlaceKit.Life
+Escort..ctor() -
+Escort.Load(TagCompound) Void
+Escort.Save(TagCompound) Void
+Escort.Work(Worker) Progress
+Escort.get_DonePart() Single
+Escort.get_Fights() Boolean
+Escort.get_Refund() Single
+Escort.get_Seconds() Int32
+Escort.set_Seconds(Int32) Void
+EventBar : ModSystem in PlaceKit.Events
+EventBar..ctor() -
+EventBar.ModifyInterfaceLayers(List`1<GameInterfaceLayer>) Void
+Favour : PlaceData in PlaceKit.Life
+Favour..ctor() -
+Favour.Change(Player, Int32) Void
+Favour.Load(TagCompound) Void
+Favour.Of(Player) Int32
+Favour.Save(TagCompound) Void
+Favour.UpdateSecond() Void
+FellTrees : Gather in PlaceKit.Life
+FellTrees..ctor() -
+FellTrees.IsLoot(Item) Boolean
+FellTrees.IsWanted(Int32, Int32) Boolean
+FellTrees.Strike(Worker, Point) Progress
+Fight : Topic in PlaceKit.People
+Fight..ctor() -
+Fight.Answer(Talk) String
+Fight.Fits(Talk) Boolean
+Fight.get_Group() TopicGroup
+Fight.get_Order() Single
+Fight.get_Question() LocalizedText
+FightAnswer : Remark in PlaceKit.People
+FightAnswer..ctor() -
+FightAnswer.get_Lines() Int32
+FightAnswer.get_Topic() String
+FirstMeeting : Remark in PlaceKit.People
+FirstMeeting..ctor() -
+FirstMeeting.Weight(Talk) Single
+FlagCare : ModSystem in PlaceKit.Layouts
+FlagCare..ctor() -
+FlagCare.ClearWorld() Void
+FlagCare.PostDrawTiles() Void
+FlagCare.PostUpdateWorld() Void
+FlagIsSafe : BreakRule in PlaceKit.Layouts
+FlagIsSafe..ctor() -
+FlagIsSafe.Judge(BreakQuestion) Verdict
+FormerSettingAttribute : Attribute in PlaceKit
+FormerSettingAttribute..ctor(String) -
+FormerSettingAttribute.get_Factor() Double
+FormerSettingAttribute.get_Name() String
+FormerSettingAttribute.set_Factor(Double) Void
+Friendly : Temper in PlaceKit.People
+Friendly..ctor() -
+Friendly.get_Talks() Single
+Garden : PlaceData in PlaceKit.Orders
+Garden..ctor() -
+Garden.AddTree(Point) Void
+Garden.HerbOf(Int32) Int32
+Garden.IsSeed(Item) Boolean
+Garden.IsTree(Point) Boolean
+Garden.Load(TagCompound) Void
+Garden.Look() Void
+Garden.Save(TagCompound) Void
+Garden.SeedFor(Point) Int32
+Garden.SeedOf(Int32) Int32
+Garden.Send(TagCompound) Void
+Garden.UpdateSecond() Void
+Garden.get_Boxes() IReadOnlyList`1<Point>
+Garden.get_Trees() IReadOnlyList`1<Point>
+Gather : Commission in PlaceKit.Life
+Gather..ctor() -
+Gather.IsLoot(Item) Boolean abstract
+Gather.IsWanted(Int32, Int32) Boolean abstract
+Gather.Load(TagCompound) Void
+Gather.Save(TagCompound) Void
+Gather.Strike(Worker, Point) Progress abstract
+Gather.Work(Worker) Progress
+Gather.get_Area() Rectangle
+Gather.get_Count() Int32
+Gather.get_DonePart() Single
+Gather.get_Item() Int32
+Gather.set_Area(Rectangle) Void
+Gather.set_Count(Int32) Void
+Gather.set_Item(Int32) Void
+GiveItem : ServerTopic in PlaceKit.Life
+GiveItem..ctor() -
+GiveItem.Answer(Talk) String
+GiveItem.Fits(Talk) Boolean
+GiveItem.Serve(Talk, Int32, Boolean&) NetworkText
+GiveItem.get_Order() Single
+GiveItem.get_Question() LocalizedText
+GlobalPlace : PlaceContent in PlaceKit.Places
+GlobalPlace..ctor() -
+GlobalPlace.DrawBehind(Resident, SpriteBatch, Vector2) Void
+GlobalPlace.OnAdded(Place) Void
+GlobalPlace.OnEntered(Place, Player) Void
+GlobalPlace.OnFirstStorehouse(Place, Storehouse) Void
+GlobalPlace.OnLeft(Place, Player) Void
+GlobalPlace.OnRemoved(Place) Void
+GlobalPlace.OnStateChanged(Place, PlaceState) Void
+GlobalPlace.UpdateSecond(Place) Void
+Goal : Object in PlaceKit.Events
+Goal..ctor() -
+Goal.SpotOrCenter(String) Vector2
+Goal.TargetOf(NPC) Vector2
+Goal.Update() Outcome abstract
+Goal.get_Assault() Assault
+Goal.get_Place() Place
+GoodMorning : Remark in PlaceKit.People
+GoodMorning..ctor() -
+GoodMorning.Weight(Talk) Single
+GoodMorning.get_Lines() Int32
+Ground : PlaceData in PlaceKit.Orders
+Ground..ctor() -
+Ground.IsFromPlayer(Int32, Int32) Boolean
+Ground.IsNatural(Int32) Boolean
+Ground.IsNaturalWall(Int32) Boolean
+Ground.Load(TagCompound) Void
+Ground.MayDig(Place, Int32, Int32) Boolean
+Ground.Save(TagCompound) Void
+Ground.Send(TagCompound) Void
+Ground.SetStaticDefaults() Void
+Ground.Unload() Void
+Ground.get_PlayerTiles() Int32
+Growth : PlaceData in PlaceKit.Life
+Growth..ctor() -
+Growth.Load(TagCompound) Void
+Growth.Save(TagCompound) Void
+Growth.Send(TagCompound) Void
+Growth.TryBuild(Boolean) Boolean
+Growth.UpdateSecond() Void
+Growth.get_MostPeople() Int32
+Habit : PlaceContent in PlaceKit.People
+Habit..ctor() -
+Habit.Act(Resident) Void
+Habit.Bed(Resident) Nullable`1<Point>
+Habit.Defends(Resident) Boolean
+Habit.Goal(Resident) Nullable`1<Point>
+Habit.Nearby(Resident, Int32) Nullable`1<Point>
+Habit.OwnSpot(Resident, String) Nullable`1<Point>
+Habit.Wish(Resident) Single abstract
+Habit.get_HasToArrive() Boolean
+Habit.get_Hour() Single
+Habit.get_Hurries() Boolean
+Habit.get_Pose() Pose
+Habit.get_Reach() Single
+Habit.get_Seconds() Int32
+Hands : Object in PlaceKit.Orders
+Hands..ctor() -
+Hands.Break(Point, Item, Bag, Action`1<Item>) Blow
+Hands.Catch(Bag, Action`1<Item>, Action) Void
+Hands.Dig(Point, Item, Bag, Action`1<Item>) Blow
+Hands.Fell(Point, Item, Bag, Action`1<Item>) Blow
+Happening : PlaceData in PlaceKit.Events
+Happening..ctor() -
+Happening.Load(TagCompound) Void
+Happening.Near Int32
+Happening.Save(TagCompound) Void
+Happening.Send(TagCompound) Void
+Happening.Start() Boolean
+Happening.Start(PlaceEvent) Boolean
+Happening.Stop() Void
+Happening.UpdateSecond() Void
+Happening.get_Count() ValueTuple`2<Int32,Int32>
+Happening.get_Direction() Int32
+Happening.get_Event() PlaceEvent
+Happening.get_Phase() Phase
+Happening.get_PhaseNumber() Int32
+Happening.get_Progress() Single
+Help : Remark in PlaceKit.People
+Help..ctor() -
+Help.Weight(Talk) Single
+Help.get_Topic() String
+Hide : Habit in PlaceKit.People
+Hide..ctor() -
+Hide.Goal(Resident) Nullable`1<Point>
+Hide.Wish(Resident) Single
+Hide.get_Hurries() Boolean
+Hide.get_Pose() Pose
+Hire : ServerTopic in PlaceKit.Life
+Hire..ctor() -
+Hire.Around(Talk, Int32, Int32) Rectangle
+Hire.Fits(Talk) Boolean
+Hire.Make(Talk) Commission abstract
+Hire.Refuse(Talk) NetworkText
+Hire.Serve(Talk, Int32, Boolean&) NetworkText
+Hire.get_Group() TopicGroup
+Hire.get_Question() LocalizedText
+HireDigger : Hire in PlaceKit.Life
+HireDigger..ctor() -
+HireDigger.Make(Talk) Commission
+HireDigger.PriceFor(Talk) Int32
+HireDigger.Refuse(Talk) NetworkText
+HireDigger.get_Order() Single
+HireFighter : Hire in PlaceKit.Life
+HireFighter..ctor() -
+HireFighter.Make(Talk) Commission
+HireFighter.PriceFor(Talk) Int32
+HireFighter.Refuse(Talk) NetworkText
+HireFighter.get_Order() Single
+HireGuard : HireFighter in PlaceKit.Life
+HireGuard..ctor() -
+HireGuard.Make(Talk) Commission
+HireGuard.get_Order() Single
+HireWoodcutter : Hire in PlaceKit.Life
+HireWoodcutter..ctor() -
+HireWoodcutter.Make(Talk) Commission
+HireWoodcutter.PriceFor(Talk) Int32
+HireWoodcutter.Refuse(Talk) NetworkText
+HireWoodcutter.get_Order() Single
+HitGuard : ModSystem in PlaceKit.Sides
+HitGuard..ctor() -
+HitGuard.HijackGetData(Byte&, BinaryReader&, Int32) Boolean
+Hold : Goal in PlaceKit.Events
+Hold..ctor(String, Int32, Int32) -
+Hold.TargetOf(NPC) Vector2
+Hold.Update() Outcome
+HoldPoint : Escort in PlaceKit.Life
+HoldPoint..ctor() -
+HoldPoint.Load(TagCompound) Void
+HoldPoint.Save(TagCompound) Void
+HoldPoint.Work(Worker) Progress
+HoldPoint.get_Where() Point
+HoldPoint.set_Where(Point) Void
+Hungry : Remark in PlaceKit.People
+Hungry..ctor() -
+Hungry.Weight(Talk) Single
+Hungry.get_Lines() Int32
+InDanger : Remark in PlaceKit.People
+InDanger..ctor() -
+InDanger.Weight(Talk) Single
+InTheRain : Remark in PlaceKit.People
+InTheRain..ctor() -
+InTheRain.Weight(Talk) Single
+InTheRain.get_Lines() Int32
+Job : PlaceContent in PlaceKit.People
+Job..ctor() -
+Job.SetStaticDefaults() Void
+Job.get_About() LocalizedText
+Job.get_Begins() Single
+Job.get_Bottom() Int32
+Job.get_Builds() Boolean
+Job.get_Collects() Boolean
+Job.get_DisplayName() LocalizedText
+Job.get_Ends() Single
+Job.get_Fights() Boolean
+Job.get_Gardens() Boolean
+Job.get_Gear() Int32[]
+Job.get_Governs() Boolean
+Job.get_Hats() Int32[]
+Job.get_Pickaxe() Int32
+Job.get_Products() Product[]
+Job.get_Spot() String
+Job.get_Swings() Boolean
+Job.get_Tool() Int32
+Job.get_Top() Int32
+Job.get_Weapons() Int32[]
+Journey : Order in PlaceKit.Life
+Journey..ctor() -
+Journey.Arrive(Persona, Resident) Boolean abstract
+Journey.Load(TagCompound) Void
+Journey.Save(TagCompound) Void
+Journey.Travel(Persona, Vector2) Void
+Journey.Work(Worker) Progress
+Journey.WorkUnseen(Persona) Progress
+Journey.get_Goal() Place
+Journey.get_IsBack() Boolean
+Journey.get_IsFar() Boolean
+Journey.get_Speed() Single
+Journey.get_To() String
+Journey.get_Wish() Single
+Journey.get_X() Single
+Journey.set_To(String) Void
+Journey.set_X(Single) Void
+Known : Remark in PlaceKit.People
+Known..ctor() -
+Known.Weight(Talk) Single
+Labour : Habit in PlaceKit.Orders
+Labour..ctor() -
+Labour.Wish(Resident) Single
+Lasting : Phase in PlaceKit.Events
+Lasting..ctor(Int32, PlaceState) -
+Lasting.Update() Outcome
+Lasting.get_Progress() Single
+Lasting.get_State() PlaceState
+LateAtNight : Remark in PlaceKit.People
+LateAtNight..ctor() -
+LateAtNight.Weight(Talk) Single
+LateAtNight.get_Lines() Int32
+Layout : PlaceData in PlaceKit.Layouts
+Layout..ctor() -
+Layout.Begin() Void
+Layout.Close() Void
+Layout.CountMissing() Int32
+Layout.IsOpenAt(Int32, Int32) Boolean
+Layout.Load(TagCompound) Void
+Layout.OwedBy(String, Int32) Int32
+Layout.Save(TagCompound) Void
+Layout.Send(TagCompound) Void
+Layout.Spot String
+Layout.UpdateSecond() Void
+Layout.Use(Player) Void
+Layout.add_PlayersPartRestored(Action`2<Int32,Int32>) Void
+Layout.get_HasFlag() Boolean
+Layout.get_HasPlan() Boolean
+Layout.get_IsOpen() Boolean
+Layout.remove_PlayersPartRestored(Action`2<Int32,Int32>) Void
+LayoutFlag : ModItem in PlaceKit.Layouts
+LayoutFlag..ctor() -
+LayoutFlag.AddRecipes() Void
+LayoutFlag.HoldItem(Player) Void
+LayoutFlag.SetDefaults() Void
+LayoutFlagTile : ModTile in PlaceKit.Layouts
+LayoutFlagTile..ctor() -
+LayoutFlagTile.AnimateTile(Int32&, Int32&) Void
+LayoutFlagTile.MouseOver(Int32, Int32) Void
+LayoutFlagTile.PlaceInWorld(Int32, Int32, Item) Void
+LayoutFlagTile.RightClick(Int32, Int32) Boolean
+LayoutFlagTile.SetStaticDefaults() Void
+Ledger : Object in PlaceKit.Core
+Ledger..ctor() -
+Ledger.Declare(String, Boolean) Boolean
+Ledger.Forgive(String) Boolean
+Ledger.HoldsGrudge(String) Boolean
+Ledger.IsEnemy(String) Boolean
+Ledger.Load(IEnumerable`1<ValueTuple`2<String,Int32>>, IEnumerable`1<ValueTuple`2<String,Int32>>) Void
+Ledger.MakePeace(String, Int32) Boolean
+Ledger.SaveEnemies() ValueTuple`2<List`1<String>,List`1<Int32>>
+Ledger.SaveGrudges() ValueTuple`2<List`1<String>,List`1<Int32>>
+Ledger.Tick(Func`2<String,Boolean>, Int32, Int32) Boolean
+Ledger.get_Enemies() IReadOnlyCollection`1<String>
+Living : PlaceData in PlaceKit.Life
+Living..ctor() -
+Living.IsFood(Item) Boolean
+Living.Load(TagCompound) Void
+Living.MoodOf(Persona) Int32
+Living.Save(TagCompound) Void
+Living.Send(TagCompound) Void
+Living.UpdateSecond() Void
+Look : Object in PlaceKit.People
+Look.Draw(SpriteBatch, NPC, Vector2, Color, Pose, Nullable`1<Single>, Int32, Vector2, Int32) Void
+Look.Of(Persona) Look
+Loophole : Object in PlaceKit.People
+Loophole.IsOpen(Vector2, Vector2) Boolean
+Loot : ModSystem in PlaceKit.Layouts
+Loot..ctor() -
+Loot.ClearWorld() Void
+Loot.Load() Void
+Loot.PostUpdateItems() Void
+Loot.Unload() Void
+Loot.get_Count() Int32
+Loot.get_IsByPlayer() Boolean
+Lottery`1<T> : Object in PlaceKit.Core
+Lottery`1<T>..ctor() -
+Lottery`1<T>.Add(T, Double) Void
+Lottery`1<T>.Clear() Void
+Lottery`1<T>.Draw(Double, T&) Boolean
+Lottery`1<T>.get_Count() Int32
+March : GlobalNPC in PlaceKit.Events
+March..ctor() -
+March.GoalOf(NPC) Nullable`1<Vector2>
+March.ReceiveExtraAI(NPC, BitReader, BinaryReader) Void
+March.SendExtraAI(NPC, BitWriter, BinaryWriter) Void
+March.Walk(NPC, Single, Single) Entity
+March.get_InstancePerEntity() Boolean
+MaxLife : Strength in PlaceKit.People
+MaxLife..ctor() -
+MaxLife.get_ExperienceForOne() Int32
+MaxLife.get_Least() Int32
+MaxLife.get_Most() Int32
+MaxLife.get_MostByTime() Int32
+MaxMana : Strength in PlaceKit.People
+MaxMana..ctor() -
+MaxMana.get_ExperienceForOne() Int32
+MaxMana.get_Least() Int32
+MaxMana.get_Most() Int32
+MaxMana.get_MostByTime() Int32
+Meet : Habit in PlaceKit.People
+Meet..ctor() -
+Meet.Goal(Resident) Nullable`1<Point>
+Meet.Wish(Resident) Single
+Meet.get_Seconds() Int32
+Member : GlobalNPC in PlaceKit.Sides
+Member..ctor() -
+Member.CanBeHitByItem(NPC, Player, Item) Nullable`1<Boolean>
+Member.CanBeHitByNPC(NPC, NPC) Boolean
+Member.CanBeHitByProjectile(NPC, Projectile) Nullable`1<Boolean>
+Member.CanHitNPC(NPC, NPC) Boolean
+Member.Join(NPC, Place) Void
+Member.Join(NPC, String) Void
+Member.ReceiveExtraAI(NPC, BitReader, BinaryReader) Void
+Member.SendExtraAI(NPC, BitWriter, BinaryWriter) Void
+Member.UnderMouse() NPC
+Member.get_Home() Place
+Member.get_InstancePerEntity() Boolean
+Member.get_Side() String
+Memory : ModPlayer in PlaceKit.People
+Memory..ctor() -
+Memory.LoadData(TagCompound) Void
+Memory.SaveData(TagCompound) Void
+Memory.TimesMet(Place, Persona) Int32
+Need : Object in PlaceKit.Events
+Need.Chance(Single) Need
+Need.Day Need
+Need.HardMode Need
+Need.IsTrue(Place) Boolean
+Need.Night Need
+Need.Only(String) Need
+Need.People(Int32) Need
+Need.Rain Need
+Need.Spot(String) Need
+Need.State() Need
+Need.Tag(String) Need
+Need.That(Func`2<Place,Boolean>) Need
+Need.op_BitwiseAnd(Need, Need) Need
+Need.op_BitwiseOr(Need, Need) Need
+Need.op_LogicalNot(Need) Need
+NeedMaterial : Remark in PlaceKit.People
+NeedMaterial..ctor() -
+NeedMaterial.Weight(Talk) Single
+NeedMaterial.get_Lines() Int32
+Occupied : PlaceState in PlaceKit.Places
+Occupied..ctor() -
+OldFriend : Remark in PlaceKit.People
+OldFriend..ctor() -
+OldFriend.Weight(Talk) Single
+Order : PlaceContent in PlaceKit.Orders
+Order..ctor() -
+Order.Load(TagCompound) Void
+Order.OnEnd(Boolean) Void
+Order.OnPosted() Void
+Order.Save(TagCompound) Void
+Order.SetStaticDefaults() Void
+Order.Suits(Persona) Single
+Order.Work(Worker) Progress abstract
+Order.WorkUnseen(Persona) Progress
+Order.get_Age() Int32
+Order.get_ClosesWay() Boolean
+Order.get_DisplayName() LocalizedText
+Order.get_DonePart() Single
+Order.get_For() Int32
+Order.get_Helps() String
+Order.get_Hurries() Boolean
+Order.get_IsFar() Boolean
+Order.get_IsRunning() Boolean
+Order.get_Kind() Order
+Order.get_Missing() Int32
+Order.get_MostWorkers() Int32
+Order.get_Pause() Int32
+Order.get_Place() Place
+Order.get_Wish() Single
+Order.get_Workers() List`1<Int32>
+Order.set_For(Int32) Void
+Order.set_Missing(Int32) Void
+Outcome : Enum in PlaceKit.Events
+Outcome.GoesOn Outcome
+Outcome.Lost Outcome
+Outcome.Next Outcome
+Outcome.Won Outcome
+Outcome.value__ Int32
+Outfit : Object in PlaceKit.People
+Outfit..ctor() -
+Outfit.Accessories Int32
+Outfit.Body Int32
+Outfit.CanWear(Item) Boolean
+Outfit.Head Int32
+Outfit.Legs Int32
+Outfit.Slots Int32
+Outfit.TakeOff(Int32) Item
+Outfit.TryWear(Item, Item&) Boolean
+Outfit.get_Defense() Int32
+Outfit.get_Item(Int32) Item
+Part : ValueType in PlaceKit.Orders
+Part..ctor() -
+Part.Any Int32
+Part.Empty Int32
+Part.FrameX Int16
+Part.FrameY Int16
+Part.Paint Byte
+Part.Slope Byte
+Part.Tile Int32
+Part.Wall Int32
+Part.WallPaint Byte
+Part.get_HasTile() Boolean
+Part.get_IsObject() Boolean
+Patrol : Habit in PlaceKit.People
+Patrol..ctor() -
+Patrol.Goal(Resident) Nullable`1<Point>
+Patrol.Wish(Resident) Single
+Patrol.get_HasToArrive() Boolean
+Patrol.get_Seconds() Int32
+Persona : Object in PlaceKit.People
+Persona..ctor() -
+Persona.Add(Int32) Void
+Persona.Get() Int32
+Persona.Get(Stat) Int32
+Persona.Learn(Int32) Void
+Persona.get_Age() Int32
+Persona.get_Bag() Bag
+Persona.get_Bed() Int32
+Persona.get_Coins() Int32
+Persona.get_DisplayName() String
+Persona.get_Down() Int32
+Persona.get_Energy() Single
+Persona.get_Experience() Int32
+Persona.get_Food() Single
+Persona.get_Id() Int32
+Persona.get_IsAway() Boolean
+Persona.get_IsHired() Boolean
+Persona.get_Job() Job
+Persona.get_Name() String
+Persona.get_Order() Order
+Persona.get_Outfit() Outfit
+Persona.get_Owes() Int32
+Persona.get_Practice() Int32
+Persona.get_Seed() Int32
+Persona.get_Temper() Temper
+Persona.get_Trouble() Trouble
+Persona.get_Weapon() Int32
+Persona.set_Bed(Int32) Void
+Persona.set_Energy(Single) Void
+Persona.set_Food(Single) Void
+Persona.set_Id(Int32) Void
+Persona.set_Job(Job) Void
+Persona.set_Name(String) Void
+Persona.set_Seed(Int32) Void
+Persona.set_Temper(Temper) Void
+Phase : Object in PlaceKit.Events
+Phase..ctor() -
+Phase.Begin() Void
+Phase.End() Void
+Phase.Load(TagCompound) Void
+Phase.Save(TagCompound) Void
+Phase.Update() Outcome abstract
+Phase.get_Count() ValueTuple`2<Int32,Int32>
+Phase.get_Direction() Int32
+Phase.get_Happening() Happening
+Phase.get_Place() Place
+Phase.get_Progress() Single
+Phase.get_State() PlaceState
+Phase.get_Time() Int32
+Place : Object in PlaceKit.Places
+Place..ctor(String) -
+Place.DistanceTo(Vector2) Single
+Place.Get() T
+Place.Is(String) Boolean
+Place.SpotsOf(String) IEnumerable`1<Spot>
+Place.get_Address() Address
+Place.get_Area() Rectangle
+Place.get_Center() Vector2
+Place.get_DisplayName() String
+Place.get_Id() Int32
+Place.get_Key() String
+Place.get_Name() String
+Place.get_Players() IEnumerable`1<Player>
+Place.get_Spots() List`1<Spot>
+Place.get_State() PlaceState
+Place.get_StateTime() Int32
+Place.get_Tags() HashSet`1<String>
+Place.set_Area(Rectangle) Void
+Place.set_Name(String) Void
+Place.set_Spots(List`1<Spot>) Void
+Place.set_Tags(HashSet`1<String>) Void
+PlaceCommand : ModCommand in PlaceKit.Places
+PlaceCommand..ctor() -
+PlaceCommand.Action(CommandCaller, String, String[]) Void
+PlaceCommand.get_Command() String
+PlaceCommand.get_Description() String
+PlaceCommand.get_Type() CommandType
+PlaceCommand.get_Usage() String
+PlaceContent : ModType in PlaceKit.Places
+PlaceContent..ctor() -
+PlaceContent.All() IReadOnlyList`1<PlaceContent>
+PlaceContent.Find(String) T
+PlaceContent.Get(Int32) T
+PlaceContent.HotJoined(ModType, ModType) Void
+PlaceContent.Register() Void
+PlaceContent.SetupContent() Void
+PlaceContent.Text(String, Func`1<String>) LocalizedText
+PlaceContent.Upgrade(TagCompound, Int32) Void
+PlaceContent.get_FormerNames() IEnumerable`1<String>
+PlaceContent.get_LocalizationCategory() String
+PlaceContent.get_Type() Int32
+PlaceContent.get_Version() Int32
+PlaceData : PlaceContent in PlaceKit.Places
+PlaceData..ctor() -
+PlaceData.Load(TagCompound) Void
+PlaceData.LoadFar(TagCompound) Void
+PlaceData.Save(TagCompound) Void
+PlaceData.Send(TagCompound) Void
+PlaceData.SendFar(TagCompound) Void
+PlaceData.Sync() Void
+PlaceData.UpdateSecond() Void
+PlaceData.get_Place() Place
+PlaceEvent : PlaceContent in PlaceKit.Events
+PlaceEvent..ctor() -
+PlaceEvent.ChancePerDay(Place) Single
+PlaceEvent.Fits(Place) Boolean
+PlaceEvent.OnBegin(Place) Void
+PlaceEvent.OnEnd(Place, Nullable`1<Boolean>) Void
+PlaceEvent.Phases(Place) IReadOnlyList`1<Phase> abstract
+PlaceEvent.SetStaticDefaults() Void
+PlaceEvent.get_AfterLoss() PlaceState
+PlaceEvent.get_AfterWin() PlaceState
+PlaceEvent.get_DisplayName() LocalizedText
+PlaceEvent.get_During() PlaceState
+PlaceEvent.get_Endings() IReadOnlyList`1<Ending>
+PlaceEvent.get_Gathers() Boolean
+PlaceEvent.get_Lost() LocalizedText
+PlaceEvent.get_Needs() Need
+PlaceEvent.get_PeopleCanDie() Boolean
+PlaceEvent.get_Rest() Int32
+PlaceEvent.get_Started() LocalizedText
+PlaceEvent.get_Won() LocalizedText
+PlaceIsNice : Remark in PlaceKit.People
+PlaceIsNice..ctor() -
+PlaceIsNice.get_Topic() String
+PlaceIsUnsafe : Remark in PlaceKit.People
+PlaceIsUnsafe..ctor() -
+PlaceIsUnsafe.Weight(Talk) Single
+PlaceIsUnsafe.get_Lines() Int32
+PlaceIsUnsafe.get_Topic() String
+PlaceKit : Mod in PlaceKit
+PlaceKit..ctor() -
+PlaceKit.HandlePacket(BinaryReader, Int32) Void
+PlaceKit.Load() Void
+PlaceKit.Unload() Void
+PlaceKit.get_AttackKey() ModKeybind
+PlaceKitConfig : Settings in PlaceKit
+PlaceKitConfig..ctor() -
+PlaceKitConfig.ApologySilver Int32
+PlaceKitConfig.GiveUpWorkAfter Int32
+PlaceKitConfig.GrudgeSeconds Int32
+PlaceKitConfig.HighestTax Int32
+PlaceKitConfig.HirePrices Int32
+PlaceKitConfig.HoldSquareFor Int32
+PlaceKitConfig.LowestTax Int32
+PlaceKitConfig.MealPrice Int32
+PlaceKitConfig.MostPeople Int32
+PlaceKitConfig.PeaceAfter Int32
+PlaceKitConfig.PeopleCanBeHired Boolean
+PlaceKitConfig.PeopleCanDie Boolean
+PlaceKitConfig.PeopleMayDig Boolean
+PlaceKitConfig.PeopleRepair Boolean
+PlaceKitConfig.PlacesGrow Boolean
+PlaceKitConfig.PlacesTrade Boolean
+PlaceKitConfig.PlayersMayAttack Boolean
+PlaceKitConfig.TakeBackOwnDigging Boolean
+PlaceKitConfig.WagePerHour Int32
+PlaceKitConfig.get_Rules() PlaceKitConfig
+PlacePlayer : ModPlayer in PlaceKit.Places
+PlacePlayer..ctor() -
+PlacePlayer.OnEnterWorld() Void
+PlacePlayer.PostUpdate() Void
+PlacePlayer.get_Here() Place
+PlaceState : PlaceContent in PlaceKit.Places
+PlaceState..ctor() -
+PlaceState.SetStaticDefaults() Void
+PlaceState.get_DisplayName() LocalizedText
+PlaceState.get_IsDangerous() Boolean
+PlaceState.get_IsNormal() Boolean
+PlaceState.get_Next() PlaceState
+PlaceState.get_Seconds() Int32
+Population : PlaceData in PlaceKit.People
+Population..ctor() -
+Population.Add(Job, String, Temper, Nullable`1<Int32>) Persona
+Population.BodyOf(Persona) NPC
+Population.ById(Int32) Persona
+Population.Load(TagCompound) Void
+Population.Remove(Persona) Void
+Population.Save(TagCompound) Void
+Population.Send(TagCompound) Void
+Population.UpdateSecond() Void
+Population.get_All() IReadOnlyList`1<Persona>
+Population.get_IsShown() Boolean
+Population.get_Version() Int32
+Pose : Enum in PlaceKit.People
+Pose.Fight Pose
+Pose.Lie Pose
+Pose.Sit Pose
+Pose.Stand Pose
+Pose.Talk Pose
+Pose.Work Pose
+Pose.value__ Int32
+Product : Object in PlaceKit.Life
+Product..ctor(Int32, Int32, Int32, ValueTuple`2[]) -
+Product.Deconstruct(Int32&, Int32&, Int32&, ValueTuple`2[]&) Void
+Product.get_Count() Int32
+Product.get_From() ValueTuple`2[]
+Product.get_Item() Int32
+Product.get_Most() Int32
+Product.get_Seconds() Int32
+Product.op_Equality(Product, Product) Boolean
+Product.op_Inequality(Product, Product) Boolean
+Product.set_Count(Int32) Void
+Product.set_From(ValueTuple`2[]) Void
+Product.set_Item(Int32) Void
+Product.set_Most(Int32) Void
+Product.set_Seconds(Int32) Void
+Progress : Enum in PlaceKit.Orders
+Progress.Done Progress
+Progress.GoesOn Progress
+Progress.Impossible Progress
+Progress.Waits Progress
+Progress.value__ Int32
+Quarry : Order in PlaceKit.Orders
+Quarry..ctor() -
+Quarry.Load(TagCompound) Void
+Quarry.Save(TagCompound) Void
+Quarry.Suits(Persona) Single
+Quarry.Work(Worker) Progress
+Quarry.WorkUnseen(Persona) Progress
+Quarry.get_Area() Rectangle
+Quarry.get_Around() Int32
+Quarry.get_ClosesWay() Boolean
+Quarry.get_Count() Int32
+Quarry.get_DonePart() Single
+Quarry.get_Dug() Int32
+Quarry.get_MostWorkers() Int32
+Quarry.get_Spot() String
+Quarry.set_Area(Rectangle) Void
+Quarry.set_Around(Int32) Void
+Quarry.set_Count(Int32) Void
+Quarry.set_Spot(String) Void
+RainTalk : Remark in PlaceKit.People
+RainTalk..ctor() -
+RainTalk.Weight(Talk) Single
+RainTalk.get_Lines() Int32
+RainTalk.get_Topic() String
+Rebuilding : PlaceState in PlaceKit.Places
+Rebuilding..ctor() -
+Rebuilding.get_Seconds() Int32
+Relations : PlaceData in PlaceKit.Sides
+Relations..ctor() -
+Relations.Declare(String, Boolean) Void
+Relations.HoldsGrudge(String) Boolean
+Relations.IsEnemy(String) Boolean
+Relations.Load(TagCompound) Void
+Relations.MakePeace(String, Boolean) Void
+Relations.Save(TagCompound) Void
+Relations.SetFearsWild(Boolean) Void
+Relations.UpdateSecond() Void
+Relations.get_Enemies() IReadOnlyCollection`1<String>
+Relations.get_FearsWild() Boolean
+Remark : PlaceContent in PlaceKit.People
+Remark..ctor() -
+Remark.Pick(String, Talk) String
+Remark.SetStaticDefaults() Void
+Remark.Weight(Talk) Single
+Remark.get_Lines() Int32
+Remark.get_Topic() String
+Resident : ModNPC in PlaceKit.People
+Resident..ctor() -
+Resident.AI() Void
+Resident.CanChat() Boolean
+Resident.CanFallThroughPlatforms() Nullable`1<Boolean>
+Resident.CheckActive() Boolean
+Resident.CheckDead() Boolean
+Resident.FindFrame(Int32) Void
+Resident.GetChat() String
+Resident.GroundAt(Point) Nullable`1<Point>
+Resident.NeedSaving() Boolean
+Resident.OnChatButtonClicked(Boolean, String&) Void
+Resident.Partner() Player
+Resident.PostDraw(SpriteBatch, Vector2, Color) Void
+Resident.PreDraw(SpriteBatch, Vector2, Color) Boolean
+Resident.ReceiveExtraAI(BinaryReader) Void
+Resident.SendExtraAI(BinaryWriter) Void
+Resident.SetChatButtons(String&, String&) Void
+Resident.SetDefaults() Void
+Resident.SetStaticDefaults() Void
+Resident.get_Aim() Vector2
+Resident.get_Habit() Habit
+Resident.get_HabitTime() Int32
+Resident.get_Hand() Int32
+Resident.get_HasArrived() Boolean
+Resident.get_HasGoods() Boolean
+Resident.get_Home() Place
+Resident.get_IsDown() Boolean
+Resident.get_LocalizationCategory() String
+Resident.get_Persona() Persona
+Resident.get_PersonaId() Int32
+Resident.get_Side() String
+Resident.get_Texture() String
+Resident.get_Weapon() Item
+Resident.get_Worker() Worker
+Rest : Habit in PlaceKit.Life
+Rest..ctor() -
+Rest.Goal(Resident) Nullable`1<Point>
+Rest.Wish(Resident) Single
+Rest.get_Pose() Pose
+Resting : Job in PlaceKit.People
+Resting..ctor() -
+Resting.get_Begins() Single
+Resting.get_Ends() Single
+ServerTopic : Topic in PlaceKit.Life
+ServerTopic..ctor() -
+ServerTopic.Answer(Talk) String
+ServerTopic.Fair(Talk, Int32) Int32
+ServerTopic.PriceFor(Talk) Int32
+ServerTopic.Say(String, Object[]) NetworkText
+ServerTopic.Serve(Talk, Int32, Boolean&) NetworkText abstract
+Settings : ModConfig in PlaceKit
+Settings..ctor() -
+Settings.AcceptClientChanges(ModConfig, Int32, NetworkText&) Boolean
+Settings.get_Mode() ConfigScope
+Shelter : Habit in PlaceKit.People
+Shelter..ctor() -
+Shelter.Goal(Resident) Nullable`1<Point>
+Shelter.Wish(Resident) Single
+Shoot : Defend in PlaceKit.People
+Shoot..ctor() -
+Shoot.Act(Resident) Void
+Shoot.CanSee(Resident, Entity) Boolean
+Shoot.Goal(Resident) Nullable`1<Point>
+Shoot.Uses(Item) Boolean
+Shoot.get_NearEnough() Single
+Shoot.get_Reach() Single
+Shy : Temper in PlaceKit.People
+Shy..ctor() -
+Shy.get_IsTimid() Boolean
+Shy.get_Talks() Single
+Side : Object in PlaceKit.Sides
+Side.AreEnemies(String, String) Boolean
+Side.Group(String) String
+Side.Of(NPC) String
+Side.Of(Place) String
+Side.Of(Player) String
+Side.Player(String) Player
+Side.Wild String
+Siege : ModSystem in PlaceKit.Layouts
+Siege..ctor() -
+Siege.SetStaticDefaults() Void
+Sleep : Habit in PlaceKit.People
+Sleep..ctor() -
+Sleep.Goal(Resident) Nullable`1<Point>
+Sleep.Wish(Resident) Single
+Sleep.get_Pose() Pose
+SmallTalk : Remark in PlaceKit.People
+SmallTalk..ctor() -
+SmallTalk.Weight(Talk) Single
+SmallTalk.get_Lines() Int32
+SmallTalk.get_Topic() String
+Spot : ValueType in PlaceKit.Places
+Spot..ctor(String, Point) -
+Spot.Deconstruct(String&, Point&) Void
+Spot.get_Kind() String
+Spot.get_Tile() Point
+Spot.get_World() Vector2
+Spot.op_Equality(Spot, Spot) Boolean
+Spot.op_Inequality(Spot, Spot) Boolean
+Spot.set_Kind(String) Void
+Spot.set_Tile(Point) Void
+Stat : PlaceContent in PlaceKit.People
+Stat..ctor() -
+Stat.Chance(Persona) Single
+Stat.Natural(Persona) Int32
+Stat.SetStaticDefaults() Void
+Stat.get_DisplayName() LocalizedText
+Stat.get_Least() Int32
+Stat.get_Most() Int32
+Steal : Goal in PlaceKit.Events
+Steal..ctor(String) -
+Steal.TargetOf(NPC) Vector2
+Steal.Update() Outcome
+Steal.get_Carrier() NPC
+Storehouse : PlaceData in PlaceKit.Orders
+Storehouse..ctor() -
+Storehouse.Build() Chest
+Storehouse.Count(Int32) Int32
+Storehouse.Count(Predicate`1<Item>) Int32
+Storehouse.FeetAt(Chest) Point
+Storehouse.Nearest(Vector2, Boolean) Chest
+Storehouse.Put(Int32, Int32) Int32
+Storehouse.Put(Item) Int32
+Storehouse.Save(TagCompound) Void
+Storehouse.Spot String
+Storehouse.Stock() Dictionary`2<Int32,Int32>
+Storehouse.Take(Int32, Int32) Int32
+Storehouse.TakeOrMake(Int32, Int32) Boolean
+Storehouse.get_Chests() IEnumerable`1<Chest>
+Storehouse.get_Items() IEnumerable`1<Item>
+Stow : Order in PlaceKit.Life
+Stow..ctor() -
+Stow.Work(Worker) Progress
+Stow.WorkUnseen(Persona) Progress
+Stow.get_Wish() Single
+Strength : Stat in PlaceKit.People
+Strength..ctor() -
+Strength.Limit(Persona) Int32
+Strength.Natural(Persona) Int32
+Strength.get_ExperienceForOne() Int32 abstract
+Strength.get_MostByTime() Int32 abstract
+Stroll : Habit in PlaceKit.People
+Stroll..ctor() -
+Stroll.Goal(Resident) Nullable`1<Point>
+Stroll.Wish(Resident) Single
+Stroll.get_HasToArrive() Boolean
+Stroll.get_Seconds() Int32
+Survive : Beat in PlaceKit.Events
+Survive..ctor(Int32) -
+Survive.Update() Outcome
+Talk : Object in PlaceKit.People
+Talk..ctor(Player, Resident, Int32) -
+Talk.Deconstruct(Player&, Resident&, Int32&) Void
+Talk.Fill(LocalizedText, Int32) String
+Talk.get_Event() PlaceEvent
+Talk.get_Hour() Single
+Talk.get_IsAngry() Boolean
+Talk.get_IsAtWar() Boolean
+Talk.get_IsRaining() Boolean
+Talk.get_Job() Job
+Talk.get_Persona() Persona
+Talk.get_Place() Place
+Talk.get_Player() Player
+Talk.get_Resident() Resident
+Talk.get_Temper() Temper
+Talk.get_TimesMet() Int32
+Talk.op_Equality(Talk, Talk) Boolean
+Talk.op_Inequality(Talk, Talk) Boolean
+Talk.set_Player(Player) Void
+Talk.set_Resident(Resident) Void
+Talk.set_TimesMet(Int32) Void
+TalkMenu : ModSystem in PlaceKit.People
+TalkMenu..ctor() -
+TalkMenu.ModifyInterfaceLayers(List`1<GameInterfaceLayer>) Void
+TearDown : Order in PlaceKit.Orders
+TearDown..ctor() -
+TearDown.Load(TagCompound) Void
+TearDown.OnPosted() Void
+TearDown.Save(TagCompound) Void
+TearDown.Suits(Persona) Single
+TearDown.Work(Worker) Progress
+TearDown.WorkUnseen(Persona) Progress
+TearDown.get_AlsoPlayers() Boolean
+TearDown.get_Area() Rectangle
+TearDown.get_DonePart() Single
+TearDown.get_MostWorkers() Int32
+TearDown.get_OnlyWalls() Boolean
+TearDown.set_AlsoPlayers(Boolean) Void
+TearDown.set_Area(Rectangle) Void
+TearDown.set_OnlyWalls(Boolean) Void
+Temper : PlaceContent in PlaceKit.People
+Temper..ctor() -
+Temper.SetStaticDefaults() Void
+Temper.get_DisplayName() LocalizedText
+Temper.get_IsBrave() Boolean
+Temper.get_IsTimid() Boolean
+Temper.get_Talks() Single
+Tend : Order in PlaceKit.Orders
+Tend..ctor() -
+Tend.Suits(Persona) Single
+Tend.Work(Worker) Progress
+Tend.WorkUnseen(Persona) Progress
+Tend.get_MostWorkers() Int32
+Tend.get_Only() Nullable`1<Int32>
+Tend.set_Only(Nullable`1<Int32>) Void
+Thin : Order in PlaceKit.Orders
+Thin..ctor() -
+Thin.Suits(Persona) Single
+Thin.Work(Worker) Progress
+Thin.WorkUnseen(Persona) Progress
+Thrown : GlobalProjectile in PlaceKit.Sides
+Thrown..ctor() -
+Thrown.CanHitPlayer(Projectile, Player) Boolean
+Thrown.OnSpawn(Projectile, IEntitySource) Void
+Thrown.ReceiveExtraAI(Projectile, BitReader, BinaryReader) Void
+Thrown.SendExtraAI(Projectile, BitWriter, BinaryWriter) Void
+Thrown.get_InstancePerEntity() Boolean
+Thrown.get_Side() String
+Tired : Remark in PlaceKit.People
+Tired..ctor() -
+Tired.Weight(Talk) Single
+Tired.get_Lines() Int32
+Topic : PlaceContent in PlaceKit.People
+Topic..ctor() -
+Topic.Answer(Talk) String
+Topic.Fits(Talk) Boolean
+Topic.PriceFor(Talk) Int32
+Topic.SetStaticDefaults() Void
+Topic.get_Group() TopicGroup
+Topic.get_Order() Single
+Topic.get_Question() LocalizedText
+Topic.get_Title() LocalizedText
+TopicGroup : Enum in PlaceKit.People
+TopicGroup.Chat TopicGroup
+TopicGroup.Peace TopicGroup
+TopicGroup.Work TopicGroup
+TopicGroup.value__ Int32
+Trade : PlaceData in PlaceKit.Life
+Trade..ctor() -
+Trade.Load(TagCompound) Void
+Trade.Save(TagCompound) Void
+Trade.Send() Caravan
+Trade.Send(TagCompound) Void
+Trade.UpdateSecond() Void
+Trait : Stat in PlaceKit.People
+Trait..ctor() -
+Trait.Change(Resident, Habit, Single, Int32) Single
+Trouble : Enum in PlaceKit.People
+Trouble.Hungry Trouble
+Trouble.NoMaterial Trouble
+Trouble.None Trouble
+Trouble.Tired Trouble
+Trouble.value__ Byte
+Until : Phase in PlaceKit.Events
+Until..ctor(Need, Int32, Outcome, PlaceState) -
+Until.Update() Outcome
+Until.get_Progress() Single
+Until.get_State() PlaceState
+War : Object in PlaceKit.Sides
+War.Apologize(Place) Boolean
+War.Ask(Place) Void
+War.IsAtWar(Player, Place) Boolean
+War.Reach Int32
+War.get_Price() Int32
+WarKey : ModPlayer in PlaceKit.Sides
+WarKey..ctor() -
+WarKey.PostUpdate() Void
+WarKey.get_Held() Single
+WarKey.get_Target() Place
+WarKeyText : ModSystem in PlaceKit.Sides
+WarKeyText..ctor() -
+WarKeyText.ModifyInterfaceLayers(List`1<GameInterfaceLayer>) Void
+WarMarks : GlobalNPC in PlaceKit.Sides
+WarMarks..ctor() -
+WarMarks.PostDraw(NPC, SpriteBatch, Vector2, Color) Void
+Watch : Shoot in PlaceKit.People
+Watch..ctor() -
+Watch.CanSee(Resident, Entity) Boolean
+Watch.Goal(Resident) Nullable`1<Point>
+Watch.Spot String
+Watch.Takes(Resident, Entity) Boolean
+Watch.Wish(Resident) Single
+Watch.get_Around() Single
+Watch.get_Hurries() Boolean
+Watch.get_Seconds() Int32
+Wave : Object in PlaceKit.Events
+Wave..ctor(Func`2<Vector2,IEnumerable`1<NPC>>) -
+Wave.Deconstruct(Func`2&) Void
+Wave.Of(Int32) Wave
+Wave.Of(ValueTuple`2[]) Wave
+Wave.get_Spawn() Func`2<Vector2,IEnumerable`1<NPC>>
+Wave.op_Equality(Wave, Wave) Boolean
+Wave.op_Inequality(Wave, Wave) Boolean
+Wave.set_Spawn(Func`2<Vector2,IEnumerable`1<NPC>>) Void
+Work : Habit in PlaceKit.People
+Work..ctor() -
+Work.Goal(Resident) Nullable`1<Point>
+Work.Wish(Resident) Single
+Work.get_Pose() Pose
+Worker : Object in PlaceKit.Orders
+Worker..ctor(Resident) -
+Worker.BreakWall(Point) Progress
+Worker.Dig(Point) Progress
+Worker.Fell(Point) Progress
+Worker.Fetch(Int32, Int32) Progress
+Worker.FetchTool(Func`2<Item,Int32>) Progress
+Worker.GoTo(Point, Single) Boolean
+Worker.IsInReach(Point) Boolean
+Worker.IsOccupied(Point) Boolean
+Worker.IsScaffold(Point) Boolean
+Worker.Put(Int32, Point) Boolean
+Worker.Reach(Point) Boolean
+Worker.RemoveScaffold() Void
+Worker.Stow(Predicate`1<Item>) Progress
+Worker.Tell(Point, Int32, Int32) Void
+Worker.get_Bag() Bag
+Worker.get_Body() Resident
+Worker.get_Hands() Hands
+Worker.get_NPC() NPC
+Worker.get_Persona() Persona
+Worker.get_Place() Place
+Worker.get_Store() Storehouse
+WorldPlace : PlaceContent in PlaceKit.Places
+WorldPlace..ctor() -
+WorldPlace.Create() Place abstract
+WorldPlace.get_Key() String

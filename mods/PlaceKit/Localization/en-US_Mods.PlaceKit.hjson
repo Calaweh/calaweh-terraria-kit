@@ -117,6 +117,46 @@ Configs.PlaceKitConfig: {
 		Tooltip: "With enough food and material they build a house, and somebody moves in"
 	}
 
+	WagePerHour: {
+		Label: "Wage for an hour, in copper"
+		Tooltip: "100 copper coins are 1 silver coin. An hour is a minute for you"
+	}
+
+	MealPrice: {
+		Label: "Price of a meal, in copper"
+		Tooltip: "What people pay to their place"
+	}
+
+	LowestTax: {
+		Label: "Lowest tax in percent"
+		Tooltip: "Of what somebody owns, once a day"
+	}
+
+	HighestTax: {
+		Label: "Highest tax in percent"
+		Tooltip: "The mayor chooses between the lowest and this"
+	}
+
+	HirePrices: {
+		Label: "Prices for hiring in percent"
+		Tooltip: "100 is normal, 200 is twice as much"
+	}
+
+	MostPeople: {
+		Label: "Most people of a place"
+		Tooltip: "Places do not grow by themselves beyond this"
+	}
+
+	GiveUpWorkAfter: {
+		Label: "Give up work after how many days"
+		Tooltip: "A day has 24 minutes"
+	}
+
+	HoldSquareFor: {
+		Label: "Seconds to hold the square"
+		Tooltip: "Whoever is at war with a place wins after that"
+	}
+
 	TakeBackOwnDigging: {
 		Label: Flags also take back what players dug
 		Tooltip: When off, blocks that you dig out yourself during a danger are yours, and the people do not put them back
@@ -448,4 +488,9 @@ Trade: {
 	Help: "{1} sends help to {0}"
 	Arrives: "Goods from {1} have arrived in {0}"
 	Thanks: "{1} thanks you for coming along"
+}
+
+Stats: {
+	MaxLife.DisplayName: "largest life"
+	MaxMana.DisplayName: "largest mana"
 }

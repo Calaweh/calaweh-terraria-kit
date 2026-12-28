@@ -84,12 +84,13 @@ public abstract class Order : PlaceContent
 	{
 		var tag = new TagCompound { ["kind"] = Kind.FullName, ["age"] = Age, ["for"] = For };
 		Save(tag);
-		return tag;
+		return Kind.Stamp(tag);
 	}
 
+	/// <returns>Null when its mod is missing or older than the world.</returns>
 	internal static Order LoadAll(TagCompound tag)
 	{
-		if (Find<Order>(tag.GetString("kind")) is not Order kind)
+		if (Find<Order>(tag.GetString("kind")) is not Order kind || !kind.Renew(tag))
 			return null;
 		var order = (Order)Activator.CreateInstance(kind.GetType());
 		(order.Kind, order.Age) = (kind, tag.GetInt("age"));
@@ -102,9 +103,10 @@ public abstract class Order : PlaceContent
 /// <summary>All orders of a place, and who does them. Only where the world is calculated; players ask for it in a conversation.</summary>
 public class Board : PlaceData
 {
-	private const int PauseAfterWaiting = 20, GiveUpAfter = 3 * 1440; // Seconds.
+	private const int PauseAfterWaiting = 20, Day = 1440; // Seconds.
 
 	private readonly List<Order> all = new();
+	private readonly List<TagCompound> unknown = new(); // Kept until their mod is back.
 
 	public IReadOnlyList<Order> All => all;
 
@@ -142,7 +144,7 @@ public class Board : PlaceData
 		{
 			(order.Age, order.Pause) = (order.Age + 1, Math.Max(0, order.Pause - 1));
 			order.Workers.RemoveAll(id => people.ById(id) is not { Down: 0 } who || who.Order != order);
-			if (order.Age > GiveUpAfter && order.Workers.Count == 0)
+			if (order.Age > PlaceKitConfig.Rules.GiveUpWorkAfter * Day && order.Workers.Count == 0)
 				End(order, false);
 		}
 		if (all.Count == 0)
@@ -194,8 +196,8 @@ public class Board : PlaceData
 
 	public override void Save(TagCompound tag)
 	{
-		if (all.Count > 0)
-			tag["orders"] = all.Select(order => order.SaveAll()).ToList();
+		if (all.Count + unknown.Count > 0)
+			tag["orders"] = all.Select(order => order.SaveAll()).Concat(unknown).ToList();
 	}
 
 	public override void Send(TagCompound tag) { }
@@ -203,10 +205,13 @@ public class Board : PlaceData
 	public override void Load(TagCompound tag)
 	{
 		all.Clear();
+		unknown.Clear();
 		foreach (TagCompound saved in tag.GetList<TagCompound>("orders"))
 		{
 			if (Order.LoadAll(saved) is Order order)
 				Post(order);
+			else
+				unknown.Add(saved);
 		}
 	}
 }

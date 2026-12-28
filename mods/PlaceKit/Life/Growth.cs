@@ -16,7 +16,7 @@ namespace PlaceKit.Life;
 /// </summary>
 public class Growth : PlaceData
 {
-	public const int MostPeople = 20;
+	public static int MostPeople => PlaceKitConfig.Rules.MostPeople;
 	private const int Day = 1440, FoodPerPerson = 3, ArrivesAfter = 60;
 
 	private int sinceHouse, sinceArrival;

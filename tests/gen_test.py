@@ -1,5 +1,6 @@
 """Creates a 10000 x 3000 world: how long do the steps take (G1), and does the same seed give the same world (G2)?
 
+Also Y14 of docs/FOUNDATION.md.
 usage: gen_test.py WORK_FOLDER [--port 18100] [--runs 2] [--seed big1]
 """
 import argparse
@@ -35,7 +36,7 @@ def main():
     for steps in runs:
         print(f"      {sum(step[0] for step in steps) / 1000:.1f} s; slowest: " + ", ".join(f"{name} {time / 1000:.1f}" for time, _, name in sorted(steps, reverse=True)[:6]))
         print("      fingerprints: " + ", ".join(f"{name} {mark}" for _, mark, name in steps if mark != "-"))
-    check("G1", "all steps, fastest run", min(sum(step[0] for step in steps) for steps in runs) / 1000, 60, "s")
+    check("G1", "all steps, fastest run", min(sum(step[0] for step in steps) for steps in runs) / 1000, 60, "s")  # The same as "Y14"
     check("G2", "steps with another result", sum(a[1:] != b[1:] for steps in runs[1:] for a, b in zip(runs[0], steps)), 0, "")
     return 0 if all(results) else 1
 

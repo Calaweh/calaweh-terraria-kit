@@ -439,7 +439,7 @@ public class Build : Order
 			return;
 		Place.Spots.AddRange(Plan.Spots.Select(spot => new Spot(spot.Kind, new Point(At.X + spot.Tile.X, At.Y + spot.Tile.Y))));
 		Place.Get<Buildings>().Remember(Plan, At);
-		Packets.SendPlace(Place); // The new beds.
+		Atlas.TellAgain(Place); // The new beds.
 	}
 
 	public override void Save(TagCompound tag)

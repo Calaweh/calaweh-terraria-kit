@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.Core;
+using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
 using Terraria.Chat;
@@ -18,6 +19,7 @@ public class Happening : PlaceData
 {
 	/// <summary>In tiles from the place: who is so near sees the event and keeps it going.</summary>
 	public const int Near = 100;
+	private const int Lesson = 20; // Experience for everybody who lives through it.
 	private const int GiveUpAfter = 60; // Seconds without anybody near.
 
 	/// <summary>Null when nothing happens.</summary>
@@ -110,6 +112,11 @@ public class Happening : PlaceData
 			Atlas.SetState(Place, next);
 		Sync();
 		over.OnEnd(Place, won);
+		if (won != null)
+		{
+			foreach (Persona who in Place.Get<Population>().All)
+				who.Learn(who.Down > 0 ? Lesson / 2 : Lesson);
+		}
 		if (won == null)
 			return;
 		foreach (Ending ending in over.Endings)

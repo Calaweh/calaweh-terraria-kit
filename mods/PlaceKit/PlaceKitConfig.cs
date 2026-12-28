@@ -1,17 +1,13 @@
 using System.ComponentModel;
-using Terraria;
-using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
 namespace PlaceKit;
 
 /// <summary>The rules. The server decides.</summary>
-public class PlaceKitConfig : ModConfig
+public class PlaceKitConfig : Settings
 {
 	public static PlaceKitConfig Rules => ModContent.GetInstance<PlaceKitConfig>();
-
-	public override ConfigScope Mode => ConfigScope.ServerSide;
 
 	// Whether players may attack the people of a place at all.
 	[DefaultValue(true)]
@@ -59,11 +55,41 @@ public class PlaceKitConfig : ModConfig
 	[DefaultValue(false)]
 	public bool TakeBackOwnDigging;
 
-	public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
-	{
-		if (NetMessage.DoesPlayerSlotCountAsAHost(whoAmI))
-			return true;
-		message = NetworkText.FromKey("Mods.PlaceKit.OnlyHost");
-		return false;
-	}
+	// Money, in copper coins: for an hour of work, and for one meal. 100 are one silver coin.
+	[DefaultValue(200)]
+	[Range(0, 10000)]
+	public int WagePerHour;
+
+	[DefaultValue(600)]
+	[Range(0, 10000)]
+	public int MealPrice;
+
+	// Percent of what somebody owns, once a day. The mayor chooses between these two.
+	[DefaultValue(5)]
+	[Range(0, 100)]
+	public int LowestTax;
+
+	[DefaultValue(25)]
+	[Range(0, 100)]
+	public int HighestTax;
+
+	// Percent of the usual price for work that a player pays for.
+	[DefaultValue(100)]
+	[Range(10, 1000)]
+	public int HirePrices;
+
+	// A place does not grow by itself beyond this.
+	[DefaultValue(20)]
+	[Range(1, 50)]
+	public int MostPeople;
+
+	// Days until work that nobody can do is given up.
+	[DefaultValue(3)]
+	[Range(1, 30)]
+	public int GiveUpWorkAfter;
+
+	// Seconds that a player at war has to hold the square.
+	[DefaultValue(60)]
+	[Range(10, 600)]
+	public int HoldSquareFor;
 }
