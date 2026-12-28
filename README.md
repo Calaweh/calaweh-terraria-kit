@@ -104,8 +104,8 @@ python3 tools/hot.py --start --watch
 
 | 想知道 | 看 |
 |---|---|
-| 接下来做什么 | [PLAN.md](docs/PLAN.md) |
-| 以后要做的 | [FUTURE.md](docs/FUTURE.md) |
+| 接下来做什么、以后要做的、做完的旧计划 | [PLAN.md](docs/PLAN.md) |
+| 现在做的地脉镇 | [DEEP_TOWN.md](docs/DEEP_TOWN.md) |
 | 要做什么 | [REQUIREMENTS.md](docs/REQUIREMENTS.md)、[MONSTERS.md](docs/MONSTERS.md)、[CLASSES.md](docs/CLASSES.md)、[INFUSER.md](docs/INFUSER.md)、[PLACES.md](docs/PLACES.md)、[NFR.md](docs/NFR.md) |
 | 哪段代码、哪个测试对应哪条需求 | [TRACEABILITY.md](docs/TRACEABILITY.md) |
 | 每个版本改了什么 | [CHANGELOG.md](docs/CHANGELOG.md) |
