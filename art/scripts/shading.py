@@ -3,6 +3,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SCALE = 4  # Shapes are drawn larger and then reduced, so that edges are smooth.
+BRIGHTEST_EDGE = 90  # No channel of an outer line is brighter.
 LIGHT = np.array([-0.55, -0.83])
 
 
@@ -16,6 +17,9 @@ class Canvas:
     def __init__(self, width, height, zoom=1.0):
         self.width, self.height, self.zoom = width, height, zoom
         self.pixels = np.zeros((height, width, 4))
+        self.edges = np.zeros((height, width, 3))  # The dark tone of the part that is seen at each pixel.
+        self.next = np.zeros((height, width, 3))  # Its next lighter tone.
+        self.is_edge = np.zeros((height, width), bool)
 
     def mask(self, draw_shape):
         size = self.width * SCALE, self.height * SCALE
@@ -48,6 +52,7 @@ class Canvas:
             index[border & (brightness < 0.62)] = 0
         self.pixels[inside, :3] = colors[index][inside]
         self.pixels[inside, 3] = 255
+        self.edges[inside], self.next[inside], self.is_edge[inside] = colors[0], colors[1], index[inside] == 0
         return inside
 
     def line(self, points, color, width=1, within=None):
@@ -57,11 +62,48 @@ class Canvas:
             small &= within
         self.pixels[small, :3] = color
         self.pixels[small, 3] = 255
+        self.own(small, color)
 
     def dot(self, x, y, color, within=None):
         x, y = int(round(x * self.zoom)), int(round(y * self.zoom))
         if 0 <= x < self.width and 0 <= y < self.height and (within is None or within[y, x]):
             self.pixels[y, x] = [*color, 255]
+            self.own((y, x), color)
+
+    def own(self, where, color):
+        """A line or a dot of one colour: its edge is the same colour, but dark."""
+        self.edges[where], self.next[where], self.is_edge[where] = np.array(color, float) * 0.35, color, False
+
+    def stamp(self, x, y, pattern, colors, edge):
+        """A small map, pixel by pixel, with its upper left corner here. A letter is a colour, a dot is empty. For faces, where every pixel counts."""
+        rows = pattern.strip("\n").split("\n")
+        cells = {(y + j, x + i): letter for j, row in enumerate(rows) for i, letter in enumerate(row) if letter != "."}
+        inner = edge * 0.95
+        for b, a in cells:
+            for near in ((b + 1, a), (b - 1, a), (b, a + 1), (b, a - 1)):
+                if near not in cells and 0 <= near[0] < self.height and 0 <= near[1] < self.width and self.pixels[near][3] > 0:
+                    self.pixels[near][:3], self.edges[near], self.is_edge[near] = inner, edge, False
+        for where, letter in cells.items():
+            if 0 <= where[0] < self.height and 0 <= where[1] < self.width:
+                self.pixels[where] = [*colors[letter], 255]
+                self.edges[where], self.next[where], self.is_edge[where] = edge, colors[letter], False
+
+    def soft_picture(self):
+        """Closes the drawing like the monsters of the game: the line around each part is a dark tone of its own colour, one pixel wide, and lighter inside the figure."""
+        pixels = self.pixels.copy()
+        solid = pixels[..., 3] > 0
+        p = np.pad(solid, 1)
+        rim = solid & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+        pixels[rim & self.is_edge, :3] = self.next[rim & self.is_edge]  # Otherwise the line would be two pixels wide.
+        inner = self.is_edge & ~rim
+        pixels[inner, :3] = self.edges[inner] * 0.7 + self.next[inner] * 0.3
+        height, width = solid.shape
+        for y, x in np.argwhere(~solid):
+            near = [self.edges[b, a] for b, a in ((y + 1, x), (y, x + 1), (y, x - 1), (y - 1, x)) if 0 <= b < height and 0 <= a < width and solid[b, a]]
+            if near:
+                tone = np.mean(near, axis=0)
+                pixels[y, x] = [*tone * min(1, BRIGHTEST_EDGE / tone.max()), 255]  # Also bright things have a dark edge.
+        return Image.fromarray(pixels.astype(np.uint8))
 
     def picture(self, outline):
         """Closes the drawing with a dark line of one pixel around it."""
