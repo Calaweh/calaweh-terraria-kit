@@ -58,6 +58,11 @@
 - 树冠是一团一团的，每团下缘只有墙没有方块，看起来就有明暗层次
 - 原版的砖墙很暗，亮的房子用灰泥墙或白色王朝墙
 
+## 怪物的描边
+
+- 跟原版一样不用黑线：外圈是该部位自己的深色，一格宽；身体里面的分界线再浅一档。用 `shading.py` 的 `soft_picture()`，不用 `picture(颜色)`
+- 哥布林的脸和耳朵是 `goblin.py` 里的小像素图，比例跟原版：头大而直、嘴鼻短、耳朵朝后上、小臂粗、三种偏灰的绿色
+
 ## 怎么加新东西
 
 - 新装饰：在 `art/scripts/export.py` 加图，运行 `export.py mods/WorldTravel`，再在 `Island/Decorations.cs` 加一行，最后在 `IslandBuilder.cs` 决定它长在哪里
