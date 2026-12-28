@@ -21,7 +21,7 @@ namespace MonsterKit.Examples.Goblins;
 public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 {
 	// The pictures, in the order in which art/scripts/goblin_digger.py draws them.
-	private const int WalkStart = 1, WalkFrames = 6, Lift = 7, High = 8, Down = 9, Hit = 10, Back = 11, InAir = 12, AllFrames = 13;
+	private const int WalkStart = 1, WalkFrames = 6, InAir = 7, Swinging = 8, Arms = 11, AllFrames = 14;
 	private const float StepLength = 9; // Pixels on the ground for each picture.
 
 	/// <summary>As strong as a Nightmare Pickaxe: all ground before hard mode, but no cobalt.</summary>
@@ -31,9 +31,15 @@ public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 	private static IReadOnlyList<Stage<NPC>> stages;
 
 	// The middle of the body and the soles, in a picture that faces left.
-	private static readonly Vector2 Feet = new(49, 70);
+	private static readonly Vector2 Feet = new(49, 74);
+
+	/// <summary>On its back while it walks. It swings it like a player.</summary>
+	private const int Tool = ItemID.IronPickaxe;
+	private const float TurnOnBack = -1.1f;
+	private static readonly Vector2 OnBack = new(-4, 14);
 
 	private bool isDigging;
+	private float? swing; // How far, or null while the pickaxe is on the back.
 
 	public override MonsterTraits Traits => Alone;
 	public override string Texture => "MonsterKit/Examples/Goblins/GoblinDigger";
@@ -78,10 +84,12 @@ public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 	public override void FindFrame(int frameHeight)
 	{
 		int frame;
-		if (!NPC.IsABestiaryIconDummy && Actor.Of(NPC).Current is { Move: PickSwing } swing)
-			frame = PickSwing.PictureOf(swing);
-		else if (isDigging)
-			frame = (int)((Main.GameUpdateCount + (uint)NPC.whoAmI) % (uint)Pick.Pace) switch { < 3 => Hit, < 6 => Back, < 9 => Lift, < 13 => High, _ => Down }; // The blow falls at 0.
+		swing = NPC.IsABestiaryIconDummy ? null
+			: Actor.Of(NPC).Current is { Move: PickSwing } blow ? PickSwing.ProgressOf(blow)
+			: isDigging ? (Main.GameUpdateCount + (uint)NPC.whoAmI + Pick.Pace * 0.8f) % Pick.Pace / Pick.Pace // The blow falls at 0, and then the pickaxe is almost down.
+			: null;
+		if (swing is float progress)
+			frame = Swinging + ToolInHand.ArmFor(progress);
 		else if (NPC.velocity.Y != 0)
 			frame = InAir;
 		else if (Math.Abs(NPC.velocity.X) < 0.2f && !NPC.IsABestiaryIconDummy)
@@ -99,7 +107,15 @@ public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 		Texture2D texture = TextureAssets.Npc[Type].Value;
 		bool right = NPC.spriteDirection > 0;
 		Vector2 origin = right ? new Vector2(texture.Width - Feet.X, Feet.Y) : Feet;
-		spriteBatch.Draw(texture, NPC.Bottom - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, right ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+		void Part(Rectangle source) => spriteBatch.Draw(texture, NPC.Bottom - screenPos + new Vector2(0, NPC.gfxOffY), source, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, right ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+		if (swing == null)
+			ToolInHand.DrawOnBack(spriteBatch, NPC, screenPos, drawColor, Tool, OnBack, TurnOnBack);
+		Part(NPC.frame);
+		if (swing is float progress)
+		{
+			ToolInHand.Draw(spriteBatch, NPC, screenPos, drawColor, Tool, progress);
+			Part(NPC.frame with { Y = (Arms + ToolInHand.ArmFor(progress)) * NPC.frame.Height });
+		}
 		return false;
 	}
 
@@ -114,11 +130,12 @@ public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 		public static bool IsInReach(NPC npc) => npc.velocity.Y == 0 && npc.HasValidTarget && Main.player[npc.target] is Player player
 			&& Math.Abs(player.Center.X - npc.Center.X) < Reach && Math.Abs(player.Center.Y - npc.Center.Y) < 40 && Collision.CanHitLine(npc.Center, 1, 1, player.Center, 1, 1);
 
-		public static int PictureOf(Run<NPC> run) => run.Phase switch
+		/// <summary>Lifted first, so that one sees it coming, then down in one go.</summary>
+		public static float? ProgressOf(Run<NPC> run) => run.Phase switch
 		{
-			Phase.Strike => run.PhaseAge < 3 ? Down : Hit,
-			Phase.Recover => run.Progress < 0.4f ? Hit : Back,
-			_ => run.Progress < 0.3f ? Lift : High,
+			Phase.Windup => 0,
+			Phase.Strike => run.Progress * 0.8f,
+			_ => run.Progress < 0.5f ? 0.8f + run.Progress * 0.4f : null,
 		};
 
 		public override void Enter(Run<NPC> run, Phase phase)

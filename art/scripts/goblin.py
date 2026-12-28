@@ -1,6 +1,7 @@
-"""Draws the flying goblin (16 frames, one below the other, facing left as the game expects) and the mages' hex bolt.
+"""Draws the flying goblin (23 pictures, one below the other, facing left as the game expects) and the mages' hex bolt.
 
-Frames: 0-5 hover, 6-9 windup, 10-12 dive, 13-15 recover. GoblinGlider.cs uses the same numbers.
+Pictures: 0-5 hover, 6-9 windup, 10-12 dive, 13-15 recover. Windup and dive have no near arm; it is in 16-19 for the windup and in 20-22 for the three thirds of a swing in the dive.
+GoblinGlider.cs uses the same numbers, and the pitch and bob of the windup. The sword is not here: the game puts its own into the hand, see MonsterKit/Game/ToolInHand.cs.
 usage: goblin.py MONSTERKIT_FOLDER
 """
 import math
@@ -27,7 +28,6 @@ FAR_HIDE = ramp("#2b1619", "#442420", "#5f3529", "#7b4a33", "#94613f")
 LEATHER = ramp("#24151a", "#3c2424", "#583630", "#774d3c", "#9c6d4e", "#c39668")
 CLOTH = ramp("#3f1022", "#6d1b2c", "#9e2b34", "#cf4a40", "#ee7a56", "#ffb585")
 WOOD = ramp("#2e1c18", "#553522", "#805633", "#ad7f4c", "#d8b077")
-STEEL = ramp("#2b3247", "#4d5a75", "#7f90a8", "#b7c6d3", "#eef7fa")
 BRASS = ramp("#4f2c16", "#8c5420", "#c98b30", "#f2c65a", "#fff3b4")
 # The face, the arms and the build follow the goblins of the game: a large upright head, a short snout, an ear that points up and back, thick lower arms, three muted greens.
 BODY_SKIN = ramp("#26402f", "#3f6440", "#5d8150", "#7c9d5b", "#aac673")
@@ -84,9 +84,8 @@ class Pose:
     bob: float = 0
     legs: float = 0  # Positive swings them forward.
     kick: float = 0  # Difference between the legs.
-    arm: float = -35  # Direction of the arm with the dagger, relative to the body: 0 is forward, 90 is up.
+    arm: float = -35  # Direction of the near arm, relative to the body: 0 is forward, 90 is up.
     bend: float = 40
-    blade: float = 0  # Direction of the dagger relative to the lower arm.
     scarf: float = 0  # Phase of its wave.
     wind: float = 0.4  # How straight the scarf flies.
     grin: float = 0.2
@@ -102,9 +101,9 @@ def frames():
         hover.append(Pose(wing=22 + 46 * beat, spread=0.88 + 0.12 * math.sin(t + 0.6), bob=-1.7 * math.sin(t), pitch=14 + 2 * math.sin(t), kick=2.0 * math.sin(t + 1), scarf=t, ear=3 * math.sin(t), arm=-35 + 4 * math.sin(t)))
     windup = [
         Pose(wing=52, pitch=2, bob=-1, legs=10, arm=30, bend=50, scarf=0.8, grin=0.4),
-        Pose(wing=68, pitch=-12, bob=-2, legs=22, arm=62, bend=52, blade=-6, scarf=1.8, wind=0.3, grin=0.7, ear=4),
-        Pose(wing=74, spread=1.08, pitch=-20, bob=-3, legs=30, arm=74, bend=52, blade=-14, scarf=2.8, wind=0.2, grin=1, glint=1, ear=7),
-        Pose(wing=78, spread=1.1, pitch=-22, bob=-3, legs=32, arm=78, bend=54, blade=-14, scarf=3.8, wind=0.2, grin=1, glint=2, ear=8),
+        Pose(wing=68, pitch=-12, bob=-2, legs=22, arm=62, bend=52, scarf=1.8, wind=0.3, grin=0.7, ear=4),
+        Pose(wing=74, spread=1.08, pitch=-20, bob=-3, legs=30, arm=74, bend=52, scarf=2.8, wind=0.2, grin=1, glint=1, ear=7),
+        Pose(wing=78, spread=1.1, pitch=-22, bob=-3, legs=32, arm=78, bend=54, scarf=3.8, wind=0.2, grin=1, glint=2, ear=8),
     ]
     dive = [Pose(wing=16 + w, spread=0.2 + s, pitch=30, bob=1, legs=-16, kick=k, arm=26, bend=14, scarf=p, wind=1, grin=1, glint=1, ear=-8) for w, s, k, p in ((0, 0, 0.6, 0), (4, 0.05, -0.6, 2.1), (-3, 0.02, 0.2, 4.2))]
     recover = [
@@ -164,7 +163,12 @@ def draw_scarf(canvas, neck, pose):
         canvas.part(limb(points, [2.6, 3, 3.2, 3.2, 3, 2.8, 2.4, 1.4]), CLOTH[:5] if number else CLOTH, roundness=0.9, base=0.42 if number else 0.52)
 
 
-def draw(pose):
+# Where the hand is on the body while the game swings a sword: up and behind the head, up in front, straight ahead. Forward, up.
+HANDS = [(-1.5, 6.8), (6.6, 10.4), (10.9, -7.9)]
+
+
+def draw(pose, body=True, near_arm=True, holds=None):
+    """`holds` is a place in HANDS, for an arm that swings."""
     canvas = Canvas(WIDTH, HEIGHT, ZOOM)
     turn = math.radians(pose.pitch)
     chest = np.array([27.0, 36.0 + pose.bob])
@@ -187,6 +191,20 @@ def draw(pose):
         canvas.part(limb([foot, toe], [3.8, 2.6]), LEATHER[:5] if far else LEATHER, roundness=1)
 
     shoulder = at(3.2, 1.0)
+
+    def arm():
+        elbow = reach(shoulder, pose.arm - 24, 5.6)
+        wrist = reach(elbow, pose.arm + pose.bend - 24, 5.4)
+        if holds:
+            wrist = at(*holds)
+            elbow = (shoulder[0] + wrist[0]) / 2 + 1, (shoulder[1] + wrist[1]) / 2 + 2
+        canvas.part(limb([shoulder, elbow, wrist], [4.6, 5, 4.4]), BODY_SKIN, roundness=1.1, base=0.55)
+        canvas.part(limb([((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2), wrist], [4.8, 4.4]), LEATHER, roundness=1)
+        canvas.part(oval(*wrist, 2.4, 2.3), BODY_SKIN, roundness=0.8)
+
+    if not body:
+        arm()
+        return canvas.soft_picture()
     draw_wing(canvas, at(-2.5, 3.6), pose, True)
     draw_scarf(canvas, at(4, 7), pose)
     leg(True)
@@ -219,25 +237,19 @@ def draw(pose):
             for dx, dy in ((step, 0), (-step, 0), (0, step), (0, -step)):
                 canvas.dot(*up(5 + dx, 3.2 + dy), (214, 255, 244) if step == 1 else (120, 226, 210))
 
-    # The arm with the dagger.
-    elbow = reach(shoulder, pose.arm - 24, 5.6)
-    wrist = reach(elbow, pose.arm + pose.bend - 24, 5.4)
-    canvas.part(limb([shoulder, elbow, wrist], [4.6, 5, 4.4]), BODY_SKIN, roundness=1.1, base=0.55)
-    canvas.part(limb([((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2), wrist], [4.8, 4.4]), LEATHER, roundness=1)
-    aim = pose.arm + pose.bend - 24 + pose.blade
-    guard, point = reach(wrist, aim, 2.4), reach(wrist, aim, 13)
-    canvas.part(limb([reach(wrist, aim, -2.6), guard], [1.8, 1.8]), WOOD, roundness=0.7)
-    side = lambda place, distance: reach(place, aim + 90, distance)
-    curve = side(reach(wrist, aim, 8.5), -2.1)
-    canvas.part(polygon([side(guard, 1.5), side(reach(wrist, aim, 9), 1.0), point, curve, side(guard, -1.5)]), STEEL, roundness=0.8, base=0.62)
-    canvas.line([side(guard, 0.4), reach(wrist, aim, 10)], STEEL[1], 0.6)
-    canvas.line([side(guard, 2.6), side(guard, -2.6)], BRASS[3], 1.3)
-    canvas.part(oval(*wrist, 2.2, 2.1), BODY_SKIN, roundness=0.8)
-
+    if near_arm:
+        arm()
     draw_wing(canvas, at(-1.2, 4.4), pose, False)
     canvas.part(oval(*at(-1.2, 4.2), 2, 2), BRASS, roundness=0.8)  # Where the wing is fixed to the harness.
     put_ear(canvas, head, droop)
     return canvas.soft_picture()
+
+
+def pictures():
+    poses = frames()
+    windup, dive = poses[6:10], poses[10]
+    bodies = [draw(pose, near_arm=not 6 <= i < 13) for i, pose in enumerate(poses)]
+    return bodies + [draw(pose, body=False, holds=HANDS[0]) for pose in windup] + [draw(dive, body=False, holds=hand) for hand in HANDS]
 
 
 def bolt(turn):
@@ -263,5 +275,5 @@ def column(pictures):
 if __name__ == "__main__":
     folder = os.path.join(sys.argv[1], "Examples/Goblins")
     os.makedirs(folder, exist_ok=True)
-    column([draw(pose) for pose in frames()]).save(f"{folder}/GoblinGlider.png")
+    column(pictures()).save(f"{folder}/GoblinGlider.png")
     column([bolt(i * 0.52) for i in range(4)]).save(f"{folder}/HexBolt.png")
