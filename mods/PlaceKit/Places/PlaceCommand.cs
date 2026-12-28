@@ -20,7 +20,7 @@ public class PlaceCommand : ModCommand
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | orders | trade | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | orders | economy | trade | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -131,12 +131,24 @@ public class PlaceCommand : ModCommand
 				if (here.Get<Trade>().Send() == null)
 					Reply("NoTrade");
 				break;
+			case "economy" when here != null:
+				var money = here.Get<Economy>();
+				if (!money.IsActive)
+				{
+					Reply("NoEconomy", here.DisplayName);
+					break;
+				}
+				static string Coins(int copper) => copper == 0 ? "0" : Main.ValueToCoins(copper);
+				Reply("Economy", here.DisplayName, Coins(money.Treasury), money.Rate, Coins(here.Get<Population>().All.Sum(who => who.Coins)), Coins(money.Carried));
+				foreach ((string key, DayBook day) in new[] { ("Today", money.Today), ("Yesterday", money.Yesterday) })
+					Reply(key, Coins(day.Wages), Coins(day.Meals), Coins(day.Taxes));
+				break;
 			case "orders" when here != null:
 				foreach (Order order in here.Get<Board>().All)
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "trade" or "orders" when here == null:
+			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "trade" or "orders" or "economy" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

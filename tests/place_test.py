@@ -75,7 +75,7 @@ def main():
             lines = [line.rstrip("\n").split("|") for line in file]
         for requirement, what, value, limit, unit in lines:
             check(requirement, what, float(value), float(limit), unit)
-        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11"):
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "O20", "O21", "O23", "O24", "O25", "O26"):
             check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
 
         number = camp()["Id"]

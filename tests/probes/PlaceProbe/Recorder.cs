@@ -124,6 +124,7 @@ public partial class Recorder : ModSystem
 			CheckAttacks();
 			CheckPeople();
 			CheckEvents();
+			CheckEconomy();
 		}
 		catch (Exception e)
 		{

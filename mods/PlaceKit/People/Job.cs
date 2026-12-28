@@ -50,6 +50,12 @@ public abstract class Job : PlaceContent
 	/// <summary>The first who plant trees and tend the herbs.</summary>
 	public virtual bool Gardens => false;
 
+	/// <summary>Leads the place from its hall. With somebody like that the place has money: wages, prices and taxes, see <see cref="Economy"/>.</summary>
+	public virtual bool Governs => false;
+
+	/// <summary>Goes to everybody for the taxes.</summary>
+	public virtual bool Collects => false;
+
 	/// <summary>What they make while they work, one after the other.</summary>
 	public virtual Product[] Products => Array.Empty<Product>();
 

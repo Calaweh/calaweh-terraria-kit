@@ -93,6 +93,7 @@ public class Population : PlaceData
 		if (!Atlas.IsAuthority || !all.Contains(persona))
 			return;
 		Place.Get<Board>().Leave(persona);
+		Place.Get<Economy>().Leave(persona);
 		Resident.Vanish(BodyOf(persona));
 		all.Remove(persona);
 		byId.Remove(persona.Id);

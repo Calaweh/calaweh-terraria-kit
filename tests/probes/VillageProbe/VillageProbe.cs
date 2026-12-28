@@ -137,6 +137,7 @@ public partial class Recorder : ModSystem
 	{
 		(Main.dayTime, Main.time, Main.raining) = (isDay, time, false);
 		var before = bodies.ToDictionary(body => body, body => body.NPC.Bottom);
+		var ways = new Dictionary<Resident, string>(); // To understand why somebody is stuck.
 		int jumps = 0, updates = 0, begun = Paths.Planner?.Begun ?? 0;
 		long begin = System.Diagnostics.Stopwatch.GetTimestamp();
 		for (; updates < longest * 60 && (updates < 120 || !bodies.All(isThere)); updates++)
@@ -144,11 +145,13 @@ public partial class Recorder : ModSystem
 			Paths.Planner?.Update(Paths.Budget); // The game does it before its NPCs.
 			foreach (Resident body in bodies)
 			{
+				if (updates % 60 == 0)
+					ways[body] = Walker.Of(body.NPC).ToString();
 				body.NPC.UpdateNPC(body.NPC.whoAmI);
 				if (Vector2.Distance(before[body], body.NPC.Bottom) > 40)
 				{
 					jumps++;
-					Say("info", $"{body.Persona.Job.Name} was brought to {where} from {before[body] / 16} to", body.NPC.Bottom / 16);
+					Say("info", $"{body.Persona.Job.Name} was brought to {where} from {before[body] / 16} to", $"{body.NPC.Bottom / 16}, on the way: {ways[body]}");
 				}
 				before[body] = body.NPC.Bottom;
 			}
@@ -225,7 +228,7 @@ public partial class Recorder : ModSystem
 		Say("info", "walked to", stop);
 		bool[,] reached = Reach();
 		var work = Atlas.All.SelectMany(place => place.Get<Population>().All.Select(who => who.Job)).ToHashSet();
-		Say("U6", "jobs of our own that nobody has", PlaceContent.All<Job>().Cast<Job>().Count(job => job.Mod is WorldTravel.WorldTravel && !work.Contains(job)));
+		Say("U6", "jobs of our own that nobody has", PlaceContent.All<Job>().Cast<Job>().Count(job => job.Mod is WorldTravel.WorldTravel && job is not (Cook or TaxCollector or Mayor) && !work.Contains(job))); // Those three are only in the town; EconomyDays counts them.
 		foreach (Place place in Atlas.All)
 		{
 			IReadOnlyList<Persona> people = place.Get<Population>().All;

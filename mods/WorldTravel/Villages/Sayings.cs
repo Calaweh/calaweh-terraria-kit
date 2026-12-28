@@ -74,6 +74,12 @@ public class GuardBubble : JobBubble<Guard> { }
 
 public class ScholarTalk : JobTalk<Scholar> { }
 public class ScholarBubble : JobBubble<Scholar> { }
+public class CookTalk : JobTalk<Cook> { }
+public class CookBubble : JobBubble<Cook> { }
+public class TaxCollectorTalk : JobTalk<TaxCollector> { }
+public class TaxCollectorBubble : JobBubble<TaxCollector> { }
+public class MayorTalk : JobTalk<Mayor> { }
+public class MayorBubble : JobBubble<Mayor> { }
 
 /// <summary>What a guard shouts while fighting. Weight is 0 unless a guard is defending.</summary>
 public class GuardFight : Remark
