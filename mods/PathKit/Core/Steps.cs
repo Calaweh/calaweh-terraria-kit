@@ -113,9 +113,10 @@ public readonly struct Steps(Terrain terrain, Body body)
 			return false;
 		int top = Math.Min(from.Y, to.Y) - body.Height; // Whoever goes up needs room over the head first, and whoever goes down takes the head along.
 		int there = CountSoft(to.X, top, to.Y - 1), above = to.Y < from.Y ? CountSoft(from.X, top, top) : 0;
-		if (there < 0 || above < 0)
+		int below = to.Y > from.Y ? CountSoft(from.X, from.Y, to.Y - 1) : 0; // A body is wider than one block, so it only sinks into a hole of two.
+		if (there < 0 || above < 0 || below < 0)
 			return false;
-		price = Walking + 1 + (there + above) * body.Digs;
+		price = Walking + 1 + (there + above + below) * body.Digs;
 		return true;
 	}
 

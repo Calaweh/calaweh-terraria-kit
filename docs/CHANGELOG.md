@@ -2,6 +2,13 @@
 
 每个版本都有同名的 git 标签，例如 `WorldTravel-0.7`。
 
+## MonsterKit 0.7、PathKit 0.3.1（2026-12-28）
+
+- 新的示范怪物：哥布林掘地者。`/monsters GoblinDigger 1`，要同时启用 ActionKit（F17）
+- 修好：往下挖时洞只有一格宽，掉不下去；现在挖两格宽（Y10）
+- 修好：贴着墙时不会回头，会一直往墙上走（Y3）
+- 地面怪物不再对着要离开的墙乱跳
+
 ## ActionKit 0.1、PathKit 0.3、PlaceKit 0.6（2026-12-28）
 
 - 新模组 ActionKit：玩家和 Boss 共用的动作核心、连招、阶段、预警、身体部位（Z1–Z7、Z11–Z14）

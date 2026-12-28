@@ -3,6 +3,7 @@ NPCs: {
 	MageTwins.DisplayName: Mage Twins
 	GoblinMarksman.DisplayName: Goblin Marksman
 	GoblinGlider.DisplayName: Goblin Glider
+	GoblinDigger.DisplayName: Goblin Digger
 	GoblinRaid.DisplayName: Goblin Raid Leader
 }
 

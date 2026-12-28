@@ -34,6 +34,7 @@
 | `raided` | 同一张地图，等一次攻打和一次庆典（U7） | WorldTravel、PlaceKit |
 | `work` | 居民的背包、挖掘、修理、建造、委托、种植、商队、速度，分五台服务器跑（D1–D19） | PlaceKit、PathKit |
 | `crowds` | 5000 只哥布林追一名玩家：速度、流量、打击、变成真怪再变回去（X1、X2、X6–X9） | CrowdKit、PathKit |
+| `digger` | 哥布林掘地者挖到旁边、下面和上面的玩家，不碰砖墙（F17） | MonsterKit、ActionKit、PathKit |
 | `actions` | Boss 的阶段和部位，破坏方块和保护，挖路，玩家动作的网络，速度（Z4、Z7–Z14） | ActionKit、PathKit |
 | `hot` | 热更新和重做 `Load`（H1、H3） | HotReload |
 | `added` | 运行时加入新怪物、物品、方块；存档后用正式版本再打开（H2） | HotReload |

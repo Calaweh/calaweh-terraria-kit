@@ -133,8 +133,9 @@
 | F12 | `mods/MonsterKit/Game/ICoordinatedMonster.cs` | `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
 | F13 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Tactic.cs` `mods/MonsterKit/Game/Attacks.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/tactic_test.py`，人工 36–39 | MonsterKit-0.3 | 部分 |
 | F14 | `mods/MonsterKit/Core/Commander.cs` `mods/MonsterKit/Core/JointAttack.cs` `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/tactic_test.py` | MonsterKit-0.4 | 自动 |
-| F15 | `mods/MonsterKit/Core/Groups.cs` `mods/MonsterKit/Game/Team.cs` | `tests/MonsterKit.Tests/GroupTests.cs` `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/group_test.py`，人工 59–61 | MonsterKit-0.6 | 部分 |
-| F16 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/group_test.py`，人工 62 | MonsterKit-0.6 | 部分 |
+| F15 | `mods/MonsterKit/Core/Groups.cs` `mods/MonsterKit/Game/Team.cs` | `tests/MonsterKit.Tests/GroupTests.cs` `tests/MonsterKit.Tests/CommandModelTests.cs` `tests/group_test.py`，人工 59–61 | MonsterKit-0.7 | 部分 |
+| F16 | `mods/MonsterKit/Core/Maneuver.cs` `mods/MonsterKit/Game/Movement.cs` | `tests/MonsterKit.Tests/ManeuverTests.cs` `tests/group_test.py`，人工 62 | MonsterKit-0.7 | 部分 |
+| F17 | `mods/MonsterKit/Examples/Goblins/GoblinDigger.cs` `mods/PathKit/Game/Walker.cs` `mods/PathKit/Core/Steps.cs` | `tests/digger_test.py`，人工 103–104 | MonsterKit-0.7 | 部分 |
 | N1 | `mods/MonsterKit/Game/Coordination.cs` | `tests/MonsterKit.Tests/SystemTests.cs` `tests/perf_gate.py` | MonsterKit-0.3 | 自动 |
 | N2 | `mods/MonsterKit/Core/Director.cs` | `tests/MonsterKit.Tests/SystemTests.cs` | MonsterKit-0.3 | 自动 |
 | N3 | `mods/MonsterKit/Core/Director.cs` `mods/MonsterKit/Core/Squad.cs` | `tests/MonsterKit.Tests/DirectorTests.cs` `tests/MonsterKit.Tests/SquadTests.cs` | MonsterKit-0.3 | 自动 |
@@ -147,18 +148,18 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| Y1 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y2 | `mods/PathKit/Core/Field.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y3 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3 | 自动 |
-| Y4 | `mods/PathKit/Core/Terrain.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y5 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y6 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y7 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3 | 自动 |
-| Y8 | `mods/PathKit/Game/Walker.cs` `mods/MonsterKit/Game/Movement.cs` `mods/PlaceKit/Events/March.cs` | `tests/way_test.py`，人工 92 | PathKit-0.3 | 部分 |
-| Y9 | `mods/PathKit/Game/Paths.cs` | `tests/way_test.py` | PathKit-0.3 | 自动 |
-| Y10 | `mods/PathKit/Core/Steps.cs` `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3 | 自动 |
-| Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.3 | 部分 |
-| Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.3 | 部分 |
+| Y1 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y2 | `mods/PathKit/Core/Field.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y3 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3.1 | 自动 |
+| Y4 | `mods/PathKit/Core/Terrain.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y5 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y6 | `mods/PathKit/Core/Steps.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y7 | `mods/PathKit/Core/Planner.cs` | `tests/MonsterKit.Tests/WayTests.cs` `tests/way_test.py` | PathKit-0.3.1 | 自动 |
+| Y8 | `mods/PathKit/Game/Walker.cs` `mods/MonsterKit/Game/Movement.cs` `mods/PlaceKit/Events/March.cs` | `tests/way_test.py`，人工 92 | PathKit-0.3.1 | 部分 |
+| Y9 | `mods/PathKit/Game/Paths.cs` | `tests/way_test.py` | PathKit-0.3.1 | 自动 |
+| Y10 | `mods/PathKit/Core/Steps.cs` `mods/PathKit/Game/Paths.cs` | `tests/MonsterKit.Tests/WayTests.cs` | PathKit-0.3.1 | 自动 |
+| Y11 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 100 | PathKit-0.3.1 | 部分 |
+| Y12 | `mods/PathKit/Game/OldWalkers.cs` `mods/PathKit/PathConfig.cs` | `tests/way_test.py`，人工 101 | PathKit-0.3.1 | 部分 |
 
 ## 性能、网络和穿越（[NFR.md](NFR.md)）
 
