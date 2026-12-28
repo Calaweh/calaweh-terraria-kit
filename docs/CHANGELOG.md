@@ -16,6 +16,7 @@
 - 居民分到离工作最近的空床
 - 镇子地下的洞和矿洞照常刷怪；地上和有背景墙的房间不刷（O27）
 - 修好：种子在某个居民的背包里时，种草药的活会派给没有种子的人，盆一直空着。现在派给有种子的人（D19）
+- MonsterKit、CrowdKit、ClassKit 和 ActionKit 有了图标（`art/scripts/icons.py`）
 - 用到 PathKit 或 PlaceKit 的模组要一起更新
 
 ## MonsterKit 0.8.1、HotReload 0.5（2026-12-28）
