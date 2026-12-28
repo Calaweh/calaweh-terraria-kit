@@ -43,6 +43,7 @@
 | C3 | `mods/WorldTravel/Worlds/Guests.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
 | C4 | `mods/WorldTravel/Renewal.cs` `mods/WorldTravel/ChoicePanel.cs` | `tests/village_test.py`，人工 110 | WorldTravel-0.13 | 部分 |
 | C5 | `mods/WorldTravel/Powers/PowerCommands.cs` | 人工 126 | WorldTravel-0.13 | 人工 |
+| C6 | `mods/WorldTravel/Powers/Preparations.cs` `mods/WorldTravel/Powers/Guide.cs` | `tests/probes/VillageProbe/Prepared.cs`，人工 141 | WorldTravel-0.13 | 部分 |
 | H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.5 | 部分 |
 | H2 | `mods/HotReload/Slots.cs` `mods/HotReload/Spares.cs` `mods/HotReload/Others.cs` `mods/HotReload/Living.cs` | `tests/added_test.py`，人工 44、57 | HotReload-0.5 | 部分 |
 | H3 | `mods/HotReload/LoadingCode.cs` `mods/HotReload/Rerun.cs` | `tests/hot_test.py`，人工 63–64 | HotReload-0.5 | 部分 |
@@ -310,6 +311,7 @@
 | LW5 | `mods/WorldTravel/Lands/WideLands.cs` | `tests/probes/VillageProbe/Voyages.cs` | WorldTravel-0.13 | 自动 |
 | LW6 | `mods/WorldTravel/Lands/Voyage.cs` `mods/WorldTravel/Boats/Sailor.cs` | `tests/probes/VillageProbe/Voyages.cs`，人工 138 | WorldTravel-0.13 | 部分 |
 | LW7 | `mods/WorldKit/Segments/LongMap.cs` `mods/WorldTravel/Lands/Voyage.cs` | `tests/probes/VillageProbe/Voyages.cs` | WorldTravel-0.13 | 自动 |
+| LW8 | `mods/WorldKit/Segments/SeamMixer.cs` `mods/WorldKit/Segments/SegmentBuilder.cs` | `tests/probes/WorldProbe/WorldProbe.cs`，人工 142 | WorldTravel-0.13 | 自动 |
 
 ## 村庄、城镇和国度（[REALMS.md](requirements/REALMS.md)）
 

@@ -42,6 +42,54 @@ Powers: {
 	}
 }
 
+Guide: {
+	Alone: "This only works in a single player game"
+	Nowhere: "There is no {0} in this map"
+	Person: "This is {0}: {1}"
+	Which: "Write a job, a village or a spot, for example: {0}"
+	Time: "It is {0} o'clock"
+	Checks: "Write the number of a check, for example /ready 128. There are: {0}"
+}
+
+Ready: {
+	Powers: '''The iron pickaxe is in your bag. Try /god, /fast, /fly, /tp and /dig'''
+	Boat: '''The material is in your bag. Make the boat at the work bench, put it beside water and right-click it'''
+	Gears: '''These are the gears of the sunken temple, and you are safe. Right-click the three axles: medium, large, small, from right to left'''
+	Goblins: '''You are safe, and a sword is in your bag. Type /monsters GoblinRaid 1 or another name; /god switches the safety off'''
+	People: '''Stand on level ground. Type /place add Village, then /place people 8'''
+	Raid: '''You are safe, and a sword is in your bag. Type /place event GoblinRaid'''
+	Coast: '''This is the village coast at 9 in the morning. Walk to the right, or jump with /go and the name of a village'''
+	Night: '''It is 7 in the evening. Wait here until people go home'''
+	Festival: '''Type /place event VillageFestival'''
+	Work: '''This is a beekeeper. Then type /go Miner, /go Farmer and /go Guard'''
+	Sheep: '''This is the pasture'''
+	Repair: '''Dynamite is in your bag. Blow up a small piece of wall and watch'''
+	House: '''Type /place house to see building, or /place trade to send a trader'''
+	Miner: '''Money is in your bag. Right-click the miner and ask for ore'''
+	Guard: '''Money is in your bag. Right-click the guard and ask for company'''
+	Herbs: '''This is the herb garden'''
+	Crowd: '''You are safe. A sword, a bow and arrows are in your bag. Type /crowd 5000; /crowd clear removes it'''
+	Ropes: '''It is getting dark and you are safe. Rope and wood are in your bag. Build a high place with a rope, then type /monsters GoblinMarksman 1. Zombies only climb with the setting for monsters that find their way'''
+	Digger: '''You are safe. A pickaxe and wood are in your bag. Close yourself in a small hole, then type /monsters GoblinDigger 1'''
+	Flag: '''The material is in your bag. Make the layout flag at the work bench, put it into the village and right-click it'''
+	Walls: '''Stone walls are in your bag. Type /place tear start at the lower left of a house and /place tear end at the upper right; for walls /place wall start and end with the walls in your hand'''
+	Renew: '''Dig out a few blocks, then type /renew. When you agree, this map is made anew and all changes in it are lost'''
+	Talk: '''Money is in your bag. Right-click this farmer'''
+	Town: '''This is the pier of the deep town at 9 in the morning. /go square brings you to the square'''
+	Defence: '''You are safe, dynamite is in your bag, and this is a loophole. Type /monsters GoblinPeon 3 outside the wall, then blow up a piece of it'''
+	Mayor: '''This is the mayor. /go TaxCollector and /go Cook show the others'''
+	Taxes: '''This is the tax collector at 8 in the morning. Follow them'''
+	Meals: '''It is almost noon, and this is a table for meals. /place economy shows the accounts'''
+	Armour: '''Helmets and armour are in your bag. Hold a piece, right-click somebody and give it to them'''
+	Lands: '''These are the wide lands. /go village brings you to the next village; /go snow, jungle, desert or cave to one of that kind'''
+	Trees: '''This is a woodcutter. Watch them fell a tree'''
+	Ore: '''This is a miner. Watch them put stone in and dig ore'''
+	Thief: '''You carry 500 gold, and somebody will come for it in a few seconds. Let them, then strike them'''
+	War: '''Type /place war and follow the soldiers; /place peace ends it; /place bonds shows how places get along'''
+	Voyage: '''This is the pier at the right end. Right-click the boat and sail on'''
+	Furniture: '''An old map does not have the new furniture: type /renew and agree (this map is made anew and all changes in it are lost), then /ready 140 to come back to the mayor'''
+}
+
 Harbor: {
 	Onward: "Sail on: {0}"
 	Title: Where do you want to sail?

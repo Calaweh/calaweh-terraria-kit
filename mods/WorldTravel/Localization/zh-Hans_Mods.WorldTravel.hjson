@@ -42,6 +42,54 @@ Powers: {
 	}
 }
 
+Guide: {
+	Alone: "这个指令只能在单人游戏里用"
+	Nowhere: "这张地图里没有 {0}"
+	Person: "这是{1} {0}"
+	Which: "写职业、村名或地点，例如：{0}"
+	Time: "现在是 {0} 点"
+	Checks: "写人工测试的编号，例如 /ready 128。有这些：{0}"
+}
+
+Ready: {
+	Powers: '''铁镐在背包里。依次试 /god、/fast、/fly、/tp、/dig'''
+	Boat: '''材料在背包里。放下工作台做船，走到水边放下，右键点它'''
+	Gears: '''这里是海底神殿的齿轮，已无敌。右键墙上的三个轴，从右到左换成中、大、小'''
+	Goblins: '''已无敌，剑在背包里。输入 /monsters GoblinRaid 1 或测试里写的名字；/god 可以关掉无敌'''
+	People: '''站在平地上，输入 /place add 村子，再输入 /place people 8'''
+	Raid: '''已无敌，剑在背包里。输入 /place event GoblinRaid'''
+	Coast: '''这里是村庄海岸，早上 9 点。向右走，或用 /go 渔村 这样的指令跳过去'''
+	Night: '''现在是晚上 7 点。在这里等居民回家'''
+	Festival: '''输入 /place event VillageFestival'''
+	Work: '''这是养蜂人。看完输入 /go Miner、/go Farmer、/go Guard'''
+	Sheep: '''这里是牧场'''
+	Repair: '''雷管在背包里。炸掉一小块墙，然后站在旁边看'''
+	House: '''输入 /place house 看盖房子；输入 /place trade 看商队出发'''
+	Miner: '''钱在背包里。右键矿工，选“请你挖矿”'''
+	Guard: '''钱在背包里。右键守卫，选“请你跟我去打怪”'''
+	Herbs: '''这里是药草园'''
+	Crowd: '''已无敌，剑、弓和箭在背包里。输入 /crowd 5000；/crowd clear 清掉'''
+	Ropes: '''天刚黑，已无敌，绳子和木头在背包里。搭一个高台、挂上绳子，再输入 /monsters GoblinMarksman 1。僵尸爬绳子要先在模组设置里打开“地面怪物会找路”'''
+	Digger: '''已无敌，铁镐和木头在背包里。挖个小洞躲进去封住，再输入 /monsters GoblinDigger 1'''
+	Flag: '''材料在背包里。用工作台做“布局旗”，插在村里，右键点它'''
+	Walls: '''石墙在背包里。站在房子左下角输入 /place tear start，走到右上角输入 /place tear end；贴墙用 /place wall start 和 end，手里要拿着石墙'''
+	Renew: '''挖掉几块地，再输入 /renew。确认后这张地图会重建，里面改过的东西都会没有'''
+	Talk: '''钱在背包里。右键这个农夫'''
+	Town: '''这里是地脉镇的码头，早上 9 点。用 /go square 直接去广场'''
+	Defence: '''已无敌，雷管在背包里，旁边是射箭口。到墙外输入 /monsters GoblinPeon 3；再炸一段城墙'''
+	Mayor: '''这是镇长。收税员和厨师用 /go TaxCollector 和 /go Cook'''
+	Taxes: '''这是收税员，早上 8 点。跟着他走'''
+	Meals: '''快到中午了，这里是吃饭的桌子。输入 /place economy 看账目'''
+	Armour: '''头盔和盔甲在背包里。手里拿一件，右键居民，选“给东西”'''
+	Lands: '''这里是万村之地。再输入 /go village 去下一个村；/go snow、jungle、desert、cave 去那种村庄'''
+	Trees: '''这是伐木人，看他砍树'''
+	Ore: '''这是矿工，看他填石头和挖矿'''
+	Thief: '''身上有 500 金币，几秒后会有人来抢。让他抢到，再打他'''
+	War: '''输入 /place war，跟着士兵走；/place peace 讲和；/place bonds 看关系'''
+	Voyage: '''这里是最右边的码头。右键船，选“继续航行”'''
+	Furniture: '''旧地图还没有新家具：先输入 /renew 并确认（这张地图会重建，里面改过的东西都会没有），再输入 /ready 140 回到镇长这里'''
+}
+
 Harbor: {
 	Onward: "继续航行：{0}"
 	Title: 要去哪里？

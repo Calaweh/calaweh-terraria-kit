@@ -31,6 +31,7 @@ public partial class Recorder
 			yield break;
 		}
 		LookAtTown(place);
+		Prepared.Look(Say);
 		Finish("first");
 		if (Environment.GetEnvironmentVariable("VILLAGE_PART") == "cycle")
 		{

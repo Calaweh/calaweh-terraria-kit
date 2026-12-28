@@ -137,9 +137,34 @@ public class Recorder : ModSystem
 			Say("LW2", $"columns without deep water at {seam}", dry, 0);
 			Say("LW2", $"highest step of the sea floor at {seam}", steps, 8);
 			Say("LW2", $"highest step of the water at {seam}", level, 1);
+			CheckCut(seam);
 			Say("LW3", $"no ocean at {seam}", WorldGen.oceanDepths(seam, top + 5) && WorldGen.oceanDepths(seam - 200, top + 5) && !WorldGen.oceanDepths(seam + 1500, top + 5) ? 0 : 1, 0);
 			Say("LW3", $"no monsters of the sea at {seam}", SeaMonsters(seam, top) > 0 ? 0 : 1, 0);
 		}
+	}
+
+	/// <summary>Between two columns beside each other the ground changes a little everywhere. At a cut it changes much more.</summary>
+	private void CheckCut(int seam)
+	{
+		const int near = 84, far = 300; // Nothing is new farther away, see SeamMixer.
+		int first = (int)Main.worldSurface + 120, last = Main.maxTilesY - 10;
+		static int Kind(Tile tile) => tile.HasTile && Main.tileSolid[tile.TileType] ? 1 : tile.LiquidAmount > 0 ? 2 : 0;
+		double Changes(int x, int from, int to) => Enumerable.Range(from, to - from).Count(y => Kind(Main.tile[x, y]) != Kind(Main.tile[x + 1, y])) / (double)(to - from);
+		foreach ((string name, int from, int to) in new[] { ("rock", first, Main.UnderworldLayer), ("hell", Main.UnderworldLayer, last) })
+		{
+			double[] others = Enumerable.Range(near, far - near).SelectMany(away => new[] { Changes(seam - away, from, to), Changes(seam + away, from, to) }).Order().ToArray();
+			double usual = others[others.Length * 99 / 100]; // Caves of the game have straight sides too.
+			(double most, int where) = Enumerable.Range(seam - near, 2 * near).Select(x => (Changes(x, from, to), x - seam)).Max();
+			lines.Add(FormattableString.Invariant($"info\tcut\t{name} at {seam}: elsewhere {usual:0.000} of the rows change in the strongest columns, here {most:0.000} at {where}"));
+			Say("LW8", $"how much stronger the strongest cut in the {name} is at {seam}", most / usual, 1.5);
+		}
+		int pools = 0; // Lava or water with a drop beside it.
+		for (int x = seam - near; x < seam + near; x++)
+		{
+			for (int y = first; y < last - 1; y++)
+				pools += Kind(Main.tile[x, y]) == 2 && (Kind(Main.tile[x, y + 1]) == 0 || Kind(Main.tile[x + 1, y]) == 0 && Kind(Main.tile[x + 1, y + 1]) == 0) ? 1 : 0;
+		}
+		Say("LW8", $"lava and water that hangs in the air at {seam}", pools, 400);
 	}
 
 	private void CheckRuins(IReadOnlyList<Segment> parts)
@@ -220,6 +245,23 @@ public class Recorder : ModSystem
 		Check();
 		lines.AddRange(new[] { $"info\tseconds\t{Seconds:0.0}", $"info\tsize\t{Main.maxTilesX} x {Main.maxTilesY}, surface {Main.worldSurface}, rock {Main.rockLayer}, spawn {Main.spawnTileX},{Main.spawnTileY}, chests {Main.chest.Count(chest => chest != null)}, memory {Environment.WorkingSet >> 20} MB" });
 		lines.AddRange(LongMap.Segments.Select(one => $"info\tpart\t{one}"));
+		foreach (Segment one in LongMap.Segments.Skip(1)) // Every tile beside a cut, to look at it.
+		{
+			const int near = 300;
+			using var strip = new BinaryWriter(File.Create($"{folder}/seam-{one.Left}.bin"));
+			strip.Write(2 * near);
+			strip.Write(Main.maxTilesY);
+			for (int x = one.Left - near; x < one.Left + near; x++)
+			{
+				for (int y = 0; y < Main.maxTilesY; y++)
+				{
+					Tile tile = Main.tile[x, y];
+					strip.Write((short)(tile.HasTile ? tile.TileType : -1));
+					strip.Write((short)tile.WallType);
+					strip.Write((short)(tile.LiquidAmount > 0 ? 1 + tile.LiquidType : 0));
+				}
+			}
+		}
 		using (var file = new BinaryWriter(File.Create(folder + "/tiles.bin")))
 		{
 			const int step = 4;

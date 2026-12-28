@@ -33,7 +33,7 @@ public class TeleportAim : ModSystem
 	}
 
 	/// <summary>Looks for the free space nearest to a point where the player's feet should be.</summary>
-	private static bool TryFindSpace(Vector2 feet, int distance, out Vector2 corner)
+	internal static bool TryFindSpace(Vector2 feet, int distance, out Vector2 corner)
 	{
 		Vector2 wanted = feet - new Vector2(Player.width / 2f, Player.height);
 		for (int ring = 0; ring <= distance; ring++)
@@ -58,7 +58,7 @@ public class TeleportAim : ModSystem
 		return WorldGen.InWorld(tile.X, tile.Y, WorldBorder) && !Collision.SolidCollision(corner, Player.width, Player.height);
 	}
 
-	private static void Teleport(Vector2 position)
+	internal static void Teleport(Vector2 position)
 	{
 		Player.RemoveAllGrapplingHooks();
 		Player.Teleport(position, TeleportationStyleID.RodOfDiscord);

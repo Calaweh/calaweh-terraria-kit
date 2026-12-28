@@ -13,6 +13,8 @@
 | 坐船去别的岛，岛上有特别的地形和美术 | [REQUIREMENTS](requirements/REQUIREMENTS.md) A1、B1–B4 | ✅ |
 | 世界的上面不是太空，下面不是地狱 | [REQUIREMENTS](requirements/REQUIREMENTS.md) W1–W4 | ✅ |
 | 地图往横向加长，中间有海，环境自然，最好没有尽头 | [LONG_WORLD](requirements/LONG_WORLD.md) LW1–LW7 | ✅ 8 张长地图首尾相连 |
+| 地图的分界线看不出切割痕迹，更自然 | [LONG_WORLD](requirements/LONG_WORLD.md) LW8 | ✅ |
+| 帮我准备好测试指令的前置条件 | [REQUIREMENTS](requirements/REQUIREMENTS.md) C6 | ✅ |
 | 齿轮谜题和齿轮升降台 | [REQUIREMENTS](requirements/REQUIREMENTS.md) L1–L8 | ✅ |
 | 用命令重建模组的世界，先问一次再删 | [REQUIREMENTS](requirements/REQUIREMENTS.md) C4 | ✅ `/renew` |
 

@@ -72,7 +72,7 @@ public static class SegmentBuilder
 		(Main.worldSurface, Main.rockLayer) = (made.Max(one => one.Surface), made.Max(one => one.Rock));
 		LongMap.Set(made);
 		for (int i = 1; i < seeds.Count; i++)
-			JoinSeas(i * width);
+			JoinSeas(i * width, seeds[i - 1] ^ seeds[i] * 31);
 	}
 
 	private static Segment MakeOne(int seed, int width, GenerationProgress progress)
@@ -105,7 +105,7 @@ public static class SegmentBuilder
 	/// Both sides have a sea already, but its surface and its depth differ, and the outermost columns are not meant to be seen.
 	/// The lower surface counts for both. The beach of the other side goes down as much, less and less with the distance.
 	/// </summary>
-	private static void JoinSeas(int seam)
+	private static void JoinSeas(int seam, int seed)
 	{
 		int left = WaterAt(seam - Blend), right = WaterAt(seam + Blend), water = Math.Max(left, right);
 		int[] before = new int[2 * LongMap.SeaReach], after = new int[before.Length];
@@ -126,6 +126,7 @@ public static class SegmentBuilder
 			if (after[i] != before[i])
 				ShapeColumn(seam - LongMap.SeaReach + i, before[i], after[i]);
 		}
+		SeamMixer.Mix(seam, x => after[x - seam + LongMap.SeaReach] + SandAt(x) + FirmAt(x), seed);
 		foreach (int side in new[] { -1, 1 }) // From the middle to the beach. Low land behind it stays dry.
 		{
 			for (int i = LongMap.SeaReach; i >= 0 && i < before.Length && after[i] > water; i += side)
@@ -140,12 +141,16 @@ public static class SegmentBuilder
 
 	private static float Smooth(float part) => part * part * (3 - 2 * part);
 
+	// How thick the sand is, and the hard sand under it. Not the same everywhere, so that no straight line is left.
+	private static int SandAt(int x) => 14 + (int)(3 * MathF.Sin(x * 0.07f) + 2 * MathF.Sin(x * 0.23f));
+	private static int FirmAt(int x) => 12 + (int)(4 * MathF.Sin(x * 0.05f + 2) + 3 * MathF.Sin(x * 0.19f));
+
 	private static void ShapeColumn(int x, int before, int after)
 	{
-		const int sand = 14, firm = 26; // Below the floor.
+		int sand = SandAt(x), firm = sand + FirmAt(x); // Below the floor.
 		for (int y = Math.Min(before, after) - 60; y < after; y++)
 			Main.tile[x, y].ClearEverything();
-		for (int y = after; y < Math.Max(before, after + firm); y++)
+		for (int y = after; y < after + firm; y++)
 		{
 			Tile tile = Main.tile[x, y];
 			bool isSolid = tile.HasTile && Main.tileSolid[tile.TileType];

@@ -1,4 +1,4 @@
-"""Long maps of several parts with seas between them (LW1-LW4, LW7 of docs/requirements/LONG_WORLD.md): the parts, the seams, the monsters of the sea.
+"""Long maps of several parts with seas between them (LW1-LW4, LW7, LW8 of docs/requirements/LONG_WORLD.md): the parts, the seams, the monsters of the sea.
 
 usage: world_test.py WORK_FOLDER --world WORLD.wld [--port 18450] [--keep FOLDER]
 """

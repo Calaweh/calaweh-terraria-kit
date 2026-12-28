@@ -74,12 +74,17 @@ public class MoneyCommand : ModCommand
 			caller.Reply(Mod.GetLocalization("Powers.money.Which").Format(Most), Color.LightGray);
 			return;
 		}
+		Give(caller.Player, gold);
+		caller.Reply(Mod.GetLocalization("Powers.money.Given").Format(gold), Color.Gold);
+	}
+
+	internal static void Give(Player player, int gold)
+	{
 		int[] coins = Utils.CoinsSplit((long)gold * Item.buyPrice(gold: 1)); // Copper, silver, gold, platinum.
 		for (int i = 0; i < coins.Length; i++)
 		{
 			if (coins[i] > 0)
-				caller.Player.QuickSpawnItem(caller.Player.GetSource_Misc("Money"), ItemID.CopperCoin + i, coins[i]);
+				player.QuickSpawnItem(player.GetSource_Misc("Money"), ItemID.CopperCoin + i, coins[i]);
 		}
-		caller.Reply(Mod.GetLocalization("Powers.money.Given").Format(gold), Color.Gold);
 	}
 }

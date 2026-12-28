@@ -66,6 +66,7 @@ public class LandVillages : ModSystem
 		for (int i = 0; i < all.Count; i++)
 			LookAtPlace(all[i], LandBuilder.Built.First(town => town.Key == all[i].Key), i);
 		LookAtKinds(all);
+		Prepared.Look((number, what, value) => Say(number, what, Convert.ToInt32(value)));
 		Neighbourhood(all);
 		Again();
 	}
