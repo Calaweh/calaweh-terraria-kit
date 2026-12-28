@@ -106,7 +106,7 @@ public class HotReload : Mod
 	{
 		if (WorldGen.generatingWorld || Main.gameMenu && !Main.dedServ && Main.menuMode == 10)
 			return; // Another thread makes, loads or saves a world.
-		if (!Main.dedServ && Main.gameMenu && Main.menuMode == 0 && ReturnToWorld.Try())
+		if (!Main.dedServ && Main.gameMenu && Main.menuMode == 0 && !mods.Values.Any(w => w.NeedsReload) && ReturnToWorld.Try())
 			return;
 		foreach (Watched watched in mods.Values)
 		{
@@ -355,6 +355,11 @@ public class HotReload : Mod
 		ReturnToWorld.Remember();
 		foreach (Watched watched in mods.Values)
 			watched.Patches.Remove();
+		if (Subworlds.Current != null)
+		{
+			Subworlds.Leave(); // This goes on in the main menu, see above.
+			return;
+		}
 		stopped = true; // Nothing else may start until the mods are loaded again.
 		Main.menuMode = 10;
 		Main.gameMenu = true;
