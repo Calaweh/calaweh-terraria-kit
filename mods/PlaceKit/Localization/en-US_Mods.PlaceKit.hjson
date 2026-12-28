@@ -142,6 +142,13 @@ Talk: {
 	No: No
 	Other: "Something else ({0}/{1})"
 	Relieved: Good. For a moment you worried me.
+	Never: "All right, then not."
+
+	Groups: {
+		Chat: Talk
+		Work: Work for you
+		Peace: War and peace
+	}
 }
 
 Topics: {
@@ -391,6 +398,7 @@ Orders: {
 	Stow.DisplayName: "carrying things to the storehouse"
 	Tend.DisplayName: "tending trees and herbs"
 	Thin.DisplayName: "felling a tree for wood"
+	Quarry.DisplayName: "digging in the mine"
 	DigOre.DisplayName: "digging ore"
 	FellTrees.DisplayName: "felling trees"
 	Escort.DisplayName: "going along as a fighter"

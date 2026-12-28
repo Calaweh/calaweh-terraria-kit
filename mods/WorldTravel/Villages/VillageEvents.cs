@@ -90,12 +90,21 @@ public class VillageFestival : PlaceEvent
 	}
 }
 
-/// <summary>No wild monsters where people live. Only attacks bring them there.</summary>
+/// <summary>
+/// No wild monsters where people live. Only attacks bring them there. In the deep town only where people have built something, or put a background wall or a fence on the ground:
+/// the game itself asks for a wall at a point in the air from which it looks for the ground, so that a low wall changes nothing.
+/// </summary>
 public class QuietVillages : GlobalNPC
 {
+	private const int Mine = 45; // Tiles below the lowest door.
+
 	public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
 	{
-		if (SubworldLibrary.SubworldSystem.IsActive<VillageCoast>() && Atlas.At(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY) is Place place && place.Is("village"))
+		(int x, int y) = (spawnInfo.SpawnTileX, spawnInfo.SpawnTileY);
+		if (SubworldLibrary.SubworldSystem.Current is VillageCoast or VillageDeep && Atlas.At(x, y) is Place place && place.Is("village")
+			&& (!place.Is("deep") || y > Main.spawnTileY + Mine || HasWall(x, y - 1) || HasWall(x, y + 2) || spawnInfo.Water || !PlaceKit.Orders.Ground.IsNatural(Main.tile[x, y].TileType))) // Also not on roofs, floors and bridges, nor in the lake.
 			pool.Clear();
 	}
+
+	private static bool HasWall(int x, int y) => Main.tile[x, y].WallType is > 0 and var wall && (Main.wallHouse[wall] || WallID.Sets.AllowsWind[wall]);
 }

@@ -62,10 +62,15 @@ public class Ogre : ModNPC, IActor
 		Move<NPC> slam = ModContent.GetInstance<Slam>(), rush = ModContent.GetInstance<Rush>();
 		stages = new Stage<NPC>[]
 		{
-			new(new Option<NPC>(slam, 2), new Option<NPC>(rush, When: npc => npc.HasValidTarget)) { Pause = 20 },
+			new(new Option<NPC>(slam, 2, When: _ => MayRepeat(slam)), new Option<NPC>(rush, When: npc => npc.HasValidTarget && MayRepeat(rush))) { Pause = 20 },
 			new(Moves<NPC>.Find("ActionProbe/Combo")) { Begins = npc => npc.life < npc.lifeMax / 2, Opening = ModContent.GetInstance<Roar>(), Pause = 10 },
 		};
 	}
+
+	/// <summary>The last move, and how often it came in a row. The test sees only four moves, and by chance they could all be the same.</summary>
+	internal static (Move<NPC> Move, int Times) Last;
+
+	private static bool MayRepeat(Move<NPC> move) => Last.Move != move || Last.Times < 2;
 
 	public override void SetDefaults() => (NPC.width, NPC.height, NPC.lifeMax, NPC.damage, NPC.aiStyle, NPC.knockBackResist) = (40, 48, 1000, 10, -1, 0);
 	public override void AI() => NPC.TargetClosest();

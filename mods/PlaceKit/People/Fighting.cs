@@ -45,7 +45,13 @@ public class Defend : Habit
 	/// <summary>In updates, from one blow to the next.</summary>
 	public static int Pace(Item weapon) => weapon.useAnimation + Rest;
 
-	protected static Entity FindEnemy(Resident who)
+	/// <summary>In tiles: how far from the place an enemy still matters.</summary>
+	protected virtual float Around => 10;
+
+	/// <summary>Whether they can do anything about this one.</summary>
+	protected virtual bool Takes(Resident who, Entity enemy) => true;
+
+	protected Entity FindEnemy(Resident who)
 	{
 		Entity nearest = null;
 		float best = Sight;
@@ -57,14 +63,14 @@ public class Defend : Habit
 
 		void Offer(Entity entity, bool isEnemy)
 		{
-			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? who.Home).DistanceTo(entity.Center) < 10))
+			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && distance < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
 				(nearest, best) = (entity, distance);
 		}
 	}
 
 	private static Place Helped(Resident who) => who.Persona.Order?.Helps is string key ? Atlas.Find(key) : null;
 
-	private static bool IsEnemy(Resident who, NPC npc)
+	protected static bool IsEnemy(Resident who, NPC npc)
 	{
 		if (npc.friendly || npc.dontTakeDamage || npc.CountsAsACritter)
 			return false;
@@ -105,17 +111,14 @@ public class Shoot : Defend
 	public override Point? Goal(Resident who) => FindEnemy(who) is Entity enemy && !CanSee(who, enemy) ? enemy.Bottom.ToTileCoordinates() : null;
 	public override float Reach => 10;
 
-	private static bool CanSee(Resident who, Entity enemy) =>
+	protected virtual bool CanSee(Resident who, Entity enemy) =>
 		enemy.Distance(who.NPC.Center) < Range && Collision.CanHitLine(who.NPC.position, who.NPC.width, 20, enemy.position, enemy.width, enemy.height);
 
 	public override void Act(Resident who)
 	{
-		if (who.Weapon is not Item bow || FindEnemy(who) is not Entity enemy || !CanSee(who, enemy))
+		if (who.Weapon is not Item bow || who.HabitTime % Pace(bow) > 0 || FindEnemy(who) is not Entity enemy || !CanSee(who, enemy)) // They do not turn while they shoot.
 			return;
 		NPC npc = who.NPC;
-		int time = who.HabitTime % Pace(bow);
-		if (time > 0) // They do not turn while they shoot.
-			return;
 		float speed = bow.shootSpeed + ArrowSpeed, duration = enemy.Distance(npc.Center) / speed, falls = Math.Max(0, duration - FliesStraight);
 		Vector2 target = enemy.Center + enemy.velocity * duration * 0.5f - new Vector2(0, ArrowWeight / 2 * falls * falls);
 		who.Aim = npc.DirectionTo(target);

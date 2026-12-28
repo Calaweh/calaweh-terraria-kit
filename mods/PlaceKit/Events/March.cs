@@ -107,7 +107,7 @@ public class March : GlobalNPC
 			npc.velocity.X *= 0.8f;
 		if (npc.collideX && npc.velocity.Y == 0 && !(Atlas.IsAuthority && Resident.OpenDoor(npc, npc.direction) != null))
 			npc.velocity.Y = -jump;
-		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY);
+		Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed, ref npc.gfxOffY, holdsMatching: Walker.Of(npc).Rise == 1);
 		return enemy;
 	}
 

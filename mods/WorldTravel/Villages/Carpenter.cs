@@ -107,7 +107,8 @@ public static class Carpenter
 		return Main.tile[left, y].HasTile && Main.tile[left, y].TileType == type;
 	}
 
-	private static void Door(int x, int bottom, int item)
+	/// <summary>One door, in a wall that is already there.</summary>
+	public static void Door(int x, int bottom, int item)
 	{
 		int top = bottom - DoorHeight + 1;
 		ClearArea(x, x, top, bottom);
@@ -162,7 +163,8 @@ public static class Carpenter
 		{
 			bool isLeft = WorldGen.genRand.NextBool();
 			rope = isLeft ? left + 3 : right - 3;
-			Platform(rope - 1, rope + 1, floor - Storey, style.Platform);
+			for (int i = 1; i < design.Floors; i++)
+				Platform(rope - 1, rope + 1, floor - i * Storey, style.Platform);
 			for (int y = ceiling + 1; y < floor; y++)
 				Block(rope, y, TileID.Rope);
 		}

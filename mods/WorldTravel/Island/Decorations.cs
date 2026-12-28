@@ -83,6 +83,9 @@ public class Decoration : ModTile
 	/// <summary>Is fixed to a wall instead of standing or hanging.</summary>
 	public bool OnWall { get; init; }
 
+	/// <summary>A row on which people stand, like the planter boxes of the game. It carries itself.</summary>
+	public bool Carries { get; init; }
+
 	/// <summary>Can be cut with any weapon, like grass.</summary>
 	public bool Soft { get; init; }
 
@@ -103,6 +106,7 @@ public class Decoration : ModTile
 		Main.tileNoAttach[Type] = true;
 		Main.tileLavaDeath[Type] = true;
 		Main.tileCut[Type] = Soft;
+		Main.tileSolid[Type] = Main.tileSolidTop[Type] = Carries;
 		Main.tileLighted[Type] = Light != Vector3.Zero;
 		TileID.Sets.DisableSmartCursor[Type] = true;
 
@@ -115,10 +119,10 @@ public class Decoration : ModTile
 		TileObjectData.newTile.WaterDeath = false;
 		TileObjectData.newTile.WaterPlacement = LiquidPlacement.Allowed;
 		TileObjectData.newTile.Origin = new Point16(0, Hangs ? 0 : Height - 1);
-		TileObjectData.newTile.AnchorBottom = Hangs || OnWall ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop, Width, 0);
+		TileObjectData.newTile.AnchorBottom = Hangs || OnWall || Carries ? AnchorData.Empty : new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop, Width, 0);
 		TileObjectData.newTile.AnchorTop = Hangs ? new AnchorData(AnchorType.SolidTile, Width, 0) : AnchorData.Empty;
 		TileObjectData.newTile.AnchorWall = OnWall;
-		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : OnWall ? 0 : 2; // Reaches a little into the rock, so it looks rooted.
+		TileObjectData.newTile.DrawYOffset = Hangs ? -2 : OnWall || Carries ? 0 : 2; // Reaches a little into the rock, so it looks rooted.
 		TileObjectData.addTile(Type);
 
 		if (Frames > 1)
@@ -148,7 +152,7 @@ public class Decoration : ModTile
 			return false;
 		for (int i = x; i < x + Width; i++)
 		{
-			if (!OnWall && !WorldGen.SolidTile(i, support) && (Hangs || !IsFloor(Main.tile[i, support])))
+			if (!OnWall && !Carries && !WorldGen.SolidTile(i, support) && (Hangs || !IsFloor(Main.tile[i, support])))
 				return false;
 			for (int j = top; j < top + Height; j++)
 			{

@@ -33,7 +33,15 @@ public sealed record Style
 
 	/// <summary>The style of a village by its tag, or null.</summary>
 	public static Style Of(PlaceKit.Places.Place place)
-		=> place.Is("fishing") ? Fishing : place.Is("farming") ? Farming : place.Is("market") ? Market : place.Is("forest") ? Forest : place.Is("mountain") ? Mountain : null;
+		=> place.Is("fishing") ? Fishing : place.Is("farming") ? Farming : place.Is("market") ? Market : place.Is("forest") ? Forest : place.Is("mountain") ? Mountain : place.Is("deep") ? Town : null;
+
+	/// <summary>The town over the mine: walls of stone below, timber above.</summary>
+	public static readonly Style Town = new()
+	{
+		Frame = TileID.WoodBlock, Wall = ItemID.WhiteDynastyWall, Roof = TileID.RedDynastyShingles, Platform = ItemID.WoodPlatform, Door = ItemID.WoodenDoor, Bed = ItemID.Bed,
+		Table = ItemID.WoodenTable, Chair = ItemID.WoodenChair, Bookcase = ItemID.Bookcase, Dresser = ItemID.Dresser, Lantern = ItemID.ChainLantern,
+		Shapes = new[] { RoofShape.Gable, RoofShape.Hip, RoofShape.Gambrel },
+	};
 
 	public static readonly Style
 		Fishing = new()

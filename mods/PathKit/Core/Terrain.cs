@@ -20,7 +20,7 @@ public sealed class Terrain(int width, int height, Func<int, int, Cell> read)
 	private sealed class Square
 	{
 		public readonly Cell[] Cells = new Cell[Size * Size];
-		public int Version, LastUse;
+		public int Version, Shape, LastUse;
 	}
 
 	private readonly int columns = (width >> Shift) + 1;
@@ -44,6 +44,12 @@ public sealed class Terrain(int width, int height, Func<int, int, Cell> read)
 	/// <summary>Another number after every change in this square.</summary>
 	public int VersionOf(int square) => Get(square).Version;
 
+	/// <summary>Like <see cref="VersionOf"/>, but a door that opens or closes does not count. For those who open doors by themselves.</summary>
+	public int ShapeOf(int square) => Get(square).Shape;
+
+	/// <summary>A door is the same, whether it is open or closed.</summary>
+	private static Cell WithoutDoor(Cell cell) => (cell & Cell.Door) != 0 ? Cell.Door : cell;
+
 	private Square Get(int number)
 	{
 		Square square = squares[number];
@@ -57,18 +63,19 @@ public sealed class Terrain(int width, int height, Func<int, int, Cell> read)
 		return square;
 	}
 
-	private bool Read(int number, Square square)
+	private (bool Any, bool Shape) Read(int number, Square square)
 	{
 		(int left, int top) = (number % columns << Shift, number / columns << Shift);
-		bool isChanged = false;
+		bool isChanged = false, isOther = false;
 		for (int i = 0; i < square.Cells.Length; i++)
 		{
 			(int x, int y) = (left + (i & Mask), top + (i >> Shift));
 			Cell cell = x < width && y < height ? read(x, y) : Cell.Wall;
-			isChanged |= square.Cells[i] != cell;
+			if (square.Cells[i] != cell)
+				(isChanged, isOther) = (true, isOther || WithoutDoor(square.Cells[i]) != WithoutDoor(cell));
 			square.Cells[i] = cell;
 		}
-		return isChanged;
+		return (isChanged, isOther);
 	}
 
 	/// <summary>Once per update: compares some squares with the real map, and forgets those that nobody has asked for in a long time.</summary>
@@ -89,8 +96,11 @@ public sealed class Terrain(int width, int height, Func<int, int, Cell> read)
 					return;
 				continue;
 			}
-			if (Read(number, square))
+			(bool any, bool shape) = Read(number, square);
+			if (any)
 				square.Version = now;
+			if (shape)
+				square.Shape = now;
 			looking++;
 		}
 	}

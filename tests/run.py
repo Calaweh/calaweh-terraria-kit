@@ -52,6 +52,8 @@ TESTS = [
     Test("ways", "commit", 0.8, (WAYS, MONSTERS, "tests/way_test.py", "tests/probes/MonsterProbe/"), "{python} tests/way_test.py {work} --world {world} --port 18740"),
     Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
+    Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
+    Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),
     Test("crowds", "later", 1.2, ("mods/CrowdKit/", WAYS, "tests/crowd_test.py", "tests/probes/CrowdProbe/"), "{python} tests/crowd_test.py {work} --world {world} --port 18850"),

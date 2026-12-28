@@ -18,7 +18,7 @@ namespace VillageProbe;
 public class VillageProbe : Mod;
 
 /// <summary>Looks at the coast with its villages once a player is there. Writes "number what value" to $VILLAGES/report.txt. Only with VILLAGES set.</summary>
-public class Recorder : ModSystem
+public partial class Recorder : ModSystem
 {
 	private static readonly string Folder = Environment.GetEnvironmentVariable("VILLAGES");
 
@@ -39,9 +39,9 @@ public class Recorder : ModSystem
 
 	public override void PostUpdateEverything()
 	{
-		if (Folder == null || !SubworldSystem.IsActive<VillageCoast>() || !Main.player.Any(player => player.active) || --wait > 0)
+		if (Folder == null || !(IsDeep ? SubworldSystem.IsActive<VillageDeep>() : SubworldSystem.IsActive<VillageCoast>()) || !Main.player.Any(player => player.active) || --wait > 0)
 			return;
-		steps ??= Steps().GetEnumerator();
+		steps ??= (IsDeep ? DeepSteps() : Steps()).GetEnumerator();
 		wait = steps.MoveNext() ? steps.Current : int.MaxValue;
 	}
 
@@ -132,12 +132,12 @@ public class Recorder : ModSystem
 		}
 	}
 
-	private void Walk(Place place, List<Resident> bodies, string where, bool isDay, double time, Func<Resident, bool> isThere)
+	/// <param name="longest">Seconds. Across a whole village it takes about 60.</param>
+	private void Walk(Place place, List<Resident> bodies, string where, bool isDay, double time, Func<Resident, bool> isThere, int longest = 80, string number = "U5")
 	{
-		const int longest = 80; // Seconds. Across a whole village it takes about 60.
 		(Main.dayTime, Main.time, Main.raining) = (isDay, time, false);
 		var before = bodies.ToDictionary(body => body, body => body.NPC.Bottom);
-		int jumps = 0, updates = 0;
+		int jumps = 0, updates = 0, begun = Paths.Planner?.Begun ?? 0;
 		long begin = System.Diagnostics.Stopwatch.GetTimestamp();
 		for (; updates < longest * 60 && (updates < 120 || !bodies.All(isThere)); updates++)
 		{
@@ -153,8 +153,8 @@ public class Recorder : ModSystem
 				before[body] = body.NPC.Bottom;
 			}
 		}
-		Say("U5", $"{place.Name}: people who do not get to {where} on foot in {longest} s", bodies.Count(body => !isThere(body)) + jumps);
-		Say("info", $"{place.Name} to {where}", FormattableString.Invariant($"{updates / 60} s, {System.Diagnostics.Stopwatch.GetElapsedTime(begin).TotalMilliseconds / updates:0.000} ms per update"));
+		Say(number, $"{place.Name}: people who do not get to {where} on foot in {longest} s", bodies.Count(body => !isThere(body)) + jumps);
+		Say("info", $"{place.Name} to {where}", FormattableString.Invariant($"{updates / 60} s, {System.Diagnostics.Stopwatch.GetElapsedTime(begin).TotalMilliseconds / updates:0.000} ms per update, {(Paths.Planner?.Begun ?? 0) - begun} maps of the way for {bodies.Count} people"));
 		foreach (Resident body in bodies.Where(body => !isThere(body)))
 			Say("info", $"{body.Persona.Job.Name} {body.Habit.Name} is late, at", body.NPC.Bottom / 16);
 	}
@@ -371,7 +371,7 @@ public class Recorder : ModSystem
 				writer.Write((short)tile.WallFrameX);
 				writer.Write((short)tile.WallFrameY);
 				writer.Write((short)tile.LiquidAmount);
-				writer.Write((short)(tile.IsHalfBlock ? 5 : (int)tile.Slope));
+				writer.Write((short)((tile.IsHalfBlock ? 5 : (int)tile.Slope) + 16 * tile.TileColor));
 			}
 		}
 		File.WriteAllLines(Folder + "/names.txt", Enumerable.Range(TileID.Count, TileLoader.TileCount - TileID.Count).Select(type => $"{type} {TileLoader.GetTile(type).Texture} {(Main.tileSolid[type] ? 1 : 0)}"));

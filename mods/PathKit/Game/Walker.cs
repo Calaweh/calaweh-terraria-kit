@@ -41,6 +41,9 @@ public sealed class Walker
 	/// <summary>Wants to go down through a platform.</summary>
 	public bool IsGoingDown { get; private set; }
 
+	/// <summary>Tiles from the feet up to the next step of a walk. An edge of a platform is no wall: only whoever wants to go up can step or jump on it.</summary>
+	public int Rise { get; private set; }
+
 	/// <summary>About how many tiles until the end of the way.</summary>
 	public int Left => steps.Count - next + beyond;
 
@@ -55,7 +58,7 @@ public sealed class Walker
 	{
 		planner?.Forget(question);
 		steps.Clear();
-		(next, beyond, age, lost, isNew, IsClimbing, IsGoingDown, IsBlocked) = (0, 0, AgainWithoutWay, 0, false, false, false, false);
+		(next, beyond, age, lost, isNew, IsClimbing, IsGoingDown, IsBlocked, Rise) = (0, 0, AgainWithoutWay, 0, false, false, false, false, 0);
 	}
 
 	/// <summary>Climbs by itself. Walking is left to the caller, who knows the speed.</summary>
@@ -65,7 +68,7 @@ public sealed class Walker
 	/// <returns>False when no way is known, or at its end.</returns>
 	public bool Follow(NPC npc, Point to, out int direction, int tolerance = 0)
 	{
-		(direction, IsGoingDown) = (0, false);
+		(direction, IsGoingDown, Rise) = (0, false, 0);
 		Ask(npc, new Spot(to.X, to.Y), tolerance);
 		Advance(npc);
 		if (next >= steps.Count)
@@ -81,7 +84,7 @@ public sealed class Walker
 		float away = step.Spot.X * 16 + 8 - npc.Center.X;
 		if (step.How is How.Walk or How.Dig)
 		{
-			IsClimbing = false;
+			(IsClimbing, Rise) = (false, Math.Max(0, (int)Math.Round(npc.Bottom.Y / 16 - step.Spot.Y)));
 			bool isOverEdge = step.Spot.Y * 16 - npc.Bottom.Y > 8; // Still on the last block with a heel: a bit further, and they come down.
 			if (InTheWay(npc) != null)
 				return true; // They stand still until it is gone.
@@ -107,7 +110,7 @@ public sealed class Walker
 			last++;
 		float up = npc.Bottom.Y - steps[last].Spot.Y * 16;
 		(IsClimbing, IsGoingDown) = (true, up < 0);
-		npc.velocity = new Vector2(away * 0.2f, up > 0 ? -Math.Min(ClimbSpeed, up) - Weight : Math.Min(ClimbSpeed, -up));
+		npc.velocity = new Vector2(away * 0.2f, Math.Clamp(-up, -ClimbSpeed, ClimbSpeed) - Weight); // Exactly to the edge: whoever is a little too low falls through a platform.
 		return true;
 	}
 

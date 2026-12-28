@@ -20,6 +20,9 @@ import math
 import os
 import sys
 
+import village as v
+from materials import rgb
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 
@@ -416,3 +419,37 @@ def main(folder):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+
+
+INK = (43, 37, 33)
+
+
+def hay_box():
+    """A planter box of one row, built like those that the Dryad sells: a cover that hangs over the edge, one bright board, a dark bottom and small feet.
+    Five pieces of one block: the left end, three for the middle, the right end."""
+    dark, low, board, bright, top = (rgb(c) for c in ("#4c392f", "#694d3e", "#8e664c", "#a57a5a", "#b98d68"))
+    straw = [rgb(c) for c in ("#6e5722", "#a08030", "#d3b04c", "#f0dc8e")]
+    row = np.zeros((8, 40, 4), np.uint8)
+
+    def put(x, y, w, h, color):
+        row[y:y + h, x:x + w] = [*color[:3], 255]
+
+    put(1, 0, 38, 7, dark)
+    put(1, 6, 38, 1, INK)
+    for x in (1, 38):  # The ends.
+        put(x, 3, 1, 4, INK)
+    for x in (2, 35):  # Feet.
+        put(x, 7, 3, 1, INK)
+    for x in range(2, 38):
+        put(x, 4, 1, 1, (board, bright, bright, low, board, bright, top, board, low, bright, board)[x * 7 % 11])
+        put(x, 5, 1, 1, low if x % 9 == 4 else dark)
+    for x in range(0, 40):  # Straw on dry earth. It hangs down here and there.
+        put(x, 0, 1, 1, straw[(x * 5 % 7) < 3])
+        put(x, 1, 1, 1, straw[(2, 3, 2, 1, 2, 2, 3, 1, 2)[x * 4 % 9]])
+        put(x, 2, 1, 1, (straw[1], low, straw[2], low, straw[0], straw[1], low)[x * 3 % 7])
+        if x * 5 % 13 in (2, 6) and 2 < x < 37:
+            put(x, 3, 1, 1, straw[x % 2])
+    row[0, [0, 39]] = 0
+    put(0, 1, 1, 2, straw[0])
+    put(39, 1, 1, 2, straw[0])
+    return [Image.fromarray(row[:, i * 8:i * 8 + 8].copy()) for i in range(5)]

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit;
+using PlaceKit.Life;
 using PlaceKit.People;
 using PlaceKit.Places;
 using PlaceKit.Sides;
@@ -303,39 +304,41 @@ public partial class Recorder
 		Say("V6", "an old friend is a stranger", player.GetModPlayer<Memory>().TimesMet(place, baker) == 9 && later.Any(text => IsFrom(text, "OldFriend", 3)) && !later.Any(text => IsFrom(text, "FirstMeeting", 3)));
 		Say("V5", "a text has gaps", later.All(text => text.Length > 3 && !text.Contains('{') && !text.Contains("Mods.")));
 
-		var titles = new List<string>();
+		// Everything is in the menu at once, and one click is enough.
 		Greet();
-		do
-		{
-			titles.Add(Buttons().First);
-			Press(false);
-		}
-		while (Buttons().First != titles[0] && titles.Count < 30);
+		List<Topic> Topics() => Conversation.TopicsWith(body).ToList();
+		string[] titles = Topics().Select(topic => topic.Title.Value).ToArray();
 		Say("V5", "topics are missing: " + string.Join(", ", titles), titles.SequenceEqual(new[] { "AskWork", "AskPlace", "AskPeople", "AskOrders", "AskBag", "", "HireDigger", "HireWoodcutter", "HireFighter", "HireGuard", "Fight" }.Select(name => name == "" ? Title("PlaceProbe", "AskBread") : Title("PlaceKit", name))));
-		Say("V5", "the topics do not begin again", Buttons().First == titles[0]);
-		for (int i = 0; i < titles.Count - 1; i++)
+		Say("V12", "the buttons of the game are still in the way", Buttons() == ("", ""));
+		Say("V12", "a topic stands in the wrong column", Topics().All(topic => topic.Group == (topic is Hire ? TopicGroup.Work : topic is PlaceKit.People.Fight or Apologize ? TopicGroup.Peace : TopicGroup.Chat)));
+		foreach (Topic topic in Topics().Where(topic => topic is not PlaceKit.People.Fight))
 		{
-			string answer = Press(true); // For hiring, this is the question with the price.
-			Say("V5", $"no answer to {titles[i]}: {answer}", answer.Length > 3 && !answer.Contains('{') || i is 0 or 5); // The probe has no texts.
-			if (Buttons().First != titles[i])
+			Conversation.Choose(topic);
+			string answer = Main.npcChatText; // For hiring, this is the question with the price.
+			Say("V5", $"no answer to {topic.Title.Value}: {answer}", answer.Length > 3 && !answer.Contains('{') || topic.Name == "AskBread" || topic is AskWork); // The probe has no texts.
+			Say("V12", $"{topic.Name} asks at the wrong time", topic.Question == null == (Conversation.Asked == null));
+			if (Conversation.Asked != null)
 				Press(false); // No, thank you.
-			Press(false);
+			Say("V12", $"{topic.Name} is still asked after No", Conversation.Asked == null && !baker.IsHired);
 		}
 
 		// War is asked twice.
-		Press(true);
-		Say("R7", "one click is enough for a war", !War.IsAtWar(player, place));
+		Topic Of<T>() => Topics().Find(topic => topic is T);
+		Conversation.Choose(Of<PlaceKit.People.Fight>());
+		Say("R7", "one click is enough for a war", !War.IsAtWar(player, place) && Conversation.Asked is PlaceKit.People.Fight);
 		Press(false);
-		Say("R7", "a war begins after No", !War.IsAtWar(player, place) && Buttons().First == Title("PlaceKit", "Fight"));
-		Press(true);
+		Say("R7", "a war begins after No", !War.IsAtWar(player, place));
+		Conversation.Choose(Of<PlaceKit.People.Fight>());
+		Conversation.Choose(Of<PlaceKit.People.Fight>());
+		Say("R7", "clicking twice at the same place is enough for a war", !War.IsAtWar(player, place));
 		Press(true);
 		Say("R7", "war cannot be declared by talking", War.IsAtWar(player, place));
-		Say("V5", "people are friendly in a war", Enumerable.Range(0, 10).All(_ => IsFrom(Greet(), "AtWar", 2)) && Buttons() == (Title("PlaceKit", "Apologize"), ""));
+		Say("V5", "people are friendly in a war", Enumerable.Range(0, 10).All(_ => IsFrom(Greet(), "AtWar", 2)) && Topics().Single() is Apologize);
 		player.inventory[0] = new Item(ItemID.GoldCoin, 5);
-		Press(true);
+		Conversation.Choose(Of<Apologize>());
 		bool still = War.IsAtWar(player, place);
 		Press(true);
-		Say("R8", "an apology by talking does not work", still && !War.IsAtWar(player, place) && Buttons().First == titles[0]);
+		Say("R8", "an apology by talking does not work", still && !War.IsAtWar(player, place) && Topics()[0].Title.Value == titles[0]);
 		Main.netMode = NetmodeID.Server;
 		Atlas.SetState<Calm>(place);
 	}

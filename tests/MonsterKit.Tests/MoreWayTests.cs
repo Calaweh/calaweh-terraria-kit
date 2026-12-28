@@ -580,6 +580,35 @@ public static class MoreWayTests
 		Check.Equal(0, planner.Waiting, "nobody waiting with tolerance");
 	}
 
+	[Test("O13")]
+	public static void An_open_door_is_no_new_map()
+	{
+		var board = new Board(
+			"################",
+			"........D.......",
+			"........D.......",
+			"A.......D......B",
+			"################");
+		var planner = new Planner(board.Terrain);
+		void Door(Cell cell)
+		{
+			for (int row = 1; row <= 3; row++)
+				board.Put(board.P(8, row), cell);
+			Pump(planner, 90);
+		}
+		Solve(planner, Body.Player, board.A, board.B);
+		int begun = planner.Begun;
+		Cell[] states = { Cell.Door, Cell.Wall | Cell.Door };
+		for (int i = 0; i < 6; i++)
+		{
+			Door(states[i % 2]);
+			Check.Equal(Answer.Found, Solve(planner, Body.Player, board.A, board.B).Answer, "the way through the door");
+		}
+		Check.Equal(begun, planner.Begun, "maps after a door was opened and closed");
+		Door(Cell.Wall);
+		Check.True(Solve(planner, Body.Player, board.A, board.B).Answer != Answer.Found, "a wall in place of the door is noticed");
+	}
+
 	[Test("Y4")]
 	public static void Planner_notices_walls_and_holes()
 	{

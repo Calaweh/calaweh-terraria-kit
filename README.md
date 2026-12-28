@@ -58,7 +58,7 @@ Eleven mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 
 | 命令 | 作用 | 模组 |
 |---|---|---|
-| `/travel`、`/travel village`、`/home` | 去小岛、去村庄海岸、回主世界 | WorldTravel |
+| `/travel`、`/travel village`、`/travel deep`、`/home` | 去小岛、去村庄海岸、去地脉镇、回主世界 | WorldTravel |
 | `/renew [名字]` | 删掉一个模组世界并重建，会先问你；主世界不受影响（只限单人） | WorldTravel |
 | `/god` `/fast` `/fly` `/dig` `/tp` | 无敌、加速、飞行、快速挖掘、传送，再输入一次关闭 | WorldTravel |
 | `/monsters` | 召唤示范怪物 | MonsterKit |

@@ -13,8 +13,6 @@ namespace WorldTravel.Villages;
 /// <param name="Jobs">Who moves in first. When there are more beds, it starts again from the beginning.</param>
 public sealed record Village(string Name, Style Style, int Cover, params string[] Jobs)
 {
-	private const int MostPeople = 10;
-
 	private readonly HashSet<HouseDesign> built = new();
 
 	public List<Spot> Spots { get; } = new();
@@ -22,6 +20,8 @@ public sealed record Village(string Name, Style Style, int Cover, params string[
 	public int Right { get; set; }
 	public int Top { get; set; } = int.MaxValue;
 	public int Bottom { get; set; }
+
+	public int MostPeople { get; init; } = 10;
 
 	public string Title => $"Mods.WorldTravel.Villages.{Name}";
 

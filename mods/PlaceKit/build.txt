@@ -1,5 +1,5 @@
 displayName = PlaceKit
 author = Calaweh
-version = 0.7
-modReferences = PathKit@0.3
+version = 0.8
+modReferences = PathKit@0.4
 weakReferences = ActionKit@0.2

@@ -5,6 +5,7 @@ using PlaceKit.Events;
 using PlaceKit.Places;
 using PlaceKit.Sides;
 using Terraria;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -66,10 +67,16 @@ public abstract class Remark : PlaceContent
 	}
 }
 
+/// <summary>The columns of <see cref="TalkMenu"/>.</summary>
+public enum TopicGroup { Chat, Work, Peace }
+
 /// <summary>Something that a player can ask or do in a conversation.</summary>
 public abstract class Topic : PlaceContent
 {
 	public virtual LocalizedText Title => Text(nameof(Title), PrettyPrintName);
+
+	/// <summary>Where it stands in the menu: to talk, to have something done, or war and peace.</summary>
+	public virtual TopicGroup Group => TopicGroup.Chat;
 
 	/// <summary>Small numbers come first.</summary>
 	public virtual float Order => 10;
@@ -88,60 +95,70 @@ public abstract class Topic : PlaceContent
 	public override void SetStaticDefaults() => (_, _) = (Title, Question);
 }
 
-/// <summary>The open conversation of the player on this computer. Two buttons: this topic, and another one.</summary>
-internal static class Conversation
+/// <summary>The open conversation of the player on this computer. <see cref="TalkMenu"/> shows all topics; with a gamepad there are two buttons, this topic and another one.</summary>
+public static class Conversation
 {
-	private static Talk talk;
 	private static List<Topic> topics = new();
 	private static int chosen;
-	private static bool asksAgain;
+
+	public static Talk Talk { get; private set; }
+
+	/// <summary>What waits for a yes or no, or null.</summary>
+	public static Topic Asked { get; private set; }
 
 	private static string Text(string key, params object[] values) => Language.GetTextValue("Mods.PlaceKit.Talk." + key, values);
 
-	public static string Begin(Resident resident)
+	internal static string Begin(Resident resident)
 	{
 		int times = Main.LocalPlayer.GetModPlayer<Memory>().Meet(resident.Home, resident.Persona);
-		talk = new Talk(Main.LocalPlayer, resident, times);
-		(chosen, asksAgain) = (0, false);
-		return Remark.Pick("Greeting", talk) ?? "...";
+		Talk = new Talk(Main.LocalPlayer, resident, times);
+		(chosen, Asked) = (0, null);
+		return Remark.Pick("Greeting", Talk) ?? "...";
 	}
 
-	private static Topic Now()
+	/// <summary>All that can be chosen now, in order. Empty when somebody else is talked to.</summary>
+	public static IReadOnlyList<Topic> TopicsWith(Resident resident)
 	{
-		topics = PlaceContent.All<Topic>().Cast<Topic>().Where(topic => topic.Fits(talk)).OrderBy(topic => topic.Order).ToList();
-		return topics.Count == 0 ? null : topics[chosen %= topics.Count];
+		if (Talk?.Resident != resident || resident.Persona == null)
+			return Array.Empty<Topic>();
+		return topics = PlaceContent.All<Topic>().Cast<Topic>().Where(topic => topic.Fits(Talk)).OrderBy(topic => topic.Order).ToList();
 	}
 
-	public static void SetButtons(ref string first, ref string second)
+	/// <summary>One click on a topic: it is answered, or asked first when it has a question.</summary>
+	public static void Choose(Topic topic)
 	{
-		if (talk?.Resident.Persona == null || Now() is not Topic topic)
+		if (!TopicsWith(Talk?.Resident).Contains(topic))
 			return;
-		first = asksAgain ? Text("Yes") : topic.Title.Value;
-		second = asksAgain ? Text("No") : topics.Count > 1 ? Text("Other", chosen + 1, topics.Count) : "";
+		chosen = topics.IndexOf(topic);
+		Asked = topic.Question == null ? null : topic;
+		Main.npcChatText = Asked != null ? Talk.Fill(topic.Question, topic.PriceFor(Talk)) : topic.Answer(Talk);
 	}
 
-	public static void Press(bool isFirst)
+	private static void Confirm(bool isYes)
 	{
-		if (talk?.Resident.Persona == null || Now() is not Topic topic)
+		Topic topic = Asked;
+		Asked = null;
+		Main.npcChatText = !isYes ? Text(topic.Group == TopicGroup.Peace ? "Relieved" : "Never") : topic.Fits(Talk) ? topic.Answer(Talk) : "...";
+	}
+
+	internal static void SetButtons(ref string first, ref string second)
+	{
+		if (Asked != null)
+			(first, second) = (Text("Yes"), Text("No"));
+		else if (PlayerInput.UsingGamepad && TopicsWith(Talk?.Resident).Count > 0)
+			(first, second) = (topics[chosen %= topics.Count].Title.Value, topics.Count > 1 ? Text("Other", chosen + 1, topics.Count) : "");
+	}
+
+	internal static void Press(bool isFirst)
+	{
+		if (Talk?.Resident.Persona == null)
 			return;
-		if (!isFirst)
-		{
-			if (asksAgain)
-				Main.npcChatText = Text("Relieved");
-			else
-				chosen++;
-			asksAgain = false;
-		}
-		else if (topic.Question is LocalizedText question && !asksAgain)
-		{
-			Main.npcChatText = talk.Fill(question, topic.PriceFor(talk));
-			asksAgain = true;
-		}
-		else
-		{
-			asksAgain = false;
-			Main.npcChatText = topic.Answer(talk);
-		}
+		if (Asked != null)
+			Confirm(isFirst);
+		else if (!isFirst)
+			chosen++;
+		else if (TopicsWith(Talk.Resident).Count > 0)
+			Choose(topics[chosen % topics.Count]);
 	}
 }
 

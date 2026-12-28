@@ -150,6 +150,10 @@ def main():
     for i, frame in enumerate(frames):
         running.paste(frame, (0, i * frame.height))
     save(running, f"{folder}/VillageFountain.png")
+    boxes = Image.new("RGBA", (5 * 9, 9))  # Not trimmed: the pieces have to meet.
+    for i, piece in enumerate(props.hay_box()):
+        boxes.paste(piece, (i * 9, 0))
+    save(boxes, f"{folder}/VillageHayBox.png")
     save(turning_sails(), f"{folder}/Sails.png")
     save(props.trade_cart(), f"{folder}/TradeCart.png")
 

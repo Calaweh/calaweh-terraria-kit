@@ -169,12 +169,12 @@ public abstract class Gather : Commission
 
 public class DigOre : Gather
 {
+	/// <summary>Ore or gems of the game or of any mod.</summary>
+	public static bool IsOre(int x, int y) => Main.tile[x, y] is { HasTile: true } tile && (TileID.Sets.Ore[tile.TileType] || tile.TileType is TileID.Sapphire or TileID.Ruby or TileID.Emerald or TileID.Topaz or TileID.Amethyst or TileID.Diamond);
+
 	protected override bool IsWanted(int x, int y)
 	{
-		Tile tile = Main.tile[x, y];
-		if (!tile.HasTile || !(TileID.Sets.Ore[tile.TileType] || tile.TileType is TileID.Sapphire or TileID.Ruby or TileID.Emerald or TileID.Topaz or TileID.Amethyst or TileID.Diamond))
-			return false;
-		return (Item == 0 || Crafts.ItemOfTile(tile.TileType, 0) == Item) && Ground.MayDig(Atlas.At(x, y) ?? Place, x, y);
+		return IsOre(x, y) && (Item == 0 || Crafts.ItemOfTile(Main.tile[x, y].TileType, 0) == Item) && Ground.MayDig(Atlas.At(x, y) ?? Place, x, y);
 	}
 
 	protected override bool IsLoot(Item item) => Item > 0 ? item.type == Item : item.createTile >= TileID.Dirt && TileID.Sets.Ore[item.createTile] || item.type is >= ItemID.Sapphire and <= ItemID.Diamond;
@@ -309,6 +309,7 @@ public abstract class ServerTopic : Topic
 /// <summary>Base for asking somebody to work for a player.</summary>
 public abstract class Hire : ServerTopic
 {
+	public override TopicGroup Group => TopicGroup.Work;
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 
 	public override bool Fits(Talk talk) => base.Fits(talk) && PlaceKitConfig.Rules.PeopleCanBeHired && !talk.Persona.IsHired && !talk.Place.State.IsDangerous;
@@ -391,6 +392,7 @@ public class HireGuard : HireFighter
 /// <summary>Sends somebody home again.</summary>
 public class Dismiss : ServerTopic
 {
+	public override TopicGroup Group => TopicGroup.Work;
 	public override float Order => 0;
 	public override bool Fits(Talk talk) => base.Fits(talk) && talk.Persona.IsHired;
 
@@ -494,6 +496,7 @@ public class GiveItem : ServerTopic
 /// <summary>Asks the people to build one more house, with the plan that a player has marked last or one of their own.</summary>
 public class AskHouse : ServerTopic
 {
+	public override TopicGroup Group => TopicGroup.Work;
 	public override float Order => 24;
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 	public override bool Fits(Talk talk) => base.Fits(talk) && talk.Job.Builds;
