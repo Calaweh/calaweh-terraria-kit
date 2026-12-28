@@ -36,3 +36,6 @@ desktop.ini
 *.pem
 *.key
 .claude/settings.local.json
+
+# Notes that stay on this computer.
+*.local.md
