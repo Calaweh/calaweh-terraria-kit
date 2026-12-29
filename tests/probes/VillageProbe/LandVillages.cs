@@ -59,6 +59,7 @@ public class LandVillages : ModSystem
 		foreach (Segment part in LongMap.Segments)
 			LookAtPart(part, all.Where(place => LongMap.At(place.Area.Center.X)?.Left == part.Left).ToList());
 		Say("V13", "villages without an altar " + string.Join(" ", all.Where(place => !place.Get<PlaceKit.Hearts.Heart>().IsStanding).Select(place => $"{place.Key} {place.Area} {string.Join(",", place.Spots.Select(spot => spot.Kind).Distinct())}")), all.Count(place => !place.Get<PlaceKit.Hearts.Heart>().IsStanding));
+		Say("R13", "villages without a bell " + string.Join(" ", all.Where(place => !place.SpotsOf("bell").Any()).Select(place => place.Key)), all.Count(place => !place.SpotsOf("bell").Any()));
 		Say("I19", "kinds of land without a village anywhere: " + string.Join(" ", LandVillage.All.Where(land => !all.Any(place => place.Is(land.Tag))).Select(land => land.Tag)), LandVillage.All.Count(land => !all.Any(place => place.Is(land.Tag))));
 		Say("I7", "villages that look like another one", LandBuilder.Built.Count - LandBuilder.Built.Select(town => town.Form).Distinct().Count());
 		Say("I7", "ways to arrange a village that are missing of 5", Math.Max(0, 5 - LandBuilder.Built.Select(town => town.How).Distinct().Count()));
