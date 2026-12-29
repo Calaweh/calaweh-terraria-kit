@@ -1,5 +1,19 @@
 OnlyHost: Only the host can do this.
 
+Configs.ActionEffects: {
+	DisplayName: Effects
+
+	Amount: {
+		Label: Particles
+		Tooltip: Percent of the particles. 0 also leaves the ready-made effects away
+	}
+
+	Shakes: {
+		Label: Screen shake
+		Tooltip: The picture shakes when a move hits
+	}
+}
+
 Configs.ActionConfig: {
 	DisplayName: Rules
 
@@ -20,6 +34,7 @@ Fx: {
 	Failed: "This one cannot be shown: {0}"
 
 	Groups: {
+		Particle: "Particles"
 		Dust: "Dust"
 		Gore: "Gore"
 		Ready: "Ready-made"

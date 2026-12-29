@@ -1,5 +1,19 @@
 OnlyHost: 只有主机可以这样做。
 
+Configs.ActionEffects: {
+	DisplayName: 特效
+
+	Amount: {
+		Label: 粒子数量
+		Tooltip: 百分之几的粒子。0 时现成特效也不放
+	}
+
+	Shakes: {
+		Label: 震屏
+		Tooltip: 招式打中时镜头抖一下
+	}
+}
+
 Configs.ActionConfig: {
 	DisplayName: 规则
 
@@ -20,6 +34,7 @@ Fx: {
 	Failed: "这个放不出来：{0}"
 
 	Groups: {
+		Particle: "新版粒子"
 		Dust: "尘粒"
 		Gore: "碎块"
 		Ready: "现成特效"

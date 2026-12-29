@@ -18,7 +18,7 @@ namespace ActionProbe;
 public class ActionProbe : Mod { }
 
 /// <summary>A boss, a digger and two players on a real server.</summary>
-public class Checks : ModSystem
+public partial class Checks : ModSystem
 {
 	private static readonly string Output = Environment.GetEnvironmentVariable("ACTION_RESULT");
 
@@ -85,6 +85,7 @@ public class Checks : ModSystem
 			Kept();
 			Mirror();
 			Locally(one);
+			CheckEffects();
 		}
 		Large(now);
 		Dig(now);

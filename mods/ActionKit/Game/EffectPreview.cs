@@ -217,6 +217,12 @@ public class EffectShow : ModSystem
 		foreach ((string name, SoundStyle sound) in new[] { ("Item1", SoundID.Item1), ("Item14", SoundID.Item14), ("Item29", SoundID.Item29), ("Item35", SoundID.Item35), ("Roar", SoundID.Roar), ("Thunder", SoundID.Thunder) })
 			Add("Sound", name, (_, at) => SoundEngine.PlaySound(sound, at));
 
+		foreach ((string name, Color color) in new[] { ("Gold", Color.Gold), ("Ice", Color.LightSkyBlue), ("Violet", Color.MediumPurple) })
+			Add("Particle", name, (_, at) => For(time =>
+			{
+				if (time < 90)
+					Effects.Spark(at, color, 4, 5);
+			}));
 		Add("Warning", "Area", (player, at) => For(time => Warnings.Area(new Rectangle((int)at.X - 96, (int)player.Bottom.Y - 48, 192, 48), time / (float)Lasting)));
 		Add("Warning", "Line", (player, _) => For(time => Warnings.Line(player.Center, player.Center + new Vector2(player.direction * 480, 0), 32, time / (float)Lasting)));
 		return list;

@@ -282,6 +282,10 @@
 | Z12 | `mods/ActionKit/Game/PlayerMoves.cs` `mods/ActionKit/Game/Packets.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z13 | `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z14 | `mods/ActionKit/Game/Actor.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
+| Z15 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | — | 部分 |
+| Z16 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | — | 部分 |
+| Z17 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | — | 自动 |
+| Z18 | `mods/ActionKit/ActionEffects.cs` `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | — | 自动 |
 
 ## 地基（[FOUNDATION.md](requirements/FOUNDATION.md)）
 
