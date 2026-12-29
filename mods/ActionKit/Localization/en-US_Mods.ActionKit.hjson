@@ -12,6 +12,11 @@ Configs.ActionEffects: {
 		Label: Screen shake
 		Tooltip: The picture shakes when a move hits
 	}
+
+	Canvas: {
+		Label: Pixel canvas
+		Tooltip: Trails and glowing things with pixels as large as those of the game. Off: they are not shown
+	}
 }
 
 Configs.ActionConfig: {
@@ -46,5 +51,6 @@ Fx: {
 		Text: "Floating text"
 		Sound: "Sound"
 		Warning: "Attack warning"
+		Pixel: Pixel canvas
 	}
 }

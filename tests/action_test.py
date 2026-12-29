@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-REQUIREMENTS = ("Z4", "Z7", "Z8", "Z9", "Z10", "Z11", "Z12", "Z13", "Z14", "Z15", "Z16", "Z17", "Z18")
+REQUIREMENTS = ("Z4", "Z7", "Z8", "Z9", "Z10", "Z11", "Z12", "Z13", "Z14", "Z15", "Z16", "Z17", "Z18", "GA12")
 MOVE = 0  # The kind of packet.
 
 

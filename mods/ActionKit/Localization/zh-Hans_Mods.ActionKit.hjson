@@ -12,6 +12,11 @@ Configs.ActionEffects: {
 		Label: 震屏
 		Tooltip: 招式打中时镜头抖一下
 	}
+
+	Canvas: {
+		Label: "像素画布"
+		Tooltip: "拖尾和发光的东西，像素和游戏一样大。关掉就不显示"
+	}
 }
 
 Configs.ActionConfig: {
@@ -46,5 +51,6 @@ Fx: {
 		Text: "浮动文字"
 		Sound: "声音"
 		Warning: "出招预警"
+		Pixel: "像素画布"
 	}
 }

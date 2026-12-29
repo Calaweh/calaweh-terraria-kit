@@ -305,6 +305,7 @@
 | Y12 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y13 | `mods/PlaceKit/Life/Living.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 未达标 |
+| Y15 | `tools/hot.py` | `tests/probes/BaseProbe/BaseProbe.cs` | — | 自动 |
 
 ## 居民的生态（[ECOLOGY.md](requirements/ECOLOGY.md)）
 
@@ -451,7 +452,7 @@
 | GA9 | `tools/inside.py` `docs/guides/PORTING.md` | `tests/run.py` | PlaceKit-0.8 | 自动 |
 | GA10 | `mods/PlaceKit/Calls.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA11 | `mods/WindowKit/Window.cs` `mods/WindowKit/Pad.cs` `mods/WindowKit/Core/Steps.cs` `mods/WindowKit/ChoiceWindow.cs` | `tests/MonsterKit.Tests/WindowTests.cs`，人工 158–161 | WindowKit-0.1 | 部分 |
-| GA12 | — | — | — | 未做 |
+| GA12 | `mods/ActionKit/Game/Canvas.cs` `mods/ActionKit/Game/Trail.cs` `mods/ActionKit/Core/Ribbon.cs` | `tests/action_test.py` `tests/MonsterKit.Tests/ActionTests.cs`，人工 162 | ActionKit-0.2 | 部分 |
 
 ## Boss 战框架（[ENCOUNTERS.md](requirements/ENCOUNTERS.md)）
 

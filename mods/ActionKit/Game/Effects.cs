@@ -84,7 +84,7 @@ public class Effects : ModSystem
 		return true;
 	}
 
-	private static bool Seen(Vector2 at) => Shows && at.X > Main.screenPosition.X - Margin && at.X < Main.screenPosition.X + Main.screenWidth + Margin
+	internal static bool Seen(Vector2 at) => Shows && at.X > Main.screenPosition.X - Margin && at.X < Main.screenPosition.X + Main.screenWidth + Margin
 		&& at.Y > Main.screenPosition.Y - Margin && at.Y < Main.screenPosition.Y + Main.screenHeight + Margin;
 
 	public override void Load()
@@ -102,6 +102,7 @@ public class Effects : ModSystem
 	private static void Draw(On_Main.orig_DrawDust orig, Main main)
 	{
 		orig(main);
+		Canvas.DrawOnScreen();
 		if (Sparks == 0)
 			return;
 		Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);

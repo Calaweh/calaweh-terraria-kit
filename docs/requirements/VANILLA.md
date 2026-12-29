@@ -36,6 +36,8 @@
 | 大地图上换图标，或不显示 | `GlobalPlace.MapIcon`、`GlobalPlace.IsOnMap` |
 | 新怪物没有某样配套 | 在 `tests/probes/VillageProbe/Monsters.cs` 写下原因，否则测试不过 |
 | 做一个窗口 | WindowKit：写一个类继承 `Window`；只要问一句话就继承 `ChoiceWindow` |
+| 拖尾 | ActionKit：`new Trail(宽度, 颜色)`，每次更新调用 `Follow`，消失时调用 `Leave` |
+| 画成像素风的特效 | ActionKit：每次更新调用 `Canvas.Paint(位置, 怎么画)` |
 | 窗口能用手柄 | 每个按钮调用原版的 `SetSnapPoint`，其余不用管 |
 
 只能用关于世界的条件。地点没有玩家，“玩家在哪个地形”这类条件在这里没有意义。

@@ -19,4 +19,7 @@ public class ActionEffects : ModConfig
 
 	[DefaultValue(true)]
 	public bool Shakes;
+
+	[DefaultValue(true)]
+	public bool Canvas;
 }

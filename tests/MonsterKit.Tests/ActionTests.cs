@@ -254,4 +254,24 @@ public static class ActionTests
 		Check.Equal(2, fighter.Number, "stages do not go back");
 		Check.Equal(1, who.Diary.Count(line => line == "roar+"), "openings");
 	}
+
+	[Test("GA12")]
+	public static void A_ribbon_follows_the_way_and_keeps_its_width()
+	{
+		var cuts = new Ribbon.Cut[Ribbon.CutsFor(40)];
+		Vector2[] way = Enumerable.Range(0, 20).Select(i => new Vector2(i * 10, 30 * MathF.Sin(i * 0.5f))).ToArray();
+		int made = Ribbon.Build(way, along => 8 * (1 - along), cuts);
+		Check.Equal(Ribbon.CutsFor(20), made, "cuts");
+		for (int i = 0; i < made; i++)
+			Check.True(MathF.Abs(Vector2.Distance(cuts[i].Left, cuts[i].Right) - 16 * (1 - cuts[i].Along)) < 0.01f, $"width of cut {i}");
+		for (int i = 0; i < way.Length; i++)
+			Check.True(Vector2.Distance((cuts[i * Ribbon.Smooth].Left + cuts[i * Ribbon.Smooth].Right) / 2, way[i]) < 0.01f, $"it leaves the way at {i}");
+		Check.True(cuts[0].Along == 0 && cuts[made - 1].Along == 1, "from the head to the end");
+
+		Check.Equal(0, Ribbon.Build(new Vector2[1], _ => 8, cuts), "a single place");
+		Check.Equal(0, Ribbon.Build(new Vector2[10], _ => 8, cuts), "standing still");
+		Vector2[] stops = { new(50, 0), new(50, 0), new(50, 0), new(40, 0), new(30, 0) };
+		made = Ribbon.Build(stops, _ => 8, cuts);
+		Check.True(made > 0 && cuts.Take(made).All(cut => float.IsFinite(cut.Left.X) && float.IsFinite(cut.Left.Y)), "it has stopped");
+	}
 }

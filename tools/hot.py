@@ -70,7 +70,8 @@ def build(name, source, place=WORK):
     environment = dict(os.environ, PATH=dotnet + ":" + os.environ["PATH"], DOTNET_ROOT=dotnet, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", NUGET_PACKAGES=WORK + "/nuget", DOTNET_CLI_HOME=WORK + "/home")
     environment["LD_LIBRARY_PATH"] = WORK + "/tModLoader/Libraries/Native/Linux"  # As its own start script does. Needed to convert pictures.
     needs = [f"-p:{need}Path={WORK}/ModSources/{need}/bin/Debug/net8.0/{need}.dll" for need in NEEDS.get(name, ())]
-    output = subprocess.run(["dotnet", "build", "-v", "q", f"-p:ExtraBuildModFlags=-tmlsavedirectory {place}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
+    # Without Optimize the compiler makes code for a debugger, which the game never speeds up.
+    output = subprocess.run(["dotnet", "build", "-v", "q", "-p:Optimize=true", f"-p:ExtraBuildModFlags=-tmlsavedirectory {place}/save", f"-p:SubworldLibraryPath={WORK}/SubworldLibrary.dll", *needs], cwd=target, env=environment, capture_output=True, text=True).stdout
     if not os.path.exists(result):
         raise SystemExit("\n".join(sorted({line for line in output.splitlines() if "error" in line.lower()})) or output)
     return result

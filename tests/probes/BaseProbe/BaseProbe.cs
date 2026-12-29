@@ -331,6 +331,7 @@ public class Recorder : ModSystem
 					all.Add($"{Name(type)}.{field.Name} {Name(field.FieldType)}");
 			}
 			File.WriteAllLines($"{folder}/api-{mod.Name}.txt", all);
+			Must("Y15", $"{mod.Name} is compiled without optimization", mod.Code.GetCustomAttribute<DebuggableAttribute>() is not { IsJITOptimizerDisabled: true });
 		}
 	}
 

@@ -226,6 +226,13 @@ public class EffectShow : ModSystem
 			}));
 		Add("Warning", "Area", (player, at) => For(time => Warnings.Area(new Rectangle((int)at.X - 96, (int)player.Bottom.Y - 48, 192, 48), time / (float)Lasting)));
 		Add("Warning", "Line", (player, _) => For(time => Warnings.Line(player.Center, player.Center + new Vector2(player.direction * 480, 0), 32, time / (float)Lasting)));
+
+		Add("Pixel", "Trail", (player, at) =>
+		{
+			var trail = new Trail(along => 10 * (1 - along), along => Color.Lerp(Color.MediumPurple, Color.Transparent, along), 30);
+			For(time => trail.Follow(at + new Vector2(MathF.Cos(time * 0.09f) * 120, MathF.Sin(time * 0.18f) * 50)), trail.Leave);
+		});
+		Add("Pixel", "Square", (_, at) => For(time => Canvas.Paint(at, batch => batch.Draw(Terraria.GameContent.TextureAssets.MagicPixel.Value, at, new Rectangle(0, 0, 1, 1), Color.Gold, time * 0.03f, new Vector2(0.5f), 60, Microsoft.Xna.Framework.Graphics.SpriteEffects.None, 0))));
 		return list;
 	}
 }
