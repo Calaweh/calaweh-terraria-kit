@@ -229,6 +229,11 @@ public class CollectTaxes : Order
 	{
 		if (worker.Persona.Owes > 0)
 			Money.Collect(worker.Persona);
+		foreach (Persona who in People.All) // Whoever is passed on the way pays then, and need not be walked to.
+		{
+			if (CanPay(who) && People.BodyOf(who) is NPC passed && IsWithReach(passed.Center - worker.NPC.Center))
+				Money.Collect(who);
+		}
 		time++;
 		if (People.ById(target) is not Persona next || !CanPay(next) || People.BodyOf(next) is not NPC body)
 		{
@@ -246,12 +251,7 @@ public class CollectTaxes : Order
 		}
 		Vector2 away = body.Center - worker.NPC.Center;
 		isFar = Distance(body.Center, worker.NPC.Center) > Far;
-		if (Math.Abs(away.X) < Near && Math.Abs(away.Y) < SameFloor)
-		{
-			Money.Collect(next);
-			(target, time) = (0, 0);
-		}
-		else if (time > limit)
+		if (time > limit)
 		{
 			missed.Add(next.Id);
 			(target, time) = (0, 0);
@@ -263,6 +263,8 @@ public class CollectTaxes : Order
 
 	private Persona Next(Vector2 from) => People.All.Where(who => CanPay(who) && !missed.Contains(who.Id) && People.BodyOf(who) != null)
 		.MinBy(who => Distance(People.BodyOf(who).Center, from));
+
+	private static bool IsWithReach(Vector2 away) => Math.Abs(away.X) < Near && Math.Abs(away.Y) < SameFloor;
 
 	/// <summary>In pixels. Storeys are climbed, which takes longer.</summary>
 	private static int Distance(Vector2 one, Vector2 other) => (int)(Math.Abs(one.X - other.X) + 3 * Math.Abs(one.Y - other.Y));
