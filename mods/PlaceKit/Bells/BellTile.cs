@@ -55,6 +55,7 @@ public class BellTile : ModTile
 				var here = new Point(ground.X + away, y);
 				if (ways.PriceFrom(new PathKit.Core.Spot(here.X, here.Y)) == null || !HasRoom(place, here))
 					continue;
+				Clear(here);
 				WorldGen.PlaceObject(here.X, here.Y - 1, ModContent.TileType<BellTile>(), mute: true);
 				if (!StandsOn(here))
 					continue;
@@ -80,14 +81,19 @@ public class BellTile : ModTile
 					return false;
 			}
 		}
+		return true;
+	}
+
+	/// <summary>Makes the floor flat, and takes away grass and flowers.</summary>
+	private static void Clear(Point ground)
+	{
 		for (int x = ground.X; x < ground.X + Wide; x++)
 		{
 			Tile floor = Main.tile[x, ground.Y];
 			(floor.Slope, floor.IsHalfBlock) = (SlopeType.Solid, false);
 			for (int y = ground.Y - High; y < ground.Y; y++)
-				Main.tile[x, y].ClearTile(); // Grass and flowers.
+				Main.tile[x, y].ClearTile();
 		}
-		return true;
 	}
 
 	public override void PlaceInWorld(int i, int j, Item item) // Only on the computer of that player.

@@ -110,8 +110,10 @@ public static class LandBuilder
 		built.Add(town);
 		Place place = town.Settle();
 		if (place != null)
+		{
 			Villages.Village.AddAltar(place);
 			Villages.Village.AddBell(place);
+		}
 		Log($"{town.Key} at {town.Area}: {place?.Get<Population>().All.Count} people, {town.Missed} missed; {town.Form}");
 		return place;
 	}

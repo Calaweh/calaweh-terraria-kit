@@ -69,7 +69,7 @@
 | G4 | `tests/run.py` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 | G7 | `tests/run.py` | `tests/judge_test.py` | — | 自动 |
-| G8 | `mods/ActionKit/Game/EffectPreview.cs` | 人工 154 | — | 人工 |
+| G8 | `mods/ActionKit/Game/EffectPreview.cs` | 人工 154 | ActionKit-0.2 | 人工 |
 
 ## 注射椅（[INFUSER.md](requirements/INFUSER.md)）
 
@@ -101,13 +101,13 @@
 | R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | R12 | `mods/PlaceKit/Hearts/Heart.cs` `mods/PlaceKit/Hearts/AltarTile.cs` | `tests/work_test.py`，人工 144、145 | PlaceKit-0.8 | 部分 |
-| R13 | `mods/PlaceKit/Bells/Alarm.cs` `mods/PlaceKit/Bells/BellTile.cs` `art/scripts/bell.py` | `tests/work_test.py`，人工 151、152 | — | 部分 |
-| R14 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
-| R15 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
-| R16 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
-| R17 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 153 | — | 部分 |
-| R18 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Law/Deed.cs` | `tests/work_test.py` | — | 自动 |
-| R19 | `mods/PlaceKit/Life/Haggle.cs` | `tests/work_test.py` | — | 自动 |
+| R13 | `mods/PlaceKit/Bells/Alarm.cs` `mods/PlaceKit/Bells/BellTile.cs` `art/scripts/bell.py` | `tests/work_test.py`，人工 151、152 | PlaceKit-0.8 | 部分 |
+| R14 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| R15 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| R16 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| R17 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 153 | PlaceKit-0.8 | 部分 |
+| R18 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Law/Deed.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
+| R19 | `mods/PlaceKit/Life/Haggle.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.8 | 部分 |
 | V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
@@ -282,10 +282,10 @@
 | Z12 | `mods/ActionKit/Game/PlayerMoves.cs` `mods/ActionKit/Game/Packets.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z13 | `mods/ActionKit/Game/Actor.cs` `mods/ActionKit/Game/Breaking.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 | Z14 | `mods/ActionKit/Game/Actor.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
-| Z15 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | — | 部分 |
-| Z16 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | — | 部分 |
-| Z17 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | — | 自动 |
-| Z18 | `mods/ActionKit/ActionEffects.cs` `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | — | 自动 |
+| Z15 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | ActionKit-0.2 | 部分 |
+| Z16 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py`，人工 155 | ActionKit-0.2 | 部分 |
+| Z17 | `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
+| Z18 | `mods/ActionKit/ActionEffects.cs` `mods/ActionKit/Game/Effects.cs` | `tests/action_test.py` | ActionKit-0.2 | 自动 |
 
 ## 地基（[FOUNDATION.md](requirements/FOUNDATION.md)）
 

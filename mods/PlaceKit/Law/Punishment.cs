@@ -73,6 +73,9 @@ public abstract class Approach : PlaceContent
 	/// <summary>They need not be near: they have no bodies on the way, and <see cref="OnBegin"/> puts them where they arrive.</summary>
 	public virtual bool Summons => false;
 
+	/// <summary>In updates, from the beginning until they move or do anything.</summary>
+	public virtual int Waits => 0;
+
 	/// <summary>They have just been sent.</summary>
 	public virtual void OnBegin(Place place, Player player, IReadOnlyList<Persona> group) { }
 
@@ -129,8 +132,7 @@ public class HeartCall : Approach
 	/// <summary>In tiles from the place.</summary>
 	public const int Range = 600;
 
-	/// <summary>In updates, from their arrival until they move.</summary>
-	public const int Waits = 180;
+	public override int Waits => 180;
 
 	private const int Nearest = 10, Farthest = 18; // Tiles beside the player.
 

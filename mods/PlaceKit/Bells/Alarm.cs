@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit.People;
 using PlaceKit.Places;
+using PlaceKit.Sides;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -22,8 +23,9 @@ public class Alarm : PlaceData
 
 	private const int Beyond = 10, Sight = 60; // Tiles: around the place, and how far a guard sees.
 	private const int Quiet = 60, Patience = 12; // Seconds after a danger without a new one, and for reaching the bell.
+	private const int Remembers = 5; // Seconds: so long a guard goes on to the bell after the enemies are out of sight.
 
-	private int quiet, waited;
+	private int quiet, waited, unseen;
 	private bool isStruck, wasRung;
 
 	/// <summary>The <see cref="Persona.Id"/> of who is on the way to the bell, or -1.</summary>
@@ -58,6 +60,8 @@ public class Alarm : PlaceData
 			Atlas.TellAgain(Place);
 		bool struck = isStruck;
 		isStruck = false;
+		if (!PlaceKitConfig.Rules.AlarmBell || !Place.State.IsNormal)
+			Forget(); // Nobody stands at the bell when it is war already.
 		if (!PlaceKitConfig.Rules.AlarmBell)
 			return;
 		if (wasRung && Place.State.IsNormal)
@@ -73,10 +77,15 @@ public class Alarm : PlaceData
 		}
 		if (!Place.State.IsNormal)
 			return;
-		if (quiet > 0 || !isSeen && !struck)
+		if (quiet > 0)
 		{
-			quiet = Math.Max(0, quiet - 1);
-			Ringer = -1;
+			quiet--;
+			return;
+		}
+		unseen = isSeen || struck ? 0 : unseen + 1;
+		if (unseen > 0 && (Ringer < 0 || unseen > Remembers))
+		{
+			Forget();
 			return;
 		}
 		if (struck || bell is not Point where || guards.Count == 0 || ++waited > Patience)
@@ -93,14 +102,20 @@ public class Alarm : PlaceData
 	{
 		if (!Atlas.IsAuthority || !Place.State.IsNormal)
 			return;
-		(Ringer, waited, wasRung) = (-1, 0, true);
+		Forget();
+		wasRung = true;
 		Atlas.SetState<Alert>(Place);
 	}
+
+	/// <summary>Nobody goes to the bell.</summary>
+	private void Forget() => (Ringer, waited, unseen) = (-1, 0, 0);
 
 	private List<Resident> Guards()
 	{
 		var guards = new List<Resident>();
 		var people = Place.Get<Population>();
+		if (!people.IsShown)
+			return guards; // Looking for bodies that are not there takes long.
 		foreach (Persona persona in people.All)
 		{
 			if (persona.Job.Fights && !persona.IsHired && !persona.IsAway && persona.Order == null && people.BodyOf(persona)?.ModNPC is Resident { IsDown: false } body)
@@ -149,6 +164,13 @@ public class AlarmHits : GlobalNPC
 	{
 		if (target.ModNPC is Resident who && npc.ModNPC is not Resident && !npc.friendly)
 			who.Home?.Get<Alarm>().Struck(target.Center);
+	}
+
+	public override void OnHitByProjectile(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone)
+	{
+		// Players have no side here, and places settle their fights as a war.
+		if (npc.ModNPC is Resident who && projectile.GetGlobalProjectile<Thrown>().Side is string side && Side.PlaceOf(side) == null)
+			who.Home?.Get<Alarm>().Struck(npc.Center);
 	}
 }
 

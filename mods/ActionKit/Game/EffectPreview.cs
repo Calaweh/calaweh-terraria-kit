@@ -23,8 +23,6 @@ public class EffectPreview : ModCommand
 	public override string Usage => "/fx [number] | next | back | auto | stop";
 	public override string Description => Mod.GetLocalization("Fx.Description").Value;
 
-	private static int chosen = -1;
-
 	public override void Action(CommandCaller caller, string input, string[] args)
 	{
 		var list = EffectShow.All;
@@ -33,11 +31,11 @@ public class EffectPreview : ModCommand
 		if (word == "stop")
 			EffectShow.Stop();
 		else if (word == "auto")
-			EffectShow.Auto(chosen);
+			EffectShow.Auto(EffectShow.Chosen);
 		else if (word == "next" || word == "back" || int.TryParse(word, out number) && number >= 1 && number <= list.Count)
 		{
-			chosen = word == "next" ? (chosen + 1) % list.Count : word == "back" ? (Math.Max(chosen, 0) + list.Count - 1) % list.Count : number - 1;
-			EffectShow.Show(chosen);
+			int chosen = EffectShow.Chosen;
+			EffectShow.Show(word == "next" ? (chosen + 1) % list.Count : word == "back" ? (Math.Max(chosen, 0) + list.Count - 1) % list.Count : number - 1);
 		}
 		else
 		{
@@ -64,6 +62,9 @@ public class EffectShow : ModSystem
 	private static Action ending;
 	private static int left, next = -1, wait;
 
+	/// <summary>What was shown last, or -1.</summary>
+	internal static int Chosen { get; private set; } = -1;
+
 	public static IReadOnlyList<Effect> All => all ??= Make();
 
 	internal static string NameOf(string group) => ModContent.GetInstance<ActionKit>().GetLocalization("Fx.Groups." + group).Value;
@@ -88,7 +89,7 @@ public class EffectShow : ModSystem
 
 	private static void Play(int index)
 	{
-		Effect effect = All[index];
+		Effect effect = All[Chosen = index];
 		Player player = Main.LocalPlayer;
 		Main.NewText($"{index + 1}/{All.Count}  {NameOf(effect.Group)}: {effect.Name}", Color.Gold);
 		try
@@ -166,7 +167,7 @@ public class EffectShow : ModSystem
 		{
 			Add("Trail", name, (player, _) =>
 			{
-				var shot = Projectile.NewProjectileDirect(player.GetSource_FromThis(), player.Center, new Vector2(player.direction * 7, -2), type, 0, 0, player.whoAmI);
+				var shot = Projectile.NewProjectileDirect(player.GetSource_FromThis(), player.Center, new Vector2(player.direction * 7, -2), type, 0, 0, Main.maxPlayers); // Of nobody: the game would send that of a player to everybody.
 				(shot.friendly, shot.hostile, shot.timeLeft) = (false, false, 120);
 			});
 		}

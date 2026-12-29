@@ -4,6 +4,7 @@ using PlaceKit;
 using PlaceKit.Bells;
 using PlaceKit.Places;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -45,6 +46,28 @@ public partial class Checks
 		Zombies(1, 25);
 		Live(4);
 		Say("R13", "one zombie alarms the village", place.State is Calm);
+
+		// Out of sight for a moment: the guard still goes there, but not for ever.
+		Alarm alarm = place.Get<Alarm>();
+		Vector2 post = Body(watchman, place).NPC.Center;
+		Zombies(3, 25);
+		Live(1);
+		bool isGoing = alarm.Ringer >= 0;
+		Zombies(0, 0);
+		Live(1);
+		Say("R13", "a guard forgets the enemies as soon as they are out of sight", isGoing && (alarm.Ringer >= 0 || place.State is Alert));
+		Live(10, () => place.State is Alert); // They may still ring it.
+		Rest();
+		Zombies(3, 25);
+		Live(1);
+		isGoing = alarm.Ringer >= 0;
+		Atlas.SetState<Attacked>(place);
+		Live(1);
+		Say("R13", "a guard still runs to the bell although the village is attacked already", isGoing && alarm.Ringer < 0);
+		Zombies(0, 0);
+		Atlas.SetState<Calm>(place);
+		Live(8);
+		Body(watchman, place).NPC.Center = post; // Not beside the bell already.
 
 		Zombies(3, 25);
 		int took = Live(20, () => place.State is Alert);
@@ -97,6 +120,19 @@ public partial class Checks
 		biter.active = false;
 		Live(2);
 		Say("R16", "somebody who is hit by a monster calls in vain", place.State is Alert);
+
+		Rest();
+		NPC archer = NPC.NewNPCDirect(null, 100, 100, NPCID.Zombie);
+		Projectile Shoot(IEntitySource source) => Projectile.NewProjectileDirect(source, home, Vector2.Zero, ProjectileID.WoodenArrowHostile, 1, 0);
+		Projectile own = Shoot(Body(watchman, place).NPC.GetSource_FromAI()), arrow = Shoot(archer.GetSource_FromAI());
+		archer.active = false;
+		ModContent.GetInstance<AlarmHits>().OnHitByProjectile(Body(cook, place).NPC, own, default, 1);
+		Live(1);
+		Say("R16", "an arrow of their own guard alarms the village", place.State is Calm);
+		ModContent.GetInstance<AlarmHits>().OnHitByProjectile(Body(cook, place).NPC, arrow, default, 1);
+		(own.active, arrow.active) = (false, false);
+		Live(2);
+		Say("R16", "somebody who is shot by a monster calls in vain", place.State is Alert);
 
 		Zombies(0, 0);
 		Atlas.Remove(place);

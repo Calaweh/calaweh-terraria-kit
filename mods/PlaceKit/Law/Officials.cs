@@ -165,12 +165,12 @@ public class Duty : Order
 			return Progress.Impossible;
 		if (Index > 0 && !Place.Get<Board>().All.OfType<Duty>().Any(duty => duty.Index == 0 && duty.Player == Player))
 			return Progress.Done;
-		if (++Walked > GivesUp * 60 + (Approach.Summons ? HeartCall.Waits : 0) || Age > Lost)
+		if (++Walked > GivesUp * 60 + Approach.Waits || Age > Lost)
 		{
 			HasFled = Index == 0 && Worked == 0;
 			return Progress.Impossible;
 		}
-		if (Index == 0 && (Worked > 0 || worker.NPC.Distance(player.Center) < Punishment.Reach && (!Approach.Summons || Walked > HeartCall.Waits)))
+		if (Index == 0 && (Worked > 0 || worker.NPC.Distance(player.Center) < Punishment.Reach && Walked > Approach.Waits))
 		{
 			Worked++;
 			return Punishment.Work(this, worker, player);

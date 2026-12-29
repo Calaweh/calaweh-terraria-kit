@@ -101,7 +101,7 @@ def main():
         waits = [b - a for a, b in zip([formed] + times, times)]
         print("      strikes while the player runs: " + ", ".join(f"{(t - formed) / 60:.1f} s ({len(strikes[t])})" for t in times))
         check("F16", "joint strikes missing in 20 s of running", max(0, 3 - sum(len(s) > 1 for s in strikes.values())), 0, "")
-        check("F16", "longest time without a strike", max(waits, default=9999) / 60, 8, "s")
+        check("F16", "longest time without a strike", max(waits, default=9999), 480, "updates")  # Of the game: no matter how fast the computer is.
         check("F16", "strikes without a whole warning", unwarned, 0, "")
 
         tell(".slay", "GoblinMage")

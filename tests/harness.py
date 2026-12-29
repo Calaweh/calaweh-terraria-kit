@@ -128,7 +128,7 @@ class Bot:
         threading.Thread(target=self.read, daemon=True).start()
         threading.Thread(target=self.report_position, daemon=True).start()
         if not wait_for(lambda: self.ready or self.gone, 20) or self.gone:
-            raise SystemExit(name + " could not join")
+            raise SystemExit(f"{name} could not join: " + (f"the server closed the connection {self.kicked or ''}" if self.gone else "no answer in 20 s"))
 
     @staticmethod
     def text(value):
