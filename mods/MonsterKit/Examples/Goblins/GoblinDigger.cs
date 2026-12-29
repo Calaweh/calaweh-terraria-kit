@@ -42,6 +42,7 @@ public class GoblinDigger() : ExampleMonster(NPCID.GoblinWarrior), IActor
 	private float? swing; // How far, or null while the pickaxe is on the back.
 
 	public override MonsterTraits Traits => Alone;
+	protected override bool IsInBestiary => true;
 	public override string Texture => "MonsterKit/Examples/Goblins/GoblinDigger";
 	IReadOnlyList<Stage<NPC>> IActor.Stages => stages;
 

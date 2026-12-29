@@ -37,3 +37,10 @@ Command: {
 	Names: "{0}。名字：{1}"
 	Spawned: "召唤了 {0} 只 {1}"
 }
+
+Bestiary: {
+	GoblinMage: "凭空出现在你身边，丢出咒术，又消失不见。"
+	GoblinMarksman: "总是站得远远的，让火箭替它说话。"
+	GoblinGlider: "用偷来的船帆做了翅膀，只是还没学会怎样降落。"
+	GoblinDigger: "墙挡不住它，只会让它更想知道另一边有什么。"
+}

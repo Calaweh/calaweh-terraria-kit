@@ -55,6 +55,8 @@ public sealed class Hands
 	/// <summary>The item that a tree is made of. The game knows it for every kind of tree and ground.</summary>
 	internal static int WoodOf(Point at)
 	{
+		if (drops == null) // The game has changed.
+			return ItemID.Wood;
 		var values = new object[drops.GetParameters().Length];
 		(values[0], values[1], values[2], values[^1]) = (at.X, at.Y, Main.tile[at.X, at.Y], false);
 		drops.Invoke(null, values);

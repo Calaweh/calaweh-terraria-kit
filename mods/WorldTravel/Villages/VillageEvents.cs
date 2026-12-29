@@ -4,6 +4,8 @@ using Microsoft.Xna.Framework;
 using PlaceKit.Events;
 using PlaceKit.Places;
 using Terraria;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -17,17 +19,25 @@ public abstract class RaidingGoblin : ModNPC
 
 	public override string Texture => "Terraria/Images/NPC_" + Look;
 
-	public override void SetStaticDefaults()
-	{
-		Main.npcFrameCount[Type] = Main.npcFrameCount[Look];
-		NPCID.Sets.NPCBestiaryDrawOffset[Type] = new NPCID.Sets.NPCBestiaryDrawModifiers { Hide = true };
-	}
+	public override void SetStaticDefaults() => Main.npcFrameCount[Type] = Main.npcFrameCount[Look];
 
 	public override void SetDefaults()
 	{
 		NPC.CloneDefaults(Look);
 		NPC.aiStyle = -1;
 		AnimationType = Look;
+		Banner = Item.NPCtoBanner(Look);
+		BannerItem = Item.BannerToItem(Banner);
+	}
+
+	public override void SetBestiary(BestiaryDatabase database, BestiaryEntry entry) =>
+		entry.Info.AddRange(new IBestiaryInfoElement[] { BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Invasions.Goblins, new FlavorTextBestiaryInfoElement(Mod.GetLocalizationKey("Bestiary." + Name)) });
+
+	/// <summary>The same as its look in the game.</summary>
+	public override void ModifyNPCLoot(NPCLoot loot)
+	{
+		foreach (IItemDropRule rule in Main.ItemDropsDB.GetRulesForNPCID(Look, false))
+			loot.Add(rule);
 	}
 
 	public override void AI() => March.Walk(NPC, Speed);

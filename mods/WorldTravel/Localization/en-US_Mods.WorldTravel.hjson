@@ -738,3 +738,8 @@ Punishments: {
 	Fine.DisplayName: a fine
 	Restraint.DisplayName: holding you
 }
+
+Bestiary: {
+	GoblinRaider: "Comes for the village square and means to stay there."
+	GoblinRobber: "Light on its feet, and lighter still once the treasury is empty."
+}

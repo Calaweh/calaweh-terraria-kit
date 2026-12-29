@@ -35,6 +35,12 @@ public abstract class GlobalPlace : PlaceContent
 	/// <summary>How much more or less a player pays the people here for their work. 1 is normal. Must be the same on all computers.</summary>
 	public virtual float Price(Place place, Player player) => 1;
 
+	/// <summary>Whether players who have seen it find it on their map. One no is enough.</summary>
+	public virtual bool IsOnMap(Place place) => true;
+
+	/// <summary>Its picture on the map, or null for a flag. The first answer is used.</summary>
+	public virtual ReLogic.Content.Asset<Microsoft.Xna.Framework.Graphics.Texture2D> MapIcon(Place place) => null;
+
 	/// <summary>Once per second, only where the world is calculated.</summary>
 	public virtual void UpdateSecond(Place place) { }
 }

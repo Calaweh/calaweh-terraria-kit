@@ -45,6 +45,7 @@ EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.
 # The longest come first, so that the rest fits beside them. Tests of the level "full" measure speed or traffic, so they run one at a time.
 TESTS = [
     Test("trace", "commit", 0, ("",), "{python} tools/trace.py"),
+    Test("inside", "commit", 0, ("mods/", "tools/inside.py", "docs/guides/PORTING.md"), "{python} tools/inside.py"),  # GA9
     Test("language", "commit", 0, ("",), "{python} tests/language_test.py"),
     Test("judge", "commit", 0, ("tests/judge_test.py",), "{python} tests/judge_test.py"),
     Test("base", "commit", 1.7, (PLACES, WAYS, "mods/ActionKit/", "mods/ClassKit/", "mods/CrowdKit/", "mods/MonsterKit/", "mods/PerfKit/", "tests/base_test.py", "tests/samples/", "tests/probes/BaseProbe/"), "{python} tests/base_test.py {work} --world {world} --port 18440"),
@@ -55,7 +56,7 @@ TESTS = [
     Test("seats", "commit", 1.7, (SEATS, CLASSES, "tests/seat_test.py", "tests/probes/SeatProbe/"), "{python} tests/seat_test.py {work} --world {world} --port 18320"),
     Test("ways", "commit", 0.8, (WAYS, MONSTERS, "tests/way_test.py", "tests/probes/MonsterProbe/"), "{python} tests/way_test.py {work} --world {world} --port 18740"),
     Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
-    Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
+    Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, MONSTERS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
     Test("ruin", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18398 --part ruin"),

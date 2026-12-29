@@ -44,6 +44,7 @@
 | [RESEARCH.md](guides/RESEARCH.md) | 其他模组的技术和做法 |
 | [ENCOUNTER_DESIGN.md](guides/ENCOUNTER_DESIGN.md) | 设计稿：Boss 战的触发、开场、规则、打法和结局 |
 | [BASE_REVIEW.md](guides/BASE_REVIEW.md) | 技术基础总审查：对照原版全部模块和高质量模组，决定先补什么 |
+| [PORTING.md](guides/PORTING.md) | 碰到游戏内部的所有地方，和移植到 1.4.5 的顺序 |
 
 ## `archive/`：做完或停下的旧计划
 

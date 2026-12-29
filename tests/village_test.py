@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-MODS = ["PathKit", "PlaceKit", "SubworldLibrary", "WorldKit", "WorldTravel", "VillageProbe"]
+MODS = ["PathKit", "PlaceKit", "SubworldLibrary", "WorldKit", "WorldTravel", "ActionKit", "MonsterKit", "VillageProbe"]
 COAST = 2  # Its number among the worlds, in the order of their names.
 
 
@@ -89,7 +89,7 @@ def main():
                         answered.add(number)
                         check(number, what, float(value), 0, "")
     if not options.look:
-        for number in ("C4",) if options.renew else ("U4", "U6", "U7", "LA11") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3"):
+        for number in ("C4",) if options.renew else ("U4", "U6", "U7", "LA11") if options.events else ("U4", "U5", "U6", "U8", "U9", "U10", "C2", "C3", "GA6"):
             check(number, "never looked at", number not in answered, 0, "")
     check("U1", "errors in the server log", errors, 0, "")
     print(f"{sum(results)} of {len(results)} passed")

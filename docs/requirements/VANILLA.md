@@ -32,6 +32,9 @@
 | 级别要等世界到某个进度 | `Rank.When`；升上去后不会再掉 |
 | 价钱跟着变 | `GlobalPlace.Price` |
 | 怪物只在专家模式用的招式 | `Option` 的 `When` 写 `Only.If<NPC>(Condition.InExpertMode)` |
+| 区域有自己的音乐或背景 | 写一个类继承 `Scene`；强度低于 Boss 和入侵 |
+| 大地图上换图标，或不显示 | `GlobalPlace.MapIcon`、`GlobalPlace.IsOnMap` |
+| 新怪物没有某样配套 | 在 `tests/probes/VillageProbe/Monsters.cs` 写下原因，否则测试不过 |
 
 只能用关于世界的条件。地点没有玩家，“玩家在哪个地形”这类条件在这里没有意义。
 怪物的生命和伤害由原版自动按难度放大，自己不要再乘一次。

@@ -445,10 +445,10 @@
 | GA3 | `mods/PlaceKit/Events/WorldEvent.cs` `mods/PlaceKit/Places/GlobalPlace.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA4 | `mods/PlaceKit/Events/Need.cs` `mods/PlaceKit/Places/Rank.cs` `mods/PlaceKit/Life/Hired.cs` `mods/ActionKit/Game/Moves.cs` | `tests/probes/BaseProbe/BaseProbe.cs` `tests/work_test.py` `tests/digger_test.py` | PlaceKit-0.8 | 自动 |
 | GA5 | `mods/PlaceKit/Events/WorldEvent.cs` `mods/PlaceKit/Events/Need.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
-| GA6 | — | — | — | 未做 |
-| GA7 | — | — | — | 未做 |
-| GA8 | — | — | — | 未做 |
-| GA9 | — | — | — | 未做 |
+| GA6 | `mods/MonsterKit/Examples/ExampleMonster.cs` `mods/WorldTravel/Villages/VillageEvents.cs` | `tests/village_test.py`，人工 157 | WorldTravel-0.13 | 部分 |
+| GA7 | `mods/PlaceKit/Places/Scene.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
+| GA8 | `mods/PlaceKit/Places/PlaceMap.cs` `mods/PlaceKit/Places/GlobalPlace.cs` | `tests/place_test.py`，人工 156 | PlaceKit-0.8 | 部分 |
+| GA9 | `tools/inside.py` `docs/guides/PORTING.md` | `tests/run.py` | PlaceKit-0.8 | 自动 |
 | GA10 | — | — | — | 未做 |
 | GA11 | — | — | — | 未做 |
 | GA12 | — | — | — | 未做 |

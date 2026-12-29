@@ -29,6 +29,8 @@ public class GoblinGlider() : ExampleMonster(NPCID.Harpy)
 		Together = new Together(GoblinTeam.Raid, GoblinTeam.Glider) { Flock = new FlockRules(), Brain = () => brain },
 	};
 	public override MonsterTraits Traits => Alone;
+	protected override int Kin => NPCID.GoblinThief;
+	protected override bool IsInBestiary => true;
 	public override string Texture => "MonsterKit/Examples/Goblins/GoblinGlider";
 
 	private CoordinatedNPC Coordinated => NPC.GetGlobalNPC<CoordinatedNPC>();

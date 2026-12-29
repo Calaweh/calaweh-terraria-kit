@@ -56,9 +56,10 @@ public class Living : PlaceData
 		if (missed > 30)
 			CatchUp(people, missed);
 		bool isShort = Place.Get<Board>().All.Any(order => order is Build && order.Missing > 0), isNew = false;
+		float hour = Habit.Hour;
 		foreach (Persona who in people.All)
 		{
-			Live(who, people);
+			Live(who, people, hour);
 			// A little later back to normal, so that it does not change all the time.
 			Trouble trouble = (who.Food < (who.Trouble.HasFlag(Trouble.Hungry) ? 35 : 25) ? Trouble.Hungry : 0) | (who.Energy < (who.Trouble.HasFlag(Trouble.Tired) ? 30 : 20) ? Trouble.Tired : 0) | (isShort ? Trouble.NoMaterial : 0);
 			isNew |= trouble != who.Trouble;
@@ -85,16 +86,16 @@ public class Living : PlaceData
 		money.CatchUp(seconds);
 	}
 
-	private void Live(Persona who, Population people)
+	private void Live(Persona who, Population people, float hour)
 	{
 		var body = people.IsShown || who.IsAway ? people.BodyOf(who)?.ModNPC as Resident : null; // Looking for a body that is not there takes long.
-		bool sleeps = body == null ? Habit.Hour is > 21.5f or < 5.5f : body.Habit is Sleep && body.HasArrived;
+		bool sleeps = body == null ? hour is > 21.5f or < 5.5f : body.Habit is Sleep && body.HasArrived;
 		who.Age++;
 		who.Food = Math.Clamp(who.Food - Hunger, 0, 100);
 		who.Energy = Math.Clamp(who.Energy + (sleeps ? Sleep : body is { Habit: Rest, HasArrived: true } ? Sleep / 2 : -Tiredness), 0, 100);
 		if (who.Down > 0 || who.IsAway)
 			return;
-		bool works = body == null ? Habit.Hour > who.Job.Begins && Habit.Hour < who.Job.Ends && who.Order == null : body.Habit is Work && body.HasArrived;
+		bool works = body == null ? hour > who.Job.Begins && hour < who.Job.Ends && who.Order == null : body.Habit is Work && body.HasArrived;
 		if (works)
 			Make(who, body, 1);
 		if (works || who.Order is not (null or Commission) || body is { Habit: Watch, HasArrived: true })
@@ -102,12 +103,15 @@ public class Living : PlaceData
 		if (body == null && who.Food < 40 && who.HungryUntil <= Main.GameUpdateCount && !Eat(who, Place.Get<Storehouse>()))
 			who.HungryUntil = Main.GameUpdateCount + 60 * 30; // Nothing there. They look again later.
 		int goods = body == null ? 0 : who.Bag.Count(item => !Bag.IsGear(item));
-		if (goods >= CarryAtOnce || goods > 0 && !works && Habit.Hour > who.Job.Ends)
-		{
-			var board = Place.Get<Board>();
-			if (who.Order == null && !board.All.Any(order => order is Stow && order.For == who.Id))
-				board.Post(new Stow { For = who.Id });
-		}
+		if (goods >= CarryAtOnce || goods > 0 && !works && hour > who.Job.Ends)
+			StowGoods(who);
+	}
+
+	private void StowGoods(Persona who)
+	{
+		var board = Place.Get<Board>();
+		if (who.Order == null && !board.All.Any(order => order is Stow && order.For == who.Id))
+			board.Post(new Stow { For = who.Id });
 	}
 
 	/// <summary>Works on a product. Whoever is content and has done it often is faster.</summary>

@@ -80,6 +80,7 @@ public partial class Recorder : ModSystem
 		WorldGen.PlaceTile(mark.X, mark.Y, TileID.Stone, true, true);
 		Dump();
 		LookAround();
+		CheckMonsters();
 		File.WriteAllText(Folder + "/people.txt", string.Join("\n", People()));
 		File.WriteAllLines(Folder + "/first.txt", lines);
 

@@ -738,3 +738,8 @@ Punishments: {
 	Fine.DisplayName: 罚款
 	Restraint.DisplayName: 扣押
 }
+
+Bestiary: {
+	GoblinRaider: "冲着村庄的广场而来，还打算赖着不走。"
+	GoblinRobber: "脚步很轻，搬空金库以后跑得更快。"
+}

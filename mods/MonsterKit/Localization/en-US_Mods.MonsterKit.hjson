@@ -37,3 +37,10 @@ Command: {
 	Names: "{0}. Names: {1}"
 	Spawned: "Summoned {0} {1}"
 }
+
+Bestiary: {
+	GoblinMage: "Steps out of the air beside you, throws its hex, and is gone again."
+	GoblinMarksman: "Keeps its distance and lets burning arrows do the talking."
+	GoblinGlider: "Built its wings from stolen sails. Landing is still a problem."
+	GoblinDigger: "Walls do not stop it. They only make it hungry for the other side."
+}

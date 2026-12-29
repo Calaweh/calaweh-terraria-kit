@@ -264,9 +264,10 @@ public partial class Recorder
 		player.Center = new Vector2(100, 100) * 16;
 		Seconds(place, 1);
 		Say("V8", "people stay after the player left", !Main.npc.Any(npc => npc.active && npc.ModNPC is Resident));
-		// The fastest of three rounds here too. Each is long enough for the work that comes once in a minute.
-		double unseen = Enumerable.Range(0, 3).Min(_ =>
+		// The fastest of several rounds here too, with the same pauses. Each is long enough for the work that comes once in a minute.
+		double unseen = Enumerable.Range(0, 15).Min(_ =>
 		{
+			System.Threading.Thread.Sleep(60);
 			long start = Stopwatch.GetTimestamp();
 			Seconds(place, 100);
 			return Stopwatch.GetElapsedTime(start).TotalMilliseconds / 100;

@@ -260,6 +260,7 @@ public partial class Recorder
 
 		CheckParts(place, happening);
 		CheckWorld(place);
+		CheckMap(place);
 
 		// Events with mistakes.
 		foreach (bool isEmpty in new[] { true, false })

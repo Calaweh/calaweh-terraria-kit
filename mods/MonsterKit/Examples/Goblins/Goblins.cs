@@ -31,6 +31,7 @@ public class GoblinMage() : ExampleMonster(NPCID.GoblinSorcerer)
 		Together = AsMage,
 	};
 	public override MonsterTraits Traits => Alone;
+	protected override bool IsInBestiary => GetType() == typeof(GoblinMage); // Not its leaders of a team.
 
 	public override void SetDefaults()
 	{
@@ -73,6 +74,7 @@ public class GoblinMarksman() : ExampleMonster(NPCID.GoblinArcher)
 		Together = new Together(GoblinTeam.Raid, GoblinTeam.Marksman) { Flock = new FlockRules { Alignment = 0, Cohesion = 0 } },
 	};
 	public override MonsterTraits Traits => Alone;
+	protected override bool IsInBestiary => true;
 
 	public override void SetDefaults()
 	{
