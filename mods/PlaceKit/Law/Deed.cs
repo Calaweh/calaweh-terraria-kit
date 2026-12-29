@@ -38,6 +38,11 @@ public class GaveGift : Deed
 	public override float Change => 1;
 }
 
+public class PushedTooHard : Deed
+{
+	public override float Change => -2;
+}
+
 public class BroughtGoods : Deed
 {
 	public override float Change => 1;

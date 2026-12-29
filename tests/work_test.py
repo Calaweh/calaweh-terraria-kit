@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-REQUIREMENTS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D21", "D22", "EC1", "EC2", "EC3", "EC4", "EC5", "EC8", "EC9", "EC10", "EC11", "EC19", "EC20", "EC21", "EC12", "I10", "I11", "I12", "I13", "I14", "I15", "I16", "I17", "I24", "R12", "R13", "R14", "R15", "R16", "V13", "V14", "LA1", "LA2", "LA3", "LA4", "LA5", "LA6", "LA7", "LA8", "LA9", "LA10", "LA13", "LA14", "LA15", "LA16")
+REQUIREMENTS = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D21", "D22", "EC1", "EC2", "EC3", "EC4", "EC5", "EC8", "EC9", "EC10", "EC11", "EC19", "EC20", "EC21", "EC12", "I10", "I11", "I12", "I13", "I14", "I15", "I16", "I17", "I24", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "V13", "V14", "LA1", "LA2", "LA3", "LA4", "LA5", "LA6", "LA7", "LA8", "LA9", "LA10", "LA13", "LA14", "LA15", "LA16")
 
 
 def main():

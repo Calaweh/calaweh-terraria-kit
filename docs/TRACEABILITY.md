@@ -104,6 +104,9 @@
 | R14 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
 | R15 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
 | R16 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
+| R17 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Life/Hired.cs` | `tests/work_test.py`，人工 153 | — | 部分 |
+| R18 | `mods/PlaceKit/Life/Haggle.cs` `mods/PlaceKit/Law/Deed.cs` | `tests/work_test.py` | — | 自动 |
+| R19 | `mods/PlaceKit/Life/Haggle.cs` | `tests/work_test.py` | — | 自动 |
 | V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.8 | 部分 |
 | V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |

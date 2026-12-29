@@ -35,6 +35,7 @@
 | 村庄核心把执法队传送到玩家身边，按队形围住 | [LAW](requirements/LAW.md) LA13、LA14 | ✅ |
 | 叫执法队，不叫官员；只有队长指挥，其他人是普通守卫，守卫遇到怪物会自卫 | [LAW](requirements/LAW.md) LA15、LA16 | ✅ |
 | 发现敌人时敲钟，全村躲避或迎战 | [PLACES](requirements/PLACES.md) R13–R16 | ✅ 没在游戏里看过 |
+| 和居民讨价还价 | [PLACES](requirements/PLACES.md) R17–R19 | ✅ 没在游戏里看过 |
 | 分清基础和扩展 | [LAW](requirements/LAW.md)“基础和扩展” | ✅ |
 | 定一套追溯规则 | [TRACEABILITY](TRACEABILITY.md) 开头，LA12 | ✅ |
 | 旗子记住布局，被毁后可以还原 | [WORK](requirements/WORK.md) D20 | ✅ |

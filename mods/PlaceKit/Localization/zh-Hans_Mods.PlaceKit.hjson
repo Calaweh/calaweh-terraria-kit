@@ -322,6 +322,16 @@ Topics: {
 	}
 
 
+	HaggleGently: {
+		Title: "便宜一点好不好？"
+		Question: "客气地问一句？说成了今天打九折，说不成也不伤和气。一天只能讲一次。"
+	}
+
+	HaggleHard: {
+		Title: "这个价太贵了，砍一大截！"
+		Question: "狠狠压价？说成了今天打七折；说不成我会不高兴，今天加价一成半。一天只能讲一次。"
+	}
+
 	HireDigger: {
 		Title: "请你挖矿"
 		Question: "请我挖矿？在你身边这一带挖三十块，收 {Price}。手里拿着某种矿石，我就只挖那一种。再按一次就算说定。"
@@ -604,6 +614,13 @@ Orders: {
 	Aid.DisplayName: "赶去帮忙"
 }
 
+Haggle: {
+	Yes: "行吧，今天给你便宜 {0}%。"
+	No: "不行，这已经是实在价了。"
+	Offended: "你把我当什么了？今天加价 {0}%！"
+	Again: "今天已经讲过价了，明天再说吧。"
+}
+
 Hired: {
 	Money: "金库里有 {0} 金 {1} 银，税率是 {2}%。今天发了 {3} 银工资，大家吃饭付了 {4} 银，收了 {5} 银的税。"
 	TooPoor: "你带的钱不够。"
@@ -692,6 +709,7 @@ Deeds: {
 	Unnamed.DisplayName: "其他"
 	GaveWork.DisplayName: "给了我们活干"
 	GaveGift.DisplayName: "送了东西"
+	PushedTooHard.DisplayName: "压价压得太狠"
 	BroughtGoods.DisplayName: "往仓库放了东西"
 	StoleGoods.DisplayName: "从仓库拿了东西"
 	GuardedCaravan.DisplayName: "护送商队"

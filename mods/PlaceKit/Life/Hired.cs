@@ -308,7 +308,7 @@ public abstract class ServerTopic : Topic
 	}
 
 	/// <summary>Friends pay less, and so does everybody when the other one is content.</summary>
-	protected static int Fair(Talk talk, int copper) => (int)(copper * (PlaceKitConfig.Rules.HirePrices / 100f) * (1.3f - talk.Place.Get<Favour>().Of(talk.Player) / 200f) * (talk.Temper is Friendly ? 0.9f : 1));
+	protected static int Fair(Talk talk, int copper) => (int)(copper * (PlaceKitConfig.Rules.HirePrices / 100f) * (1.3f - talk.Place.Get<Favour>().Of(talk.Player) / 200f) * (talk.Temper is Friendly ? 0.9f : 1) * (talk.Place.Get<Haggle>().Percent(talk.Player, talk.Persona) / 100f));
 }
 
 /// <summary>Base for asking somebody to work for a player.</summary>

@@ -322,6 +322,16 @@ Topics: {
 	}
 
 
+	HaggleGently: {
+		Title: "Could you make it a bit cheaper?"
+		Question: "Ask politely? If it works, 10% off today; if not, no harm done. One try a day."
+	}
+
+	HaggleHard: {
+		Title: "That is far too dear. Cut it down!"
+		Question: "Push hard? If it works, 30% off today; if not, I will be annoyed and ask 15% more today. One try a day."
+	}
+
 	HireDigger: {
 		Title: "Dig ore for me"
 		Question: "Digging around here, thirty pieces, for {Price}. Hold an ore in your hand and I only look for that. Click again to agree."
@@ -604,6 +614,13 @@ Orders: {
 	Aid.DisplayName: "coming to help"
 }
 
+Haggle: {
+	Yes: "All right, {0}% off for you today."
+	No: "No, that is already a fair price."
+	Offended: "What do you take me for? {0}% more today!"
+	Again: "We have talked about the price today. Ask me tomorrow."
+}
+
 Hired: {
 	Money: "There are {0} gold and {1} silver in the treasury, and the tax is {2}%. Today we paid {3} silver for work, meals brought in {4} silver, and taxes {5} silver."
 	TooPoor: "You do not have enough money."
@@ -692,6 +709,7 @@ Deeds: {
 	Unnamed.DisplayName: "something else"
 	GaveWork.DisplayName: "gave us work"
 	GaveGift.DisplayName: "gave us something"
+	PushedTooHard.DisplayName: "Pushed a price too hard"
 	BroughtGoods.DisplayName: "brought goods into the storehouse"
 	StoleGoods.DisplayName: "took from the storehouse"
 	GuardedCaravan.DisplayName: "guarded a caravan"
