@@ -86,7 +86,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit"}
+MODS = {"PerfKit": "", "PathKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit", "WallProbe": ""}
 
 
 def git(*arguments, **options):
