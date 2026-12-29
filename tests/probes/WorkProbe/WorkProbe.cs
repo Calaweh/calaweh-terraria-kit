@@ -180,7 +180,7 @@ public partial class Checks : ModSystem
 		{
 			clock.SetValue(null, Main.GameUpdateCount + 1);
 			watch.Restart();
-			Paths.Planner?.Update(Paths.Budget);
+			Paths.Planner?.Update(measures ? Paths.Budget : 1000); // Every way at once: what happens must not depend on how fast this computer is.
 			double ways = watch.Elapsed.TotalMilliseconds, people = 0;
 			foreach (NPC npc in Main.npc)
 			{

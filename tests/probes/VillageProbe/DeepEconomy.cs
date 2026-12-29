@@ -86,7 +86,7 @@ public partial class Recorder
 			for (int i = 0; i < 60; i++)
 			{
 				Tick();
-				Paths.Planner?.Update(Paths.Budget);
+				Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 				foreach (Resident body in bodies)
 				{
 					float before = body.Persona.Food;

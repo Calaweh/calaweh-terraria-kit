@@ -247,7 +247,7 @@ public class Siege : ModSystem
 		for (int i = 0; i < seconds * 60; i++)
 		{
 			clock.SetValue(null, Main.GameUpdateCount + 1);
-			Paths.Planner?.Update(Paths.Budget);
+			Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 			foreach (NPC npc in Main.npc)
 			{
 				if (npc.active && npc.ModNPC is Resident)

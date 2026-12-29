@@ -142,7 +142,7 @@ public partial class Recorder : ModSystem
 		long begin = System.Diagnostics.Stopwatch.GetTimestamp();
 		for (; updates < longest * 60 && (updates < 120 || !bodies.All(isThere)); updates++)
 		{
-			Paths.Planner?.Update(Paths.Budget); // The game does it before its NPCs.
+			Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 			foreach (Resident body in bodies)
 			{
 				if (updates % 60 == 0)

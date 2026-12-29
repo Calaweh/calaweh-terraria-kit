@@ -86,7 +86,7 @@ public partial class Recorder
 			for (int i = 0; i < 60; i++)
 			{
 				Tick(); // Much of the work is only done in some updates.
-				Paths.Planner?.Update(Paths.Budget);
+				Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 				foreach (Resident body in bodies)
 					body.NPC.UpdateNPC(body.NPC.whoAmI);
 			}
@@ -177,7 +177,7 @@ public partial class Recorder
 		for (int i = 0; i < seconds * 60 && !isEnough(); i++)
 		{
 			Tick();
-			Paths.Planner?.Update(Paths.Budget);
+			Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 			foreach (NPC npc in Main.ActiveNPCs)
 			{
 				if (npc.ModNPC is Resident body ? bodies.Contains(body) : !npc.friendly)

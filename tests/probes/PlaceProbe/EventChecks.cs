@@ -24,7 +24,7 @@ public partial class Recorder
 	{
 		for (int i = 0; i < seconds * 60 && place.Get<Happening>().Event != null; i++)
 		{
-			PathKit.Game.Paths.Planner?.Update(PathKit.Game.Paths.Budget); // The game does it before its NPCs.
+			PathKit.Game.Paths.Planner?.Update(1000); // Every way at once: what happens must not depend on how fast this computer is.
 			AsServer(() => Bodies(place).Select(body => body.NPC).Concat(Raiders(place)).ToList().ForEach(npc => npc.UpdateNPC(npc.whoAmI)));
 			if (i % 60 == 0)
 				Atlas.UpdateSecond(place);

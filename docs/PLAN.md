@@ -6,17 +6,19 @@
 
 | 内容 | 需求 | 状态 |
 |---|---|---|
-| 地脉镇：靠山的镇子、矿洞、城墙和守卫、从吃饭到收税的经济 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | 全部做好，在没有画面的服务器上测过；还没在真的游戏里看过（手动测试 117–125） |
+| 地脉镇：靠山的镇子、矿洞、城墙和守卫、从吃饭到收税的经济 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | 全部做好，在没有画面的服务器上测过；还没在真的游戏里看过（手动测试见第 2 节） |
 | **第一阶段：打好基础**，包括下面两项的顺序 | [FOUNDATION.md](requirements/FOUNDATION.md) | 7 步都做好了，等用户在游戏里看 |
 | 居民的生态、数值和特质 | [ECOLOGY.md](requirements/ECOLOGY.md) | 做好了 |
 | 很长的世界：一段一段生成，中间是海 | [LONG_WORLD.md](requirements/LONG_WORLD.md) | 做好了：每张 2–7 段，共 8 张，坐船相连 |
 | 村庄、城镇和国度：级别、各种地形的村庄、交易、结盟和战争 | [REALMS.md](requirements/REALMS.md) | 做好了 |
+| 执法队：玩家做了坏事，村子派人抓；离得远时由村庄核心传送 | [LAW.md](requirements/LAW.md) | 做好了；还没在真的游戏里看过 |
+| 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
 
 ## 2. 等用户决定或动手
 
 | 内容 | 在哪里 |
 |---|---|
-| 人工检查：79–139 还没有结果，更早的 42–44、57–78 也留到最后一起做 | [MANUAL_TEST.md](MANUAL_TEST.md) |
+| 人工检查：79–150 还没有结果，更早的 42–44、57–78 也留到最后一起做 | [MANUAL_TEST.md](MANUAL_TEST.md) |
 | 模组图标：ClassKit、CrowdKit、MonsterKit 等要不要重画，然后放进模组 | [DUET_ART2.md](archive/DUET_ART2.md) 第 1 组 |
 | Duet 的其余美术：头顶小图标、提灯、哥布林营地、节日、店铺挂牌 | [DUET_ART2.md](archive/DUET_ART2.md) 第 2–6 组 |
 | 把最新版本装进游戏（要先关掉游戏）、发布到创意工坊 | — |
