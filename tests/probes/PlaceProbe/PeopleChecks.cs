@@ -299,8 +299,9 @@ public partial class Recorder
 		string Greet() => body.GetChat();
 
 		player.GetModPlayer<Memory>().LoadData(new TagCompound());
-		int first = Enumerable.Range(0, 10).Count(_ => IsFrom(Greet(), "FirstMeeting", 3));
-		Say("V6", "the first meeting is like any other", first >= 7 && player.GetModPlayer<Memory>().TimesMet(place, baker) == 1);
+		// Greetings are picked by chance: many of them, so that only the weights decide. Hunger or tiredness may take a part.
+		int first = Enumerable.Range(0, 200).Count(_ => IsFrom(Greet(), "FirstMeeting", 3));
+		Say("V6", $"the first meeting is like any other: {first} of 200, {place.State.Name}, {baker.Trouble}", first > 100 && player.GetModPlayer<Memory>().TimesMet(place, baker) == 1);
 		var tag = new TagCompound();
 		player.GetModPlayer<Memory>().SaveData(tag);
 		tag["times"] = new List<int> { 9 };
