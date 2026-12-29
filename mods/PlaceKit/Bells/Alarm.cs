@@ -29,8 +29,18 @@ public class Alarm : PlaceData
 	/// <summary>The <see cref="Persona.Id"/> of who is on the way to the bell, or -1.</summary>
 	public int Ringer { get; private set; } = -1;
 
-	/// <summary>Somebody who lives here was hit by a monster.</summary>
-	internal void Struck() => isStruck = true;
+	/// <summary>Somebody who lives here was hit by a monster. Far from the place it is their own trouble.</summary>
+	internal void Struck(Vector2 where) => isStruck |= Near.Contains(where.ToTileCoordinates());
+
+	private Rectangle Near
+	{
+		get
+		{
+			Rectangle near = Place.Area;
+			near.Inflate(Beyond, Beyond);
+			return near;
+		}
+	}
 
 	/// <summary>A bell hangs here now.</summary>
 	internal void Hang(Point ground)
@@ -102,8 +112,7 @@ public class Alarm : PlaceData
 	/// <summary>Several enemies at once, or a strong one, that somebody on guard can see.</summary>
 	private bool IsThreat(List<Resident> guards, int sight)
 	{
-		Rectangle near = Place.Area;
-		near.Inflate(Beyond, Beyond);
+		Rectangle near = Near;
 		int count = 0;
 		foreach (NPC npc in Main.ActiveNPCs)
 		{
@@ -139,7 +148,7 @@ public class AlarmHits : GlobalNPC
 	public override void OnHitNPC(NPC npc, NPC target, NPC.HitInfo hit)
 	{
 		if (target.ModNPC is Resident who && npc.ModNPC is not Resident && !npc.friendly)
-			who.Home?.Get<Alarm>().Struck();
+			who.Home?.Get<Alarm>().Struck(target.Center);
 	}
 }
 

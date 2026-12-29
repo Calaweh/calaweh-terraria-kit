@@ -84,6 +84,14 @@ public partial class Checks
 		Say("R14", "without a bell nobody shouts", place.State is Alert);
 
 		Rest();
+		Vector2 home = Body(cook, place).NPC.Center;
+		Body(cook, place).NPC.Center = new Vector2((Left - 60) * 16, home.Y);
+		NPC far = NPC.NewNPCDirect(null, 100, 100, NPCID.Zombie);
+		ModContent.GetInstance<AlarmHits>().OnHitNPC(far, Body(cook, place).NPC, default);
+		far.active = false;
+		Live(1);
+		Say("R16", "somebody who is hit far from home alarms the village", place.State is Calm);
+		Body(cook, place).NPC.Center = home;
 		NPC biter = NPC.NewNPCDirect(null, 100, 100, NPCID.Zombie);
 		ModContent.GetInstance<AlarmHits>().OnHitNPC(biter, Body(cook, place).NPC, default);
 		biter.active = false;
