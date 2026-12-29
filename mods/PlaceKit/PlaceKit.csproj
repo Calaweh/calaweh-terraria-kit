@@ -3,5 +3,6 @@
   <ItemGroup>
     <Reference Include="$(PathKitPath)" Condition="'$(PathKitPath)' != ''" />
     <Reference Include="$(ActionKitPath)" Condition="'$(ActionKitPath)' != ''" />
+    <Reference Include="$(WindowKitPath)" Condition="'$(WindowKitPath)' != ''" />
   </ItemGroup>
 </Project>

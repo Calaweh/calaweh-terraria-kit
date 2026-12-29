@@ -5,11 +5,10 @@ using System.Reflection;
 using Microsoft.Xna.Framework;
 using SubworldLibrary;
 using Terraria;
-using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using WindowKit;
 using Terraria.Social;
-using Terraria.UI;
 using Terraria.Utilities;
 using WorldTravel.Boats;
 using WorldTravel.Worlds;
@@ -89,59 +88,29 @@ public class RenewCommand : ModCommand
 
 /// <summary>Asks before anything is deleted.</summary>
 [Autoload(Side = ModSide.Client)]
-public class RenewMenu : ModSystem
+public class RenewMenu : ChoiceWindow
 {
-	private static UserInterface window;
+	private CustomWorld world;
 
-	public override void Load() => window = new UserInterface();
-	public override void Unload() => window = null;
+	private string Text(string key) => Mod.GetLocalization("Renew." + key).Value;
+
+	protected override string Question => Mod.GetLocalization("Renew.Question").Format(world.DisplayName.Value);
+	protected override string Note => Text("Warning");
 
 	public static void Open(CustomWorld world)
 	{
-		Mod mod = ModContent.GetInstance<WorldTravel>();
-		string Text(string key) => mod.GetLocalization("Renew." + key).Value;
-		HarborMenu.Close();
-		Main.playerInventory = false; // Opening the inventory with Escape closes this window.
-		window.SetState(ChoicePanel.Build(mod.GetLocalization("Renew.Question").WithFormatArgs(world.DisplayName.Value), new (string, Action)[]
+		var menu = ModContent.GetInstance<RenewMenu>();
+		menu.world = world;
+		menu.Open();
+	}
+
+	protected override IReadOnlyList<(string Text, Action Do)> Choices() => new (string, Action)[]
+	{
+		(Text("No"), () => { }), // First, so that nobody deletes it by a quick click.
+		(Text("Yes"), () =>
 		{
-			(Text("No"), () => { }), // First, so that nobody deletes it by a quick click.
-			(Text("Yes"), () =>
-			{
-				Renewal.Request(world);
-				Sailor.SailTo(world);
-			})
-		}, Close, Text("Warning")));
-		SoundEngine.PlaySound(SoundID.MenuOpen);
-	}
-
-	private static void Close()
-	{
-		window.SetState(null);
-		SoundEngine.PlaySound(SoundID.MenuClose);
-	}
-
-	public override void UpdateUI(GameTime gameTime)
-	{
-		if (window?.CurrentState == null)
-			return;
-		if (Main.LocalPlayer.dead || Main.playerInventory)
-			Close();
-		else
-			window.Update(gameTime);
-	}
-
-	public override void OnWorldUnload() => window?.SetState(null);
-
-	public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
-	{
-		int mouse = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
-		if (mouse < 0)
-			return;
-		layers.Insert(mouse, new LegacyGameInterfaceLayer("WorldTravel: Renew", () =>
-		{
-			if (window?.CurrentState != null)
-				window.Draw(Main.spriteBatch, new GameTime());
-			return true;
-		}, InterfaceScaleType.UI));
-	}
+			Renewal.Request(world);
+			Sailor.SailTo(world);
+		}),
+	};
 }

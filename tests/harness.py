@@ -42,6 +42,21 @@ def end_leftover(config):
             pass  # It has ended in the meantime.
 
 
+def with_needed(mods):
+    """These mods and all of ours without which they do not load."""
+    result = []
+    for mod in mods:
+        path = f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/mods/{mod}/build.txt"
+        needs = []
+        if os.path.exists(path):
+            with open(path) as file:
+                needs = [name.split("@")[0].strip() for line in file if line.startswith("modReferences") for name in line.split("=")[1].split(",")]
+        for name in with_needed(needs) + [mod]:
+            if name not in result:
+                result.append(name)
+    return result
+
+
 class Server:
     """`work` holds tml-run/ (unpacked tModLoader) and save2/Mods/ (compiled mods)."""
 
@@ -51,6 +66,7 @@ class Server:
         os.makedirs(self.folder + "/save/Mods", exist_ok=True)
         os.makedirs(self.folder + "/save/ModConfigs", exist_ok=True)
         os.makedirs(self.folder + "/worlds", exist_ok=True)
+        mods = with_needed(mods)
         for mod in mods:
             shutil.copy(f"{work}/save2/Mods/{mod}.tmod", self.folder + "/save/Mods/")
         with open(self.folder + "/save/Mods/enabled.json", "w") as file:

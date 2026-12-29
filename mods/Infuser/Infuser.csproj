@@ -2,5 +2,6 @@
   <Import Project="..\tModLoader.targets" />
   <ItemGroup>
     <Reference Include="$(ClassKitPath)" />
+    <Reference Include="$(WindowKitPath)" Condition="'$(WindowKitPath)' != ''" />
   </ItemGroup>
 </Project>

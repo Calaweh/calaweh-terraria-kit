@@ -11,6 +11,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
+using WindowKit;
 
 namespace PlaceKit.People;
 
@@ -19,7 +20,30 @@ namespace PlaceKit.People;
 /// Whoever plays with a gamepad has the two buttons of the game instead.
 /// </summary>
 [Autoload(Side = ModSide.Client)]
+internal class TalkWindow : Window
+{
+	protected override bool IsAutomatic => true;
+	protected override bool ClosesWithInventory => false;
+	protected override bool UsesGamepad => false;
+	protected override string After => "Vanilla: NPC / Sign Dialog";
+	protected override bool MayStay => Main.LocalPlayer.TalkNPC?.ModNPC is Resident && !PlayerInput.UsingGamepad && Main.InGameUI.CurrentState == null;
+
+	protected override UIState Build()
+	{
+		var state = new UIState();
+		state.Append(new TalkPanel());
+		return state;
+	}
+}
+
+/// <summary>Drew the window before <see cref="WindowKit"/> did. Does nothing any more.</summary>
+[Obsolete("The window is drawn by WindowKit. This will go in a later version.")]
 public class TalkMenu : ModSystem
+{
+	public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { }
+}
+
+internal class TalkPanel : UIElement
 {
 	private const int Column = 208, Head = 30, Row = 26, RowWithPrice = 42, Edge = 12, Gap = 6;
 	private const int TextTop = 100, TextWidth = 460, TextRow = 30, MostRows = 10; // Where the game draws what is said.
@@ -28,38 +52,80 @@ public class TalkMenu : ModSystem
 	private static readonly Color Panel = new Color(40, 45, 92) * 0.9f, Hovered = new Color(96, 112, 190) * 0.8f, Asked = new Color(150, 116, 40) * 0.8f;
 	private static readonly Color Title = new(255, 214, 110), Danger = new(255, 130, 118), Price = new(200, 196, 170);
 
-	private static Topic under;
+	private (TopicGroup Group, (Topic Topic, int Price)[] Topics)[] columns = Array.Empty<(TopicGroup, (Topic, int)[])>();
+	private Topic under;
 
-	public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
-	{
-		int talk = layers.FindIndex(layer => layer.Name == "Vanilla: NPC / Sign Dialog");
-		if (talk >= 0)
-			layers.Insert(talk + 1, new LegacyGameInterfaceLayer("PlaceKit: Topics", Draw, InterfaceScaleType.UI));
-	}
+	private static int HeightOf(int price) => price > 0 ? RowWithPrice : Row;
 
-	private static bool Draw()
+	/// <summary>What can be said changes while they talk, and so does the length of the text above.</summary>
+	public override void Update(GameTime time)
 	{
-		if (Main.LocalPlayer.TalkNPC?.ModNPC is not Resident body || PlayerInput.UsingGamepad || Main.InGameUI.CurrentState != null)
-			return true;
-		IReadOnlyList<Topic> topics = Conversation.TopicsWith(body);
-		var columns = topics.GroupBy(topic => topic.Group).OrderBy(group => group.Key).Select(group => (Group: group.Key, Topics: group.Select(topic => (Topic: topic, Price: topic.PriceFor(Conversation.Talk))).ToArray())).ToArray();
+		base.Update(time);
+		if (Main.LocalPlayer.TalkNPC?.ModNPC is not Resident body)
+			return;
+		columns = Conversation.TopicsWith(body).GroupBy(topic => topic.Group).OrderBy(group => group.Key).Select(group => (group.Key, group.Select(topic => (topic, topic.PriceFor(Conversation.Talk))).ToArray())).ToArray();
 		if (columns.Length == 0)
-			return true;
-
-		int HeightOf(int price) => price > 0 ? RowWithPrice : Row;
+		{
+			Place(Rectangle.Empty);
+			return;
+		}
 		int height = Head + 2 * Edge + columns.Max(column => column.Topics.Sum(one => HeightOf(one.Price)));
 		int width = columns.Length * (Column + Gap) - Gap + 2 * Edge;
 		Utils.WordwrapString(Main.npcChatText, FontAssets.MouseText.Value, TextWidth, MostRows, out int last);
 		var box = new Rectangle((Main.screenWidth - width) / 2, TextTop + (last + 3) * TextRow + Gap, width, height);
 		if (box.Bottom > Main.screenHeight) // A long text on a small screen.
 			box.Y = Math.Max(0, Main.screenHeight - height);
+		Place(box);
 
-		SpriteBatch batch = Main.spriteBatch;
-		Point mouse = new(Main.mouseX, Main.mouseY);
+		Topic found = TopicAt(new Point(Main.mouseX, Main.mouseY));
+		if (found != under && found != null)
+			SoundEngine.PlaySound(SoundID.MenuTick);
+		under = found;
+	}
+
+	private void Place(Rectangle box)
+	{
+		if (GetDimensions().ToRectangle() == box)
+			return;
+		Left.Set(box.X, 0);
+		Top.Set(box.Y, 0);
+		Width.Set(box.Width, 0);
+		Height.Set(box.Height, 0);
+		Recalculate();
+	}
+
+	private Topic TopicAt(Point mouse)
+	{
+		Rectangle box = GetDimensions().ToRectangle();
+		for (int i = 0; i < columns.Length; i++)
+		{
+			int y = box.Y + Edge + Head;
+			foreach ((Topic topic, int price) in columns[i].Topics)
+			{
+				if (new Rectangle(box.X + Edge + i * (Column + Gap), y, Column, HeightOf(price)).Contains(mouse))
+					return topic;
+				y += HeightOf(price);
+			}
+		}
+		return null;
+	}
+
+	public override void LeftMouseDown(UIMouseEvent what)
+	{
+		base.LeftMouseDown(what);
+		if (TopicAt(what.MousePosition.ToPoint()) is not Topic chosen)
+			return;
+		Main.mouseLeftRelease = false; // The game must not take the same click for its own buttons.
+		SoundEngine.PlaySound(SoundID.Chat);
+		Conversation.Choose(chosen);
+	}
+
+	protected override void DrawSelf(SpriteBatch batch)
+	{
+		if (columns.Length == 0)
+			return;
+		Rectangle box = GetDimensions().ToRectangle();
 		Utils.DrawInvBG(batch, box, Panel);
-		if (box.Contains(mouse))
-			Main.LocalPlayer.mouseInterface = true;
-		Topic found = null;
 		for (int i = 0; i < columns.Length; i++)
 		{
 			int x = box.X + Edge + i * (Column + Gap), y = box.Y + Edge;
@@ -68,9 +134,7 @@ public class TalkMenu : ModSystem
 			foreach ((Topic topic, int price) in columns[i].Topics)
 			{
 				var row = new Rectangle(x, y, Column, HeightOf(price));
-				bool isUnder = row.Contains(mouse);
-				found = isUnder ? topic : found;
-				if (isUnder || topic == Conversation.Asked)
+				if (topic == under || topic == Conversation.Asked)
 					batch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(row.X, row.Y, row.Width, row.Height - 2), topic == Conversation.Asked ? Asked : Hovered);
 				Color color = topic.Group == TopicGroup.Peace ? Danger : Color.White;
 				string title = topic.Title.Value;
@@ -81,15 +145,5 @@ public class TalkMenu : ModSystem
 				y += row.Height;
 			}
 		}
-		if (found != under && found != null)
-			SoundEngine.PlaySound(SoundID.MenuTick);
-		under = found;
-		if (found != null && Main.mouseLeft && Main.mouseLeftRelease)
-		{
-			Main.mouseLeftRelease = false;
-			SoundEngine.PlaySound(SoundID.Chat);
-			Conversation.Choose(found);
-		}
-		return true;
 	}
 }

@@ -58,7 +58,7 @@
 | C1 | `mods/WorldTravel/Powers/PowerCommands.cs` `mods/WorldTravel/Powers/PowerPlayer.cs` `mods/WorldTravel/Powers/TeleportAim.cs` | 人工 17–25 | WorldTravel-0.6 | 人工 |
 | C2 | `mods/WorldTravel/TravelCommands.cs` | `tests/village_test.py`，人工 87 | WorldTravel-0.13 | 部分 |
 | C3 | `mods/WorldTravel/Worlds/Guests.cs` `mods/WorldTravel/Worlds/CustomWorld.cs` | `tests/village_test.py` | WorldTravel-0.13 | 自动 |
-| C4 | `mods/WorldTravel/Renewal.cs` `mods/WorldTravel/ChoicePanel.cs` | `tests/village_test.py`，人工 110 | WorldTravel-0.13 | 部分 |
+| C4 | `mods/WorldTravel/Renewal.cs` `mods/WindowKit/ChoiceWindow.cs` | `tests/village_test.py`，人工 110 | WorldTravel-0.13 | 部分 |
 | C5 | `mods/WorldTravel/Powers/PowerCommands.cs` | 人工 126 | WorldTravel-0.13 | 人工 |
 | C6 | `mods/WorldTravel/Powers/Preparations.cs` `mods/WorldTravel/Powers/Guide.cs` | `tests/probes/VillageProbe/Prepared.cs`，人工 141 | WorldTravel-0.13 | 部分 |
 | H1 | `mods/HotReload/HotReload.cs` `mods/HotReload/Comparison.cs` `mods/HotReload/Supplement.cs` `mods/HotReload/Patches.cs` | `tests/hot_test.py`，人工 42–43 | HotReload-0.5 | 部分 |
@@ -450,7 +450,7 @@
 | GA8 | `mods/PlaceKit/Places/PlaceMap.cs` `mods/PlaceKit/Places/GlobalPlace.cs` | `tests/place_test.py`，人工 156 | PlaceKit-0.8 | 部分 |
 | GA9 | `tools/inside.py` `docs/guides/PORTING.md` | `tests/run.py` | PlaceKit-0.8 | 自动 |
 | GA10 | `mods/PlaceKit/Calls.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
-| GA11 | — | — | — | 未做 |
+| GA11 | `mods/WindowKit/Window.cs` `mods/WindowKit/Pad.cs` `mods/WindowKit/Core/Steps.cs` `mods/WindowKit/ChoiceWindow.cs` | `tests/MonsterKit.Tests/WindowTests.cs`，人工 158–161 | WindowKit-0.1 | 部分 |
 | GA12 | — | — | — | 未做 |
 
 ## Boss 战框架（[ENCOUNTERS.md](requirements/ENCOUNTERS.md)）

@@ -1,0 +1,2 @@
+Building blocks for windows in the game: they open, close, scale and block the mouse in the same way, and work with a gamepad.
+Contains no window of its own; other mods use it.

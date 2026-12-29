@@ -5,5 +5,6 @@
     <Reference Include="$(SubworldLibraryPath)" Condition="'$(SubworldLibraryPath)' != ''" />
     <Reference Include="$(PlaceKitPath)" Condition="'$(PlaceKitPath)' != ''" />
     <Reference Include="$(WorldKitPath)" Condition="'$(WorldKitPath)' != ''" />
+    <Reference Include="$(WindowKitPath)" Condition="'$(WindowKitPath)' != ''" />
   </ItemGroup>
 </Project>

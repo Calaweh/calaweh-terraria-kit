@@ -49,13 +49,13 @@ TESTS = [
     Test("language", "commit", 0, ("",), "{python} tests/language_test.py"),
     Test("judge", "commit", 0, ("tests/judge_test.py",), "{python} tests/judge_test.py"),
     Test("base", "commit", 1.7, (PLACES, WAYS, "mods/ActionKit/", "mods/ClassKit/", "mods/CrowdKit/", "mods/MonsterKit/", "mods/PerfKit/", "tests/base_test.py", "tests/samples/", "tests/probes/BaseProbe/"), "{python} tests/base_test.py {work} --world {world} --port 18440"),
-    Test("unit", "commit", 0.5, ("mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
+    Test("unit", "commit", 0.5, ("mods/WindowKit/", "mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
     Test("machine", "later", 1.7, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
     Test("height", "later", 2.8, (TRAVEL, "tests/height_test.py", "tests/probes/HeightProbe/"), "{python} tests/height_test.py {work} --world {world} --port 18500"),
     Test("classes", "commit", 1.7, (CLASSES, "tests/class_test.py", "tests/probes/ClassProbe/"), "{python} tests/class_test.py {work} --world {world} --port 18300"),
-    Test("seats", "commit", 1.7, (SEATS, CLASSES, "tests/seat_test.py", "tests/probes/SeatProbe/"), "{python} tests/seat_test.py {work} --world {world} --port 18320"),
+    Test("seats", "commit", 1.7, ("mods/WindowKit/", SEATS, CLASSES, "tests/seat_test.py", "tests/probes/SeatProbe/"), "{python} tests/seat_test.py {work} --world {world} --port 18320"),
     Test("ways", "commit", 0.8, (WAYS, MONSTERS, "tests/way_test.py", "tests/probes/MonsterProbe/"), "{python} tests/way_test.py {work} --world {world} --port 18740"),
-    Test("places", "commit", 1.7, (PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
+    Test("places", "commit", 1.7, ("mods/WindowKit/", PLACES, WAYS, "tests/place_test.py", "tests/probes/PlaceProbe/"), "{python} tests/place_test.py {work} --world {world} --port 18340"),
     Test("villages", "commit", 1.7, (TRAVEL, PLACES, WAYS, MONSTERS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18360"),
     Test("deep", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18390"),
     Test("economy", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/deep_test.py", "tests/probes/VillageProbe/"), "{python} tests/deep_test.py {work} --world {world} --port 18395 --part economy"),
@@ -89,7 +89,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit", "WallProbe": ""}
+MODS = {"PerfKit": "", "PathKit": "", "WindowKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit WindowKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit WindowKit", "PlaceProbe": "PlaceKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit", "WallProbe": ""}
 
 
 def git(*arguments, **options):

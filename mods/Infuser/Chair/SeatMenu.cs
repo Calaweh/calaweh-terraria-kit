@@ -16,55 +16,26 @@ using Terraria.ModLoader;
 using Terraria.ModLoader.UI;
 using Terraria.UI;
 using Terraria.UI.Chat;
+using WindowKit;
 
 namespace Infuser.Chair;
 
 /// <summary>The tree of talents. Open whenever the player sits, the chair is ready and the inventory is closed.</summary>
 [Autoload(Side = ModSide.Client)]
-public class SeatMenu : ModSystem
+public class SeatMenu : Window
 {
-	private static UserInterface window;
-	private static Sitter sitter;
-
 	public static string Text(string key, params object[] values) => ModContent.GetInstance<Infuser>().GetLocalization("Menu." + key).Format(values);
 
-	public override void Load() => window = new UserInterface();
-	public override void Unload() => (window, sitter) = (null, null);
-	public override void OnWorldUnload() => window.SetState(null);
+	private static Sitter Sitter => Main.LocalPlayer.GetModPlayer<Sitter>();
 
-	public override void UpdateUI(GameTime gameTime)
-	{
-		Sitter now = Main.LocalPlayer.GetModPlayer<Sitter>();
-		bool open = now.IsReady && !Main.playerInventory && !Main.LocalPlayer.dead;
-		if (open && (window.CurrentState == null || sitter != now))
-		{
-			sitter = now;
-			window.SetState(Build(now));
-		}
-		else if (!open && window.CurrentState != null)
-			window.SetState(null);
-		if (open)
-			window.Update(gameTime);
-	}
+	protected override bool IsAutomatic => true;
+	protected override bool MayStay => Sitter.IsReady;
 
-	private static UIState Build(Sitter sitter)
+	protected override UIState Build()
 	{
 		var state = new UIState();
-		state.Append(new TalentPanel(sitter) { HAlign = 0.5f, VAlign = 0.16f });
+		state.Append(new TalentPanel(Sitter) { HAlign = 0.5f, VAlign = 0.16f });
 		return state;
-	}
-
-	public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
-	{
-		int mouse = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
-		if (mouse < 0)
-			return;
-		layers.Insert(mouse, new LegacyGameInterfaceLayer("Infuser: Talents", () =>
-		{
-			if (window.CurrentState != null)
-				window.Draw(Main.spriteBatch, new GameTime());
-			return true;
-		}, InterfaceScaleType.UI));
 	}
 }
 
@@ -100,13 +71,6 @@ internal class TalentPanel : UIPanel
 			Append(new DrugButton(sitter, drugs[i]).At(new Vector2(width / 2 + (i - (drugs.Count - 1) / 2f) * Column, bottom + Row / 2)));
 		Width.Set(width, 0);
 		Height.Set(bottom + (drugs.Count > 0 ? Row : 0) + 34, 0);
-	}
-
-	public override void Update(GameTime gameTime)
-	{
-		base.Update(gameTime);
-		if (IsMouseHovering)
-			Main.LocalPlayer.mouseInterface = true;
 	}
 
 	protected override void DrawSelf(SpriteBatch spriteBatch)
@@ -155,6 +119,7 @@ internal abstract class SeatButton : UIElement
 		Sitter = sitter;
 		Width.Set(Size, 0);
 		Height.Set(Size, 0);
+		SetSnapPoint("Seat", 0); // For the gamepad.
 	}
 
 	public SeatButton At(Vector2 middle)

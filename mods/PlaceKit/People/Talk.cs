@@ -67,7 +67,7 @@ public abstract class Remark : PlaceContent
 	}
 }
 
-/// <summary>The columns of <see cref="TalkMenu"/>.</summary>
+/// <summary>The columns of <see cref="TalkWindow"/>.</summary>
 public enum TopicGroup { Chat, Work, Peace }
 
 /// <summary>Something that a player can ask or do in a conversation.</summary>
@@ -95,7 +95,7 @@ public abstract class Topic : PlaceContent
 	public override void SetStaticDefaults() => (_, _) = (Title, Question);
 }
 
-/// <summary>The open conversation of the player on this computer. <see cref="TalkMenu"/> shows all topics; with a gamepad there are two buttons, this topic and another one.</summary>
+/// <summary>The open conversation of the player on this computer. <see cref="TalkWindow"/> shows all topics; with a gamepad there are two buttons, this topic and another one.</summary>
 public static class Conversation
 {
 	private static List<Topic> topics = new();

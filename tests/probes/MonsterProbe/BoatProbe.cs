@@ -135,7 +135,10 @@ public static class BoatProbe
 	}
 
 	private static UserInterface Window()
-		=> (UserInterface)ModLoader.GetMod("WorldTravel").Code.GetType("WorldTravel.Boats.HarborMenu", true).GetField("window", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+	{
+		System.Type menu = ModLoader.GetMod("WorldTravel").Code.GetType("WorldTravel.Boats.HarborMenu", true);
+		return (UserInterface)menu.GetField("Interface", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)?.GetValue(ModContent.GetContent<ModType>().First(content => content.GetType() == menu));
+	}
 
 	/// <summary>Clicks a button as the mouse would. Returns its text.</summary>
 	private static string Choose(int index)

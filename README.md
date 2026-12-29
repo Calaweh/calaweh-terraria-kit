@@ -18,15 +18,16 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 |---|---|---|
 | BigWorld | Worlds larger than Large (8400×2400): 10000×3000 by default, up to 16800×3450 in the settings | PerfKit |
 | PerfKit | Fewer stutters on multiplayer servers | – |
-| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, to a coast with five villages, and to a long land with villages and towns in snow, jungle, desert, mountains and caves. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
+| WorldTravel | Boats to a tropical island with its own art, an undersea temple, a gear puzzle and lifts, to a coast with five villages, and to a long land with villages and towns in snow, jungle, desert, mountains and caves. Worlds can have no space and no underworld | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit, WindowKit |
 | MonsterKit | Building blocks for monsters that follow a leader, obey a director, flock, use a small trained neural network, or attack together. Monsters that meet form teams by themselves and change their logic to fit. Vanilla monsters stay unchanged | PathKit |
 | ClassKit | Building blocks for classes, talents, meters and bonds between classes. Contains no classes of its own | – |
+| WindowKit | Building blocks for windows in the game: opening, closing, scaling, mouse and gamepad are done once. Contains no window of its own | – |
 | WorldKit | Joins several complete worlds into one long map with real seas between them, and tells what kind of land is where. Nothing happens by itself | |
-| PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep, talk, build, repair, plant, trade and can be hired, and for events such as attacks and festivals, put together from parts. Contains no village of its own | PathKit |
+| PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep, talk, build, repair, plant, trade and can be hired, and for events such as attacks and festivals, put together from parts. Contains no village of its own | PathKit, WindowKit |
 | PathKit | One system that finds the way on the ground for everybody: steps, ropes, platforms and doors. Many with the same goal share one way. The game's own town people use it too, and its ground monsters when you switch it on | – |
 | CrowdKit | Thousands of monsters at once: light ones far away, real ones near the players. `/crowd 5000` shows it | PathKit |
 | ActionKit | Building blocks for moves of players and bosses: combos, stages of a fight, warnings, body parts, and monsters that break blocks. Contains no moves of its own | PathKit |
-| Infuser | A chair that injects adrenaline and talents, and improves with parts found in the world | ClassKit |
+| Infuser | A chair that injects adrenaline and talents, and improves with parts found in the world | ClassKit, WindowKit |
 | HotReload | For mod makers: updates a mod while the game is running | – |
 
 **Known limits**
@@ -45,15 +46,16 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 |---|---|---|
 | BigWorld | 生成比“大”（8400×2400）更大的世界：默认 10000×3000，设置里最大 16800×3450 | PerfKit |
 | PerfKit | 减少服务器卡顿 | – |
-| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；去万村之地，雪地、丛林、沙漠、山地和洞穴里都有村庄和城镇；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit |
+| WorldTravel | 坐船去热带小岛，海底神殿、齿轮机关、升降台、命令开关；去村庄海岸，那里有五个村庄；去万村之地，雪地、丛林、沙漠、山地和洞穴里都有村庄和城镇；世界可以没有太空和地狱 | [Subworld Library](https://steamcommunity.com/sharedfiles/filedetails/?id=2785100219), PlaceKit, WindowKit |
 | MonsterKit | 怪物的协作逻辑和一起进攻，靠近后自动组队并切换逻辑，不修改原版怪物 | PathKit |
 | ClassKit | 职业、天赋、能量条和共鸣的通用工具，本身不含职业 | – |
+| WindowKit | 游戏里窗口的通用工具：打开、关闭、缩放、鼠标和手柄只写一次；自己没有窗口 | – |
 | WorldKit | 把几个完整的世界接成一张长地图，中间是真的海；认出每块地的地形。自己不会做任何事 | |
-| PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉、聊天、盖房、修理、种植、运货，也可以请他们做事；攻打、节日等事件 | PathKit |
+| PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉、聊天、盖房、修理、种植、运货，也可以请他们做事；攻打、节日等事件 | PathKit, WindowKit |
 | PathKit | 地面上的找路系统，大家共用：台阶、绳子、平台和门；很多人去同一个地方只算一次。原版城镇 NPC 也会用，地面怪物可以打开 | – |
 | CrowdKit | 几千只怪同时出现：远处的很轻，靠近玩家的变成真怪。`/crowd 5000` 看效果 | PathKit |
 | ActionKit | 玩家和 Boss 动作的通用工具：连招、阶段、预警、身体部位、会破坏方块的怪物；本身不含动作 | PathKit |
-| Infuser | 注射椅：坐下注射，得到肾上腺素条和天赋树，用找到的配件升级 | ClassKit |
+| Infuser | 注射椅：坐下注射，得到肾上腺素条和天赋树，用找到的配件升级 | ClassKit, WindowKit |
 | HotReload | 游戏运行时更新模组，给开发者用 | – |
 
 ### 聊天命令
