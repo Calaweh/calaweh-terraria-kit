@@ -69,6 +69,7 @@
 | G4 | `tests/run.py` `tools/git-hooks/post-commit` `tools/git-hooks/reference-transaction` | `tests/run.py` | — | 自动 |
 | G5 | `.github/workflows/check.yml` `tools/download.py` | `tests/run.py` | — | 自动 |
 | G7 | `tests/run.py` | `tests/judge_test.py` | — | 自动 |
+| G8 | `mods/ActionKit/Game/EffectPreview.cs` | 人工 154 | — | 人工 |
 
 ## 注射椅（[INFUSER.md](requirements/INFUSER.md)）
 

@@ -13,3 +13,23 @@ Configs.ActionConfig: {
 		Tooltip: 玩家建造的一切。箱子、祭坛和神庙永远安全
 	}
 }
+
+Fx: {
+	Description: "放原版特效给你看"
+	Help: "/fx next 下一个，back 上一个，编号直接看，auto 自动放，stop 停"
+	Failed: "这个放不出来：{0}"
+
+	Groups: {
+		Dust: "尘粒"
+		Gore: "碎块"
+		Ready: "现成特效"
+		Trail: "拖尾"
+		Shake: "震屏"
+		Filter: "屏幕滤镜"
+		Sky: "天空"
+		Light: "光"
+		Text: "浮动文字"
+		Sound: "声音"
+		Warning: "出招预警"
+	}
+}

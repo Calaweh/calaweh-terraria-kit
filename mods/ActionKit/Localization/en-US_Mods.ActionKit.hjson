@@ -13,3 +13,23 @@ Configs.ActionConfig: {
 		Tooltip: Everything that players have built. Chests, altars and temples are always safe
 	}
 }
+
+Fx: {
+	Description: "Shows the game's effects"
+	Help: "/fx next, back, a number, auto, or stop"
+	Failed: "This one cannot be shown: {0}"
+
+	Groups: {
+		Dust: "Dust"
+		Gore: "Gore"
+		Ready: "Ready-made"
+		Trail: "Trails"
+		Shake: "Screen shake"
+		Filter: "Screen filter"
+		Sky: "Sky"
+		Light: "Light"
+		Text: "Floating text"
+		Sound: "Sound"
+		Warning: "Attack warning"
+	}
+}
