@@ -51,6 +51,13 @@ public sealed record Village(string Name, Style Style, int Cover, params string[
 			ModContent.GetInstance<WorldTravel>().Logger.Info($"Villages: {place.Key} has no room for an altar");
 	}
 
+	/// <summary>Where the guards call everybody together, near the first square like the altar.</summary>
+	internal static void AddBell(Place place)
+	{
+		if (!place.SpotsOf("square").Concat(place.Spots).ToList().Any(spot => PlaceKit.Bells.BellTile.PutNear(place, spot.Tile)))
+			ModContent.GetInstance<WorldTravel>().Logger.Info($"Villages: {place.Key} has no room for a bell");
+	}
+
 	/// <summary>Gives everybody a bed of their own and puts the village into the world.</summary>
 	public Place Settle()
 	{
@@ -64,6 +71,7 @@ public sealed record Village(string Name, Style Style, int Cover, params string[
 		if (!Atlas.Add(place))
 			return null;
 		AddAltar(place);
+		AddBell(place);
 		int people = System.Math.Min(MostPeople, Spots.Count(spot => spot.Kind == "bed"));
 		for (int i = 0; i < people; i++)
 			place.Get<Population>().Add(PlaceContent.Find<Job>("WorldTravel/" + Jobs[i % Jobs.Length]) ?? ModContent.GetInstance<Resting>());

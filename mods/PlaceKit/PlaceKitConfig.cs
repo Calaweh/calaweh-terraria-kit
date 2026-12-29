@@ -40,6 +40,20 @@ public class PlaceKitConfig : Settings
 	[DefaultValue(true)]
 	public bool PeopleRepair;
 
+	// Guards who see enemies ring the bell of their village, or shout without one.
+	[DefaultValue(true)]
+	public bool AlarmBell;
+
+	// So many enemies at once are enough to ring it.
+	[DefaultValue(3)]
+	[Range(1, 50)]
+	public int AlarmEnemies;
+
+	// One enemy with at least this much life is enough too.
+	[DefaultValue(300)]
+	[Range(20, 100000)]
+	public int AlarmLife;
+
 	[DefaultValue(true)]
 	public bool PeopleCanBeHired;
 

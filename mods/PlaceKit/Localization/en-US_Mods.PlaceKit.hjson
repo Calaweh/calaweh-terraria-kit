@@ -11,6 +11,17 @@ Items.LayoutFlag: {
 
 Tiles.LayoutFlagTile.MapEntry: Layout Flag
 
+Items.AlarmBell: {
+	DisplayName: Alarm Bell
+	Tooltip:
+		'''
+		Hang it in a village: a guard who sees enemies runs to ring it
+		Without one the guards can only shout, and watch half as far
+		'''
+}
+
+Tiles.BellTile.MapEntry: Alarm Bell
+
 Items.RevivalAltar: {
 	DisplayName: Revival Altar
 	Tooltip:
@@ -137,6 +148,21 @@ Configs.PlaceKitConfig: {
 	PeopleMayRob: {
 		Label: "People may rob players"
 		Tooltip: "Somebody with a bad character may rob a player who carries much money. They say so first. Knock them out to get all of it back"
+	}
+
+	AlarmBell: {
+		Label: "Alarm bell"
+		Tooltip: "Guards who see enemies ring the bell, or shout without one; the timid hide, others fight"
+	}
+
+	AlarmEnemies: {
+		Label: "Enemies that ring the bell"
+		Tooltip: "So many seen at once"
+	}
+
+	AlarmLife: {
+		Label: "Strength that rings the bell"
+		Tooltip: "One enemy with at least this much life"
 	}
 
 	PeopleCanBeHired: {

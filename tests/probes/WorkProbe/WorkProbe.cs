@@ -114,7 +114,7 @@ public partial class Checks : ModSystem
 		if (Output == null || isDone || !Main.player[0].active)
 			return;
 		isDone = true;
-		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed }, new Action[] { CheckWoodcutter, CheckMarket, CheckRobbery }, new Action[] { CheckLodes }, new Action[] { CheckPaidTrade, CheckNeed, CheckWar, CheckSeenWar, CheckRealms }, new Action[] { CheckRevival, CheckHeart, CheckHeartInWar }, new Action[] { CheckFavour, CheckDamage, CheckConsequences, CheckOfficials, CheckPunishment, CheckEnforcers } };
+		Action[][] parts = { new Action[] { CheckBag, CheckDigging, CheckRepair, CheckPlayers, CheckSaving }, new Action[] { CheckHouse, CheckNeeds, CheckGarden }, new Action[] { CheckTunnel, CheckHiring, CheckTearing }, new Action[] { CheckUnseen, CheckTrade }, new Action[] { CheckSpeed }, new Action[] { CheckWoodcutter, CheckMarket, CheckRobbery }, new Action[] { CheckLodes }, new Action[] { CheckPaidTrade, CheckNeed, CheckWar, CheckSeenWar, CheckRealms }, new Action[] { CheckRevival, CheckHeart, CheckHeartInWar, CheckBell }, new Action[] { CheckFavour, CheckDamage, CheckConsequences, CheckOfficials, CheckPunishment, CheckEnforcers } };
 		foreach (Action check in parts[int.Parse(Environment.GetEnvironmentVariable("WORK_PART"))])
 		{
 			try

@@ -79,6 +79,8 @@ public class Defend : Habit
 
 	private static Place Attacked(Resident who) => who.Persona.Order?.Attacks is string key ? Atlas.Find(key) : null;
 
+	internal static bool Threatens(Resident who, NPC npc) => IsEnemy(who, npc);
+
 	protected static bool IsEnemy(Resident who, NPC npc)
 	{
 		if (npc.ModNPC is Resident other) // Of a place that this one is at war with, or on the other side in a fight.

@@ -100,6 +100,10 @@
 | R10 | `mods/PlaceKit/Core/Ledger.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | R11 | `mods/PlaceKit/Sides/Member.cs` `mods/PlaceKit/Packets.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | R12 | `mods/PlaceKit/Hearts/Heart.cs` `mods/PlaceKit/Hearts/AltarTile.cs` | `tests/work_test.py`，人工 144、145 | PlaceKit-0.8 | 部分 |
+| R13 | `mods/PlaceKit/Bells/Alarm.cs` `mods/PlaceKit/Bells/BellTile.cs` `art/scripts/bell.py` | `tests/work_test.py`，人工 151、152 | — | 部分 |
+| R14 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
+| R15 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
+| R16 | `mods/PlaceKit/Bells/Alarm.cs` | `tests/work_test.py` | — | 自动 |
 | V1 | `mods/PlaceKit/People/Persona.cs` `mods/PlaceKit/People/Look.cs` | `tests/place_test.py`，人工 74–75 | PlaceKit-0.8 | 部分 |
 | V2 | `mods/PlaceKit/People/Population.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | V3 | `mods/PlaceKit/People/Habit.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |

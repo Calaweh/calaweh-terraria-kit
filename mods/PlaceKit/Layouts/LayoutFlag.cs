@@ -119,12 +119,14 @@ public sealed class FlagCare : ModSystem
 		{
 			((int x, int y), uint since, string by) = planted[i];
 			ModTile kind = Main.tile[x, y].HasTile ? TileLoader.GetTile(Main.tile[x, y].TileType) : null;
-			bool isThere = kind is LayoutFlagTile or AltarTile;
+			bool isThere = kind is LayoutFlagTile or AltarTile or Bells.BellTile;
 			if (!isThere && Main.GameUpdateCount - since < Patience)
 				continue;
 			planted.RemoveAt(i);
 			if (kind is AltarTile altar && FindOrFound(AltarTile.GroundOf(x, y), Heart.Key) is Place home)
 				home.Get<Heart>().Join(AltarTile.GroundOf(x, y), altar.Revives, altar.IsHeart, by);
+			else if (kind is Bells.BellTile && Atlas.At(x, y) is Place hung)
+				hung.Get<Bells.Alarm>().Hang(Bells.BellTile.GroundOf(x, y));
 			else if (kind is LayoutFlagTile)
 				Join(LayoutFlagTile.CornerOf(x, y));
 		}

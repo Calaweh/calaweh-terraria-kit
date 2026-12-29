@@ -11,6 +11,17 @@ Items.LayoutFlag: {
 
 Tiles.LayoutFlagTile.MapEntry: 布局旗
 
+Items.AlarmBell: {
+	DisplayName: 警钟
+	Tooltip:
+		'''
+		放在村庄里：守卫发现敌人就跑过来敲钟
+		没有钟时守卫只能喊，看得见的距离只有一半
+		'''
+}
+
+Tiles.BellTile.MapEntry: 警钟
+
 Items.RevivalAltar: {
 	DisplayName: 复活祭坛
 	Tooltip:
@@ -137,6 +148,21 @@ Configs.PlaceKitConfig: {
 	PeopleMayRob: {
 		Label: "居民可能会抢劫"
 		Tooltip: "恶念重的居民可能抢身上钱多的玩家，动手前会先出声。打倒他能拿回全部；不抢装备"
+	}
+
+	AlarmBell: {
+		Label: "敲钟报警"
+		Tooltip: "守卫发现敌人时敲钟，没有钟就喊；胆小的回家躲，其他人迎战"
+	}
+
+	AlarmEnemies: {
+		Label: "几个敌人就敲钟"
+		Tooltip: "同时看见这么多敌人"
+	}
+
+	AlarmLife: {
+		Label: "多强的敌人就敲钟"
+		Tooltip: "单个敌人的生命值达到这个数"
 	}
 
 	PeopleCanBeHired: {
