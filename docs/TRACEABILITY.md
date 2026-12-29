@@ -418,3 +418,7 @@
 | LA10 | `mods/PlaceKit/Life/Favour.cs` `mods/PlaceKit/Law/Consequence.cs` | `tests/work_test.py` | PlaceKit-0.8 | 自动 |
 | LA11 | `mods/WorldTravel/Villages/Officials.cs` `mods/WorldTravel/Villages/Ranks.cs` | `tests/village_test.py`，人工 147 | WorldTravel-0.13 | 部分 |
 | LA12 | `tools/trace.py` `tools/git-hooks/commit-msg` | `tools/trace.py` | PlaceKit-0.8 | 自动 |
+| LA13 | `mods/PlaceKit/Law/Punishment.cs` `mods/PlaceKit/Law/Officials.cs` | `tests/work_test.py`，人工 149 | PlaceKit-0.8 | 部分 |
+| LA14 | `mods/PlaceKit/Law/Punishment.cs` | `tests/work_test.py`，人工 149 | PlaceKit-0.8 | 部分 |
+| LA15 | `mods/PlaceKit/Law/Officials.cs` `mods/PlaceKit/Life/Hired.cs` `mods/WorldTravel/Villages/Jobs.cs` | `tests/work_test.py`，人工 149 | PlaceKit-0.8 | 部分 |
+| LA16 | `mods/PlaceKit/People/Fighting.cs` | `tests/work_test.py`，人工 150 | PlaceKit-0.8 | 部分 |

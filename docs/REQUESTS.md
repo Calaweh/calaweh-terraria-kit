@@ -32,7 +32,8 @@
 | 城墙、弓箭手、射箭口，怪物进不来 | [DEEP_TOWN](requirements/DEEP_TOWN.md) O14–O18 | ✅ |
 | 村庄对玩家有一个数值：拆村庄到一定程度，村民就敌对 | [LAW](requirements/LAW.md) LA1–LA4 | ✅ |
 | 几个装备更好的官员，惩罚做坏事的玩家，不能被委托；人数跟着村庄大小；行为可以自己定 | [LAW](requirements/LAW.md) LA5–LA8、LA11 | ✅ |
-| 村庄核心把一队官员传送到玩家身边，用怪物的队列战术 | [LAW](requirements/LAW.md) 最后一节 | ⏸ 先做通用部件，接口留好了 |
+| 村庄核心把执法队传送到玩家身边，按队形围住 | [LAW](requirements/LAW.md) LA13、LA14 | ✅ |
+| 叫执法队，不叫官员；只有队长指挥，其他人是普通守卫，守卫遇到怪物会自卫 | [LAW](requirements/LAW.md) LA15、LA16 | ✅ |
 | 分清基础和扩展 | [LAW](requirements/LAW.md)“基础和扩展” | ✅ |
 | 定一套追溯规则 | [TRACEABILITY](TRACEABILITY.md) 开头，LA12 | ✅ |
 | 旗子记住布局，被毁后可以还原 | [WORK](requirements/WORK.md) D20 | ✅ |

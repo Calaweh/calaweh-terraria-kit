@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using PlaceKit;
+using PlaceKit.Hearts;
 using PlaceKit.Law;
 using PlaceKit.Layouts;
 using PlaceKit.Life;
@@ -50,6 +51,15 @@ public class Bailiff : Job
 	public override int[] Weapons => new int[] { ItemID.PlatinumBroadsword };
 	public override int[] Gear => new int[] { ItemID.PlatinumHelmet, ItemID.PlatinumChainmail, ItemID.PlatinumGreaves };
 	public override IEnumerable<Punishment> Punishments => new Punishment[] { ModContent.GetInstance<Lecture>(), ModContent.GetInstance<Parade>() };
+}
+
+/// <summary>An ordinary guard.</summary>
+public class Watchman : Job
+{
+	public override string Spot => "yard";
+	public override bool Fights => true;
+	public override bool IsGuard => true;
+	public override int[] Weapons => new int[] { ItemID.IronBroadsword };
 }
 
 public class Judge : Bailiff
@@ -286,5 +296,99 @@ public partial class Checks
 		});
 		Say("LA8", $"{near} of 3 stand around the player, or it is not done", near == 3 && Lecture.Given == 2 && !place.Get<Board>().All.OfType<Duty>().Any());
 		(Beam.IsOn, Parade.IsOn) = (false, false);
+	}
+
+	private static void Floored(int from, int to)
+	{
+		for (int x = from; x <= to; x++)
+		{
+			for (int y = Floor - 12; y < Floor + 6; y++)
+			{
+				Main.tile[x, y].ClearEverything();
+				if (y >= Floor)
+					WorldGen.PlaceTile(x, y, TileID.Stone, true, true);
+			}
+		}
+	}
+
+	/// <summary>The captain and the guards: who goes, how they arrive and stand, and that they defend themselves.</summary>
+	private void CheckEnforcers()
+	{
+		Place place = BuildLawtown("enforcers");
+		Player player = Main.player[0];
+		(Favour favour, Officials officials, Board board, Population people) = (place.Get<Favour>(), place.Get<Officials>(), place.Get<Board>(), place.Get<Population>());
+		for (int i = 0; i < 3; i++)
+			officials.TryAppoint();
+		Persona[] watch = Enumerable.Range(0, 4).Select(_ => Add<Watchman>(place)).ToArray();
+		AddAltar(place);
+		Live(3);
+		void Rested() => typeof(Officials).GetField("resting", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(officials, new Dictionary<string, int>());
+		Duty[] Sent(int points)
+		{
+			foreach (Duty one in board.All.OfType<Duty>().ToList())
+				board.End(one, false);
+			Rested();
+			SetFavour(place, points);
+			officials.TrySend(player);
+			return board.All.OfType<Duty>().OrderBy(one => one.Index).ToArray();
+		}
+		bool IsWatch(Duty one) => people.ById(one.For).Job is Watchman;
+
+		Duty[] mild = Sent(-33), bad = Sent(-58);
+		Say("LA15", $"not one captain and then guards, more of them when it is worse: {mild.Length} {bad.Length}", mild.Length == 2 && bad.Length == 3 && !IsWatch(bad[0]) && bad.Skip(1).All(IsWatch));
+		var guard = new Talk(player, Body(people.ById(bad[1].For), place), 1);
+		Say("LA15", "a guard on duty can be hired", !PlaceContent.All<Topic>().OfType<Hire>().Any(topic => topic.Fits(guard)));
+		var worker = new Worker(Body(people.ById(bad[1].For), place));
+		int Side(Duty one) => Math.Sign(ModContent.GetInstance<Surround>().Stand(one, worker, player).X - (int)(player.Center.X / 16));
+		Say("LA14", $"the two others do not stand on both sides of the player: {Side(bad[1])} {Side(bad[2])}", Side(bad[1]) * Side(bad[2]) == -1);
+		Persona leader = people.ById(bad[0].For);
+		typeof(Persona).GetProperty("Down").SetValue(leader, 100);
+		Live(3);
+		Say("LA15", "a captain who is knocked out keeps the others waiting for ever", !board.All.OfType<Duty>().Any(one => one.For == leader.Id));
+		typeof(Persona).GetProperty("Down").SetValue(leader, 0);
+		foreach (Duty one in board.All.OfType<Duty>().ToList())
+			board.End(one, false);
+
+		// Far away: only the heart can bring them.
+		Floored(220, 290);
+		Vector2 far = new Point(255, Floor).ToWorldCoordinates() - new Vector2(0, 24);
+		player.Center = far;
+		SetFavour(place, 0);
+		Live(3);
+		Say("LA13", "the people still stand in the village although nobody is near", !people.IsShown);
+		(Lecture.Given, Parade.IsOn) = (0, false);
+		Duty[] called = Sent(-45);
+		int Near() => called.Count(one => people.ById(one.For) is Persona who && people.BodyOf(who) is NPC npc && npc.Distance(far) < 30 * 16);
+		Say("LA13", $"the heart does not bring them: {called.Length} sent, {Near()} near", called.Length == 3 && called[0].Approach is HeartCall && Near() == 3);
+		Live(2);
+		Say("LA13", "they act before the player has seen them", Lecture.Given == 0);
+		Live(30, () => !board.All.OfType<Duty>().Any());
+		Say("LA13", "it is not done after they have been brought", Lecture.Given == 1);
+		Live(2);
+		Say("LA13", $"they stay far from home: {Near()}", Near() == 0);
+		place.Spots.RemoveAll(spot => spot.Kind == Heart.Spot);
+		Say("LA13", "they are brought without a heart", ModContent.GetInstance<HeartCall>().Weight(place, player, 1) == 0);
+
+		// A monster beside a guard who is away from the village.
+		player.Center = place.SpotsOf("square").First().World - new Vector2(0, 24);
+		SetFavour(place, 0);
+		Persona cook = people.All.First(who => who.Job is Cook);
+		Live(3);
+		Floored(390, 450);
+		float Struck(Persona who)
+		{
+			Body(who, place).NPC.Bottom = new Point(420, Floor).ToWorldCoordinates(8, 0);
+			NPC monster = NPC.NewNPCDirect(null, 425 * 16, Floor * 16, NPCID.Zombie);
+			(monster.lifeMax, monster.life) = (10000, 10000);
+			Live(8);
+			float lost = monster.lifeMax - monster.life;
+			monster.active = false;
+			return lost;
+		}
+		float byGuard = Struck(watch[0]);
+		foreach (Persona who in watch)
+			people.Remove(who);
+		float byCook = Struck(cook);
+		Say("LA16", $"a guard does not defend themselves outside, or everybody does: {byGuard} {byCook}", byGuard > 0 && byCook == 0 && !place.State.IsDangerous);
 	}
 }

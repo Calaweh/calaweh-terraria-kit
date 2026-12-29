@@ -306,7 +306,7 @@ public class Resident : ModNPC
 	}
 
 	/// <summary>Chooses what to do now.</summary>
-	private void Decide()
+	internal void Decide()
 	{
 		const float Loyalty = 2; // To what they already do, so that nobody changes back and forth.
 		Habit best = null;

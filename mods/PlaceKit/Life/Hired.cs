@@ -317,7 +317,7 @@ public abstract class Hire : ServerTopic
 	public override TopicGroup Group => TopicGroup.Work;
 	public override LocalizedText Question => Text(nameof(Question), () => "?");
 
-	public override bool Fits(Talk talk) => base.Fits(talk) && PlaceKitConfig.Rules.PeopleCanBeHired && talk.Job.CanBeHired && !talk.Persona.IsHired && !talk.Place.State.IsDangerous;
+	public override bool Fits(Talk talk) => base.Fits(talk) && PlaceKitConfig.Rules.PeopleCanBeHired && talk.Job.CanBeHired && talk.Persona.Order is not Law.Duty && !talk.Persona.IsHired && !talk.Place.State.IsDangerous;
 
 	protected abstract Commission Make(Talk talk);
 

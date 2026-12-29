@@ -90,7 +90,7 @@ Command: {
 	HouseBegins: "居民开始盖房了"
 	HouseNowhere: "盖不了：没有图纸、没有平整的空地，或已经在盖一栋"
 	NoTrade: "现在没有多余的货物，或没有人有空"
-	Favour: "{0}对你的好感：{1}（-100 到 100）。现在：{2}。官员：{3}/{4}"
+	Favour: "{0}对你的好感：{1}（-100 到 100）。现在：{2}。执法队长：{3}/{4}"
 	Deed: "{0} 天前：{1} {2}"
 	NoWar: "现在不行：没有这个地方、没有士兵、刚讲和，或是同一国"
 	Orders: "共 {0} 件事"
@@ -211,7 +211,7 @@ Configs.PlaceKitConfig: {
 
 	PlacesPunish: {
 		Label: "村庄会惩罚玩家"
-		Tooltip: "拆房子或偷东西，先警告，再由官员惩罚，最后全村敌对"
+		Tooltip: "拆房子或偷东西，先警告，再由执法队惩罚，最后全村敌对"
 	}
 
 	WarnAt: {
@@ -220,7 +220,7 @@ Configs.PlaceKitConfig: {
 	}
 
 	PunishAt: {
-		Label: "官员出动的好感"
+		Label: "执法队出动的好感"
 		Tooltip: "同一个数值"
 	}
 
@@ -240,8 +240,8 @@ Configs.PlaceKitConfig: {
 	}
 
 	MostOfficials: {
-		Label: "官员最多几个"
-		Tooltip: "小村庄 1 个，城镇 3 个。这里是所有村庄的上限；0 就是没有官员"
+		Label: "执法队长最多几个"
+		Tooltip: "小村庄 1 个，城镇 3 个。这里是所有村庄的上限；0 就是没有执法队"
 	}
 
 	HeartLife: {
@@ -674,7 +674,7 @@ Deeds: {
 	AttackedUs.DisplayName: "攻击我们"
 	Apologized.DisplayName: "道歉"
 	TookPunishment.DisplayName: "接受惩罚"
-	FledPunishment.DisplayName: "躲开官员"
+	FledPunishment.DisplayName: "躲开执法队"
 	TimePassed.DisplayName: "时间过去了"
 }
 
@@ -686,9 +686,10 @@ Consequences: {
 
 Law: {
 	Warned: "{0}：住手！你做的事我们看见了"
-	Wanted: "{0}派官员来找你了"
+	Wanted: "{0}派执法队来找你了"
 	Outlawed: "{0}忍无可忍，全村都把你当敌人"
 	Forgiven: "{0}不再把你当敌人"
 	Comes: "{0}（{1}）来找你了：{2}。逃跑只会更糟"
+	Called: "{0}的核心把执法队送到了你身边"
 	Fled: "你躲开了，{0}会记住的"
 }

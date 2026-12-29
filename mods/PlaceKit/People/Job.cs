@@ -70,6 +70,9 @@ public abstract class Job : PlaceContent
 
 	public virtual bool CanBeHired => !IsOfficial;
 
+	/// <summary>An ordinary guard: goes along with the officials, and fights any monster that comes near.</summary>
+	public virtual bool IsGuard => false;
+
 	/// <summary>For officials: the higher one goes first when somebody has to be punished, and is appointed later.</summary>
 	public virtual int Seniority => 0;
 

@@ -90,7 +90,7 @@ Command: {
 	HouseBegins: "People begin to build"
 	HouseNowhere: "Not possible: no plan, no flat free ground, or a house is being built already"
 	NoTrade: "There are no goods to spare, or nobody has time"
-	Favour: "{0} likes you: {1} (-100 to 100). Now: {2}. Officials: {3} of {4}"
+	Favour: "{0} likes you: {1} (-100 to 100). Now: {2}. Enforcer captains: {3} of {4}"
 	Deed: "{0} days ago: {1} {2}"
 	NoWar: "Not now: there is no such place, there are no soldiers, there was peace just now, or it is the same realm"
 	Orders: "{0} things to do"
@@ -211,7 +211,7 @@ Configs.PlaceKitConfig: {
 
 	PlacesPunish: {
 		Label: "Places punish"
-		Tooltip: "Whoever wrecks or steals is warned, then punished by officials, and at last everybody is an enemy"
+		Tooltip: "Whoever wrecks or steals is warned, then punished by enforcers, and at last everybody is an enemy"
 	}
 
 	WarnAt: {
@@ -220,7 +220,7 @@ Configs.PlaceKitConfig: {
 	}
 
 	PunishAt: {
-		Label: "Officials come at"
+		Label: "Enforcers come at"
 		Tooltip: "The same number"
 	}
 
@@ -240,7 +240,7 @@ Configs.PlaceKitConfig: {
 	}
 
 	MostOfficials: {
-		Label: "Most officials"
+		Label: "Most enforcer captains"
 		Tooltip: "A small village has 1, a town 3. This is the limit for all of them; 0 for none"
 	}
 
@@ -674,7 +674,7 @@ Deeds: {
 	AttackedUs.DisplayName: "attacked us"
 	Apologized.DisplayName: "apologized"
 	TookPunishment.DisplayName: "took the punishment"
-	FledPunishment.DisplayName: "ran away from the officials"
+	FledPunishment.DisplayName: "ran away from the enforcers"
 	TimePassed.DisplayName: "time has passed"
 }
 
@@ -686,8 +686,9 @@ Consequences: {
 
 Law: {
 	Warned: "{0}: stop that! We have seen what you did"
-	Wanted: "{0} sends its officials after you"
+	Wanted: "{0} sends its enforcers after you"
 	Outlawed: "{0} has had enough of you. Everybody there is your enemy now"
+	Called: "The heart of {0} has brought the enforcers to you"
 	Forgiven: "{0} no longer sees you as an enemy"
 	Comes: "{0} ({1}) comes to you: {2}. Whoever runs away makes it worse"
 	Fled: "You got away. {0} will remember that"

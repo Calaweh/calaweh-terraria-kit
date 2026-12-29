@@ -131,6 +131,14 @@ public class Board : PlaceData
 		order.OnEnd(isDone);
 	}
 
+	/// <summary>Gives it to this person now, and not only in the next second.</summary>
+	internal void Give(Persona who, Order order)
+	{
+		Leave(who);
+		who.Order = order;
+		order.Workers.Add(who.Id);
+	}
+
 	/// <summary>Somebody does no longer do what they did. Others may go on.</summary>
 	public void Leave(Persona who)
 	{

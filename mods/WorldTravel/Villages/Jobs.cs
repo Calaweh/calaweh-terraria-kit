@@ -194,6 +194,7 @@ public class Weaver : Job
 
 public class Guard : Job
 {
+	public override bool IsGuard => true;
 	public override string Spot => "gate";
 	public override float Begins => 7;
 	public override float Ends => 19;

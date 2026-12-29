@@ -84,8 +84,6 @@ public class Restraint : Punishment
 {
 	private const int Lasts = 60 * 12;
 
-	public override int People => 2;
-
 	public override Progress Work(Duty duty, Worker worker, Player player)
 	{
 		Hinder(player, BuffID.Cursed, Lasts);

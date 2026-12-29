@@ -15,14 +15,14 @@ namespace PlaceKit.People;
 public class Defend : Habit
 {
 	private const int Rest = 14; // Updates between two blows.
-	private const int Sight = 60 * 16, Close = 9 * 16, HiredSight = 28 * 16;
+	private const int Sight = 60 * 16, Close = 9 * 16, HiredSight = 28 * 16, OwnSight = 12 * 16;
 
 	public override float Wish(Resident who)
 	{
 		bool isHired = who.Persona.IsHired || who.Persona.Order is { Helps: not null } or { Attacks: not null };
-		if (!who.Home.State.IsDangerous && !isHired || who.Weapon is not Item weapon || !Uses(weapon) || FindEnemy(who) is not Entity enemy)
+		if (!who.Home.State.IsDangerous && !isHired && !Keeps(who) || who.Weapon is not Item weapon || !Uses(weapon) || FindEnemy(who) is not Entity enemy)
 			return 0;
-		if (isHired || Defends(who))
+		if (isHired || Keeps(who) || Defends(who))
 			return 110;
 		bool isClose = enemy.Distance(who.NPC.Center) < NearEnough;
 		return isClose && !who.Persona.Temper.IsTimid && who.NPC.life > who.NPC.lifeMax / 2 ? 105 : 0;
@@ -63,10 +63,17 @@ public class Defend : Habit
 
 		void Offer(Entity entity, bool isEnemy)
 		{
-			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && (entity is NPC { ModNPC: Hearts.HeartBody } ? Sight - 1 : distance) is var rank && rank < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? Attacked(who) ?? who.Home).DistanceTo(entity.Center) < Around) && Takes(who, entity))
+			if (isEnemy && entity.Distance(who.NPC.Center) is float distance && (entity is NPC { ModNPC: Hearts.HeartBody } ? Sight - 1 : distance) is var rank && rank < best && (who.Persona.IsHired ? distance < HiredSight : (Helped(who) ?? Attacked(who) ?? who.Home).DistanceTo(entity.Center) < Around || IsAtThem(who, entity, distance)) && Takes(who, entity))
 				(nearest, best) = (entity, rank); // Soldiers go for the heart, however far, when nobody stands in their way.
 		}
 	}
+
+	/// <summary>Guards and officials do not wait for the village to be in danger.</summary>
+	private static bool Keeps(Resident who) => who.Persona.Job is { IsGuard: true } or { IsOfficial: true };
+
+	/// <summary>A monster near them, wherever they are: they defend themselves.</summary>
+	private static bool IsAtThem(Resident who, Entity enemy, float distance)
+		=> distance < OwnSight && enemy is NPC and not { ModNPC: Resident } && Keeps(who) && Collision.CanHitLine(who.NPC.position, who.NPC.width, who.NPC.height, enemy.position, enemy.width, enemy.height);
 
 	private static Place Helped(Resident who) => who.Persona.Order?.Helps is string key ? Atlas.Find(key) : null;
 

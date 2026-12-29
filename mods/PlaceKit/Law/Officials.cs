@@ -27,8 +27,17 @@ public class Officials : PlaceData
 	/// <summary>So many belong here.</summary>
 	public int Wanted => Math.Min(Place.Get<Standing>().Rank?.MostOfficials ?? 0, PlaceKitConfig.Rules.MostOfficials);
 
+	/// <summary>Ordinary guards: they go along.</summary>
+	public IEnumerable<Persona> Guards => Place.Get<Population>().All.Where(who => who.Job.IsGuard && !who.Job.IsOfficial);
+
 	public override void UpdateSecond()
 	{
+		var people = Place.Get<Population>();
+		foreach (Duty duty in Place.Get<Board>().All.OfType<Duty>().ToList())
+		{
+			if (people.ById(duty.For) is not { Down: 0 })
+				Place.Get<Board>().End(duty, false); // Knocked out on the way. Somebody else may go.
+		}
 		wait = Math.Max(0, wait - 1);
 		foreach (string player in resting.Keys.ToList())
 		{
@@ -56,17 +65,24 @@ public class Officials : PlaceData
 	/// <summary>Sends somebody to this player, when nobody is on the way and there is a way to get there.</summary>
 	public bool TrySend(Player player)
 	{
-		if (player.dead || resting.ContainsKey(player.name) || Place.State.IsDangerous || War.IsAtWar(player, Place) || !Place.Get<Population>().IsShown || Place.Get<Board>().All.OfType<Duty>().Any(duty => duty.Player == player.name))
+		if (player.dead || resting.ContainsKey(player.name) || Place.State.IsDangerous || War.IsAtWar(player, Place) || Place.Get<Board>().All.OfType<Duty>().Any(duty => duty.Player == player.name))
 			return false;
-		var free = All.Where(who => who.Order == null && who.Down == 0 && !who.IsAway && Place.Get<Population>().BodyOf(who) != null).OrderByDescending(who => who.Job.Seniority).ToList();
+		var free = All.Where(IsFree).OrderByDescending(who => who.Job.Seniority).ToList();
 		foreach (Persona leader in free)
 		{
 			Punishment what = leader.Job.Punishments.Where(one => one.Weight(Place, player, leader) > 0).MaxBy(one => one.Weight(Place, player, leader));
-			if (what != null && Send(player, what, free.Where(who => who != leader).Prepend(leader).Take(what.People).ToList()))
+			if (what == null)
+				continue;
+			var group = free.Where(who => who != leader).Prepend(leader).Take(what.People).ToList();
+			int guards = Math.Min(what.Guards(Place, player), Guards.Count() / 2);
+			group.AddRange(Guards.Where(IsFree).Take(guards));
+			if (Send(player, what, group))
 				return true;
 		}
 		return false;
 	}
+
+	private static bool IsFree(Persona who) => who.Order == null && who.Down == 0 && !who.IsAway && !who.IsHired;
 
 	/// <summary>Sends these people. The first one leads.</summary>
 	/// <param name="how">Null for the best way.</param>
@@ -76,9 +92,19 @@ public class Officials : PlaceData
 		how ??= All<Approach>().Cast<Approach>().Where(one => one.Weight(Place, player, group.Count) > 0).MaxBy(one => one.Weight(Place, player, group.Count));
 		if (!Atlas.IsAuthority || how == null || group.Count == 0)
 			return false;
+		var people = Place.Get<Population>();
+		if (!how.Summons && (!people.IsShown || group.Any(who => people.BodyOf(who) == null)))
+			return false;
+		var board = Place.Get<Board>();
 		for (int i = 0; i < group.Count; i++)
-			Place.Get<Board>().Post(new Duty { For = group[i].Id, Player = player.name, Punishment = what, Approach = how, Index = i, Count = group.Count });
+		{
+			var duty = new Duty { For = group[i].Id, Player = player.name, Punishment = what, Approach = how, Index = i, Count = group.Count };
+			board.Post(duty);
+			board.Give(group[i], duty); // At once: otherwise somebody far away would be hidden again.
+		}
 		how.OnBegin(Place, player, group);
+		foreach (Persona who in group) // They set off together, and not each in their own second.
+			(people.BodyOf(who)?.ModNPC as Resident)?.Decide();
 		Packets.Tell(player, "Mods.PlaceKit.Law.Comes", group[0].Name, group[0].Job.DisplayName.Key, what.DisplayName.Key);
 		return true;
 	}
@@ -95,10 +121,10 @@ public class Officials : PlaceData
 	public override void Load(TagCompound tag) => wait = tag.GetInt("wait");
 }
 
-/// <summary>An official on the way to a player. The first of a group carries it out, the others only stand by.</summary>
+/// <summary>An official or a guard on the way to a player. The first of a group carries it out, the others only stand by.</summary>
 public class Duty : Order
 {
-	private const int GivesUp = 60; // Seconds.
+	private const int GivesUp = 60, Lost = 240; // Seconds: of walking, and at all.
 
 	/// <summary>Name of the player.</summary>
 	public string Player { get; set; } = "";
@@ -113,6 +139,9 @@ public class Duty : Order
 
 	/// <summary>For the punishment: updates since the player was reached for the first time.</summary>
 	public int Worked { get; private set; }
+
+	/// <summary>Updates on the way. The time of a fight does not count.</summary>
+	public int Walked { get; private set; }
 
 	/// <summary>The player was not caught in time.</summary>
 	public bool HasFled { get; private set; }
@@ -136,12 +165,12 @@ public class Duty : Order
 			return Progress.Impossible;
 		if (Index > 0 && !Place.Get<Board>().All.OfType<Duty>().Any(duty => duty.Index == 0 && duty.Player == Player))
 			return Progress.Done;
-		if (Age > GivesUp)
+		if (++Walked > GivesUp * 60 + (Approach.Summons ? HeartCall.Waits : 0) || Age > Lost)
 		{
 			HasFled = Index == 0 && Worked == 0;
 			return Progress.Impossible;
 		}
-		if (Index == 0 && (Worked > 0 || worker.NPC.Distance(player.Center) < Punishment.Reach))
+		if (Index == 0 && (Worked > 0 || worker.NPC.Distance(player.Center) < Punishment.Reach && (!Approach.Summons || Walked > HeartCall.Waits)))
 		{
 			Worked++;
 			return Punishment.Work(this, worker, player);
@@ -154,6 +183,10 @@ public class Duty : Order
 
 	public override void OnEnd(bool isDone)
 	{
+		// Whoever was brought far is taken home at once: they stand at their bed again when somebody looks.
+		var people = Place.Get<Population>();
+		if (Approach is { Summons: true } && people.ById(For) is Persona who && people.BodyOf(who) is NPC body)
+			Resident.Vanish(body);
 		if (Index > 0)
 			return;
 		Place.Get<Officials>().Rest(Player);
