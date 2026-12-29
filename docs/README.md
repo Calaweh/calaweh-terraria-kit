@@ -22,6 +22,8 @@
 | 居民的生态、数值和特质 | [ECOLOGY.md](requirements/ECOLOGY.md) | EC |
 | 村庄、城镇、国度、交易和战争 | [REALMS.md](requirements/REALMS.md) | I |
 | 好感、惩罚和官员 | [LAW.md](requirements/LAW.md) | LA |
+| 接上原版：进度、难度、事件、配套（第二阶段） | [VANILLA.md](requirements/VANILLA.md) | GA |
+| Boss 战框架（未来） | [ENCOUNTERS.md](requirements/ENCOUNTERS.md) | EN |
 | 地脉镇 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | O |
 | 很长的世界 | [LONG_WORLD.md](requirements/LONG_WORLD.md) | LW |
 | 第一阶段的地基：存档、兼容、设置、速度 | [FOUNDATION.md](requirements/FOUNDATION.md) | Y |
@@ -40,6 +42,8 @@
 | [TESTING.md](guides/TESTING.md) | 自动测试分几级，什么时候跑 |
 | [ART.md](guides/ART.md) | 美术和地图的画法 |
 | [RESEARCH.md](guides/RESEARCH.md) | 其他模组的技术和做法 |
+| [ENCOUNTER_DESIGN.md](guides/ENCOUNTER_DESIGN.md) | 设计稿：Boss 战的触发、开场、规则、打法和结局 |
+| [BASE_REVIEW.md](guides/BASE_REVIEW.md) | 技术基础总审查：对照原版全部模块和高质量模组，决定先补什么 |
 
 ## `archive/`：做完或停下的旧计划
 

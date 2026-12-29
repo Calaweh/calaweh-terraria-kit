@@ -79,6 +79,8 @@
 | 要求 | 写在哪里 | 状态 |
 |---|---|---|
 | 以后的更新不能推翻前面的技术 | [FOUNDATION](requirements/FOUNDATION.md) Y1–Y12 | ✅ |
+| Boss 战有很多种触发方式；召唤有动画；打法不止弹幕，也有蓄力和回合感；以后想不到的也能加。提到的 Boss 和打法只是例子，只保留逻辑 | [ENCOUNTERS](requirements/ENCOUNTERS.md) EN1–EN10 | 未来，排在第二阶段最后 |
+| 跟上原版的全部模块，对照高质量模组决定技术基础 | [BASE_REVIEW](guides/BASE_REVIEW.md)、[VANILLA](requirements/VANILLA.md) GA1–GA12 | ⚠️ 审查做完，按计划一步步补 |
 | 方便扩展、和其他模组兼容 | [FOUNDATION](requirements/FOUNDATION.md)、[NFR](requirements/NFR.md) | ✅ 测试里用小模组试着加新内容 |
 | 管好设置：语言、数值和其他 | [FOUNDATION](requirements/FOUNDATION.md) 第 2 节 | ✅ |
 | 144 帧，多人不掉线，流量小 | [NFR](requirements/NFR.md) | ⚠️ 服务器上达标；真的画面和多人要在游戏里看 |

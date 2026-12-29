@@ -14,13 +14,30 @@
 | 执法队：玩家做了坏事，村子派人抓；离得远时由村庄核心传送 | [LAW.md](requirements/LAW.md) | 做好了；还没在真的游戏里看过 |
 | 敲钟报警：守卫发现敌人，全村躲避或迎战 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
 | 和居民讨价还价 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
+| **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1 步开始做 |
 | 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
+
+### 第二阶段的步骤
+
+一次只做一步。每一步：先看需求 → 写代码和同编号的测试 → 更新追溯表 → 通过后提交。原因见 [BASE_REVIEW](guides/BASE_REVIEW.md)。
+
+| 步 | 做什么 | 需求 | 状态 |
+|---|---|---|---|
+| 1 | 进度、难度和世界事件，当作通用的条件 | GA1–GA5 | 下一个 |
+| 2 | 怪物的配套、区域和音乐、大地图图标 | GA6–GA8 | 未做 |
+| 3 | 1.4.5 的清单 | GA9 | 未做 |
+| 4 | 和别的模组互通 | GA10 | 未做 |
+| 5 | 界面用同一套部件 | GA11 | 未做 |
+| 6 | 像素画布和拖尾 | GA12 | 未做 |
+| 7 | Boss 战框架：五段、同步、取消 | EN1、EN6–EN9 | 未来 |
+| 8 | 触发、开场和已有的 Boss | EN2–EN4 | 未来 |
+| 9 | 打法的接口，证明能扩展 | EN5、EN10 | 未来 |
 
 ## 2. 等用户决定或动手
 
 | 内容 | 在哪里 |
 |---|---|
-| 人工检查：79–153 还没有结果，更早的 42–44、57–78 也留到最后一起做 | [MANUAL_TEST.md](MANUAL_TEST.md) |
+| 人工检查：79–155 还没有结果，更早的 42–44、57–78 也留到最后一起做 | [MANUAL_TEST.md](MANUAL_TEST.md) |
 | 模组图标：ClassKit、CrowdKit、MonsterKit 等要不要重画，然后放进模组 | [DUET_ART2.md](archive/DUET_ART2.md) 第 1 组 |
 | Duet 的其余美术：头顶小图标、提灯、哥布林营地、节日、店铺挂牌 | [DUET_ART2.md](archive/DUET_ART2.md) 第 2–6 组 |
 | 把最新版本装进游戏（要先关掉游戏）、发布到创意工坊 | — |

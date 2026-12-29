@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCUMENTS = ("REQUIREMENTS.md", "MONSTERS.md", "CLASSES.md", "INFUSER.md", "PLACES.md", "PATHS.md", "WORK.md", "CROWD.md", "ACTIONS.md", "NFR.md", "FOUNDATION.md", "ECOLOGY.md", "REALMS.md", "LONG_WORLD.md", "DEEP_TOWN.md", "LAW.md")
+DOCUMENTS = ("REQUIREMENTS.md", "MONSTERS.md", "CLASSES.md", "INFUSER.md", "PLACES.md", "PATHS.md", "WORK.md", "CROWD.md", "ACTIONS.md", "NFR.md", "FOUNDATION.md", "ECOLOGY.md", "REALMS.md", "LONG_WORLD.md", "DEEP_TOWN.md", "LAW.md", "VANILLA.md", "ENCOUNTERS.md")
 NUMBER = r"[A-Z]+[0-9]+"
 CANCELLED, OPEN = "取消", "未做"
 MEASURED = "没有自动界限", "合并"  # Tests that measure without a limit of their own do not name the requirement.

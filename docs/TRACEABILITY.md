@@ -435,3 +435,35 @@
 | LA14 | `mods/PlaceKit/Law/Punishment.cs` | `tests/work_test.py`，人工 149 | PlaceKit-0.8 | 部分 |
 | LA15 | `mods/PlaceKit/Law/Officials.cs` `mods/PlaceKit/Life/Hired.cs` `mods/WorldTravel/Villages/Jobs.cs` | `tests/work_test.py`，人工 149 | PlaceKit-0.8 | 部分 |
 | LA16 | `mods/PlaceKit/People/Fighting.cs` | `tests/work_test.py`，人工 150 | PlaceKit-0.8 | 部分 |
+
+## 接上原版（[VANILLA.md](requirements/VANILLA.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| GA1 | — | — | — | 未做 |
+| GA2 | — | — | — | 未做 |
+| GA3 | — | — | — | 未做 |
+| GA4 | — | — | — | 未做 |
+| GA5 | — | — | — | 未做 |
+| GA6 | — | — | — | 未做 |
+| GA7 | — | — | — | 未做 |
+| GA8 | — | — | — | 未做 |
+| GA9 | — | — | — | 未做 |
+| GA10 | — | — | — | 未做 |
+| GA11 | — | — | — | 未做 |
+| GA12 | — | — | — | 未做 |
+
+## Boss 战框架（[ENCOUNTERS.md](requirements/ENCOUNTERS.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| EN1 | — | — | — | 未做 |
+| EN2 | — | — | — | 未做 |
+| EN3 | — | — | — | 未做 |
+| EN4 | — | — | — | 未做 |
+| EN5 | — | — | — | 未做 |
+| EN6 | — | — | — | 未做 |
+| EN7 | — | — | — | 未做 |
+| EN8 | — | — | — | 未做 |
+| EN9 | — | — | — | 未做 |
+| EN10 | — | — | — | 未做 |
