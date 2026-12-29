@@ -38,3 +38,21 @@
 
 只能用关于世界的条件。地点没有玩家，“玩家在哪个地形”这类条件在这里没有意义。
 怪物的生命和伤害由原版自动按难度放大，自己不要再乘一次。
+
+## 别的模组怎样互通
+
+不用引用 PlaceKit：`ModLoader.TryGetMod("PlaceKit", out Mod kit)`，再写 `kit.Call("命令", …)`。
+进出的都是游戏和 .NET 自己的类型，地点用它的编号文字（`key`）表示。**命令的名字和意思以后不改，只会增加。**
+
+| 命令 | 要给 | 得到 |
+|---|---|---|
+| `Places` | 标签（可以不给） | 所有地点的 `key`，`string[]` |
+| `PlaceAt` | `Vector2` 世界坐标 | 那里的 `key`，没有就是 null |
+| `PlaceInfo` | `key` | `Dictionary<string, object>`：`name`、`area`、`tags`、`state`、`event`、`people`、`rank` |
+| `Favour` | `key`、`Player` | -100 到 100 |
+| `ChangeFavour` | `key`、`Player`、点数 | 真正加了多少。只在单人或服务器有效，别处是 0 |
+| `StartEvent` | `key`、`"模组/事件"` | 开始了没有。只在单人或服务器有效，别处是 false |
+| `AddEvent` | 你的 `Mod`、名字、秒数、每天的机会、`Func<string, bool>` 适合哪里、开始时做什么、结束时做什么（后两个可以不给） | `"模组/事件"`。只能在你的 `Load` 里 |
+
+用 `AddEvent` 时，在你的 `build.txt` 写 `weakReferences = PlaceKit`，这样 PlaceKit 先加载。
+写错时得到 null，日志写明错在哪里和正确的写法。

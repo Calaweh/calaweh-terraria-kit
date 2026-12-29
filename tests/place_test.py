@@ -4,6 +4,7 @@ A probe (tests/probes/PlaceProbe) checks the rules with real weapons inside the 
 usage: place_test.py WORK_FOLDER [--world W.wld] [--port 18340]
 """
 import argparse
+import glob
 import json
 import os
 import shutil
@@ -39,6 +40,17 @@ class Visitor(Bot):
         self.send(28, struct.pack("<hBBBbfB", slot, damage, damage, 0, 1, 0, 0))
 
 
+def explanations(work, port, since):
+    """What PlaceKit has written about wrong calls of other mods on this server. Others may run at the same time."""
+    for path in glob.glob(f"{work}/tml-run/tModLoader-Logs/server*.log"):
+        if os.path.getmtime(path) >= since:
+            with open(path, errors="replace") as file:
+                text = file.read()
+            if f"/gate-{port}/" in text:
+                return [line for line in text.splitlines() if "[PlaceKit]: Mod.Call: " in line]
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("work")
@@ -68,6 +80,7 @@ def main():
         """`what` describes the mistake."""
         check(requirement, what, 0 if wait_for(condition, seconds) else 1, 0, "")
 
+    since = time.time() - 1
     server = Server(options.work, options.world, options.port, MODS, {})
     try:
         ann, ben = Visitor(server.port, "Ann"), Visitor(server.port, "Ben")
@@ -76,7 +89,10 @@ def main():
             lines = [line.rstrip("\n").split("|") for line in file]
         for requirement, what, value, limit, unit in lines:
             check(requirement, what, float(value), float(limit), unit)
-        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "GA1", "GA2", "GA3", "GA5", "GA7", "GA8", "J11", "O20", "O21", "O23", "O24", "O25", "O26"):
+        told = explanations(options.work, options.port, since)
+        hints = ('no command "null"', 'no command "null"', 'no command "Nonsense"', 'no command "5"', "2 are needed", "must be a System.String", 'no place "nowhere"', 'no event "No/Event"', "could not be added")
+        check("GA10", "wrong calls that the log does not explain", len(hints) - sum(hint in line and "Usage: " in line for hint, line in zip(hints, told)), 0, "")
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "GA1", "GA2", "GA3", "GA5", "GA7", "GA8", "GA10", "J11", "O20", "O21", "O23", "O24", "O25", "O26"):
             check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
 
         number = camp()["Id"]

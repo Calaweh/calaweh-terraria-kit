@@ -261,6 +261,7 @@ public partial class Recorder
 		CheckParts(place, happening);
 		CheckWorld(place);
 		CheckMap(place);
+		CallChecks.Run(Say, second => Seconds(place, second));
 
 		// Events with mistakes.
 		foreach (bool isEmpty in new[] { true, false })

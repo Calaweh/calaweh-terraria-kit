@@ -449,7 +449,7 @@
 | GA7 | `mods/PlaceKit/Places/Scene.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA8 | `mods/PlaceKit/Places/PlaceMap.cs` `mods/PlaceKit/Places/GlobalPlace.cs` | `tests/place_test.py`，人工 156 | PlaceKit-0.8 | 部分 |
 | GA9 | `tools/inside.py` `docs/guides/PORTING.md` | `tests/run.py` | PlaceKit-0.8 | 自动 |
-| GA10 | — | — | — | 未做 |
+| GA10 | `mods/PlaceKit/Calls.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA11 | — | — | — | 未做 |
 | GA12 | — | — | — | 未做 |
 
