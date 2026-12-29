@@ -10,6 +10,15 @@ using Terraria.ModLoader.IO;
 
 namespace WorkProbe;
 
+/// <summary>Everything costs twice as much while a condition of the game holds.</summary>
+public class HardTimes : GlobalPlace
+{
+	public static bool Matters;
+	private static readonly PlaceKit.Events.Need hard = Condition.Hardmode;
+
+	public override float Price(Place place, Player player) => Matters && hard.IsTrue(place) ? 2 : 1;
+}
+
 /// <summary>Talking somebody's price down.</summary>
 public partial class Checks
 {
@@ -28,6 +37,13 @@ public partial class Checks
 		int Price(Talk with) => ModContent.GetInstance<HireWoodcutter>().PriceFor(with);
 		int Offered(Talk with) => PlaceContent.All<Topic>().OfType<Bargain>().Count(topic => topic.Fits(with));
 		int usual = Price(talk);
+		bool isHard = Main.hardMode;
+		(HardTimes.Matters, Main.hardMode) = (true, false);
+		int early = Price(talk);
+		Main.hardMode = true;
+		int late = Price(talk);
+		(HardTimes.Matters, Main.hardMode) = (false, isHard);
+		Say("GA4", $"prices cannot follow the progress of the world: {usual}, {early}, {late}", early == usual && Math.Abs(late - 2 * usual) <= 2);
 
 		roll.SetValue(null, (Func<float>)(() => 0));
 		string said = ModContent.GetInstance<HaggleGently>().Serve(talk, 0, out bool works).ToString();

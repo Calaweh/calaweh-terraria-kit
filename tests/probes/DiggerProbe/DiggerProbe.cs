@@ -96,6 +96,20 @@ public class Rooms : ModSystem
 			NPC goblin = goblins[i];
 			lines.Add($"{rooms[i].Name}|{(arrived[i] > 0 ? 1 : 0)}|{arrived[i] / 60f:0.0}|{(hasDug[i] ? 1 : 0)}|{(hasStruck[i] ? 1 : 0)}|{solid[i] - CountIn(AreaOf(i), TileID.GrayBrick)}|{(goblin.active ? 1 : 0)}|{goblin.Center / 16 - PlaceOf(i).ToVector2()} {Walker.Of(goblin)}");
 		}
+		int LifeIn(int mode)
+		{
+			Main.GameMode = mode;
+			var goblin = new NPC();
+			goblin.SetDefaults(ModContent.NPCType<GoblinDigger>());
+			return goblin.lifeMax;
+		}
+		int before = Main.GameMode;
+		lines.Add($"modes|{LifeIn(GameModeID.Normal)}|{LifeIn(GameModeID.Expert)}|{LifeIn(GameModeID.Master)}");
+		Main.GameMode = before;
+		var free = new NPC();
+		Func<NPC, bool> isAllowed = Only.If<NPC>(new Condition(Terraria.Localization.LocalizedText.Empty, () => time < 0), new Condition(Terraria.Localization.LocalizedText.Empty, () => before < 0));
+		Func<NPC, bool> isFine = Only.If<NPC>(new Condition(Terraria.Localization.LocalizedText.Empty, () => time < 0));
+		lines.Add($"only|{(isFine(free) && !isAllowed(free) ? 1 : 0)}");
 		lines.Add($"items|{Main.item.Count(item => item.active && Enumerable.Range(0, rooms.Length).Any(i => AreaOf(i).Contains(item.Center.ToTileCoordinates())))}");
 		File.WriteAllLines(Output + ".part", lines);
 		File.Move(Output + ".part", Output, true);

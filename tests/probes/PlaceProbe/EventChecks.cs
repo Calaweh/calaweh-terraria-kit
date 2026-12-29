@@ -259,6 +259,7 @@ public partial class Recorder
 		happening.Stop();
 
 		CheckParts(place, happening);
+		CheckWorld(place);
 
 		// Events with mistakes.
 		foreach (bool isEmpty in new[] { true, false })

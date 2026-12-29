@@ -25,6 +25,9 @@ public abstract class Rank : PlaceContent
 	/// <summary>Spots that a place must have before it rises to this rank, and how many of them.</summary>
 	public virtual IReadOnlyDictionary<string, int> Needs => new Dictionary<string, int>();
 
+	/// <summary>What must be true in the world before a place rises to this rank, for example that a boss is beaten. It keeps the rank when that changes.</summary>
+	public virtual Events.Need When => null;
+
 	/// <summary>Whether this kind of place can ever have the rank. A camp of miners need not become a town.</summary>
 	public virtual bool Fits(Place place) => true;
 
@@ -61,7 +64,7 @@ public class Standing : PlaceData
 	/// <summary>How many people a place grows to by itself.</summary>
 	public int MostPeople => rank?.MostPeople ?? Growth.MostPeople;
 
-	/// <summary>What is still missing before it rises: spots and how many, and "people" and "food". Empty when it can rise now.</summary>
+	/// <summary>What is still missing before it rises: spots and how many, and "people", "food" and "world". Empty when it can rise now.</summary>
 	public Dictionary<string, int> Lacks(Rank next)
 	{
 		var lacks = new Dictionary<string, int>();
@@ -75,6 +78,7 @@ public class Standing : PlaceData
 		Need("food", people * FoodPerPerson, Place.Get<Storehouse>().Count(Living.IsFood));
 		foreach ((string spot, int count) in next.Needs)
 			Need(spot, count, Place.SpotsOf(spot).Count());
+		Need("world", 1, next.When?.IsTrue(Place) == false ? 0 : 1);
 		return lacks;
 	}
 

@@ -34,10 +34,18 @@ def main():
         errors = server.output().count("Exception")
     finally:
         server.stop()
-    check("F17", "answers missing", 4 - len(lines), 0, "")
+    check("F17", "answers missing", 6 - len(lines), 0, "")
     for name, *rest in lines:
         if name == "items":
             check("F17", "items on the ground", int(rest[0]), 0, "")
+            continue
+        if name == "modes":
+            normal, expert, master = map(int, rest)
+            print(f"      life of a goblin: {normal}, expert {expert}, master {master}")
+            check("GA2", "our monsters are not stronger in harder worlds", int(not normal < expert < master), 0, "")
+            continue
+        if name == "only":
+            check("GA4", "a move cannot depend on a condition of the game", 1 - int(rest[0]), 0, "")
             continue
         there, seconds, dug, struck, bricks, alive, where = rest
         print(f"      {name}: there after {seconds} s; {where}")

@@ -649,6 +649,7 @@ Lacks: {
 	bed: beds
 	store: storehouse
 	square: square
+	world: the right time in the world
 }
 
 Growth: {

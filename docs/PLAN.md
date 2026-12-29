@@ -14,7 +14,7 @@
 | 执法队：玩家做了坏事，村子派人抓；离得远时由村庄核心传送 | [LAW.md](requirements/LAW.md) | 做好了；还没在真的游戏里看过 |
 | 敲钟报警：守卫发现敌人，全村躲避或迎战 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
 | 和居民讨价还价 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
-| **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1 步开始做 |
+| **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1 步做好了 |
 | 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
 
 ### 第二阶段的步骤
@@ -23,8 +23,8 @@
 
 | 步 | 做什么 | 需求 | 状态 |
 |---|---|---|---|
-| 1 | 进度、难度和世界事件，当作通用的条件 | GA1–GA5 | 下一个 |
-| 2 | 怪物的配套、区域和音乐、大地图图标 | GA6–GA8 | 未做 |
+| 1 | 进度、难度和世界事件，当作通用的条件 | GA1–GA5 | 做好了 |
+| 2 | 怪物的配套、区域和音乐、大地图图标 | GA6–GA8 | 下一个 |
 | 3 | 1.4.5 的清单 | GA9 | 未做 |
 | 4 | 和别的模组互通 | GA10 | 未做 |
 | 5 | 界面用同一套部件 | GA11 | 未做 |

@@ -649,6 +649,7 @@ Lacks: {
 	bed: 床
 	store: 仓库
 	square: 广场
+	world: 世界的进度
 }
 
 Growth: {

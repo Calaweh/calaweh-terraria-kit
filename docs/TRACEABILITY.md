@@ -440,11 +440,11 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| GA1 | — | — | — | 未做 |
-| GA2 | — | — | — | 未做 |
-| GA3 | — | — | — | 未做 |
-| GA4 | — | — | — | 未做 |
-| GA5 | — | — | — | 未做 |
+| GA1 | `mods/PlaceKit/Events/Need.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
+| GA2 | `mods/PlaceKit/Events/Need.cs` `mods/ActionKit/Game/Moves.cs` | `tests/place_test.py` `tests/digger_test.py` | PlaceKit-0.8 | 自动 |
+| GA3 | `mods/PlaceKit/Events/WorldEvent.cs` `mods/PlaceKit/Places/GlobalPlace.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
+| GA4 | `mods/PlaceKit/Events/Need.cs` `mods/PlaceKit/Places/Rank.cs` `mods/PlaceKit/Life/Hired.cs` `mods/ActionKit/Game/Moves.cs` | `tests/probes/BaseProbe/BaseProbe.cs` `tests/work_test.py` `tests/digger_test.py` | PlaceKit-0.8 | 自动 |
+| GA5 | `mods/PlaceKit/Events/WorldEvent.cs` `mods/PlaceKit/Events/Need.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA6 | — | — | — | 未做 |
 | GA7 | — | — | — | 未做 |
 | GA8 | — | — | — | 未做 |

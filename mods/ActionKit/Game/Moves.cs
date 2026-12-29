@@ -6,6 +6,13 @@ using Terraria.ModLoader;
 
 namespace ActionKit.Game;
 
+/// <summary>For the <c>When</c> of an <see cref="Option{TBody}"/>.</summary>
+public static class Only
+{
+	/// <summary>A move that is only used while all of these are true, for example <c>Only.If&lt;NPC&gt;(Condition.InExpertMode)</c>. Conditions about the world, not about a player.</summary>
+	public static Func<TBody, bool> If<TBody>(params Condition[] all) where TBody : class => _ => Array.TrueForAll(all, one => one.IsMet());
+}
+
 /// <summary>
 /// All moves of one kind of body. Classes that inherit from <see cref="MonsterMove"/> or <see cref="PlayerMove"/> are in here by themselves;
 /// combined ones are added in the Load of a mod. All computers load the same mods in the same order, so the numbers are the same.

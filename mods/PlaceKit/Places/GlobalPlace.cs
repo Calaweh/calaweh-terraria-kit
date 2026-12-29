@@ -29,6 +29,12 @@ public abstract class GlobalPlace : PlaceContent
 	/// <summary>How much more somebody makes than usual, for example because the land is good for it. 1 is normal.</summary>
 	public virtual float Yield(Place place, People.Persona who, Life.Product product) => 1;
 
+	/// <summary>On all computers, when something begins or ends in the whole world. Also told when a world is loaded in the middle of it.</summary>
+	public virtual void OnWorldEvent(Place place, Events.WorldEvent what, bool begins) { }
+
+	/// <summary>How much more or less a player pays the people here for their work. 1 is normal. Must be the same on all computers.</summary>
+	public virtual float Price(Place place, Player player) => 1;
+
 	/// <summary>Once per second, only where the world is calculated.</summary>
 	public virtual void UpdateSecond(Place place) { }
 }

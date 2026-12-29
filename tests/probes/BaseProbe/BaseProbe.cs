@@ -77,6 +77,8 @@ public class City : Rank
 {
 	public override int Height => 2;
 	public override int MostPeople => 60;
+	public static bool IsTime = true;
+	public override PlaceKit.Events.Need When => PlaceKit.Events.Need.That(_ => IsTime);
 	public override bool Fits(Place place) => place.Key.StartsWith("many");
 	public override IReadOnlyDictionary<string, int> Needs { get; } = new Dictionary<string, int> { ["fountain"] = 1 };
 }
@@ -355,6 +357,9 @@ public class Recorder : ModSystem
 		while (place.Get<Population>().All.Count < 20)
 			place.Get<Population>().Add(ModContent.GetInstance<Resting>());
 		place.Get<Storehouse>().Put(Terraria.ID.ItemID.CookedFish, 200);
+		City.IsTime = false;
+		Must("GA4", "a place rises before the world is ready for it", !standing.TryRise() && standing.Lacks(next).Keys.SequenceEqual(new[] { "world" }));
+		City.IsTime = true;
 		Must("I4", "a full place with everything does not rise: " + string.Join(", ", standing.Lacks(next)), standing.TryRise() && standing.Rank is City && standing.MostPeople == 60);
 		Must("I4", "it rises beyond the highest rank", !standing.TryRise());
 		var tag = new TagCompound();
