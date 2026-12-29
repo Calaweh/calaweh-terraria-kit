@@ -8,6 +8,7 @@ usage: run.py commit          what is about to be committed: seconds for documen
        run.py list            all tests with their level
        run.py status          the result of the last full run
 
+A speed limit that is missed while the computer is busy is "not measured": it does not stop a commit, but no version is tagged with it.
 A test is not repeated for files with which it has passed, except in a full run.
 The tests use a copy of the committed files, so you can go on working. Everything temporary is in /tmp/terraria-tests (TEST_WORK).
 Needs the .NET 8 SDK in ~/.dotnet, and tModLoader and Subworld Library from Steam (see tools/hot.py) or tools/download.py.
@@ -45,6 +46,7 @@ EVERYTHING = ("mods/PerfKit/", "mods/BigWorld/", "tests/harness.py", "tests/run.
 TESTS = [
     Test("trace", "commit", 0, ("",), "{python} tools/trace.py"),
     Test("language", "commit", 0, ("",), "{python} tests/language_test.py"),
+    Test("judge", "commit", 0, ("tests/judge_test.py",), "{python} tests/judge_test.py"),
     Test("base", "commit", 1.7, (PLACES, WAYS, "mods/ActionKit/", "mods/ClassKit/", "mods/CrowdKit/", "mods/MonsterKit/", "mods/PerfKit/", "tests/base_test.py", "tests/samples/", "tests/probes/BaseProbe/"), "{python} tests/base_test.py {work} --world {world} --port 18440"),
     Test("unit", "commit", 0.5, ("mods/", "tests/MonsterKit.Tests/", "tools/MonsterKit.Training/"), "cd tests/MonsterKit.Tests && dotnet run -p:FnaPath={work}/tModLoader/Libraries/FNA/1.0.0/FNA.dll"),
     Test("machine", "later", 1.7, (TRAVEL, "tests/machine_test.py", "tests/probes/MachineProbe/"), "{python} tests/machine_test.py {work} --world {world} --port 18900"),
@@ -97,6 +99,9 @@ GIT = git("rev-parse", "--absolute-git-dir")
 SHARED = git("rev-parse", "--path-format=absolute", "--git-common-dir")  # The same for all branches and folders.
 RESULTS = SHARED + "/full-checks.json"
 PASSED = SHARED + "/passed-tests.json"  # Test -> what it has passed with.
+REFERENCE = SHARED + "/reference.json"  # The shortest time that this computer has needed for a fixed piece of work.
+SLOW = 1.4  # So many times longer means that something else takes the computer.
+TIME = r" (ms|us|s) +limit|\(p99 is [\d.]+ ms\)"  # A line about a time that was too long.
 TOOLS = ("tests/perf_gate.py", "tests/netsim.py", "tools/hot.py", "tools/download.py")  # What the tests use besides their areas.
 
 
@@ -198,8 +203,50 @@ def make_world():
         shutil.copy(f"{server.folder}/worlds/w.{extension}", WORLD[:-3] + extension)
 
 
-def run_tests(tests):
-    """Returns {name: (passed, seconds, attempt)}."""
+def missed(lines):
+    """The lines that say what is wrong."""
+    return [line for line in lines if re.search(r"\bFAIL\b", line)]
+
+
+def only_times(lines, extra=""):
+    """Whether the test has run to its end and nothing but times were too long. A crash or a lost thing is never that."""
+    wrong = missed(lines)
+    ended = bool(lines) and re.match(r"(PASS|FAIL)\b|\d+ of \d+ passed", lines[-1]) and not any(line.startswith("Traceback") for line in lines)
+    return bool(wrong) and bool(ended) and all(re.search(TIME + extra, line) for line in wrong)
+
+
+def work_time():
+    """Milliseconds for a fixed piece of work, the middle one of several."""
+    times = []
+    for _ in range(15):
+        start, total = time.perf_counter(), 0
+        for i in range(200_000):
+            total += i * i
+        times.append((time.perf_counter() - start) * 1000)
+    return sorted(times)[len(times) // 2]
+
+
+def busy():
+    """Why times cannot be measured now, or None."""
+    try:
+        import hot
+        if hot.game_is_running():  # Windows does not show its load to Linux.
+            return "a game is running"
+    except (ImportError, OSError):
+        pass  # No Windows here.
+    now, best = work_time(), None
+    if os.path.exists(REFERENCE):
+        with open(REFERENCE) as file:
+            best = json.load(file)
+    if best is None or now < best:
+        with open(REFERENCE, "w") as file:
+            json.dump(now, file)
+        return None
+    return f"the computer is {now / best:.1f} times slower than it can be" if now > best * SLOW else None
+
+
+def run_tests(tests, unmeasured):
+    """Returns {name: (passed, seconds, attempt)}, and fills in the names of those whose times could not be measured."""
     results, free, changed, again = {}, [MEMORY], threading.Condition(), []
     environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
@@ -210,7 +257,7 @@ def run_tests(tests):
         start, log = time.time(), f"{WORK}/logs/{test.name}{'-2' if attempt > 1 else ''}.txt"
         command = test.command.format(python=sys.executable, work=WORK, world=WORLD)
         with open(log, "w") as file:
-            code = subprocess.run(["bash", "-c", command], cwd=COPY, env=dict(environment, GIT_DIR=GIT) if test.name == "trace" else environment, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT).returncode
+            code = subprocess.run(["bash", "-c", command], cwd=COPY, env=dict(environment, GIT_DIR=GIT) if test.name in ("trace", "judge") else environment, stdin=subprocess.DEVNULL, stdout=file, stderr=subprocess.STDOUT).returncode
         with changed:
             free[0] += test.memory
             changed.notify_all()
@@ -222,11 +269,13 @@ def run_tests(tests):
             print("\n".join("      " + line for line in [line for line in lines if "FAIL" in line or "rror" in line][:12] or lines[-12:]))
             print("      everything: " + log, flush=True)
             # Only for speed and traffic, because the computer may have been busy. A lost connection is never a coincidence.
-            missed = [line for line in lines if line.startswith("FAIL")]
-            if attempt == 1 and missed and test.level == "full" and all(re.search(r" (ms|s|KB/s) +limit", line) for line in missed):
+            if attempt == 1 and test.level == "full" and only_times(lines, r"| KB/s +limit"):
                 return run(test, 2)
-            if attempt == 1 and missed and test.level in ("commit", "later") and all(re.search(r" ms +limit", line) for line in missed):
+            if attempt == 1 and test.level in ("commit", "later") and only_times(lines):
                 again.append(test)  # Alone, when the others have ended. The limits stay the same.
+            elif only_times(lines) and (why := busy()):
+                print(f"  not measured: {test.name}, because {why}", flush=True)
+                unmeasured.add(test.name)
         results[test.name] = code == 0, seconds, attempt
 
     os.makedirs(WORK + "/logs", exist_ok=True)
@@ -301,7 +350,8 @@ def test(level, commit=None, names=None):
             build_mods(hot)
             make_world()
             print(f"  prepared in {time.time() - start:.0f} s", flush=True)
-    results = run_tests(tests)
+    unmeasured = set()
+    results = run_tests(tests, unmeasured)
     if level != "only":
         after = load_passed()
         for name, result in results.items():
@@ -310,15 +360,23 @@ def test(level, commit=None, names=None):
         with open(PASSED + ".new", "w") as file:
             json.dump(after, file, indent=1)
         os.replace(PASSED + ".new", PASSED)
-    passed = all(results[test.name][0] for test in tests if test.level != "rare")
-    print(f"== {'everything passed' if passed else 'FAILED'} after {time.time() - start:.0f} s", flush=True)
+    counted = [test.name for test in tests if test.level != "rare"]
+    passed = all(results[name][0] for name in counted)
+    goes_on = passed or level != "full" and all(results[name][0] or name in unmeasured for name in counted)
+    verdict = "everything passed" if passed else "passed, but times were not measured" if goes_on else "FAILED"
+    print(f"== {verdict} after {time.time() - start:.0f} s", flush=True)
     if level == "full":
-        entry = {"commit": commit, "tree": git("rev-parse", commit + "^{tree}"), "passed": passed, "time": time.strftime("%Y-%m-%d %H:%M"), "tests": results}
+        entry = {"commit": commit, "tree": git("rev-parse", commit + "^{tree}"), "passed": passed, "time": time.strftime("%Y-%m-%d %H:%M"), "tests": results, "unmeasured": sorted(unmeasured)}
         with open(RESULTS + ".new", "w") as file:
             json.dump((load_results() + [entry])[-50:], file, indent=1)
         os.replace(RESULTS + ".new", RESULTS)
     held.close()
-    return passed
+    return goes_on
+
+
+def only_unmeasured(entry):
+    """Whether a full run missed nothing but times while the computer was busy."""
+    return all(result[0] or name in entry.get("unmeasured", ()) or name == "crowd" for name, result in entry["tests"].items())
 
 
 def after_commit():
@@ -329,7 +387,7 @@ def after_commit():
         print(f"Not tested yet: {', '.join(names)}. Run: tests/run.py later")
     last = next((r for r in reversed(load_results()) if subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", r["commit"], "HEAD"], capture_output=True).returncode == 0), None)
     count = int(git("rev-list", "--count", f"{last['commit']}..HEAD" if last else "HEAD"))
-    if last and last["passed"] and count < FULL_EVERY:
+    if last and only_unmeasured(last) and count < FULL_EVERY:  # Another run at once would be no better.
         return
     if not last and count < FULL_EVERY:
         return
@@ -352,7 +410,9 @@ def main(arguments):
     level = arguments[0] if arguments else ""
     if level == "commit":
         last = (load_results() or [None])[-1]
-        if last and not last["passed"]:
+        if last and only_unmeasured(last) and not last["passed"]:
+            print(f"!! The last full check ({last['commit'][:7]}) could not measure: " + ", ".join(last["unmeasured"]))
+        elif last and not last["passed"]:
             print(f"!! The last full check ({last['commit'][:7]}) FAILED: " + ", ".join(n for n, r in last["tests"].items() if not r[0] and n != "crowd"))
         return test(level)
     if level == "later":
@@ -375,9 +435,9 @@ def main(arguments):
         return True
     if level == "status":
         for entry in load_results()[-1:]:
-            print(f"{entry['time']} {entry['commit'][:7]} {'passed' if entry['passed'] else 'FAILED'}")
+            print(f"{entry['time']} {entry['commit'][:7]} {'passed' if entry['passed'] else 'not measured' if only_unmeasured(entry) else 'FAILED'}")
             for name, (ok, seconds, attempt) in entry["tests"].items():
-                print(f"  {'passed' if ok else 'FAILED'}  {name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""))
+                print(f"  {'passed' if ok else 'not measured' if name in entry.get('unmeasured', ()) else 'FAILED'}  {name:8} {seconds:4} s" + (" (second try)" if attempt > 1 else ""))
         return True
     raise SystemExit(__doc__)
 

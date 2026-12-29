@@ -288,6 +288,23 @@ public partial class Checks : ModSystem
 		Say("D5", "it cost no wood", wood > place.Get<Storehouse>().Count(ItemID.Wood));
 		Live(20);
 		Say("D4", "somebody still works although everything is done: " + About(place), place.Get<Board>().All.Count == 0 && mason.Order == null);
+		CheckCarried(place, mason);
+	}
+
+	/// <summary>Somebody else has found the storehouse empty, but this one still has a piece in the bag: it is put where it belongs.</summary>
+	private void CheckCarried(Place place, Persona mason)
+	{
+		var plan = new Blueprint(1, 1);
+		plan[0, 0].Tile = TileID.Stone;
+		var build = new Build { Plan = plan, At = new Point(Left + 4, Floor - 1) };
+		place.Get<Board>().Post(build);
+		((HashSet<int>)typeof(Build).GetField("none", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(build)).Add(ItemID.StoneBlock);
+		object Next() => typeof(Build).GetMethod("Next", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(build, new object[] { new Worker(Body(mason, place)) });
+		Say("D6", "a part is chosen for which nothing is there", Next() == null);
+		mason.Bag.Add(ItemID.StoneBlock, 1);
+		Say("D6", "who carries the material does not use it, because the storehouse is empty", Next() != null);
+		mason.Bag.Take(ItemID.StoneBlock, 1);
+		place.Get<Board>().End(build, false);
 	}
 
 	private void CheckHouse()

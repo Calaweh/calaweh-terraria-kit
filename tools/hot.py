@@ -63,7 +63,7 @@ def build(name, source, place=WORK):
         if entry not in ("bin", "obj"):
             path = f"{target}/{entry}"
             shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-    shutil.copytree(source, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin", "obj"))
+    shutil.copytree(source, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bin", "obj"), copy_function=shutil.copyfile)  # A new time: the compiler skips files that look older than what it built.
     if os.path.exists(result):
         os.remove(result)
     dotnet = os.path.expanduser("~/.dotnet")

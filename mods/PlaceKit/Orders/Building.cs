@@ -372,7 +372,7 @@ public class Build : Order
 				if (all.X != x || all.Y != y || !IsFree(all))
 					continue;
 			}
-			if (stage > 0 && !IsHeld(x, y, wall) || stage > 0 && none.Contains(Plan.ItemFor(x, y, wall)))
+			if (stage > 0 && !IsHeld(x, y, wall) || stage > 0 && IsOut(worker, Plan.ItemFor(x, y, wall)))
 				continue;
 			float price = stage * 60 - (stage == 1 ? y : 0) * 3 + Math.Abs(x - here.X) + Math.Abs(y - here.Y); // What is low comes first.
 			if (stage > 0 && worker.Bag.Count(Plan.ItemFor(x, y, wall)) == 0)
@@ -382,6 +382,9 @@ public class Build : Order
 		}
 		return best;
 	}
+
+	/// <summary>None in the storehouse, and none in their own bag: what somebody still carries is used.</summary>
+	private bool IsOut(Worker worker, int item) => none.Contains(item) && !worker.Bag.Items.Any(one => Crafts.AreAlike(one.type, item));
 
 	private bool IsFree(Rectangle all)
 	{
