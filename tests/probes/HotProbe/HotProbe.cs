@@ -134,6 +134,7 @@ public class Loader : ModSystem
 		c.EmitLdcI4(/*edit*/1/**/);
 		c.EmitDelegate((int n) => { edited += n; });
 	}
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] // Otherwise the runtime copies it into its caller, past the hook.
 	public static int Answer() => 10;
 	private static int OtherAnswer(Func<int> orig) => orig() + /*answer*/1/**/;
 	private static void Hear() => heard++;

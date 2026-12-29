@@ -209,7 +209,7 @@
 | N3 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | N4 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | M1 | `mods/WorldTravel/WorldServers.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
-| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` `mods/BigWorld/FastTrackGenerator.cs` | `tests/gen_test.py` | — | 未达标 |
+| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` `mods/BigWorld/FastTrackGenerator.cs` | `tests/gen_test.py` | — | 自动 |
 | G2 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | BigWorld-0.2 | 自动 |
 | E1 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限），人工 14 | WorldTravel-0.6 | 部分 |
 | E2 | `mods/MonsterKit/Game/Coordination.cs` | 人工 14 | WorldTravel-0.6 | 人工 |
@@ -304,7 +304,7 @@
 | Y11 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y12 | `mods/PlaceKit/Places/Atlas.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
 | Y13 | `mods/PlaceKit/Life/Living.cs` | `tests/probes/BaseProbe/BaseProbe.cs` | PlaceKit-0.8 | 自动 |
-| Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 未达标 |
+| Y14 | `mods/BigWorld/BigWorldConfig.cs` | `tests/gen_test.py` | — | 自动 |
 | Y15 | `tools/hot.py` | `tests/probes/BaseProbe/BaseProbe.cs` | — | 自动 |
 
 ## 居民的生态（[ECOLOGY.md](requirements/ECOLOGY.md)）

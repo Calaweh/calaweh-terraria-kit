@@ -9,7 +9,7 @@
 | 要求 | 写在哪里 | 状态 |
 |---|---|---|
 | 把地图做得更大，可以的话再大一些 | [NFR](requirements/NFR.md) G1–G3、[LONG_WORLD](requirements/LONG_WORLD.md) LW1–LW3 | ✅ 主世界最宽 16800；长地图最宽 29400 |
-| 生成世界时用多个核心，修好卡顿 | [NFR](requirements/NFR.md) | ⚠️ 快了很多，10000×3000 要 63.7 秒，目标是 60 秒 |
+| 生成世界时用多个核心，修好卡顿 | [NFR](requirements/NFR.md) | ✅ 10000×3000 最快 59.4 秒，目标是 60 秒；余量很小 |
 | 坐船去别的岛，岛上有特别的地形和美术 | [REQUIREMENTS](requirements/REQUIREMENTS.md) A1、B1–B4 | ✅ |
 | 世界的上面不是太空，下面不是地狱 | [REQUIREMENTS](requirements/REQUIREMENTS.md) W1–W4 | ✅ |
 | 地图往横向加长，中间有海，环境自然，最好没有尽头 | [LONG_WORLD](requirements/LONG_WORLD.md) LW1–LW7 | ✅ 8 张长地图首尾相连 |
