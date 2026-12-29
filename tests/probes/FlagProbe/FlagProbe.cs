@@ -219,6 +219,17 @@ public class Siege : ModSystem
 			.Where(p => !plan.IsRight(p.X, p.Y, at, false) || !plan.IsRight(p.X, p.Y, at, true))
 			.Select(p => $"({at.X + p.X - house.X},{at.Y + p.Y - house.Y}: {plan[p.X, p.Y].Tile}/{plan[p.X, p.Y].Wall}, there {Main.tile[at.X + p.X, at.Y + p.Y].HasTile} {Main.tile[at.X + p.X, at.Y + p.Y].TileType})");
 		var people = Main.npc.Where(npc => npc.active && npc.ModNPC is Resident).Select(npc => $"{((Resident)npc.ModNPC).Persona.Job.Name} {npc.Bottom.ToTileCoordinates() - house} {((Resident)npc.ModNPC).Persona.Order?.GetType().Name} {string.Join(",", ((Resident)npc.ModNPC).Persona.Bag.Items.Select(item => item.Name + item.stack))}");
+		var build = place.Get<Board>().All.OfType<Build>().FirstOrDefault();
+		object Of(string field) => typeof(Build).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(build);
+		if (build != null)
+		{
+			Note($"DIAG store stone {Store.Count(ItemID.StoneBlock)}; jobs {string.Join(" ", (Dictionary<int, (int X, int Y, bool Wall)>)Of("jobs"))}; fetching {string.Join(" ", (Dictionary<int, (int Item, int Count)>)Of("fetching"))}; none {string.Join(" ", (HashSet<int>)Of("none"))}; skipped {string.Join(" ", (HashSet<(int, int)>)Of("skipped"))}; at {place.Area.Location - house}");
+			foreach (NPC npc in Main.npc.Where(npc => npc.active && npc.ModNPC is Resident))
+			{
+				var body = (Resident)npc.ModNPC;
+				Note($"DIAG {body.Persona.Id} {body.Persona.Job.Name} {npc.position / 16 - house.ToVector2()} v {npc.velocity} {body.Habit?.Name} {body.Persona.Order?.GetType().Name} climbing {PathKit.Game.Walker.Of(npc).IsClimbing} blocked {PathKit.Game.Walker.Of(npc).IsBlocked} down {body.Persona.Down} food {body.Persona.Food:F0}");
+			}
+		}
 		return string.Join(" ", wrong) + "; " + string.Join("; ", people) + "; " + string.Join(",", place.Get<Board>().All.Select(order => $"{order.GetType().Name} pause {order.Pause} missing {order.Missing}"));
 	}
 
