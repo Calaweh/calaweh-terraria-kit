@@ -133,15 +133,21 @@ public partial class Recorder
 			who.Food = who.Energy = 100;
 		player.Center = place.Center;
 		int most = 0, visits = 0, seconds = 0;
-		bool wasPosted = false, isClose = true;
-		Dictionary<int, int> owed = new();
-		HashSet<int> owing = new(); // Whoever has no money owes nothing.
-		for (; seconds < 400 && !(wasPosted && !board.All.Any(order => order is CollectTaxes)); seconds++)
+		bool isClose = true;
+		foreach (Persona who in people.All.Where(who => who.Coins < 1000)) // Whoever has no money owes nothing.
+		{
+			Set(money, "Issued", money.Issued + 1000 - who.Coins);
+			Set(who, "Coins", 1000);
+		}
+		// The day begins here, and not in the middle of the walk: who owes is known before anybody is visited.
+		typeof(Economy).GetMethod("BeginDay", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(money, null);
+		Dictionary<int, int> owed = people.All.ToDictionary(who => who.Id, who => who.Owes);
+		List<int> owing = people.All.Where(who => who.Owes > 0 && who != purser).Select(who => who.Id).ToList();
+		for (; seconds < 400 && board.All.Any(order => order is CollectTaxes); seconds++)
 		{
 			hour += 1 / 60f;
 			SetHour(hour);
 			Live(place, 1);
-			wasPosted |= board.All.Any(order => order is CollectTaxes);
 			foreach (Persona who in people.All)
 			{
 				if (owed.GetValueOrDefault(who.Id) > 0 && who.Owes == 0 && who != purser)
@@ -150,13 +156,11 @@ public partial class Recorder
 					isClose &= people.BodyOf(who) is NPC one && people.BodyOf(purser) is NPC other && Math.Abs(one.Center.X - other.Center.X) < 160;
 				}
 				owed[who.Id] = who.Owes;
-				if (who.Owes > 0 && who != purser)
-					owing.Add(who.Id);
 			}
 			most = Math.Max(most, money.Carried);
 			wrong += money.Total != money.Issued ? 1 : 0;
 		}
-		Say("O20", $"the tax collector does not visit everybody: {visits} in {seconds} s", owing.Count >= 6 && visits == owing.Count && isClose);
+		Say("O20", $"the tax collector does not visit everybody: {visits} of {owing.Count} in {seconds} s", owing.Count >= 6 && visits == owing.Count && isClose);
 		Say("O20", "the money does not come to the hall", most > 0 && money.Carried == 0 && people.BodyOf(purser) is NPC body && Math.Abs(body.Center.X / 16 - Left - 58) < 16);
 		Say("O25", "money appeared or vanished during the visits", wrong, 0, "");
 
