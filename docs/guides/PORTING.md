@@ -38,6 +38,7 @@
 | `mods/PerfKit/Warmup.cs` | `method` |  |  | 让 .NET 立刻编译；不改内容 | 没有影响 |
 | `mods/PlaceKit/Layouts/Loot.cs` |  | `MessageBuffer.GetData` `Player.ItemCheck` `Projectile.Kill` |  | 知道掉落的东西是谁打出来的 | 编译不过 |
 | `mods/PlaceKit/Orders/Hands.cs` |  |  | `KillTile_GetItemDrops` | 砍树的人得到对应的木头 | 都当作普通木头 |
+| `mods/WindowKit/Words/AccentTag.cs` |  |  | `_handlers` | 卸载时拿掉关键字的标记，游戏自己没有这个方法 | 关掉模组后它会留在内存里，直到重开游戏；别的照常 |
 | `mods/WorldKit/Seas/SeaRules.cs` | `method` | `WorldGen.oceanDepths` | `FishingCheck` `FishingCheck_RollItemDrop` `IsPalmOasisTree` `PlaceCatTail` `PlantAlch` `SeaOatWaterCheck` `SpawnNPC` `UpdateWorld_OvergroundTile` | 两段陆地之间的海也算海洋 | 日志提醒，那些海里钓不到海鱼、刷不出海怪 |
 | `mods/WorldTravel/Powers/PowerPlayer.cs` |  | `Player.GetPickaxeDamage` |  | `/god` 时一下挖开 | 编译不过 |
 | `mods/WorldTravel/Renewal.cs` |  | `load` | `LoadWorld` | 重建一个世界 | 日志提醒，不能重建 |

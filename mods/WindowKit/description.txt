@@ -1,2 +1,3 @@
 Building blocks for windows in the game: they open, close, scale and block the mouse in the same way, and work with a gamepad.
+Key words in a conversation can tremble, float, have a color or lie under a black bar. Say /words next to somebody to see it.
 Contains no window of its own; other mods use it.

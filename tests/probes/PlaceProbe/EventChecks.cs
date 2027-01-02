@@ -262,6 +262,7 @@ public partial class Recorder
 		CheckWorld(place);
 		CheckMap(place);
 		CallChecks.Run(Say, second => Seconds(place, second));
+		WordChecks.Run(Say);
 
 		// Events with mistakes.
 		foreach (bool isEmpty in new[] { true, false })

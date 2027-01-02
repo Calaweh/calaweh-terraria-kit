@@ -1,0 +1,20 @@
+Configs.WordSettings: {
+	DisplayName: 文字
+
+	Motion: {
+		Label: 关键字动多少
+		Tooltip: 对话里的关键字颤动和浮动的幅度，百分之几。0 时只有颜色，不动
+	}
+}
+
+Words: {
+	Description: "让身边的村民说几句示例，看关键字的效果"
+	Nobody: 先走到一个能说话的村民身边。
+	When: 半夜
+	Who: 镇长
+	Line1: "你最近别往北边走。那边来了一个[accent/Danger:封印师]，碰到他，你连一块砖都拆不下来。"
+	Line2: "你来得正好！今晚村里有[accent/Joy:庆典]，烤鱼和麦酒都管够，一定要来。"
+	Line3: "渡船停在[accent/Subject:东边的码头]，找[accent/Subject:老船匠]就行，他什么都修。"
+	Line4: "[accent/Subject:城墙]昨天又塌了一角。要是[accent/Danger:哥布林]今晚来，[accent/Joy:庆典]就办不成了。"
+	Line5: "守核心的人{0}换班，钥匙在{1}那里。这话你可别说是我讲的。"
+}

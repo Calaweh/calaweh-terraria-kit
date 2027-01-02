@@ -1,0 +1,20 @@
+Configs.WordSettings: {
+	DisplayName: Words
+
+	Motion: {
+		Label: Movement of key words
+		Tooltip: How far key words in a conversation tremble and float, in percent. At 0 they only have a color
+	}
+}
+
+Words: {
+	Description: "Somebody nearby says examples of how key words look"
+	Nobody: Stand next to somebody you can talk to first.
+	When: at midnight
+	Who: the mayor
+	Line1: "Better stay away from the north. A [accent/Danger:sealer] has come, and near him you cannot take down a single brick."
+	Line2: "Just in time! There is a [accent/Joy:festival] tonight, with fish and ale for everybody. You must come."
+	Line3: "The ferry is at the [accent/Subject:eastern pier]. Ask the [accent/Subject:old boat builder], who can repair anything."
+	Line4: "A piece of the [accent/Subject:town wall] came down again. If the [accent/Danger:goblins] come tonight, there will be no [accent/Joy:festival]."
+	Line5: "The guards of the heart change {0}, and {1} has the key. You did not hear that from me."
+}

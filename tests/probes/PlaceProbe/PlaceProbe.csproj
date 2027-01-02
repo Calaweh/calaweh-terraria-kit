@@ -3,5 +3,6 @@
   <ItemGroup>
     <Reference Include="$(PathKitPath)" />
     <Reference Include="$(PlaceKitPath)" />
+    <Reference Include="$(WindowKitPath)" />
   </ItemGroup>
 </Project>

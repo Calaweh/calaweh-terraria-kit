@@ -54,6 +54,8 @@ internal class TalkPanel : UIElement
 
 	private (TopicGroup Group, (Topic Topic, int Price)[] Topics)[] columns = Array.Empty<(TopicGroup, (Topic, int)[])>();
 	private Topic under;
+	private string said;
+	private int rows;
 
 	private static int HeightOf(int price) => price > 0 ? RowWithPrice : Row;
 
@@ -71,8 +73,9 @@ internal class TalkPanel : UIElement
 		}
 		int height = Head + 2 * Edge + columns.Max(column => column.Topics.Sum(one => HeightOf(one.Price)));
 		int width = columns.Length * (Column + Gap) - Gap + 2 * Edge;
-		Utils.WordwrapString(Main.npcChatText, FontAssets.MouseText.Value, TextWidth, MostRows, out int last);
-		var box = new Rectangle((Main.screenWidth - width) / 2, TextTop + (last + 3) * TextRow + Gap, width, height);
+		if (!ReferenceEquals(said, Main.npcChatText))
+			(said, rows) = (Main.npcChatText, Utils.WordwrapStringSmart(Main.npcChatText, Color.White, FontAssets.MouseText.Value, TextWidth, MostRows).Count); // As the game does it, with its tags.
+		var box = new Rectangle((Main.screenWidth - width) / 2, TextTop + (rows + 2) * TextRow + Gap, width, height);
 		if (box.Bottom > Main.screenHeight) // A long text on a small screen.
 			box.Y = Math.Max(0, Main.screenHeight - height);
 		Place(box);

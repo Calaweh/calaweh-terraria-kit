@@ -87,7 +87,7 @@
 
 为什么 1 和 2 在 1.4.5 前面：它们用的是公开接口，移植工具大多能改，不会白做。第 3 项很小，可以穿插。
 
-编号在 [VANILLA](../requirements/VANILLA.md) GA1–GA12，步骤和状态在 [PLAN](../PLAN.md)。
+编号在 [VANILLA](../requirements/VANILLA.md) GA1–GA13，步骤和状态在 [PLAN](../PLAN.md)。
 
 ## 六、来源
 

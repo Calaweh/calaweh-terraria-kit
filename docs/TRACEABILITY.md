@@ -455,6 +455,7 @@
 | GA10 | `mods/PlaceKit/Calls.cs` | `tests/place_test.py` | PlaceKit-0.8 | 自动 |
 | GA11 | `mods/WindowKit/Window.cs` `mods/WindowKit/Pad.cs` `mods/WindowKit/Core/Steps.cs` `mods/WindowKit/ChoiceWindow.cs` | `tests/MonsterKit.Tests/WindowTests.cs`，人工 158–161 | WindowKit-0.1 | 部分 |
 | GA12 | `mods/ActionKit/Game/Canvas.cs` `mods/ActionKit/Game/Trail.cs` `mods/ActionKit/Core/Ribbon.cs` | `tests/action_test.py` `tests/MonsterKit.Tests/ActionTests.cs`，人工 162 | ActionKit-0.2 | 部分 |
+| GA13 | `mods/WindowKit/Words/Accent.cs` `mods/WindowKit/Words/AccentTag.cs` `mods/WindowKit/Words/WordSettings.cs` `mods/WindowKit/Words/WordPreview.cs` `mods/PlaceKit/People/TalkMenu.cs` | `tests/place_test.py` `tests/probes/PlaceProbe/WordChecks.cs`，人工 164 | WindowKit-0.1 | 部分 |
 
 ## Boss 战框架（[ENCOUNTERS.md](requirements/ENCOUNTERS.md)）
 

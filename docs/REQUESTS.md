@@ -50,6 +50,8 @@
 | 每个职业都能一直持续下去 | [ECOLOGY](requirements/ECOLOGY.md) EC1–EC7 | ✅ |
 | 矿不会挖完：像叶绿矿那样慢慢长，但有上限 | [ECOLOGY](requirements/ECOLOGY.md) EC3–EC5 | ✅ |
 | 矿脉可以像叶绿矿那样种，也可以像宝石树那样种（例子，只保留逻辑） | [CROPS](requirements/CROPS.md) CR1–CR8 | ✅（玩家自己种矿脉 CR9：⬜ 以后） |
+| 大城市有封印玩家建造的人和保护核心的人，小村缺职位；破坏要受限制，但不失去自由；核心知道村里的一切破坏；村民有地位和成长 | [PLAN](PLAN.md) 第 3 节 | 讨论中 |
+| 对话更独特：只有关键字有效果（颤动、浮动、涂黑），对话框用原版的 | [VANILLA](requirements/VANILLA.md) GA13 | ⚠️ 做好了，样子还没在游戏里看过；村民平时说的话还没标关键字 |
 | 石头、泥土这类基础材料向居民买 | [ECOLOGY](requirements/ECOLOGY.md) EC8–EC11 | ✅ |
 | 居民有数值和特质，会因事件和帮玩家做委托而增长；没做的只长到一个随机的上限；欲望、恶念也会影响他们 | [ECOLOGY](requirements/ECOLOGY.md) EC13–EC22 | ✅ |
 | 居民能穿装备，看得见 | [ECOLOGY](requirements/ECOLOGY.md) EC16 | ✅ |
@@ -81,7 +83,7 @@
 |---|---|---|
 | 以后的更新不能推翻前面的技术 | [FOUNDATION](requirements/FOUNDATION.md) Y1–Y12 | ✅ |
 | Boss 战有很多种触发方式；召唤有动画；打法不止弹幕，也有蓄力和回合感；以后想不到的也能加。提到的 Boss 和打法只是例子，只保留逻辑 | [ENCOUNTERS](requirements/ENCOUNTERS.md) EN1–EN10 | 未来，排在第二阶段最后 |
-| 跟上原版的全部模块，对照高质量模组决定技术基础 | [BASE_REVIEW](guides/BASE_REVIEW.md)、[VANILLA](requirements/VANILLA.md) GA1–GA12 | ⚠️ 审查做完，按计划一步步补 |
+| 跟上原版的全部模块，对照高质量模组决定技术基础 | [BASE_REVIEW](guides/BASE_REVIEW.md)、[VANILLA](requirements/VANILLA.md) GA1–GA13 | ⚠️ 审查做完，按计划一步步补 |
 | 方便扩展、和其他模组兼容 | [FOUNDATION](requirements/FOUNDATION.md)、[NFR](requirements/NFR.md) | ✅ 测试里用小模组试着加新内容 |
 | 管好设置：语言、数值和其他 | [FOUNDATION](requirements/FOUNDATION.md) 第 2 节 | ✅ |
 | 144 帧，多人不掉线，流量小 | [NFR](requirements/NFR.md) | ⚠️ 服务器上达标；真的画面和多人要在游戏里看 |

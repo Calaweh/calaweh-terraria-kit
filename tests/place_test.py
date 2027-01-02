@@ -92,7 +92,7 @@ def main():
         told = explanations(options.work, options.port, since)
         hints = ('no command "null"', 'no command "null"', 'no command "Nonsense"', 'no command "5"', "2 are needed", "must be a System.String", 'no place "nowhere"', 'no event "No/Event"', "could not be added")
         check("GA10", "wrong calls that the log does not explain", len(hints) - sum(hint in line and "Usage: " in line for hint, line in zip(hints, told)), 0, "")
-        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "GA1", "GA2", "GA3", "GA5", "GA7", "GA8", "GA10", "J11", "O20", "O21", "O23", "O24", "O25", "O26"):
+        for requirement in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1", "V2", "V3", "V4", "V5", "V6", "V8", "V9", "V10", "V11", "V12", "J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "GA1", "GA2", "GA3", "GA5", "GA7", "GA8", "GA10", "GA13", "J11", "O20", "O21", "O23", "O24", "O25", "O26"):
             check(requirement, "was not checked inside the server", int(all(line[0] != requirement for line in lines)), 0, "")
 
         number = camp()["Id"]
