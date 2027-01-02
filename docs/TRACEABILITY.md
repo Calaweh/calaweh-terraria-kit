@@ -216,7 +216,7 @@
 | E3 | `mods/MonsterKit/Game/Coordination.cs` | `tests/client_test.py`（测量，没有自动界限），人工 52–53 | WorldTravel-0.6 | 部分 |
 | E4 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | T1 | `mods/WorldTravel/Powers/TeleportAim.cs` | `tests/client_test.py` | WorldTravel-0.6 | 部分 |
-| T2 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` `tests/client_test.py` | WorldTravel-0.6 | 自动 |
+| T2 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` `tests/rejoin_test.py` `tests/client_test.py` | WorldTravel-0.6 | 自动 |
 | T3 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` | WorldTravel-0.6 | 自动 |
 | T5 | `mods/WorldTravel/WorldClosing.cs` | `tests/leave_test.py`，人工 54 | WorldTravel-0.7.1 | 部分 |
 | T6 | `mods/WorldTravel/SafeLeaving.cs` | `tests/rejoin_test.py` | WorldTravel-0.13 | 自动 |

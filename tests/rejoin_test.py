@@ -1,6 +1,7 @@
 """Players quit in the other world, or on the way there, while others join at once and get their places.
 
-usage: rejoin_test.py WORK_FOLDER [--world FILE] [--port 18420] [--seconds 45]
+usage: rejoin_test.py WORK_FOLDER [--world FILE] [--port 18420] [--seconds 45] [--steady]
+with --steady, nobody quits: twelve players send as much as they can, and none may be taken for somebody who has quit.
 Seven players do nothing else, about 300 times in 45 seconds. Without the corrections in SafeLeaving.cs about one of 20 got stuck,
 and half of all were refused because the server was full of players who had quit long ago. The few that are left come from threads of the game and
 of SubworldLibrary that use the same place at the same moment.
@@ -58,15 +59,34 @@ def play(port, name, end, count):
         guest.leave()
 
 
+def steady(server, options):
+    """A player who is there must never be dropped. A first version of the corrections dropped one of eight in 40 seconds."""
+    bots = [Bot(options.port, f"Busy{i}") for i in range(12)]
+    home = bots[0].world
+    for bot in bots:
+        bot.interval = 0.003
+    for bot in bots[:6]:
+        bot.travel(0)
+    there = lambda bot: bot.ready and bot.world not in (None, home)
+    wait_for(lambda: all(bot.gone or there(bot) for bot in bots[:6]), 60)
+    check("T2", "busy players who did not arrive in the other world", sum(not there(bot) for bot in bots[:6]), 0, "")
+    time.sleep(options.seconds)
+    check("T2", "busy players who lost the connection", sum(bot.gone for bot in bots), 0, "")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("work")
     parser.add_argument("--world")
     parser.add_argument("--port", type=int, default=18420)
     parser.add_argument("--seconds", type=float, default=45)
+    parser.add_argument("--steady", action="store_true")
     options = parser.parse_args()
     server = Server(options.work, options.world, options.port, MODS, {})
     try:
+        if options.steady:
+            steady(server, options)
+            return 0 if all(results) else 1
         host = Bot(options.port, "Host")  # Keeps the other world open.
         home = host.world
         host.travel(0)

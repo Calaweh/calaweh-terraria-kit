@@ -5,7 +5,7 @@
 | 级别 | 什么时候跑 | 内容 | 失败时 |
 |---|---|---|---|
 | 每次提交 | `git commit` 时自动 | 需求表、单元测试，以及和改动有关的最重要的功能测试 | 提交被拒绝 |
-| 一批 | 几次提交以后一起：`tests/run.py later`；完整检查也包括它们 | 较慢的功能测试：`machine` `height` `raided` `hot` `added` `leave` `rejoin` `warned` `groups` `work` `crowds` | 先修好，再做别的 |
+| 一批 | 几次提交以后一起：`tests/run.py later`；完整检查也包括它们 | 较慢的功能测试：`machine` `height` `raided` `hot` `added` `leave` `rejoin` `steady` `warned` `groups` `work` `crowds` | 先修好，再做别的 |
 | 完整 | 每 10 次提交，自动在后台；给版本打标签前必须通过 | 上面全部，加速度、流量、8 人差网络 | 下次提交时显示警告，并在提交后重跑 |
 | 很少 | 约每 50 次提交，接在完整检查后面 | `crowd`：16 人、差网络（S1）；`gen`：大世界生成的时间和结果（G1、G2） | 只记录，不拦下任何东西 |
 | 人工 | 大版本以前 | 两个真实游戏客户端、大世界测量、[MANUAL_TEST.md](../MANUAL_TEST.md) | 写进清单 |
@@ -25,6 +25,7 @@
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
 | `leave` | 穿越时不掉线、不卡住（T2、T3、T5） | WorldTravel |
 | `rejoin` | 别人在传送途中退出，新玩家马上接替他的位置（T6） | WorldTravel |
+| `steady` | 十二个玩家不停发送数据，没有人被误认为已经退出（T2） | WorldTravel |
 | `twins` `raid` `warned` | 一起进攻（F13）；目标在警告时离开（F14） | MonsterKit |
 | `groups` | 分开生成的怪物组队、切换逻辑（F15）；玩家一直跑也会被攻击（F16） | MonsterKit |
 | `classes` | 职业、天赋、能量条、共鸣，多人和换世界（K1–K9） | ClassKit |

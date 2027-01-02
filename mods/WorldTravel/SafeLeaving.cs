@@ -26,6 +26,10 @@ public class SafeLeaving : ModSystem
 	private static Action<int> forgetWorld;
 	private static FieldInfo connection;
 
+	private const int SurelyClosed = 4; // Two seconds.
+
+	private static readonly (Socket Socket, int Times)[] closed = new (Socket, int)[Main.maxPlayers];
+
 	private delegate bool DenyRead(MessageBuffer buffer, int start, int length);
 
 	public override void Load()
@@ -60,17 +64,27 @@ public class SafeLeaving : ModSystem
 	/// </summary>
 	public override void PostUpdateEverything()
 	{
-		if (destinations == null || Main.GameUpdateCount % 60 != 0)
+		if (destinations == null || Main.GameUpdateCount % 30 != 0)
 			return;
 		for (int i = 0; i < Main.maxPlayers; i++) // Also who has left this world but has not arrived in the other yet.
 		{
 			RemoteClient client = Netplay.Clients[i];
 			if (client.PendingTermination || client.Socket is not Terraria.Net.Sockets.TcpSocket || !client.IsConnected() || connection?.GetValue(client.Socket) is not TcpClient { Client: Socket socket } || !HasClosed(socket))
-				continue;
-			client.Socket.Close(); // The game sees this in the next update and cleans up as always.
+				closed[i] = default;
+			else if (closed[i].Socket != socket)
+				closed[i] = (socket, 1);
+			else if (++closed[i].Times >= SurelyClosed)
+			{
+				closed[i] = default;
+				client.Socket.Close(); // The game sees this in the next update and cleans up as always.
+			}
 		}
 	}
 
+	/// <summary>
+	/// True when the other side has closed it, and very rarely also when another thread reads what has arrived between the two questions.
+	/// Only what is closed stays so, which is why it must be true <see cref="SurelyClosed"/> times in a row.
+	/// </summary>
 	private static bool HasClosed(Socket socket)
 	{
 		try
