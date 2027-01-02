@@ -906,7 +906,7 @@ public static class DeepBuilder
 					tile.TileType = x < Shaft - 40 ? TileID.GreenMoss : x < Shaft + 50 ? TileID.BlueMoss : TileID.PurpleMoss;
 			}
 		}
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
+		WorldKit.Lands.Edges.Finish();
 		plants.ForEach(plant => plant());
 		for (int x = Shore; x < FarShore; x++)
 		{
@@ -944,7 +944,7 @@ public static class DeepBuilder
 		for (int i = 0; i < 60; i++) // Cobwebs in the corners of the caves.
 			WorldGen.TileRunner(random.Next(CavesLeft + 10, CavesRight - 10), random.Next(galleries[^1] + 20, Main.maxTilesY - 60), random.Next(3, 7), random.Next(1, 4), TileID.Cobweb, addTile: true, overRide: false);
 		HideChests();
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
+		WorldKit.Lands.Edges.Finish();
 	}
 
 	/// <summary>For players who go further than the galleries.</summary>

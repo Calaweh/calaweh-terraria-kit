@@ -24,3 +24,5 @@ RevealMap: {
 	OnlyAlone: "只能在单人游戏里使用。"
 	Done: "整张地图都显示了，画出来还要一会儿。"
 }
+
+Generation.Ready: "为生成大世界做准备"

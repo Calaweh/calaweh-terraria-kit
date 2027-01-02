@@ -431,7 +431,7 @@ public static class IslandBuilder
 			else if (random.Next(5) < 4 && !Main.tile[x, y - 1].HasTile)
 				WorldGen.PlaceTile(x, y - 1, TileID.Plants, mute: true);
 		}
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
+		WorldKit.Lands.Edges.Finish();
 		LogDecorations();
 		(ground, shape, temple, deepMossRooms, reefRooms, deepReefRooms, reachable) = (null, null, null, null, null, null, null);
 	}

@@ -24,3 +24,5 @@ RevealMap: {
 	OnlyAlone: This only works in single player.
 	Done: The whole map is revealed. Drawing it takes a moment.
 }
+
+Generation.Ready: Getting ready for a large world

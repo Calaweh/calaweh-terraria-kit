@@ -84,6 +84,7 @@ TESTS = [
     Test("groups", "later", 0.8, (MONSTERS, "tests/group_test.py", "tests/probes/MonsterProbe/"), "{python} tests/group_test.py {work} --world {world} --port 18730"),
     Test("netsim", "full", 0.1, (), "{python} tests/netsim.py"),
     Test("speed", "full", 1, (), "{python} tests/perf_gate.py {work} --world {world} --port 17900"),
+    Test("first", "full", 1.7, (), "{python} tests/first_test.py {work} --world {world} --port 18430"),
     Test("bad-net", "full", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18200 --players 8"),
     Test("crowd", "rare", 2, (), "{python} tests/multiplayer_test.py {work} --world {world} --port 18210"),
     Test("gen", "rare", 3.5, (), "{python} tests/gen_test.py {work}"),

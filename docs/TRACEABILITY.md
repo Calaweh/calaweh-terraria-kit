@@ -209,7 +209,7 @@
 | N3 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | N4 | `mods/PerfKit/PerfKit.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
 | M1 | `mods/WorldTravel/WorldServers.cs` | `tests/load_test.py`（测量，没有自动界限） | WorldTravel-0.6 | 部分 |
-| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` `mods/BigWorld/FastTrackGenerator.cs` | `tests/gen_test.py` | — | 自动 |
+| G1 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` `mods/BigWorld/FastTrackGenerator.cs` `mods/BigWorld/ReadyGeneration.cs` `mods/WorldTravel/WorldServers.cs` | `tests/gen_test.py` | — | 自动 |
 | G2 | `mods/BigWorld/ParallelDesertSystem.cs` `mods/BigWorld/NearbyClusters.cs` | `tests/gen_test.py` | BigWorld-0.2 | 自动 |
 | E1 | `mods/MonsterKit/Game/Movement.cs` | `tests/client_test.py`（测量，没有自动界限），人工 14 | WorldTravel-0.6 | 部分 |
 | E2 | `mods/MonsterKit/Game/Coordination.cs` | 人工 14 | WorldTravel-0.6 | 人工 |
@@ -220,6 +220,7 @@
 | T3 | `mods/WorldTravel/SafeLeaving.cs` | `tests/leave_test.py` | WorldTravel-0.6 | 自动 |
 | T5 | `mods/WorldTravel/WorldClosing.cs` | `tests/leave_test.py`，人工 54 | WorldTravel-0.7.1 | 部分 |
 | T6 | `mods/WorldTravel/SafeLeaving.cs` | `tests/rejoin_test.py` | WorldTravel-0.13 | 自动 |
+| T7 | `mods/WorldKit/Lands/Edges.cs` | `tests/first_test.py` `tests/probes/VillageProbe/Framed.cs` | — | 自动 |
 | T4 | `mods/WorldTravel/TravelCommands.cs` | `tests/multiplayer_test.py` | WorldTravel-0.6 | 自动 |
 | S1 | `mods/PerfKit/FrameBudget.cs` | `tests/multiplayer_test.py`（16 人，合并 P2–P4 判断，很少跑） | — | 未达标（临界） |
 

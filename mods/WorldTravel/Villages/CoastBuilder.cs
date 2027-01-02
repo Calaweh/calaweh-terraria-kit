@@ -631,7 +631,7 @@ public static class CoastBuilder
 
 	private static void GrowPlants()
 	{
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2); // Trees look at the shape of the ground.
+		WorldKit.Lands.Edges.Finish(); // Trees look at the shape of the ground.
 		plants.ForEach(plant => plant());
 		for (int column = Shore; column < Main.maxTilesX - Shore; column++)
 		{
@@ -639,7 +639,7 @@ public static class CoastBuilder
 			if (Main.tile[column, row].HasTile && Main.tile[column, row].TileType == TileID.Grass && !Main.tile[column, row - 1].HasTile && WorldGen.genRand.Next(5) < 4)
 				WorldGen.PlaceTile(column, row - 1, TileID.Plants, mute: true);
 		}
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
+		WorldKit.Lands.Edges.Finish();
 	}
 
 	private static void MoveIn()

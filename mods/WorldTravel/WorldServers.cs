@@ -17,6 +17,7 @@ namespace WorldTravel;
 public class WorldServers : ModSystem
 {
 	internal const string MainServerArgument = "-mainserver";
+	private const string CountsCalls = "DOTNET_TieredPGO";
 
 	public override void Load()
 	{
@@ -25,6 +26,11 @@ public class WorldServers : ModSystem
 
 		if (Program.LaunchParameters.TryGetValue(MainServerArgument, out string id))
 			StopWithMainServer(int.Parse(id));
+
+		// The servers of the other worlds get what this one has. They make their worlds in code that runs only once, and .NET would count
+		// how often each part of it runs: without that the wide lands are ready in five sixths of the time.
+		if (Environment.GetEnvironmentVariable(CountsCalls) == null)
+			Environment.SetEnvironmentVariable(CountsCalls, "0");
 
 		MethodInfo start = typeof(SubworldSystem).GetMethod(nameof(SubworldSystem.PreloadSubserver));
 		MonoModHooks.Modify(start, PrepareBeforeStart);

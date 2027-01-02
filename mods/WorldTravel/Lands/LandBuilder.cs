@@ -77,7 +77,7 @@ public static class LandBuilder
 			foreach (Place place in places)
 				RealmAtlas.Join(realm, place);
 		}
-		WorldGen.RangeFrame(1, 1, Main.maxTilesX - 2, Main.maxTilesY - 2);
+		WorldKit.Lands.Edges.Finish();
 	}
 
 	/// <summary>Everywhere a settlement could be, with the land that it would belong to.</summary>

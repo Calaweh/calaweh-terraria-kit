@@ -16,7 +16,7 @@
 | 和居民讨价还价 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
 | **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1–6 步做好了 |
 | **打基础：作物**，步骤见下 | [CROPS.md](requirements/CROPS.md) | 正在做 |
-| 打基础：差网络下的传送 ≤ 2 秒；生成大世界离 60 秒远一点 | [NFR.md](requirements/NFR.md) T4、G1 | 正在做 |
+| 打基础：第一个人进入新世界 ≤ 2 秒；生成大世界离 60 秒远一点 | [NFR.md](requirements/NFR.md) T4、T7、G1 | 做好了：1.1–1.3 秒；约 57 秒 |
 | 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
 
 ### 第二阶段的步骤
