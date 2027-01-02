@@ -1,3 +1,4 @@
+Making: 正在给生态分配地方
 OnlyHost: 只有主机可以这样做。
 
 Configs.BiomeRules: {
@@ -6,6 +7,11 @@ Configs.BiomeRules: {
 	VanillaHazards: {
 		Label: 原版的生态有环境效果
 		Tooltip: 雪地会冷，白天的沙漠和地狱会热，还有其他模组加上去的。只有暴风雪会伤人
+	}
+
+	AddToOldWorlds: {
+		Label: 把新的生态补进旧世界
+		Tooltip: 本来只在新世界里有的生态，也补进以前生成的世界。不会盖掉别人的建筑。补进去后不能撤销
 	}
 
 	HarmPercent: {
@@ -64,5 +70,10 @@ Command: {
 	Here: "这里有：{0}"
 	Why: "{0}：{1}。判断的依据：{2}"
 	Hazard: "{0}：{1}，挡住了 {2}"
+	LandDescription: 说出各个生态分到了哪里，哪个没有地方
+	Land: "{0}：横向 {1} 到 {2}，深度 {3} 到 {4}"
+	Grown: "{0} 扩散了 {1} 格，最多 {2} 格"
+	Missing: "{0} 没有地方。{1}"
+	NoLand: 这个世界里没有模组的生态分到地方
 	Unknown: "没有叫“{0}”的生态。/biome all 显示全部"
 }

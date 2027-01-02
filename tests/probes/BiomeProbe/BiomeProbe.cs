@@ -30,7 +30,7 @@ public class Probe : ModSystem
 	public static void Say(string text) => lines.Add("#" + text);
 
 	/// <summary>The parts. Each gives the number of updates to wait before it goes on.</summary>
-	private static IEnumerable<Func<IEnumerable<int>>> Parts => new Func<IEnumerable<int>>[] { Seeing.Run, Feeling.Run, Joining.Run };
+	private static IEnumerable<Func<IEnumerable<int>>> Parts => Environment.GetEnvironmentVariable("BIOME_PART") == "created" ? new Func<IEnumerable<int>>[] { Settling.Created } : new Func<IEnumerable<int>>[] { Seeing.Run, Feeling.Run, Joining.Run, Settling.Run };
 
 	private static IEnumerator<int> Work()
 	{

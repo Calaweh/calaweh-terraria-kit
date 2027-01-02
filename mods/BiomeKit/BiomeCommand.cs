@@ -1,6 +1,7 @@
 using System.Linq;
 using BiomeKit.Biomes;
 using BiomeKit.Hazards;
+using BiomeKit.Lands;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Localization;
@@ -16,7 +17,7 @@ public class BiomeCommand : ModCommand
 	public override string Usage => "/biome [name | all]";
 	public override string Description => Text("Description").Value;
 
-	private static LocalizedText Text(string key) => Language.GetText("Mods.BiomeKit.Command." + key);
+	internal static LocalizedText Text(string key) => Language.GetText("Mods.BiomeKit.Command." + key);
 
 	public override void Action(CommandCaller caller, string input, string[] args)
 	{
@@ -45,4 +46,29 @@ public class BiomeCommand : ModCommand
 	private static string List(Reading reading) => string.Join(", ", reading.All.OrderByDescending(biome => reading[biome]).Select(biome => $"{biome.DisplayName.Value} {Percent(reading[biome])}"));
 
 	private static string Percent(float strength) => strength.ToString("P0");
+}
+
+/// <summary>Says where biomes have got their land. Only who calculates the world knows it.</summary>
+public class LandCommand : ModCommand
+{
+	public override CommandType Type => CommandType.World;
+	public override string Command => "biomes";
+	public override string Description => BiomeCommand.Text("LandDescription").Value;
+
+	public override void Action(CommandCaller caller, string input, string[] args)
+	{
+		foreach (Claim claim in Grounds.Claims)
+			caller.Reply(BiomeCommand.Text("Land").Format(NameOf(claim.Owner), claim.Area.Left, claim.Area.Right, claim.Area.Top, claim.Area.Bottom), Color.LightGreen);
+		foreach (Biome biome in BiomeContent.All<Biome>().Cast<Biome>())
+		{
+			if (Growths.Of(biome) is { Count: > 0 } growth)
+				caller.Reply(BiomeCommand.Text("Grown").Format(biome.DisplayName.Value, growth.Count, biome.Spread.Most), Color.LightGreen);
+		}
+		foreach ((string key, string reason) in Grounds.Missing)
+			caller.Reply(BiomeCommand.Text("Missing").Format(NameOf(key), reason), Color.Orange);
+		if (Grounds.Claims.Count + Grounds.Missing.Count == 0)
+			caller.Reply(BiomeCommand.Text("NoLand").Value, Color.LightGray);
+	}
+
+	private static string NameOf(string key) => BiomeContent.Find<Biome>(key)?.DisplayName.Value ?? key;
 }

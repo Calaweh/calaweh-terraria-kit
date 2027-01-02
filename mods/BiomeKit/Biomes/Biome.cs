@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BiomeKit.Hazards;
+using BiomeKit.Lands;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -52,6 +53,22 @@ public abstract class Biome : BiomeContent
 
 	/// <summary>Whether this creature lives here. Then the hazards of this biome do nothing to it. By itself that is who names the biome in NPC.SpawnModBiomes.</summary>
 	public virtual bool IsHome(NPC npc) => Scene != null && npc.ModNPC?.SpawnModBiomes is int[] homes && Array.IndexOf(homes, Scene.Type) >= 0;
+
+	private Lazy<Origin> origin;
+	private Lazy<Spread> spread;
+
+	/// <summary>How it comes into the world. Called once. Null when it does not come by itself, for example because players build it.</summary>
+	protected virtual Origin MakeOrigin() => null;
+
+	/// <summary>How it grows and fades. Called once. Null when it stays as it is.</summary>
+	protected virtual Spread MakeSpread() => null;
+
+	public Origin Origin => (origin ??= new(MakeOrigin)).Value;
+	public Spread Spread => (spread ??= new(MakeSpread)).Value;
+
+	/// <summary>It has just come into the world. Only where the world is calculated.</summary>
+	/// <param name="area">In tiles.</param>
+	public virtual void OnArrive(Rectangle area) { }
 
 	/// <summary>On the computer of that player.</summary>
 	public virtual void OnEnter(Player player) { }

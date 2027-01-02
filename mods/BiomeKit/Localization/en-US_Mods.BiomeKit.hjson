@@ -1,3 +1,4 @@
+Making: Making room for biomes
 OnlyHost: Only the host can do that.
 
 Configs.BiomeRules: {
@@ -6,6 +7,11 @@ Configs.BiomeRules: {
 	VanillaHazards: {
 		Label: The biomes of the game have an effect
 		Tooltip: Cold in the snow, heat in the desert by day and in the underworld, and what other mods add there. Only a blizzard takes life
+	}
+
+	AddToOldWorlds: {
+		Label: Add new biomes to old worlds
+		Tooltip: Biomes that belong to new worlds also come into a world that was made without them. Never where somebody has built. This cannot be undone
 	}
 
 	HarmPercent: {
@@ -64,5 +70,10 @@ Command: {
 	Here: "Here: {0}"
 	Why: "{0}: {1}. Because of: {2}"
 	Hazard: "{0}: {1}, and {2} of it is held back"
+	LandDescription: Says where biomes have got their land, and which found none
+	Land: "{0}: {1} to {2} across, {3} to {4} down"
+	Grown: "{0} has spread over {1} of at most {2} tiles"
+	Missing: "{0} found no place. {1}"
+	NoLand: No biome of a mod has land here
 	Unknown: "There is no biome \"{0}\". /biome all shows all of them"
 }

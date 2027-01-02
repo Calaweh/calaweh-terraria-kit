@@ -517,9 +517,9 @@
 | BI2 | `mods/BiomeKit/Biomes/Trait.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI3 | `mods/BiomeKit/Biomes/Reading.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI4 | `mods/BiomeKit/Biomes/BiomePlayer.cs` `mods/BiomeKit/Packets.cs` `mods/BiomeKit/Biomes/Ecology.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
-| BI5 | — | — | — | 未做 |
-| BI6 | — | — | — | 未做 |
-| BI7 | — | — | — | 未做 |
+| BI5 | `mods/BiomeKit/Lands/Origin.cs` `mods/BiomeKit/Lands/Grounds.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI6 | `mods/BiomeKit/Lands/Grounds.cs` `mods/BiomeKit/Lands/Plot.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI7 | `mods/BiomeKit/Lands/Spread.cs` `mods/BiomeKit/Lands/Growths.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI8 | `mods/BiomeKit/Hazards/Hazard.cs` `mods/BiomeKit/Hazards/Levels.cs` `mods/BiomeKit/Hazards/HazardPlayer.cs` `mods/BiomeKit/Hazards/Ready.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI9 | `mods/BiomeKit/Hazards/HazardNPC.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI10 | — | — | — | 未做 |
@@ -529,7 +529,7 @@
 | BI14 | — | — | — | 未做 |
 | BI15 | `mods/BiomeKit/Biomes/VanillaBiome.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI16 | `mods/BiomeKit/Biomes/BiomeScene.cs` `mods/BiomeKit/Calls.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
-| BI17 | — | — | — | 未做 |
+| BI17 | `mods/BiomeKit/Lands/Grounds.cs` `mods/BiomeKit/Lands/Growths.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI18 | `mods/BiomeKit/Biomes/Spot.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI19 | — | — | — | 未做 |
 | BI20 | `mods/BiomeKit/BiomeCommand.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |

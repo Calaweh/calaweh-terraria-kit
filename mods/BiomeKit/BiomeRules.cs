@@ -17,6 +17,10 @@ public class BiomeRules : ModConfig
 	[DefaultValue(false)]
 	public bool VanillaHazards;
 
+	// Biomes that belong to new worlds come into this one as well.
+	[DefaultValue(false)]
+	public bool AddToOldWorlds;
+
 	// At 0 surroundings never take life.
 	[DefaultValue(100)]
 	[Range(0, 200)]
