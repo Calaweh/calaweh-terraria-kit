@@ -153,6 +153,21 @@ public static class Settling
 		CheckClaims("BI6");
 		Probe.Is("BI5", "made together with the world", Grounds.Claims.Count >= 6);
 		Probe.Is("BI13", "land of its own between two biomes", Grounds.Claims.Any(claim => claim.Owner == "BiomeProbe/Steppe") || Grounds.Missing.ContainsKey("BiomeProbe/Steppe"));
+
+		// A real village of PlaceKit, which BiomeKit only knows by Mod.Call.
+		System.Reflection.Assembly places = ModLoader.GetMod("PlaceKit").Code;
+		Fresh();
+		object village = Activator.CreateInstance(places.GetType("PlaceKit.Places.Place"), "BiomeProbe/village");
+		village.GetType().GetProperty("Area").SetValue(village, new Rectangle(Ground.Center.X + 8, Ground.Top, 30, Ground.Height));
+		village.GetType().GetProperty("Name").SetValue(village, "Mill");
+		places.GetType("PlaceKit.Places.Atlas").GetMethod("Add").Invoke(null, new[] { village });
+		typeof(Grounds).GetField("keptAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, 0u);
+		Biome blight = ModContent.GetInstance<Blight>();
+		Probe.Is("BI6", "a biome does not come into a village", Grounds.Raise(blight, Ground.Center) == "Mill");
+		Growths.Of(blight).Begin(new Rectangle(Ground.Center.X - 10, Ground.Center.Y - 10, 20, 20));
+		for (int i = 0; i < 60; i++)
+			Growths.Of(blight).Pass(0.01f);
+		Probe.Is("BI7", "nor does it spread into one", Growths.Of(blight).Count == 300 && Count(new Rectangle(Ground.Center.X + 8, Ground.Top, 30, Ground.Height), TileID.Ash) == 0);
 		yield break;
 	}
 

@@ -76,8 +76,11 @@ public sealed class Grounds : ModSystem
 			return false;
 		if (Built.IsFromPlayer(x, y))
 			return false;
-		return Main.tile[x, y - 1] is not { HasTile: true } above || Nature.Is(above.TileType) || !Main.tileFrameImportant[above.TileType];
+		return !IsBelowSomething(x, y);
 	}
+
+	/// <summary>Whether a chest, an altar or the like stands on this tile.</summary>
+	internal static bool IsBelowSomething(int x, int y) => Main.tile[x, y - 1] is { HasTile: true } above && !Nature.Is(above.TileType) && Main.tileFrameImportant[above.TileType];
 
 	/// <summary>Null when the area is free, or else the reason why not.</summary>
 	public static string Obstacle(Rectangle area, int margin = 0)

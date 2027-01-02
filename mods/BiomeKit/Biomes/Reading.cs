@@ -120,7 +120,11 @@ public sealed class Reading
 	private static List<Biome> Covering => covering ??= BiomeContent.All<Biome>().Cast<Biome>().Where(biome => biome.Covers.Any()).ToList();
 
 	/// <summary>After biomes were added or replaced.</summary>
-	internal static void Forget() => (layers, covering) = (null, null);
+	internal static void Forget()
+	{
+		(layers, covering) = (null, null);
+		Life.Sprouts.Forget();
+	}
 
 	/// <summary>The numbers behind the answer, for players who want to know why.</summary>
 	internal string Explain(Biome biome, Terraria.Player player) => biome.Trait.Explain(Spot.Of(player, this));

@@ -20,7 +20,7 @@
 | BI8 | 环境效果 | 一种效果一个类，例如氧气、黑暗、冷热、重力、中毒。按强度变化，慢慢积累，离开后慢慢恢复；先警告再伤人；装备、药水、火把等可以抵抗 | 用户（做法是建议） |
 | BI9 | 环境也影响怪物和村民 | 可以选对谁有效；自己生态里的怪物默认不受影响 | 建议 |
 | BI10 | 样子 | 背景、水、音乐、地图颜色、光和粒子，先用原版已有的。几个生态重叠时，按先后只选一个，离开就恢复 | 用户（跟上原版） |
-| BI11 | 里面有什么 | 怪物、植物、矿、钓鱼、宝箱；植物和矿直接用作物那一套（CR1–CR4） | 用户（跟上原版） |
+| BI11 | 里面有什么 | 怪物、植物、矿、钓鱼、宝箱；植物自己会再长出来，一定要写上限；矿在做地的时候放进去。村民种的植物和矿用作物那一套（CR1–CR4） | 用户（跟上原版） |
 | BI12 | 分层 | 一个生态可以有几层，每层自己的环境和怪物，下一层更强 | 用户（做法是建议） |
 | BI13 | 混合和过渡带 | 两个生态重叠时可以有混合的版本；相邻的两个之间可以长出过渡带。没有写就各算各的 | 用户（做法是建议） |
 | BI14 | 和村庄有关 | 村庄知道自己在哪些生态里、有多强；冷热、缺水、毒等可以影响食物、工作和心情，村民会去找解决的办法 | 建议 |
@@ -30,6 +30,43 @@
 | BI18 | 不拖慢 | 20 个生态、8 个玩家，每次更新合计 ≤ 0.2 毫秒；扩散每秒 ≤ 1 毫秒；在长地图上也一样 | 建议 |
 | BI19 | 证明能扩展 | 测试模组加三种，框架一行不改：会分层、越深越缺氧的；两种地形之间的过渡带；玩家造成、有上限的 | 建议 |
 | BI20 | 看得见、好测试 | `/biome` 说出现在在哪些生态、每个多强、哪些环境效果在起作用、为什么 | 建议 |
+
+## 加一种生态
+
+代码在 `mods/BiomeKit/`，最少只要一行：怎样认出来。其他部分想要才写。
+
+```csharp
+public class Bog : Biome
+{
+	// 认出来：附近至少 300 格泥，900 格时最强；要在地下，而且不在丛林里
+	protected override Trait MakeTrait() => Trait.Tiles(300, 900, TileID.Mud)
+		& Trait.Rows(() => Main.worldSurface, () => Main.rockLayer) & !Trait.In(() => VanillaBiomes.Jungle);
+
+	// 环境：最强的地方毒气到 100%，住在这里的怪物不受影响
+	protected override IEnumerable<Exposure> MakeExposures() => new[] { new Exposure(ModContent.GetInstance<Toxin>()) };
+
+	// 出现：新世界里两个，在地下；地由自己的方法做
+	protected override Origin MakeOrigin() => new(150, 60) { Count = 2, Where = Spots.Rows(() => Main.worldSurface + 60, () => Main.rockLayer), Build = Dig };
+
+	// 扩散：最多 2000 格，每分钟 10 格，泥土变成泥；打败机械 Boss 前不动
+	protected override Spread MakeSpread() => new(2000, 10, new Dictionary<int, int> { [TileID.Dirt] = TileID.Mud }) { While = () => NPC.downedMechBossAny };
+
+	// 样子和里面有什么
+	protected override Look MakeLook() => new() { Music = MusicID.Eerie, Air = new[] { new Mote(DustID.Smoke, 10) } };
+	protected override IEnumerable<Dweller> MakeDwellers() => new[] { new Dweller(NPCID.ManEater, 0.5f) };
+}
+```
+
+| 想要 | 写什么 |
+|---|---|
+| 一层一层更深 | 继承 `Layer`，写属于哪个生态、第几层、在哪里 |
+| 两个重叠时变成另一个 | 继承 `Mix` |
+| 两个之间的过渡带 | 继承 `Between`；要有自己的地，就用 `Spots.Between` 当出现的地方 |
+| 新的环境效果 | 继承 `Hazard` |
+| 新的判断方法 | 继承 `Trait`，或用 `Trait.When` |
+| 玩家造成 | `When = Arrival.ByHand`，再叫 `Grounds.Raise` |
+| 某件事以后、事件期间 | `Arrival.Once`、`Arrival.During` |
+| 保护一块地不给生态用 | `Grounds.Keep`，或 `Mod.Call("Claim", …)` |
 
 ## 2. 不做的事
 

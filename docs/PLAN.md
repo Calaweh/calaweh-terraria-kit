@@ -17,7 +17,7 @@
 | **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1–6 步做好了 |
 | **打基础：作物**，步骤见下 | [CROPS.md](requirements/CROPS.md) | 做好了（CR9 以后）；宝石树还没在真的游戏里看过 |
 | **打基础：职务和村庄外的人**，步骤见下 | [ROLES.md](requirements/ROLES.md) | 四个基础做好了；具体的职务以后 |
-| **打基础：生态**，步骤见下 | [BIOMES.md](requirements/BIOMES.md) | 需求写好了，还没开始做 |
+| **打基础：生态**，步骤见下 | [BIOMES.md](requirements/BIOMES.md) | 第 1–5 步做好了；还有和村庄有关、第一个具体的生态 |
 | 打基础：第一个人进入新世界 ≤ 2 秒；生成大世界离 60 秒远一点 | [NFR.md](requirements/NFR.md) T4、T7、G1 | 做好了：1.1–1.3 秒；约 57 秒 |
 | 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
 
@@ -66,7 +66,7 @@
 | 2 | 环境效果 | BI8、BI9 | ✅ 做好了 |
 | 3 | 分层、混合和过渡带 | BI12、BI13 | ✅ 做好了 |
 | 4 | 出现、分配位置、变化的上限、旧世界 | BI5–BI7、BI17 | ✅ 做好了 |
-| 5 | 样子，和里面有什么 | BI10、BI11 | 未做 |
+| 5 | 样子，和里面有什么 | BI10、BI11 | ✅ 做好了 |
 | 6 | 和村庄有关 | BI14 | 未做 |
 | 7 | 三种测试的生态证明能扩展（每一步都先写自己那部分） | BI19 | 未做 |
 | 8 | 第一个具体的生态 | BI21 | 以后，由用户决定 |

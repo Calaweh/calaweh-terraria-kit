@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using BiomeKit.Hazards;
 using BiomeKit.Lands;
+using BiomeKit.Life;
+using BiomeKit.Looks;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -51,8 +53,8 @@ public abstract class Biome : BiomeContent
 	/// <summary>Whether they count now.</summary>
 	internal virtual bool HasHazards => Exposures.Count > 0;
 
-	/// <summary>Whether this creature lives here. Then the hazards of this biome do nothing to it. By itself that is who names the biome in NPC.SpawnModBiomes.</summary>
-	public virtual bool IsHome(NPC npc) => Scene != null && npc.ModNPC?.SpawnModBiomes is int[] homes && Array.IndexOf(homes, Scene.Type) >= 0;
+	/// <summary>Whether this creature lives here. Then the hazards of this biome do nothing to it. By itself that is who is in the <see cref="Dwellers"/> of it or of its layers, or names the biome in NPC.SpawnModBiomes.</summary>
+	public virtual bool IsHome(NPC npc) => Family.Contains(npc.type) || Scene != null && npc.ModNPC?.SpawnModBiomes is int[] homes && Array.IndexOf(homes, Scene.Type) >= 0;
 
 	private Lazy<Origin> origin;
 	private Lazy<Spread> spread;
@@ -65,6 +67,48 @@ public abstract class Biome : BiomeContent
 
 	public Origin Origin => (origin ??= new(MakeOrigin)).Value;
 	public Spread Spread => (spread ??= new(MakeSpread)).Value;
+
+	private Lazy<Look> look;
+
+	/// <summary>What it looks and sounds like. Called once. Null changes nothing.</summary>
+	protected virtual Look MakeLook() => null;
+
+	public Look Look => (look ??= new(MakeLook)).Value;
+
+	/// <summary>Numbers of background pictures of the game for above the ground. Used when the <see cref="Look"/> has no style of its own. -1 leaves one of them out.</summary>
+	public virtual (int Far, int Middle, int Near)? SurfacePictures => null;
+
+	/// <summary>Seven numbers of background pictures of the game for below the ground, from the surface down to the lava.</summary>
+	public virtual int[] UndergroundPictures => null;
+
+	private List<Dweller> dwellers;
+	private List<Catch> catches;
+	private List<Treasure> treasures;
+	private List<Sprout> sprouts;
+	private HashSet<int> family;
+
+	protected virtual IEnumerable<Dweller> MakeDwellers() => Array.Empty<Dweller>();
+	protected virtual IEnumerable<Catch> MakeCatches() => Array.Empty<Catch>();
+	protected virtual IEnumerable<Treasure> MakeTreasures() => Array.Empty<Treasure>();
+	protected virtual IEnumerable<Sprout> MakeSprouts() => Array.Empty<Sprout>();
+
+	/// <summary>Who comes here by themselves.</summary>
+	public IReadOnlyList<Dweller> Dwellers => dwellers ??= new List<Dweller>(MakeDwellers());
+
+	/// <summary>What can be caught with a rod.</summary>
+	public IReadOnlyList<Catch> Catches => catches ??= new List<Catch>(MakeCatches());
+
+	/// <summary>What lies in its chests.</summary>
+	public IReadOnlyList<Treasure> Treasures => treasures ??= new List<Treasure>(MakeTreasures());
+
+	/// <summary>Plants that come up again.</summary>
+	public IReadOnlyList<Sprout> Sprouts => sprouts ??= new List<Sprout>(MakeSprouts());
+
+	/// <summary>Where it is strongest, nobody else comes, not even the monsters of the game.</summary>
+	public virtual bool KeepsOthersOut => false;
+
+	/// <summary>How many creatures come, compared with other places. 0.5 is half as many.</summary>
+	public virtual float Crowd => 1;
 
 	/// <summary>It has just come into the world. Only where the world is calculated.</summary>
 	/// <param name="area">In tiles.</param>
@@ -79,10 +123,35 @@ public abstract class Biome : BiomeContent
 	/// <summary>The trait, for those who must be exact where the game has its own answer.</summary>
 	internal virtual float ValueAt(Spot spot) => Trait.At(spot);
 
+	private HashSet<int> Family
+	{
+		get
+		{
+			if (family != null)
+				return family;
+			family = new HashSet<int>();
+			Biome whole = this is Layer mine ? mine.Of : this;
+			foreach (BiomeContent one in All<Biome>())
+			{
+				var biome = (Biome)one;
+				if (biome != whole && (biome is not Layer layer || layer.Of != whole))
+					continue;
+				foreach (Dweller dweller in biome.Dwellers)
+					family.Add(dweller.Type);
+			}
+			return family;
+		}
+	}
+
 	private protected override void OnRegister()
 	{
-		if (HasScene)
-			Mod.AddContent(Scene = new BiomeScene(this));
+		if (!HasScene)
+			return;
+		Mod.AddContent(Scene = new BiomeScene(this));
+		if (SurfacePictures is (int far, int middle, int near))
+			Mod.AddContent(Scene.Surface = new SurfaceBackdrop(Name + "Surface", far, middle, near));
+		if (UndergroundPictures is int[] pictures)
+			Mod.AddContent(Scene.Underground = new UndergroundBackdrop(Name + "Underground", pictures));
 	}
 
 	private protected override void Replaces(BiomeContent former)

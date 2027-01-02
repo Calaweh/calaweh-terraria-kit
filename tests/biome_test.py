@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-REQUIREMENTS = ("BI1", "BI2", "BI3", "BI4", "BI5", "BI6", "BI7", "BI8", "BI9", "BI12", "BI13", "BI15", "BI16", "BI17", "BI18", "BI20")
+REQUIREMENTS = ("BI1", "BI2", "BI3", "BI4", "BI5", "BI6", "BI7", "BI8", "BI9", "BI10", "BI11", "BI12", "BI13", "BI15", "BI16", "BI17", "BI18", "BI20")
 
 
 def main():
@@ -45,7 +45,7 @@ def run(options, world, port, part):
     path = os.path.abspath(f"{options.work}/biome-{port}.txt")
     if os.path.exists(path):
         os.remove(path)
-    server = Server(options.work, world, port, ["BiomeKit", "BiomeProbe"], {}, variables={"BIOME_RESULT": path, "BIOME_PART": part})
+    server = Server(options.work, world, port, ["BiomeKit", "BiomeProbe"] + (["PlaceKit"] if part else []), {}, variables={"BIOME_RESULT": path, "BIOME_PART": part})
     try:
         bot = Bot(port, "Ann")
         wait_for(lambda: os.path.exists(path) or bot.gone, 120)

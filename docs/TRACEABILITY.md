@@ -522,8 +522,8 @@
 | BI7 | `mods/BiomeKit/Lands/Spread.cs` `mods/BiomeKit/Lands/Growths.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI8 | `mods/BiomeKit/Hazards/Hazard.cs` `mods/BiomeKit/Hazards/Levels.cs` `mods/BiomeKit/Hazards/HazardPlayer.cs` `mods/BiomeKit/Hazards/Ready.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI9 | `mods/BiomeKit/Hazards/HazardNPC.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
-| BI10 | — | — | — | 未做 |
-| BI11 | — | — | — | 未做 |
+| BI10 | `mods/BiomeKit/Looks/Look.cs` `mods/BiomeKit/Looks/Backdrops.cs` `mods/BiomeKit/Looks/Air.cs` `mods/BiomeKit/Biomes/BiomeScene.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI11 | `mods/BiomeKit/Life/Contents.cs` `mods/BiomeKit/Life/Dwellers.cs` `mods/BiomeKit/Life/Sprouts.cs` `mods/BiomeKit/Lands/Plot.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI12 | `mods/BiomeKit/Biomes/Joined.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI13 | `mods/BiomeKit/Biomes/Joined.cs` `mods/BiomeKit/Biomes/Surface.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI14 | — | — | — | 未做 |

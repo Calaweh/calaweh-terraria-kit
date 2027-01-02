@@ -66,7 +66,7 @@ public sealed class Ecology : ModSystem
 		{
 			var biome = (Biome)one;
 			_ = biome.Trait; // A mistake in it should be seen now, not in the world.
-			_ = (biome.Exposures, biome.Origin, biome.Spread);
+			_ = (biome.Exposures, biome.Origin, biome.Spread, biome.Look, biome.Dwellers, biome.Catches, biome.Treasures, biome.Sprouts);
 			if (biome is Layer layer)
 				_ = layer.Above;
 		}
