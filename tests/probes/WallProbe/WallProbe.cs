@@ -33,8 +33,15 @@ public class Recorder : ModSystem
 			return;
 		player.statLife = player.statLifeMax2;
 		steps ??= Steps(player).GetEnumerator();
-		if (steps.MoveNext())
-			return;
+		try
+		{
+			if (steps.MoveNext())
+				return;
+		}
+		catch (Exception error) // Otherwise the steps just end, and the report looks as if nothing had been measured.
+		{
+			lines.Add("error\t" + error.ToString().Replace("\r", "").Replace("\n", " | "));
+		}
 		isDone = true;
 		File.WriteAllLines($"{Folder}/report.new", lines);
 		File.Move($"{Folder}/report.new", $"{Folder}/report.txt");

@@ -39,6 +39,11 @@ def main():
     if arrived:
         with open(answer) as file:
             rows = [line.rstrip("\n").split("\t") for line in file]
+        errors = [row[1] for row in rows if row[0] == "error"]
+        print("".join(f"      {error}\n" for error in errors), end="")
+        check("O16", "errors while the walls were measured", len(errors), 0, "")
+        if errors:
+            return 1
         stairs = next(row for row in rows if row[:3] == ["stairs", "3", "1"])
         out = [float(value) for value in stairs[4].split()]
         check("O15", "straight arrows that stay in the wall", 1 - out[len(out) // 2], 0.25, "")
