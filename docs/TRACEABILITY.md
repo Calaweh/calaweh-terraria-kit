@@ -520,12 +520,12 @@
 | BI5 | — | — | — | 未做 |
 | BI6 | — | — | — | 未做 |
 | BI7 | — | — | — | 未做 |
-| BI8 | — | — | — | 未做 |
-| BI9 | — | — | — | 未做 |
+| BI8 | `mods/BiomeKit/Hazards/Hazard.cs` `mods/BiomeKit/Hazards/Levels.cs` `mods/BiomeKit/Hazards/HazardPlayer.cs` `mods/BiomeKit/Hazards/Ready.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI9 | `mods/BiomeKit/Hazards/HazardNPC.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI10 | — | — | — | 未做 |
 | BI11 | — | — | — | 未做 |
-| BI12 | — | — | — | 未做 |
-| BI13 | — | — | — | 未做 |
+| BI12 | `mods/BiomeKit/Biomes/Joined.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI13 | `mods/BiomeKit/Biomes/Joined.cs` `mods/BiomeKit/Biomes/Surface.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI14 | — | — | — | 未做 |
 | BI15 | `mods/BiomeKit/Biomes/VanillaBiome.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI16 | `mods/BiomeKit/Biomes/BiomeScene.cs` `mods/BiomeKit/Calls.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |

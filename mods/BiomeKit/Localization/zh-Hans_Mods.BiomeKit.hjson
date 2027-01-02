@@ -1,3 +1,57 @@
+OnlyHost: 只有主机可以这样做。
+
+Configs.BiomeRules: {
+	DisplayName: 规则
+
+	VanillaHazards: {
+		Label: 原版的生态有环境效果
+		Tooltip: 雪地会冷，白天的沙漠和地狱会热，还有其他模组加上去的。只有暴风雪会伤人
+	}
+
+	HarmPercent: {
+		Label: 环境造成的伤害
+		Tooltip: 百分比。0 时环境永远不伤人
+	}
+}
+
+Hazards: {
+	ThinAir: {
+		DisplayName: 缺氧
+		Warning: 喘不过气
+		Death: "{0} 没有空气了。"
+	}
+
+	Gloom: {
+		DisplayName: 黑暗
+		Warning: ""
+		Death: "{0} 消失在黑暗里。"
+	}
+
+	Cold: {
+		DisplayName: 寒冷
+		Warning: 好冷
+		Death: "{0} 冻死了。"
+	}
+
+	Heat: {
+		DisplayName: 炎热
+		Warning: 好热
+		Death: "{0} 热坏了。"
+	}
+
+	LightGravity: {
+		DisplayName: 低重力
+		Warning: ""
+		Death: "{0} 飘走了。"
+	}
+
+	Toxin: {
+		DisplayName: 毒气
+		Warning: 空气有毒
+		Death: "{0} 吸了太多毒气。"
+	}
+}
+
 Biomes: {
 	Aether.DisplayName: 以太
 	Hive.DisplayName: 蜂巢
@@ -9,5 +63,6 @@ Command: {
 	Description: 说出这里有哪些生态，每个多强
 	Here: "这里有：{0}"
 	Why: "{0}：{1}。判断的依据：{2}"
+	Hazard: "{0}：{1}，挡住了 {2}"
 	Unknown: "没有叫“{0}”的生态。/biome all 显示全部"
 }

@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import Bot, Server, wait_for
 from perf_gate import check, results
 
-REQUIREMENTS = ("BI1", "BI2", "BI3", "BI4", "BI15", "BI16", "BI18", "BI20")
+REQUIREMENTS = ("BI1", "BI2", "BI3", "BI4", "BI8", "BI9", "BI12", "BI13", "BI15", "BI16", "BI18", "BI20")
 
 
 def main():

@@ -1,6 +1,9 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using BiomeKit.Biomes;
 using Terraria.ModLoader;
+
+[assembly: InternalsVisibleTo("BiomeProbe")] // For the tests.
 
 namespace BiomeKit;
 

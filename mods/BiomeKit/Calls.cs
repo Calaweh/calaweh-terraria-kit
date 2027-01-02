@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BiomeKit.Biomes;
+using BiomeKit.Hazards;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -18,6 +19,7 @@ internal static class Calls
 	{
 		("Biomes, Player player -> Dictionary<string, float>: how strong each biome around them is", given => given is [_, Player player] ? Show(player.Biomes()) : null),
 		("BiomesAt, Vector2 world -> Dictionary<string, float>, also where nobody is", given => given is [_, Vector2 world] ? Show(Ecology.At(world.ToTileCoordinates())) : null),
+		("Hazards, Player player -> Dictionary<string, float>: what the surroundings do to them, from 0 to 1. Only on the computer of that player", given => given is [_, Player player] ? player.Hazards().All.ToDictionary(hazard => hazard.Key, hazard => player.Hazards()[hazard]) : null),
 	};
 
 	private static Dictionary<string, float> Show(Reading reading) => reading.All.ToDictionary(biome => biome.Key, biome => reading[biome]);

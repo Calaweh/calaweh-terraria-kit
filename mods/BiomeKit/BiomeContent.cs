@@ -71,6 +71,7 @@ public abstract class BiomeContent : ModType, ILocalizedModType
 		List<BiomeContent> list = ListOf(KindOf(GetType()));
 		Type = list.Count;
 		list.Add(this);
+		Biomes.Reading.Forget();
 	}
 
 	private protected virtual void OnRegister() { }
@@ -87,6 +88,7 @@ public abstract class BiomeContent : ModType, ILocalizedModType
 		added.Type = former.Type;
 		ListOf(KindOf(added.GetType()))[added.Type] = added;
 		added.Replaces(former);
+		Biomes.Reading.Forget();
 	}
 
 	private protected virtual void Replaces(BiomeContent former) { }
@@ -97,7 +99,11 @@ public abstract class BiomeContent : ModType, ILocalizedModType
 		SetStaticDefaults();
 	}
 
-	public override void Unload() => ListOf(KindOf(GetType())).Clear();
+	public override void Unload()
+	{
+		ListOf(KindOf(GetType())).Clear();
+		Biomes.Reading.Forget();
+	}
 
 	public override string ToString() => Key;
 }

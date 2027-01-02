@@ -30,7 +30,7 @@ public class Probe : ModSystem
 	public static void Say(string text) => lines.Add("#" + text);
 
 	/// <summary>The parts. Each gives the number of updates to wait before it goes on.</summary>
-	private static IEnumerable<Func<IEnumerable<int>>> Parts => new Func<IEnumerable<int>>[] { Seeing.Run };
+	private static IEnumerable<Func<IEnumerable<int>>> Parts => new Func<IEnumerable<int>>[] { Seeing.Run, Feeling.Run, Joining.Run };
 
 	private static IEnumerator<int> Work()
 	{
@@ -113,4 +113,10 @@ public class Probe : ModSystem
 		}
 		return best;
 	}
+}
+
+/// <summary>Nobody is near in this test, so the game would take the monsters away.</summary>
+public class Staying : GlobalNPC
+{
+	public override bool CheckActive(NPC npc) => false;
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
+using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -23,6 +24,22 @@ public sealed class VanillaBiome(string name, string text, Func<Trait> trait, Fu
 
 	public override LocalizedText DisplayName => Language.GetText(text);
 	private protected override bool HasScene => false;
+
+	private readonly Dictionary<int, bool> homes = new();
+
+	/// <summary>The biomes of the game stay as they are until the host wants it.</summary>
+	internal override bool HasHazards => BiomeRules.Now.VanillaHazards && Exposures.Count > 0;
+
+	/// <summary>The bestiary knows who lives where.</summary>
+	public override bool IsHome(NPC npc)
+	{
+		if (!homes.TryGetValue(npc.netID, out bool isHome))
+			homes[npc.netID] = isHome = Main.BestiaryDB.FindEntryByNPCID(npc.netID)?.Info.Any(one => one is SpawnConditionBestiaryInfoElement place && IsPart(place.GetDisplayNameKey())) == true;
+		return isHome;
+	}
+
+	/// <summary>Such as the underground of it, or one that evil has taken over.</summary>
+	private bool IsPart(string key) => key == text || key.Contains(name) || name == "Snow" && key.EndsWith("Ice") || name == "Corruption" && key.Contains("Corrupt");
 
 	protected override Trait MakeTrait() => trait();
 

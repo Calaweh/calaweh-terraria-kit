@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BiomeKit.Hazards;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -62,7 +63,14 @@ public sealed class Ecology : ModSystem
 				new ForeignBiome(biome).Join();
 		}
 		foreach (BiomeContent one in BiomeContent.All<Biome>())
-			_ = ((Biome)one).Trait; // A mistake in it should be seen now, not in the world.
+		{
+			var biome = (Biome)one;
+			_ = biome.Trait; // A mistake in it should be seen now, not in the world.
+			_ = biome.Exposures;
+			if (biome is Layer layer)
+				_ = layer.Above;
+		}
+		VanillaHazards.Add();
 	}
 
 	public override void Unload() => Renew();

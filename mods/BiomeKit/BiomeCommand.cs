@@ -1,5 +1,6 @@
 using System.Linq;
 using BiomeKit.Biomes;
+using BiomeKit.Hazards;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Localization;
@@ -25,6 +26,8 @@ public class BiomeCommand : ModCommand
 		if (name == "")
 		{
 			caller.Reply(Text("Here").Format(List(reading)), Color.LightGreen);
+			foreach (Hazard hazard in player.Hazards().All)
+				caller.Reply(Text("Hazard").Format(hazard.DisplayName.Value, Percent(player.Hazards()[hazard]), Percent(hazard.ResistanceOf(player))), hazard.Color);
 			return;
 		}
 		if (name == "all")

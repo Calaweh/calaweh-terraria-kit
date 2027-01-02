@@ -1,3 +1,57 @@
+OnlyHost: Only the host can do that.
+
+Configs.BiomeRules: {
+	DisplayName: Rules
+
+	VanillaHazards: {
+		Label: The biomes of the game have an effect
+		Tooltip: Cold in the snow, heat in the desert by day and in the underworld, and what other mods add there. Only a blizzard takes life
+	}
+
+	HarmPercent: {
+		Label: Harm by the surroundings
+		Tooltip: In percent. At 0 surroundings never take life
+	}
+}
+
+Hazards: {
+	ThinAir: {
+		DisplayName: Thin air
+		Warning: Hard to breathe
+		Death: "{0} ran out of air."
+	}
+
+	Gloom: {
+		DisplayName: Gloom
+		Warning: ""
+		Death: "{0} was lost in the dark."
+	}
+
+	Cold: {
+		DisplayName: Cold
+		Warning: So cold
+		Death: "{0} froze to death."
+	}
+
+	Heat: {
+		DisplayName: Heat
+		Warning: So hot
+		Death: "{0} was too hot for too long."
+	}
+
+	LightGravity: {
+		DisplayName: Light gravity
+		Warning: ""
+		Death: "{0} floated away."
+	}
+
+	Toxin: {
+		DisplayName: Toxin
+		Warning: This air is poison
+		Death: "{0} breathed too much poison."
+	}
+}
+
 Biomes: {
 	Aether.DisplayName: The Aether
 	Hive.DisplayName: Bee hive
@@ -9,5 +63,6 @@ Command: {
 	Description: Says which biomes are here and how strong each is
 	Here: "Here: {0}"
 	Why: "{0}: {1}. Because of: {2}"
+	Hazard: "{0}: {1}, and {2} of it is held back"
 	Unknown: "There is no biome \"{0}\". /biome all shows all of them"
 }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using BiomeKit.Hazards;
 using Microsoft.Xna.Framework;
 using Terraria;
 
@@ -33,6 +35,23 @@ public abstract class Biome : BiomeContent
 
 	/// <summary>For the bestiary, over the picture.</summary>
 	public virtual Color? BackdropColor => null;
+
+	/// <summary>Biomes that this one takes the place of while it is there. Their hazards, looks and inhabitants rest, but they still count as being there.</summary>
+	public virtual IEnumerable<Biome> Covers => Array.Empty<Biome>();
+
+	private List<Exposure> exposures;
+
+	/// <summary>What the surroundings do to who is here. Called once.</summary>
+	protected virtual IEnumerable<Exposure> MakeExposures() => Array.Empty<Exposure>();
+
+	/// <summary>Other mods may add more, after everything has been loaded.</summary>
+	public List<Exposure> Exposures => exposures ??= new List<Exposure>(MakeExposures());
+
+	/// <summary>Whether they count now.</summary>
+	internal virtual bool HasHazards => Exposures.Count > 0;
+
+	/// <summary>Whether this creature lives here. Then the hazards of this biome do nothing to it. By itself that is who names the biome in NPC.SpawnModBiomes.</summary>
+	public virtual bool IsHome(NPC npc) => Scene != null && npc.ModNPC?.SpawnModBiomes is int[] homes && Array.IndexOf(homes, Scene.Type) >= 0;
 
 	/// <summary>On the computer of that player.</summary>
 	public virtual void OnEnter(Player player) { }
