@@ -15,6 +15,8 @@
 | 敲钟报警：守卫发现敌人，全村躲避或迎战 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
 | 和居民讨价还价 | [PLACES.md](requirements/PLACES.md) | 做好了；还没在真的游戏里看过 |
 | **第二阶段：接上原版，再做 Boss 战框架**，步骤见下 | [VANILLA.md](requirements/VANILLA.md)、[ENCOUNTERS.md](requirements/ENCOUNTERS.md) | 第 1–6 步做好了 |
+| **打基础：作物**，步骤见下 | [CROPS.md](requirements/CROPS.md) | 正在做 |
+| 打基础：差网络下的传送 ≤ 2 秒；生成大世界离 60 秒远一点 | [NFR.md](requirements/NFR.md) T4、G1 | 正在做 |
 | 打基础：建造偶尔卡住，测试结果受电脑忙闲影响 | [TESTING.md](guides/TESTING.md) | 做好了 |
 
 ### 第二阶段的步骤
@@ -32,6 +34,14 @@
 | 7 | Boss 战框架：五段、同步、取消 | EN1、EN6–EN9 | 未来 |
 | 8 | 触发、开场和已有的 Boss | EN2–EN4 | 未来 |
 | 9 | 打法的接口，证明能扩展 | EN5、EN10 | 未来 |
+
+### 作物的步骤
+
+| 步 | 做什么 | 需求 | 状态 |
+|---|---|---|---|
+| 1 | 作物的基础，把矿脉、树和药草换过去 | CR1–CR5、CR7 | 正在做 |
+| 2 | 宝石树，和证明能扩展的测试模组 | CR6、CR8 | 正在做 |
+| 3 | 玩家自己种矿脉，先定规则 | CR9 | 以后 |
 
 ## 2. 等用户决定或动手
 

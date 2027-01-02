@@ -49,6 +49,7 @@
 | 居民吃饭、交税，有厨师、收税员和镇长，整个经济能自己运转 | [DEEP_TOWN](requirements/DEEP_TOWN.md) O19–O26 | ✅ |
 | 每个职业都能一直持续下去 | [ECOLOGY](requirements/ECOLOGY.md) EC1–EC7 | ✅ |
 | 矿不会挖完：像叶绿矿那样慢慢长，但有上限 | [ECOLOGY](requirements/ECOLOGY.md) EC3–EC5 | ✅ |
+| 矿脉可以像叶绿矿那样种，也可以像宝石树那样种（例子，只保留逻辑） | [CROPS](requirements/CROPS.md) CR1–CR9 | ⬜ 正在做 |
 | 石头、泥土这类基础材料向居民买 | [ECOLOGY](requirements/ECOLOGY.md) EC8–EC11 | ✅ |
 | 居民有数值和特质，会因事件和帮玩家做委托而增长；没做的只长到一个随机的上限；欲望、恶念也会影响他们 | [ECOLOGY](requirements/ECOLOGY.md) EC13–EC22 | ✅ |
 | 居民能穿装备，看得见 | [ECOLOGY](requirements/ECOLOGY.md) EC16 | ✅ |

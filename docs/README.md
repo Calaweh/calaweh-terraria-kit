@@ -23,6 +23,7 @@
 | 村庄、城镇、国度、交易和战争 | [REALMS.md](requirements/REALMS.md) | I |
 | 好感、惩罚和官员 | [LAW.md](requirements/LAW.md) | LA |
 | 接上原版：进度、难度、事件、配套（第二阶段） | [VANILLA.md](requirements/VANILLA.md) | GA |
+| 作物：矿脉、树、药草、宝石树 | [CROPS.md](requirements/CROPS.md) | CR |
 | Boss 战框架（未来） | [ENCOUNTERS.md](requirements/ENCOUNTERS.md) | EN |
 | 地脉镇 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | O |
 | 很长的世界 | [LONG_WORLD.md](requirements/LONG_WORLD.md) | LW |
