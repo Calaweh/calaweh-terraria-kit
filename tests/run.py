@@ -76,6 +76,7 @@ TESTS = [
     Test("added", "later", 3, (HOT, CLASSES, "tests/added_test.py", "tests/probes/HotProbe/", "tests/probes/HotAdded/", "tools/hot.py"), "{python} tests/added_test.py {work} --world {world} --port 18810"),
     Test("boats", "commit", 1.7, (TRAVEL, "tests/boat_world_test.py"), "{python} tests/boat_world_test.py {work} --port 18600 --seeds gear1"),
     Test("leave", "later", 1.7, (TRAVEL, "tests/leave_test.py", "tests/netsim.py"), "{python} tests/leave_test.py {work} --world {world} --port 18400 --rounds 2"),
+    Test("rejoin", "later", 1.7, (TRAVEL, "tests/rejoin_test.py"), "{python} tests/rejoin_test.py {work} --world {world} --port 18420"),
     Test("twins", "commit", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} MageTwins 2 --world {world} --port 18700"),
     Test("raid", "commit", 0.8, (MONSTERS, WAYS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18710"),
     Test("warned", "later", 0.8, (MONSTERS, "tests/tactic_test.py", "tests/probes/MonsterProbe/"), "{python} tests/tactic_test.py {work} GoblinRaid 5 --world {world} --port 18720 --leave"),

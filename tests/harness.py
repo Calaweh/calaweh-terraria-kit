@@ -224,9 +224,14 @@ class Bot:
         if self.mods is None:
             count, offset = struct.unpack_from("<i", body)[0], 4
             self.mods = []
-            for _ in range(count):
-                name, offset = self.read_text(body, offset)
-                self.mods.append(name)
+            try:
+                for _ in range(count):
+                    name, offset = self.read_text(body, offset)
+                    self.mods.append(name)
+            except (IndexError, UnicodeDecodeError):
+                # The first packet is always the list of the mods. A real player could not read this one either, so say which it was.
+                print(f"      {self.name} got this before the list of the mods ({len(body)} bytes): {body[:120]!r}")
+                raise
         elif self.mods[body[0]] == TRAVEL_MOD:
             # The server moves this player: forget the old world and confirm, as the real client does.
             self.ready = False

@@ -1,4 +1,5 @@
 using System;
+using System.Net.Sockets;
 using System.Reflection;
 using SubworldLibrary;
 using Terraria;
@@ -7,10 +8,12 @@ using Terraria.ModLoader;
 namespace WorldTravel;
 
 /// <summary>
-/// Fixes two mistakes in SubworldLibrary 2.3 that only show on a slow network.
+/// Fixes mistakes in SubworldLibrary 2.3 that rarely show, and mostly on a slow network.
 /// A player who leaves a world keeps sending for a moment, because the news has not reached them yet. The main server
 /// still passed that on to the world they left, which saw a stranger and kicked them.
-/// And a player who quit while travelling blocked travel for whoever got their place next.
+/// A player who quit while travelling blocked travel for whoever got their place next.
+/// And who quit in another world gave their place away before the main server had forgotten that world. Whoever joined in that moment
+/// got what the other world still sent, could not read it, and was stuck.
 /// </summary>
 public class SafeLeaving : ModSystem
 {
@@ -19,6 +22,9 @@ public class SafeLeaving : ModSystem
 
 	// For each player: where they are going, and in which world they are. Below 0: not travelling, and the main world.
 	private static int[] destinations, locations;
+
+	private static Action<int> forgetWorld;
+	private static FieldInfo connection;
 
 	private delegate bool DenyRead(MessageBuffer buffer, int start, int length);
 
@@ -41,6 +47,40 @@ public class SafeLeaving : ModSystem
 		locations = located;
 		MonoModHooks.Add(denyRead, IgnoreLatePackets);
 		MonoModHooks.Add(disconnect, ForgetDestination);
+		forgetWorld = disconnect.CreateDelegate<Action<int>>();
+		On_RemoteClient.Reset += ForgetWorldFirst;
+		connection = typeof(Terraria.Net.Sockets.TcpSocket).GetField("_connection", BindingFlags.Instance | BindingFlags.NonPublic);
+		if (connection?.FieldType != typeof(TcpClient))
+			Mod.Logger.Warn("The game has changed: who quits while travelling keeps their place on the server for up to two minutes.");
+	}
+
+	/// <summary>
+	/// The game notices that somebody has quit when it cannot send to them. Nothing is sent to those who are between two worlds,
+	/// so they kept their place until the game had waited long enough, and a small server was full.
+	/// </summary>
+	public override void PostUpdateEverything()
+	{
+		if (destinations == null || Main.GameUpdateCount % 60 != 0)
+			return;
+		for (int i = 0; i < Main.maxPlayers; i++) // Also who has left this world but has not arrived in the other yet.
+		{
+			RemoteClient client = Netplay.Clients[i];
+			if (client.PendingTermination || client.Socket is not Terraria.Net.Sockets.TcpSocket || !client.IsConnected() || connection?.GetValue(client.Socket) is not TcpClient { Client: Socket socket } || !HasClosed(socket))
+				continue;
+			client.Socket.Close(); // The game sees this in the next update and cleans up as always.
+		}
+	}
+
+	private static bool HasClosed(Socket socket)
+	{
+		try
+		{
+			return socket.Poll(0, SelectMode.SelectRead) && socket.Available == 0; // Something to read, but nothing in it.
+		}
+		catch (Exception error) when (error is SocketException or ObjectDisposedException)
+		{
+			return true;
+		}
 	}
 
 	private static bool IgnoreLatePackets(DenyRead orig, MessageBuffer buffer, int start, int length)
@@ -63,6 +103,14 @@ public class SafeLeaving : ModSystem
 
 		int mod = ModNet.NetModCount < 256 ? data[start + 3] : BitConverter.ToUInt16(data, start + 3);
 		return mod == ModContent.GetInstance<SubworldLibrary.SubworldLibrary>().NetID;
+	}
+
+	/// <summary>Reset opens the place for somebody new, on another thread.</summary>
+	private static void ForgetWorldFirst(On_RemoteClient.orig_Reset orig, RemoteClient client)
+	{
+		if (client.Id < locations.Length && (locations[client.Id] >= 0 || destinations[client.Id] >= 0))
+			forgetWorld(client.Id);
+		orig(client);
 	}
 
 	private static void ForgetDestination(Action<int> orig, int player)

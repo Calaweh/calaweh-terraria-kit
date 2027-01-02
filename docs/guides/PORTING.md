@@ -41,7 +41,7 @@
 | `mods/WorldKit/Seas/SeaRules.cs` | `method` | `WorldGen.oceanDepths` | `FishingCheck` `FishingCheck_RollItemDrop` `IsPalmOasisTree` `PlaceCatTail` `PlantAlch` `SeaOatWaterCheck` `SpawnNPC` `UpdateWorld_OvergroundTile` | 两段陆地之间的海也算海洋 | 日志提醒，那些海里钓不到海鱼、刷不出海怪 |
 | `mods/WorldTravel/Powers/PowerPlayer.cs` |  | `Player.GetPickaxeDamage` |  | `/god` 时一下挖开 | 编译不过 |
 | `mods/WorldTravel/Renewal.cs` |  | `load` | `LoadWorld` | 重建一个世界 | 日志提醒，不能重建 |
-| `mods/WorldTravel/SafeLeaving.cs` |  | `denyRead` `disconnect` | `DenyRead` `SyncDisconnect` `pendingMoves` `playerLocations` | 网络慢的玩家离开世界时不被踢 | 日志提醒，可能被踢 |
+| `mods/WorldTravel/SafeLeaving.cs` |  | `RemoteClient.Reset` `denyRead` `disconnect` | `DenyRead` `SyncDisconnect` `_connection` `pendingMoves` `playerLocations` | 网络慢的玩家离开世界时不被踢；退出的人马上空出位置 | 日志提醒，可能被踢，或位置占两分钟 |
 | `mods/WorldTravel/WorldClosing.cs` |  | `checkClients` | `CheckClients` `link` `pendingMoves` `playerLocations` `subworlds` | 最后一人离开、别人正要进来时，世界不关 | 日志提醒，那名玩家可能要再进一次 |
 | `mods/WorldTravel/WorldServers.cs` | `start` | `Netplay.UpdateServerInMainThread` | `playerLocations` | 子世界服务器不弹窗口；大世界生成时不断线 | 日志提醒，会看到窗口，或生成时断线 |
 | `mods/WorldTravel/Worlds/Guests.cs` |  | `Main.UpdateTime_SpawnTownNPCs` `WorldGen.SpawnTravelNPC` |  | 原版居民不来我们的世界 | 编译不过 |
