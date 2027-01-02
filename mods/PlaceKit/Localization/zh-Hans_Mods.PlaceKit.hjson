@@ -603,6 +603,7 @@ Orders: {
 	Stow.DisplayName: "搬东西进仓库"
 	Tend.DisplayName: "照料树和药草"
 	TendLodes.DisplayName: "填石头养矿脉"
+	TendCrops.DisplayName: "照料作物"
 	Robbery.DisplayName: "抢钱"
 	Thin.DisplayName: "砍树取木头"
 	Quarry.DisplayName: "去矿洞采矿"
@@ -737,4 +738,29 @@ Law: {
 	Comes: "{0}（{1}）来找你了：{2}。逃跑只会更糟"
 	Called: "{0}的核心把执法队送到了你身边"
 	Fled: "你躲开了，{0}会记住的"
+}
+
+Crops: {
+	OreVein.DisplayName: "矿脉"
+	Oak.DisplayName: "橡树"
+	Daybloom.DisplayName: "太阳花"
+	Moonglow.DisplayName: "月光草"
+	Blinkroot.DisplayName: "闪耀根"
+	Deathweed.DisplayName: "死亡草"
+	Waterleaf.DisplayName: "幌菊"
+	Fireblossom.DisplayName: "火焰花"
+	Shiverthorn.DisplayName: "寒颤棘"
+	TopazTree.DisplayName: "黄玉树"
+	AmethystTree.DisplayName: "紫晶树"
+	SapphireTree.DisplayName: "蓝玉树"
+	EmeraldTree.DisplayName: "翡翠树"
+	RubyTree.DisplayName: "红玉树"
+	DiamondTree.DisplayName: "钻石树"
+	AmberTree.DisplayName: "琥珀树"
+}
+
+Growings: {
+	Spreading.DisplayName: "蔓延"
+	TreeGrowing.DisplayName: "长成一棵树"
+	Ripening.DisplayName: "慢慢成熟"
 }

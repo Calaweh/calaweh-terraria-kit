@@ -475,12 +475,12 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| CR1 | — | — | — | 未做 |
-| CR2 | — | — | — | 未做 |
-| CR3 | — | — | — | 未做 |
-| CR4 | — | — | — | 未做 |
-| CR5 | — | — | — | 未做 |
-| CR6 | — | — | — | 未做 |
-| CR7 | — | — | — | 未做 |
-| CR8 | — | — | — | 未做 |
+| CR1 | `mods/PlaceKit/Crops/Crop.cs` `mods/PlaceKit/Crops/Fields.cs` `mods/PlaceKit/Crops/TendCrops.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR2 | `mods/PlaceKit/Crops/Growing.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR3 | `mods/PlaceKit/Crops/Crop.cs` `mods/PlaceKit/Crops/Fields.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR4 | `mods/PlaceKit/Crops/TendCrops.cs` `mods/PlaceKit/Crops/Fields.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR5 | `mods/PlaceKit/Crops/OreVein.cs` `mods/PlaceKit/Crops/Oak.cs` `mods/PlaceKit/Crops/Herb.cs` `mods/PlaceKit/Orders/Garden.cs` `mods/PlaceKit/Orders/Lode.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR6 | `mods/PlaceKit/Crops/GemTree.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs`，人工 163 | PlaceKit-0.8 | 部分 |
+| CR7 | `mods/PlaceKit/Crops/Fields.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
+| CR8 | `mods/PlaceKit/Crops/Crop.cs` `mods/PlaceKit/Crops/Growing.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
 | CR9 | — | — | — | 未做 |

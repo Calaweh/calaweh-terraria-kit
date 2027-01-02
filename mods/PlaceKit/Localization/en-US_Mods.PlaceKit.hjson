@@ -603,6 +603,7 @@ Orders: {
 	Stow.DisplayName: "carrying things to the storehouse"
 	Tend.DisplayName: "tending trees and herbs"
 	TendLodes.DisplayName: "feeding the veins of ore"
+	TendCrops.DisplayName: "tending the fields"
 	Robbery.DisplayName: "robbing somebody"
 	Thin.DisplayName: "felling a tree for wood"
 	Quarry.DisplayName: "digging in the mine"
@@ -737,4 +738,29 @@ Law: {
 	Forgiven: "{0} no longer sees you as an enemy"
 	Comes: "{0} ({1}) comes to you: {2}. Whoever runs away makes it worse"
 	Fled: "You got away. {0} will remember that"
+}
+
+Crops: {
+	OreVein.DisplayName: "vein of ore"
+	Oak.DisplayName: oak
+	Daybloom.DisplayName: daybloom
+	Moonglow.DisplayName: moonglow
+	Blinkroot.DisplayName: blinkroot
+	Deathweed.DisplayName: deathweed
+	Waterleaf.DisplayName: waterleaf
+	Fireblossom.DisplayName: fireblossom
+	Shiverthorn.DisplayName: shiverthorn
+	TopazTree.DisplayName: "topaz tree"
+	AmethystTree.DisplayName: "amethyst tree"
+	SapphireTree.DisplayName: "sapphire tree"
+	EmeraldTree.DisplayName: "emerald tree"
+	RubyTree.DisplayName: "ruby tree"
+	DiamondTree.DisplayName: "diamond tree"
+	AmberTree.DisplayName: "amber tree"
+}
+
+Growings: {
+	Spreading.DisplayName: spreading
+	TreeGrowing.DisplayName: "growing into a tree"
+	Ripening.DisplayName: ripening
 }

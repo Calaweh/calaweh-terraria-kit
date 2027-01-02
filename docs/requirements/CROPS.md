@@ -15,3 +15,26 @@
 | CR7 | 不拖慢 | 没有东西要长时不花时间；Y11–Y13、V8 仍然达标 | 建议 |
 | CR8 | 证明能扩展 | 测试模组加一种自己的作物和一种自己的长法，框架一行不改 | 建议 |
 | CR9 | 玩家自己种矿脉 | 先定好规则再做，不能变成无限刷矿 | 用户，以后 |
+
+## 做法和加一种作物
+
+- 代码在 `mods/PlaceKit/Crops/`。`Crop` 是作物，`Growing` 是长法，`Fields` 记住一个地方种了什么、哪里还有空地，`TendCrops` 是居民去种和收的任务。
+- 一个最小的作物：
+
+```csharp
+public class Bean : Crop
+{
+	public override int Seed => ItemID.PumpkinSeed;
+	public override Growing Growth => ModContent.GetInstance<Ripening>();
+	public override int MostInPlace => 10;
+	public override bool CanPlantAt(Place place, Point at) => ...;   // 哪里可以种
+	public override bool IsYoung(Place place, Point at) => ...;      // 还在长
+	public override bool IsGrown(Place place, Point at) => ...;      // 长好了
+	public override int NextStage(Place place, Point at) => ...;     // 下一个样子
+	public override int Produce(Place place, Point at) => ...;       // 收到什么
+}
+```
+
+- 其他都有默认做法，需要时再改：怎样种下（`Plant`）、怎样收（`Take`、`IsFelled`）、谁来做（`Suits`）、仓库里多少就够（`Enough`）、太密（`Crowded`、`CrowdedWithin`）、几种作物合用一个上限（`SharesLimit`）。
+- 矿脉、树和药草的 `IsTended` 是 false：它们有自己的任务，不会做两次。
+- 完整的例子：`tests/probes/WorkProbe/Crops.cs` 的 `Vine`（自己的长法）和 `Glitter`（蔓延）。

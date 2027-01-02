@@ -318,6 +318,16 @@ public sealed class Worker(Resident body)
 		return Swing(tool, tile) ? Say(Hands.Fell(tile, tool, Bag, item => Store.Put(item), patience: Patience)) : Progress.GoesOn;
 	}
 
+	/// <summary>Fells any other plant at its lowest part: slower than a player, and it gives only what the game lets fall.</summary>
+	public Progress Chop(Point tile)
+	{
+		if (!Main.tile[tile.X, tile.Y].HasTile)
+			return Progress.Done;
+		if (Bag.Best(item => item.axe) is not Item tool)
+			return Progress.Impossible;
+		return Swing(tool, tile) ? Say(Hands.Chop(tile, tool, Bag, item => Store.Put(item), patience: Patience)) : Progress.GoesOn;
+	}
+
 	public Progress BreakWall(Point tile)
 	{
 		if (Main.tile[tile.X, tile.Y].WallType == 0)

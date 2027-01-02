@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Crops;
 using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
 namespace PlaceKit.Orders;
@@ -19,8 +21,10 @@ public class Garden : PlaceData
 {
 	private const int LookEvery = 15; // Seconds.
 	private const int TreeGrows = 900, HerbGrows = 500; // Seconds on average for a step. A day has 1440. The game itself may be faster.
-	private const int TreesPerCutter = 6, TreeRoom = 4, TreeHeight = 16, FromSpots = 3; // Tiles.
-	private const int MostTrees = 60, EnoughWood = 150, EnoughHerbs = 12; // They pick for themselves, not to sell.
+	private const int TreesPerCutter = 6, TreeHeight = 16, FromSpots = 3; // Tiles.
+	internal const int TreeRoom = 4; // Tiles.
+	internal const int MostTrees = 60;
+	private const int EnoughWood = 150, EnoughHerbs = 12; // They pick for themselves, not to sell.
 
 	/// <summary>Of each herb in the order in which the game counts them.</summary>
 	private static readonly int[] seeds = { ItemID.DaybloomSeeds, ItemID.MoonglowSeeds, ItemID.BlinkrootSeeds, ItemID.DeathweedSeeds, ItemID.WaterleafSeeds, ItemID.FireblossomSeeds, ItemID.ShiverthornSeeds };
@@ -45,7 +49,7 @@ public class Garden : PlaceData
 	public static int HerbOf(int seed) => Array.IndexOf(seeds, seed);
 	public static bool IsSeed(Item item) => HerbOf(item.type) >= 0;
 
-	public static bool IsTree(Point ground) => Main.tile[ground.X, ground.Y - 1] is { HasTile: true } tile && TileID.Sets.IsATreeTrunk[tile.TileType];
+	public static bool IsTree(Point ground) => Main.tile[ground.X, ground.Y - 1] is { HasTile: true } tile && TileID.Sets.IsATreeTrunk[tile.TileType] && !GemTree.IsTrunk(tile.TileType);
 	private static bool IsSapling(Point ground) => Main.tile[ground.X, ground.Y - 1] is { HasTile: true } tile && TileID.Sets.CommonSapling[tile.TileType];
 	private static bool IsHerb(Tile tile) => tile.HasTile && tile.TileType is TileID.ImmatureHerbs or TileID.MatureHerbs or TileID.BloomingHerbs;
 
@@ -117,23 +121,13 @@ public class Garden : PlaceData
 		return seeds[0];
 	}
 
-	private static bool IsRipe(Point herb)
+	internal static bool IsRipe(Point herb)
 	{
 		Tile tile = Main.tile[herb.X, herb.Y];
 		return tile.TileType == TileID.BloomingHerbs || tile.TileType == TileID.MatureHerbs && WorldGen.IsHarvestableHerbWithSeed(tile.TileType, tile.TileFrameX / 18);
 	}
 
-	internal bool CanPlant(Point ground)
-	{
-		if (IsTree(ground) || IsSapling(ground) || !Main.tile[ground.X, ground.Y].HasUnactuatedTile || !TileID.Sets.Grass[Main.tile[ground.X, ground.Y].TileType] && !TileID.Sets.Snow[Main.tile[ground.X, ground.Y].TileType] && !TileID.Sets.Conversion.Sand[Main.tile[ground.X, ground.Y].TileType])
-			return false;
-		for (int y = ground.Y - 2; y < ground.Y; y++)
-		{
-			if (Main.tile[ground.X, y] is { HasTile: true } tile && (!Main.tileCut[tile.TileType] || !IsOurs(new Point(ground.X, y))))
-				return false;
-		}
-		return true;
-	}
+	internal bool CanPlant(Point ground) => ModContent.GetInstance<Oak>().CanPlantAt(Place, ground);
 
 	/// <summary>Changes the world after somebody has done the work.</summary>
 	/// <returns>False when it is not possible here.</returns>
@@ -231,28 +225,27 @@ public class Garden : PlaceData
 					continue;
 				if (tile.TileType == TileID.PlanterBox && IsOurs(new Point(x, y)))
 					boxes.Add(new Point(x, y));
-				else if (!hasLooked && TileID.Sets.IsATreeTrunk[tile.TileType] && WorldGen.SolidTile(x, y + 1) && !Main.tile[x, y + 1].TopSlope && Main.tile[x, y - 1].HasTile && TileID.Sets.IsATreeTrunk[Main.tile[x, y - 1].TileType])
+				else if (!hasLooked && !GemTree.IsTrunk(tile.TileType) && TileID.Sets.IsATreeTrunk[tile.TileType] && WorldGen.SolidTile(x, y + 1) && !Main.tile[x, y + 1].TopSlope && Main.tile[x, y - 1].HasTile && TileID.Sets.IsATreeTrunk[Main.tile[x, y - 1].TileType] && !GemTree.IsTrunk(Main.tile[x, y - 1].TileType))
 					AddTree(new Point(x, y + 1));
 			}
 		}
 		hasLooked = true;
 	}
 
-	/// <summary>Some worlds do not let plants grow by themselves, so the place helps a little.</summary>
+	/// <summary>Some worlds do not let plants grow by themselves, so the place helps a little, with the crops' own ways of growing.</summary>
 	private void Grow()
 	{
+		Oak oak = ModContent.GetInstance<Oak>();
 		foreach (Point tree in trees)
-		{
-			if (IsSapling(tree) && Main.rand.NextBool(TreeGrows) && WorldGen.AttemptToGrowTreeFromSapling(tree.X, tree.Y - 1, tree.Y > Main.worldSurface))
-				Worker.Tell(new Point(tree.X - 2, tree.Y - 22), 5, 24);
-		}
+			oak.Growth.Grow(Place, oak, tree, 1f / TreeGrows);
 		foreach (Point box in boxes)
 		{
 			Tile herb = Main.tile[box.X, box.Y - 1];
-			if (!IsHerb(herb) || herb.TileType == TileID.BloomingHerbs || !Main.rand.NextBool(HerbGrows))
+			if (!Herb.IsHerb(herb))
 				continue;
-			herb.TileType = herb.TileType == TileID.ImmatureHerbs ? TileID.MatureHerbs : TileID.BloomingHerbs;
-			Worker.Tell(new Point(box.X, box.Y - 1));
+			Herb crop = Herb.OfStyle(Math.Clamp(herb.TileFrameX / 18, 0, 6)) ?? Herb.OfStyle(0);
+			if (crop != null)
+				crop.Growth.Grow(Place, crop, box, 1f / HerbGrows);
 		}
 	}
 

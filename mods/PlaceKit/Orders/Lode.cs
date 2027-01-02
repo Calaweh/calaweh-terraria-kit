@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using PlaceKit.Crops;
 using PlaceKit.People;
 using PlaceKit.Places;
 using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
 namespace PlaceKit.Orders;
@@ -14,7 +16,8 @@ namespace PlaceKit.Orders;
 public sealed class Lode
 {
 	public const int Width = 5, Height = 5, Most = 16; // Tiles; so many of them become ore.
-	private const int Ripe = 11, Keeps = 3;
+	internal const int Ripe = 11;
+	private const int Keeps = 3;
 
 	/// <summary>The item that they put in.</summary>
 	public int Ore { get; init; }
@@ -39,8 +42,17 @@ public sealed class Lode
 
 	public bool IsFilled(int cell) => (filled & 1 << cell) != 0 && Tile(cell) is { HasTile: true } tile && (tile.TileType == TileID.Stone || tile.TileType == OreTile);
 	public bool IsOre(int cell) => IsFilled(cell) && Tile(cell).TileType == OreTile;
-	private bool IsStone(int cell) => IsFilled(cell) && Tile(cell).TileType == TileID.Stone;
+	internal bool IsStone(int cell) => IsFilled(cell) && Tile(cell).TileType == TileID.Stone;
 	private Tile Tile(int cell) => Main.tile[this[cell].X, this[cell].Y];
+
+	/// <summary>The cell of this tile, or -1 when it is not in this lode.</summary>
+	internal int CellOf(Point tile)
+	{
+		if (!Area.Contains(tile))
+			return -1;
+		int column = Face < 0 ? Area.Right - 1 - tile.X : tile.X - Area.Left, row = Area.Bottom - 1 - tile.Y;
+		return column >= 0 && column < Width && row >= 0 && row < Height ? column * Height + row : -1;
+	}
 
 	internal void SetFilled(int cell, bool isFilled) => filled = isFilled ? filled | 1 << cell : filled & ~(1 << cell);
 
@@ -70,23 +82,14 @@ public sealed class Lode
 		return isFull && grown == 0 && !taken.Contains(this[Cells / 2]) ? (Cells / 2, Step.Seed) : null;
 	}
 
-	/// <summary>Turns a stone beside a piece of ore into ore, sometimes.</summary>
+	/// <summary>Turns a stone beside a piece of ore into ore, sometimes, as the ore's crop grows.</summary>
 	/// <param name="chance">For each piece of ore.</param>
-	/// <param name="isCrowded">Whether there is too much ore around this tile already.</param>
-	internal void Grow(float chance, Predicate<Point> isCrowded)
+	internal void Grow(Place place, float chance)
 	{
 		int[] ore = Enumerable.Range(0, Cells).Where(IsOre).ToArray();
-		int left = Most - ore.Length;
+		OreVein vein = ModContent.GetInstance<OreVein>();
 		foreach (int from in ore)
-		{
-			if (left <= 0 || Main.rand.NextFloat() >= chance)
-				continue;
-			int column = from / Height + Main.rand.Next(-1, 2), row = from % Height + Main.rand.Next(-1, 2), to = column * Height + row;
-			if (column < 0 || column >= Width || row < 0 || row >= Height || !IsStone(to) || isCrowded(this[to]))
-				continue;
-			Put(to, OreTile);
-			left--;
-		}
+			vein.Growth.Grow(place, vein, this[from], chance);
 	}
 
 	internal void Put(int cell, int tile)
@@ -111,9 +114,10 @@ internal enum Step { Dig, Fill, Seed }
 /// </summary>
 public class Lodes : PlaceData
 {
-	private const int Every = 10, OpenEvery = 120, MostLodes = 4; // Seconds.
+	private const int Every = 10, OpenEvery = 120; // Seconds.
+	internal const int MostLodes = 4;
 	private const float GrowsIn = 240; // Seconds until a piece of ore has made another one, when there is room around it.
-	private const int CrowdedWithin = 12, Crowded = 60; // Tiles.
+	internal const int CrowdedWithin = 12, Crowded = 60; // Tiles.
 	private const int Around = 26, Below = 34; // From the spot of the miners.
 
 	private readonly List<Lode> all = new();
@@ -138,7 +142,7 @@ public class Lodes : PlaceData
 		if (++time % Every != 0)
 			return;
 		foreach (Lode lode in all)
-			lode.Grow(Every / GrowsIn, IsCrowded);
+			lode.Grow(Place, Every / GrowsIn);
 		if (!Place.State.IsNormal)
 			return;
 		Persona[] miners = Place.Get<Population>().All.Where(who => who.Job.Ores.Length > 0).ToArray();
@@ -151,7 +155,7 @@ public class Lodes : PlaceData
 			board.Post(new TendLodes());
 	}
 
-	private static bool IsCrowded(Point tile)
+	internal static bool IsCrowded(Point tile)
 	{
 		int ore = 0;
 		for (int x = Math.Max(5, tile.X - CrowdedWithin); x <= Math.Min(Main.maxTilesX - 5, tile.X + CrowdedWithin); x++)
@@ -160,6 +164,17 @@ public class Lodes : PlaceData
 				ore += Main.tile[x, y] is { HasTile: true } near && TileID.Sets.Ore[near.TileType] ? 1 : 0;
 		}
 		return ore >= Crowded;
+	}
+
+	/// <summary>The lode and cell of this tile, or null when no lode has it.</summary>
+	internal (Lode Lode, int Cell)? At(Point tile)
+	{
+		foreach (Lode lode in all)
+		{
+			if (lode.Area.Contains(tile))
+				return (lode, lode.CellOf(tile));
+		}
+		return null;
 	}
 
 	internal (Lode Lode, int Cell, Step What)? Next(ISet<Point> taken)

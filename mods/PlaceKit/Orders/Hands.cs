@@ -50,6 +50,17 @@ public sealed class Hands
 		return true;
 	});
 
+	/// <summary>One blow with an axe on any other plant that is felled. It gives only what the game itself lets fall from it.</summary>
+	/// <param name="patience">So many times more blows.</param>
+	public Blow Chop(Point at, Item tool, Bag bag, Action<Item> full = null, int patience = 1) => Strike(at, bag, full, () =>
+	{
+		if (tool == null || tool.axe <= 0 || !Main.tileAxe[Main.tile[at.X, at.Y].TileType])
+			return false;
+		bool falls = hits.AddDamage(Number(at), Math.Max(1, (int)(tool.axe * 1.2f / patience))) >= 100;
+		WorldGen.KillTile(at.X, at.Y, fail: !falls);
+		return true;
+	});
+
 	private static readonly System.Reflection.MethodInfo drops = typeof(WorldGen).GetMethod("KillTile_GetItemDrops", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
 
 	/// <summary>The item that a tree is made of. The game knows it for every kind of tree and ground.</summary>
