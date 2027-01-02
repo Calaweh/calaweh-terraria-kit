@@ -1,0 +1,4 @@
+displayName = BiomeKit
+author = Calaweh
+version = 0.1
+modReferences = PathKit@0.3, ActionKit@0.2

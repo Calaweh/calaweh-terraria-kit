@@ -12,7 +12,7 @@ Modular [tModLoader](https://github.com/tModLoader/tModLoader) toolkits for Terr
 
 ## English
 
-Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
+Thirteen mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They are in active development and not on the Steam Workshop.
 
 | Mod | What it does | Needs |
 |---|---|---|
@@ -24,6 +24,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 | WindowKit | Building blocks for windows in the game: opening, closing, scaling, mouse and gamepad are done once. Contains no window of its own | – |
 | WorldKit | Joins several complete worlds into one long map with real seas between them, and tells what kind of land is where. Nothing happens by itself | |
 | PlaceKit | Building blocks for places with a state, for who may hurt whom there, for residents who work, sleep, talk, build, repair, plant, trade and can be hired, and for events such as attacks and festivals, put together from parts. Contains no village of its own | PathKit, WindowKit |
+| BiomeKit | Building blocks for biomes: recognise them, say how strong they are, and let them do something. It also answers for the biomes of the game and leaves them as they are. Contains no biome of its own | PathKit, ActionKit |
 | PathKit | One system that finds the way on the ground for everybody: steps, ropes, platforms and doors. Many with the same goal share one way. The game's own town people use it too, and its ground monsters when you switch it on | – |
 | CrowdKit | Thousands of monsters at once: light ones far away, real ones near the players. `/crowd 5000` shows it | PathKit |
 | ActionKit | Building blocks for moves of players and bosses: combos, stages of a fight, warnings, body parts, and monsters that break blocks. Contains no moves of its own | PathKit |
@@ -40,7 +41,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 
 ## 中文
 
-十二个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
+十三个 Terraria 1.4.4.9 模组，用 tModLoader v2026.10.3.1 开发。仍在开发中，还没有放上创意工坊。
 
 | 模组 | 用途 | 需要 |
 |---|---|---|
@@ -52,6 +53,7 @@ Twelve mods for Terraria 1.4.4.9, developed with tModLoader v2026.10.3.1. They a
 | WindowKit | 游戏里窗口的通用工具：打开、关闭、缩放、鼠标和手柄只写一次；自己没有窗口 | – |
 | WorldKit | 把几个完整的世界接成一张长地图，中间是真的海；认出每块地的地形。自己不会做任何事 | |
 | PlaceKit | 地点和敌我关系的通用工具：给世界的一块地方名字和状态，平时打不到那里的居民；居民会干活、睡觉、聊天、盖房、修理、种植、运货，也可以请他们做事；攻打、节日等事件 | PathKit, WindowKit |
+| BiomeKit | 生态的通用工具：认出在哪个生态、有多强，再让它起作用；原版的生态也能问，但不会被改；本身不含新生态 | PathKit, ActionKit |
 | PathKit | 地面上的找路系统，大家共用：台阶、绳子、平台和门；很多人去同一个地方只算一次。原版城镇 NPC 也会用，地面怪物可以打开 | – |
 | CrowdKit | 几千只怪同时出现：远处的很轻，靠近玩家的变成真怪。`/crowd 5000` 看效果 | PathKit |
 | ActionKit | 玩家和 Boss 动作的通用工具：连招、阶段、预警、身体部位、会破坏方块的怪物；本身不含动作 | PathKit |

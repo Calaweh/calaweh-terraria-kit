@@ -1,0 +1,13 @@
+Biomes: {
+	Aether.DisplayName: The Aether
+	Hive.DisplayName: Bee hive
+	GemCave.DisplayName: Gem cave
+	Forest.DisplayName: Forest
+}
+
+Command: {
+	Description: Says which biomes are here and how strong each is
+	Here: "Here: {0}"
+	Why: "{0}: {1}. Because of: {2}"
+	Unknown: "There is no biome \"{0}\". /biome all shows all of them"
+}

@@ -67,6 +67,7 @@ TESTS = [
     Test("walls", "later", 0.5, ("tests/wall_test.py", "tests/probes/WallProbe/"), "{python} tests/wall_test.py {work} --world {world} --port 18520"),
     Test("raided", "later", 1.7, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18370 --events"),
     Test("renewed", "commit", 1.0, (TRAVEL, PLACES, WAYS, "tests/village_test.py", "tests/probes/VillageProbe/"), "{python} tests/village_test.py {work} --world {world} --port 18380 --renew"),
+    Test("biomes", "commit", 1.0, ("mods/BiomeKit/", "mods/ActionKit/", WAYS, "tests/biome_test.py", "tests/probes/BiomeProbe/"), "{python} tests/biome_test.py {work} --world {world} --port 18930"),
     Test("crowds", "later", 1.2, ("mods/CrowdKit/", WAYS, "tests/crowd_test.py", "tests/probes/CrowdProbe/"), "{python} tests/crowd_test.py {work} --world {world} --port 18850"),
     Test("actions", "commit", 1.2, (WAYS, "mods/ActionKit/", "tests/action_test.py", "tests/probes/ActionProbe/"), "{python} tests/action_test.py {work} --world {world} --port 18860"),
     Test("digger", "commit", 1.0, (WAYS, MONSTERS, "mods/ActionKit/", "tests/digger_test.py", "tests/probes/DiggerProbe/"), "{python} tests/digger_test.py {work} --world {world} --port 18870"),
@@ -92,7 +93,7 @@ TESTS = [
 QUICK = ("trace", "unit")  # On a branch such as work/npc. Everything else runs when it is merged into main.
 # These need a person, two real games, or a big world: before a big release, by hand.
 BY_HAND = ("tests/client_test.py", "tests/load_test.py", "tests/travel_test.py")
-MODS = {"PerfKit": "", "PathKit": "", "WindowKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit WindowKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit WindowKit", "PlaceProbe": "PlaceKit WindowKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit", "WallProbe": ""}
+MODS = {"PerfKit": "", "PathKit": "", "WindowKit": "", "WorldKit": "", "MonsterKit": "ActionKit", "WorldTravel": "PlaceKit WorldKit", "HotReload": "", "HotProbe": "", "ClassKit": "", "BigWorld": "PerfKit", "MonsterProbe": "MonsterKit", "MachineProbe": "WorldTravel", "HeightProbe": "WorldTravel", "ClassProbe": "ClassKit", "GenProbe": "", "Infuser": "ClassKit WindowKit", "SeatProbe": "Infuser", "PlaceKit": "ActionKit WindowKit", "PlaceProbe": "PlaceKit WindowKit", "BaseProbe": "PlaceKit", "WorldProbe": "WorldKit", "VillageProbe": "WorldTravel", "WorkProbe": "PlaceKit", "BiomeKit": "ActionKit", "BiomeProbe": "BiomeKit", "CrowdKit": "PathKit", "CrowdProbe": "CrowdKit", "ActionKit": "PathKit", "ActionProbe": "ActionKit", "DiggerProbe": "MonsterKit", "FlagProbe": "PlaceKit", "WallProbe": ""}
 
 
 def git(*arguments, **options):

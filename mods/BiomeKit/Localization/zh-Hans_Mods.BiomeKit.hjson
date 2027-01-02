@@ -1,0 +1,13 @@
+Biomes: {
+	Aether.DisplayName: 以太
+	Hive.DisplayName: 蜂巢
+	GemCave.DisplayName: 宝石洞
+	Forest.DisplayName: 森林
+}
+
+Command: {
+	Description: 说出这里有哪些生态，每个多强
+	Here: "这里有：{0}"
+	Why: "{0}：{1}。判断的依据：{2}"
+	Unknown: "没有叫“{0}”的生态。/biome all 显示全部"
+}

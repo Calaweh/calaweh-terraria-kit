@@ -513,10 +513,10 @@
 
 | 编号 | 代码 | 测试 | 版本 | 状态 |
 |---|---|---|---|---|
-| BI1 | — | — | — | 未做 |
-| BI2 | — | — | — | 未做 |
-| BI3 | — | — | — | 未做 |
-| BI4 | — | — | — | 未做 |
+| BI1 | `mods/BiomeKit/BiomeContent.cs` `mods/BiomeKit/Biomes/Biome.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI2 | `mods/BiomeKit/Biomes/Trait.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI3 | `mods/BiomeKit/Biomes/Reading.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI4 | `mods/BiomeKit/Biomes/BiomePlayer.cs` `mods/BiomeKit/Packets.cs` `mods/BiomeKit/Biomes/Ecology.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI5 | — | — | — | 未做 |
 | BI6 | — | — | — | 未做 |
 | BI7 | — | — | — | 未做 |
@@ -527,10 +527,10 @@
 | BI12 | — | — | — | 未做 |
 | BI13 | — | — | — | 未做 |
 | BI14 | — | — | — | 未做 |
-| BI15 | — | — | — | 未做 |
-| BI16 | — | — | — | 未做 |
+| BI15 | `mods/BiomeKit/Biomes/VanillaBiome.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
+| BI16 | `mods/BiomeKit/Biomes/BiomeScene.cs` `mods/BiomeKit/Calls.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI17 | — | — | — | 未做 |
-| BI18 | — | — | — | 未做 |
+| BI18 | `mods/BiomeKit/Biomes/Spot.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI19 | — | — | — | 未做 |
-| BI20 | — | — | — | 未做 |
+| BI20 | `mods/BiomeKit/BiomeCommand.cs` | `tests/biome_test.py` `tests/probes/BiomeProbe/` | BiomeKit-0.1 | 自动 |
 | BI21 | — | — | — | 未做 |

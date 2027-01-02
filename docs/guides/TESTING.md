@@ -23,6 +23,7 @@
 | `machine` | 齿轮和升降台（L3–L8） | WorldTravel |
 | `height` | 没有太空和地狱的世界，以及不受影响的世界（W1–W4） | WorldTravel |
 | `boats` | 船、码头、宝箱（B1、B2） | WorldTravel |
+| `biomes` | 生态：认出来、环境、分层、分配位置、样子（BI1–BI18、BI20） | BiomeKit、ActionKit、PathKit |
 | `leave` | 穿越时不掉线、不卡住（T2、T3、T5） | WorldTravel |
 | `rejoin` | 别人在传送途中退出，新玩家马上接替他的位置（T6） | WorldTravel |
 | `steady` | 十二个玩家不停发送数据，没有人被误认为已经退出（T2） | WorldTravel |
