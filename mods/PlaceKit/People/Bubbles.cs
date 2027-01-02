@@ -85,9 +85,16 @@ internal static class Bubbles
 	{
 		if (!mouths.TryGetValue(who, out Mouth mouth) || mouth.Left == 0)
 			return;
-		string[] lines = Utils.WordwrapString(mouth.Text, FontAssets.MouseText.Value, LineWidth, 4, out int last);
-		float shown = Math.Min(1, mouth.Left / 30f);
-		Vector2 place = who.NPC.Top - screen - new Vector2(0, 26 + 20 * last);
+		DrawText(mouth.Text, mouth.Left, who.NPC.Top - screen, batch);
+	}
+
+	/// <param name="left">Updates until it is gone.</param>
+	/// <param name="above">On the screen. The text ends over it.</param>
+	public static void DrawText(string text, int left, Vector2 above, SpriteBatch batch)
+	{
+		string[] lines = Utils.WordwrapString(text, FontAssets.MouseText.Value, LineWidth, 4, out int last);
+		float shown = Math.Min(1, left / 30f);
+		Vector2 place = above - new Vector2(0, 26 + 20 * last);
 		for (int i = 0; i <= last; i++)
 			Utils.DrawBorderString(batch, lines[i], place + new Vector2(0, 20 * i), Color.White * shown, 0.8f, 0.5f);
 	}

@@ -17,6 +17,8 @@ namespace PlaceKit.Law;
 /// </summary>
 public class Officials : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int Every = 60, Replaced = 1440, Pause = 90; // Seconds.
 
 	private readonly Dictionary<string, int> resting = new(); // Player and seconds until somebody comes again.

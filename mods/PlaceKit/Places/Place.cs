@@ -29,7 +29,15 @@ public sealed class Place
 	public string Name { get; init; } = "";
 
 	/// <summary>In tiles.</summary>
-	public Rectangle Area { get; init; }
+	public Rectangle Area { get => area; init => area = value; }
+
+	private Rectangle area;
+
+	/// <summary>Owns no ground and moves with its people, see <see cref="Bands.Band"/>.</summary>
+	public bool IsBand => Is(Bands.Band.Tag);
+
+	/// <summary>Use <see cref="Atlas.Move"/>.</summary>
+	internal void MoveTo(Point corner) => area.Location = corner;
 
 	/// <summary>Free words such as "village". Events can ask for them.</summary>
 	public HashSet<string> Tags { get; init; } = new();
@@ -159,11 +167,16 @@ public sealed class Place
 			if (one.Count > 0)
 				all[kind.FullName] = one;
 		}
-		return new TagCompound { ["kinds"] = Spots.Select(spot => spot.Kind).ToList(), ["spots"] = Spots.Select(spot => spot.Tile.ToVector2()).ToList(), ["data"] = all };
+		var tag = new TagCompound { ["kinds"] = Spots.Select(spot => spot.Kind).ToList(), ["spots"] = Spots.Select(spot => spot.Tile.ToVector2()).ToList(), ["data"] = all };
+		if (IsBand)
+			tag["corner"] = Area.Location.ToVector2(); // It has moved since this player heard of it.
+		return tag;
 	}
 
 	internal void LoadNear(TagCompound tag)
 	{
+		if (IsBand && tag.ContainsKey("corner"))
+			MoveTo(tag.Get<Vector2>("corner").ToPoint());
 		Spots.Clear();
 		Spots.AddRange(ReadSpots(tag));
 		TagCompound all = tag.GetCompound("data");

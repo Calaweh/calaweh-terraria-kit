@@ -7,7 +7,9 @@ using PlaceKit.Life;
 using PlaceKit.Orders;
 using PlaceKit.People;
 using PlaceKit.Realms;
+using PlaceKit.Roles;
 using PlaceKit.Sides;
+using PlaceKit.Voices;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -18,13 +20,13 @@ namespace PlaceKit.Places;
 /// <summary>Lets the host mark places by hand. Runs on the server.</summary>
 public class PlaceCommand : ModCommand
 {
-	private const int Radius = 40, Largest = 400, MostPeople = 50, MostPlan = 60;
+	private const int Radius = 40, Largest = 400, MostPeople = 50, MostPlan = 60, VoiceWithin = 40;
 
 	private static Point? corner;
 
 	public override CommandType Type => CommandType.World;
 	public override string Command => "place";
-	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | orders | economy | trade | bonds | favour [points] | war [place] | peace [place] | remove | list";
+	public override string Usage => "/place add <name> [radius] [tags ...] | state <state> | people <count> | event [name] | plan start | plan end | tear start | tear end | wall start | wall end | house | rank [rank] | realm [found <name> | join <name> | leave] | offices | voice | orders | economy | trade | bonds | favour [points] | war [place] | peace [place] | remove | list";
 	public override string Description => Mod.GetLocalization("Command.Description").Value;
 
 	public override void Action(CommandCaller caller, string input, string[] args)
@@ -211,7 +213,18 @@ public class PlaceCommand : ModCommand
 					caller.Reply($"{order.Kind.DisplayName}: {order.DonePart:P0}, {string.Join(", ", order.Workers.Select(id => here.Get<Population>().ById(id)?.DisplayName))}{(order.Missing > 0 ? " - " + Lang.GetItemNameValue(order.Missing) : "")}");
 				Reply("Orders", here.Get<Board>().All.Count());
 				break;
-			case "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "bonds" or "favour" or "war" or "peace" or "orders" or "economy" when here == null:
+			case "offices" when here != null:
+				foreach (Office office in PlaceContent.All<Office>())
+					caller.Reply($"{office.DisplayName}: {string.Join(", ", here.Get<Offices>().HoldersOf(office).Select(who => who.DisplayName).DefaultIfEmpty("-"))} ({here.Get<Offices>().Strength(office):P0})");
+				foreach (Faculty faculty in PlaceContent.All<Faculty>())
+					caller.Reply($"{faculty.DisplayName}: {faculty.StrengthAt(here):P0}");
+				Reply("Offices", here.DisplayName, PlaceContent.All<Office>().Count);
+				break;
+			case "voice" when Atlas.Nearest(player.Center, distance: VoiceWithin) is Place near: // In front of a gate is often outside.
+				Point ground = FeetOf(player) + new Point(0, 1);
+				Reply(near.Get<VoicePoints>().Close(ground) ? "VoiceGone" : near.Get<VoicePoints>().Open(ground) ? "Voice" : "VoiceFull", near.DisplayName);
+				break;
+			case "voice" or "offices" or "remove" or "state" or "people" or "event" or "plan" or "tear" or "wall" or "house" or "rank" or "realm" or "trade" or "bonds" or "favour" or "war" or "peace" or "orders" or "economy" when here == null:
 				Reply("Nowhere");
 				break;
 			default:

@@ -46,14 +46,14 @@ public class Atlas : ModSystem
 	public static Place ById(int id) => byId.GetValueOrDefault(id);
 	public static Place Find(string key) => key == null ? null : byKey.GetValueOrDefault(key);
 
-	/// <param name="tag">For example "village". Null for any place.</param>
+	/// <param name="tag">For example "village". Null for any place that has ground.</param>
 	/// <param name="distance">In tiles.</param>
 	public static Place Nearest(Vector2 world, string tag = null, float distance = float.MaxValue)
 	{
 		Place found = null;
 		foreach (Place place in all)
 		{
-			if (tag != null && !place.Is(tag))
+			if (tag != null ? !place.Is(tag) : place.IsBand)
 				continue;
 			float now = place.DistanceTo(world);
 			if (now <= distance && (found == null || now < distance))
@@ -96,6 +96,16 @@ public class Atlas : ModSystem
 		return true;
 	}
 
+	/// <summary>Only for a <see cref="Bands.Band"/>; everything else stays where it is.</summary>
+	/// <param name="feet">On the ground.</param>
+	public static void Move(Place band, Point feet)
+	{
+		if (!IsAuthority || !band.IsBand)
+			return;
+		band.MoveTo(Bands.Band.CornerFor(feet));
+		Packets.SendMoved(band);
+	}
+
 	public static void SetState<T>(Place place) where T : PlaceState => SetState(place, ModContent.GetInstance<T>());
 
 	public static void SetState(Place place, PlaceState state)
@@ -112,7 +122,8 @@ public class Atlas : ModSystem
 			TakeOut(before);
 		all.Add(place);
 		byId[place.Id] = byKey[place.Key] = place;
-		index.Add(place.Area, place);
+		if (!place.IsBand) // They own no ground, so nothing that happens there is their business.
+			index.Add(place.Area, place);
 		ForGlobals(global => global.OnAdded(place));
 	}
 
@@ -215,7 +226,10 @@ public class Atlas : ModSystem
 		if (place.State.Seconds > 0 && place.StateTime >= place.State.Seconds)
 			SetState(place, place.State.Next);
 		foreach (PlaceContent kind in PlaceContent.All<PlaceData>())
-			place.Get((PlaceData)kind).UpdateSecond();
+		{
+			if (!place.IsBand || !((PlaceData)kind).NeedsGround)
+				place.Get((PlaceData)kind).UpdateSecond();
+		}
 		ForGlobals(global => global.UpdateSecond(place));
 	}
 

@@ -139,6 +139,8 @@ public class AskNeighbours : ServerTopic
 /// </summary>
 public class Trade : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int Day = 1440, Much = 40, Little = 10, AtOnce = 30; // Seconds; pieces.
 	private const int MostHelpers = 2, HelpEvery = 600;
 	private const int MostNeighbours = 8, FoodForDays = 1; // The nearest ones.
@@ -156,7 +158,7 @@ public class Trade : PlaceData
 
 	/// <summary>The nearest places on this map where somebody lives. Trade, help and quarrels stay among them, however many places there are.</summary>
 	public static IEnumerable<Place> Neighbours(Place place)
-		=> Atlas.All.Where(other => other != place && other.Get<Population>().All.Count > 0).OrderBy(other => Vector2.DistanceSquared(other.Center, place.Center)).Take(MostNeighbours);
+		=> Atlas.All.Where(other => other != place && !other.IsBand && other.Get<Population>().All.Count > 0).OrderBy(other => Vector2.DistanceSquared(other.Center, place.Center)).Take(MostNeighbours);
 
 	public override void UpdateSecond()
 	{

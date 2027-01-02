@@ -19,6 +19,8 @@ namespace PlaceKit.Orders;
 /// </summary>
 public class Garden : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int LookEvery = 15; // Seconds.
 	private const int TreeGrows = 900, HerbGrows = 500; // Seconds on average for a step. A day has 1440. The game itself may be faster.
 	private const int TreesPerCutter = 6, TreeHeight = 16, FromSpots = 3; // Tiles.

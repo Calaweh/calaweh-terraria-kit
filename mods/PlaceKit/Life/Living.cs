@@ -110,7 +110,7 @@ public class Living : PlaceData
 	private void StowGoods(Persona who)
 	{
 		var board = Place.Get<Board>();
-		if (who.Order == null && !board.All.Any(order => order is Stow && order.For == who.Id))
+		if (!Place.IsBand && who.Order == null && !board.All.Any(order => order is Stow && order.For == who.Id))
 			board.Post(new Stow { For = who.Id });
 	}
 

@@ -18,6 +18,8 @@ namespace PlaceKit.Hearts;
 /// </summary>
 public class Heart : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	/// <summary>Where people stand up again who were knocked out. The tile is the ground.</summary>
 	public const string Revival = "revival";
 

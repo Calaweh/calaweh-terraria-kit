@@ -52,6 +52,8 @@ public class Clay : Good
 /// </summary>
 public class Market : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int Day = 1440, Much = 60, Keeps = 40, AtOnce = 30, Kinds = 3; // Seconds; pieces; kinds of goods sold in a day.
 	private const int SharedMoney = 10_000; // Copper that a place without a treasury likes to have.
 

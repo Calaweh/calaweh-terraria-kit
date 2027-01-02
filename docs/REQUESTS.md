@@ -50,7 +50,9 @@
 | 每个职业都能一直持续下去 | [ECOLOGY](requirements/ECOLOGY.md) EC1–EC7 | ✅ |
 | 矿不会挖完：像叶绿矿那样慢慢长，但有上限 | [ECOLOGY](requirements/ECOLOGY.md) EC3–EC5 | ✅ |
 | 矿脉可以像叶绿矿那样种，也可以像宝石树那样种（例子，只保留逻辑） | [CROPS](requirements/CROPS.md) CR1–CR8 | ✅（玩家自己种矿脉 CR9：⬜ 以后） |
-| 大城市有封印玩家建造的人和保护核心的人，小村缺职位；破坏要受限制，但不失去自由；核心知道村里的一切破坏；村民有地位和成长 | [PLAN](PLAN.md) 第 3 节 | 讨论中 |
+| 大城市有封印玩家建造的人和保护核心的人，小村缺职位；破坏要受限制，但不失去自由；核心知道村里的一切破坏；村民有地位和成长 | [ROLES](requirements/ROLES.md) RO1–RO4、RO12–RO17 | ⚠️ 通用的基础做好了；具体的职务和限制以后 |
+| 城墙太厚也能和守卫说话 | [ROLES](requirements/ROLES.md) RO5、RO6、RO18 | ⚠️ 做好了，样子还没在游戏里看过；城门的话题以后 |
+| 村庄外也有独自生活或结伴的人，有自己的身份；和人对话可以触发事情，例如 Boss 战（例子，只保留逻辑） | [ROLES](requirements/ROLES.md) RO7–RO11 | ✅（游戏里还没有具体的人物） |
 | 对话更独特：只有关键字有效果（颤动、浮动、涂黑），对话框用原版的 | [VANILLA](requirements/VANILLA.md) GA13 | ⚠️ 做好了，样子还没在游戏里看过；村民平时说的话还没标关键字 |
 | 石头、泥土这类基础材料向居民买 | [ECOLOGY](requirements/ECOLOGY.md) EC8–EC11 | ✅ |
 | 居民有数值和特质，会因事件和帮玩家做委托而增长；没做的只长到一个随机的上限；欲望、恶念也会影响他们 | [ECOLOGY](requirements/ECOLOGY.md) EC13–EC22 | ✅ |

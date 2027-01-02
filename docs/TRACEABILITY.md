@@ -485,3 +485,26 @@
 | CR7 | `mods/PlaceKit/Crops/Fields.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
 | CR8 | `mods/PlaceKit/Crops/Crop.cs` `mods/PlaceKit/Crops/Growing.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Crops.cs` | PlaceKit-0.8 | 自动 |
 | CR9 | — | — | — | 未做 |
+
+## 职务和村庄外的人（[ROLES.md](requirements/ROLES.md)）
+
+| 编号 | 代码 | 测试 | 版本 | 状态 |
+|---|---|---|---|---|
+| RO1 | `mods/PlaceKit/Roles/Office.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO2 | `mods/PlaceKit/Roles/Offices.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO3 | `mods/PlaceKit/Roles/Office.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO4 | `mods/PlaceKit/Roles/Office.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO5 | `mods/PlaceKit/Voices/VoicePoints.cs` `mods/PlaceKit/Voices/Voice.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs`，人工 165 | PlaceKit-0.8 | 部分 |
+| RO6 | `mods/PlaceKit/Voices/Voice.cs` `mods/PlaceKit/Packets.cs` `mods/PlaceKit/People/Talk.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs`，人工 165 | PlaceKit-0.8 | 部分 |
+| RO7 | `mods/PlaceKit/Deals/Deal.cs` `mods/PlaceKit/Deals/Effect.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO8 | `mods/PlaceKit/Bands/Band.cs` `mods/PlaceKit/Places/PlaceData.cs` `mods/PlaceKit/Places/Atlas.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO9 | `mods/PlaceKit/Bands/Roam.cs` `mods/PlaceKit/Bands/Band.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO10 | `mods/PlaceKit/Bands/Band.cs` `mods/PlaceKit/PlaceKitConfig.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO11 | `mods/PlaceKit/Bands/Band.cs` | `tests/work_test.py` `tests/probes/WorkProbe/Roles.cs` | PlaceKit-0.8 | 自动 |
+| RO12 | — | — | — | 未做 |
+| RO13 | — | — | — | 未做 |
+| RO14 | — | — | — | 未做 |
+| RO15 | — | — | — | 未做 |
+| RO16 | — | — | — | 未做 |
+| RO17 | — | — | — | 未做 |
+| RO18 | — | — | — | 未做 |

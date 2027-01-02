@@ -20,7 +20,7 @@ namespace PlaceKit;
 /// <summary>Only changes are sent. Nothing is sent while nothing happens.</summary>
 internal static class Packets
 {
-	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near, Far, Realms, Rob, Robbed }
+	private enum Kind : byte { Place, Removed, State, Data, Declare, Apologize, Pay, Built, Ask, Said, Planted, UseFlag, TakeBack, GiveBack, Near, Far, Realms, Rob, Robbed, Moved }
 
 	// From the server.
 
@@ -62,6 +62,19 @@ internal static class Packets
 	}
 
 	public static void SendRemoved(Place place) => Start(Kind.Removed, place, NetmodeID.Server)?.Send();
+
+	/// <summary>Only to those who know the people. Others hear it when they come near.</summary>
+	public static void SendMoved(Place band)
+	{
+		for (int i = 0; i < Main.maxPlayers; i++)
+		{
+			if (Main.netMode != NetmodeID.Server || !Atlas.Knows(i, band) || Start(Kind.Moved, band, NetmodeID.Server) is not ModPacket packet)
+				continue;
+			packet.Write7BitEncodedInt(band.Area.X);
+			packet.Write7BitEncodedInt(band.Area.Y);
+			packet.Send(i);
+		}
+	}
 
 	public static void SendState(Place place)
 	{
@@ -154,9 +167,11 @@ internal static class Packets
 	{
 		if (PlaceContent.Get<Topic>(number) is not ServerTopic topic || place.Get<Population>().ById(persona) is not Persona who || place.Get<Population>().BodyOf(who)?.ModNPC is not Resident body)
 			return;
-		if (player.dead || player.Distance(body.NPC.Center) > 600 || price < 0)
+		// Whoever stands at a point to speak through is as good as near.
+		NPC voice = player.TalkNPC is { ModNPC: Voices.Voice } other && Conversation.SpeakerOf(other) == body ? other : null;
+		if (player.dead || player.Distance((voice ?? body.NPC).Center) > 600 || price < 0)
 			return;
-		var talk = new Talk(player, body, 1);
+		var talk = new Talk(player, body, 1) { Through = voice?.Bottom.ToTileCoordinates() };
 		if (!topic.Fits(talk) || price < topic.PriceFor(talk) * 9 / 10) // The other computer may know the prices a moment later.
 		{
 			SendSaid(place, NetworkText.FromKey("Mods.PlaceKit.Hired.Busy"), price, player.whoAmI);
@@ -254,6 +269,10 @@ internal static class Packets
 			case Kind.State:
 				if (PlaceContent.Get<PlaceState>(reader.Read7BitEncodedInt()) is PlaceState state && place != null)
 					Atlas.Change(place, state);
+				break;
+			case Kind.Moved:
+				var corner = new Point(reader.Read7BitEncodedInt(), reader.Read7BitEncodedInt());
+				place?.MoveTo(corner);
 				break;
 			case Kind.Data:
 				PlaceData data = PlaceContent.Get<PlaceData>(reader.Read7BitEncodedInt());

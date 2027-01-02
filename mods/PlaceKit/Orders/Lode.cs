@@ -114,6 +114,8 @@ internal enum Step { Dig, Fill, Seed }
 /// </summary>
 public class Lodes : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int Every = 10, OpenEvery = 120; // Seconds.
 	internal const int MostLodes = 4;
 	private const float GrowsIn = 240; // Seconds until a piece of ore has made another one, when there is room around it.

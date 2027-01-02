@@ -17,6 +17,8 @@ namespace PlaceKit.Orders;
 /// </summary>
 public class Buildings : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int LookEvery = 10; // Seconds.
 	private const int MostParts = 200_000;
 

@@ -72,6 +72,10 @@ War: {
 }
 
 Command: {
+	Offices: "{0}: {1} offices"
+	Voice: "From here, people outside can talk to the guards of {0}. Use it again in the same spot to take it away."
+	VoiceGone: "Nobody of {0} listens here any more."
+	VoiceFull: "{0} has enough points to speak through."
 	Rank: "{0}: {1}, {2} of at most {3} people"
 	NextRank: "Next: {0}. Still missing: {1}"
 	Ranks: "Ranks: {0}"
@@ -200,6 +204,11 @@ Configs.PlaceKitConfig: {
 		Tooltip: "100 is normal, 200 is twice as much"
 	}
 
+	MostBands: {
+		Label: "Most groups without a village"
+		Tooltip: "People who live alone or travel together. 0 for none"
+	}
+
 	MostPeople: {
 		Label: "Most people of a place"
 		Tooltip: "Places do not grow by themselves beyond this. A village or a town has its own limit"
@@ -277,6 +286,7 @@ Configs.PlaceKitConfig: {
 }
 
 People.Resident.DisplayName: Resident
+People.Voice.DisplayName: voice
 
 Jobs.Resting: {
 	DisplayName: resident
@@ -404,6 +414,12 @@ Mischief: {
 }
 
 Remarks: {
+	WhoIsThere: {
+		Line1: "Hey, you out there! What do you want?"
+		Line2: "Stop. Who is there?"
+		Line3: "I can hear you. Come closer and speak."
+	}
+
 	PlaceAtWar: {
 		Line1: "We are at war. Be careful on the roads."
 		Line2: "The soldiers have left. I hope they come back safe."
@@ -763,4 +779,9 @@ Growings: {
 	Spreading.DisplayName: spreading
 	TreeGrowing.DisplayName: "growing into a tree"
 	Ripening.DisplayName: ripening
+}
+
+Deals: {
+	NotNow: "Not now. Something else is going on."
+	Again: "We have done that already. Come back later."
 }

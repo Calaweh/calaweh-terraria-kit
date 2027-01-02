@@ -14,6 +14,9 @@ public abstract class PlaceData : PlaceContent
 	/// <summary><see cref="PlaceContent.Type"/> of the object that was registered. The objects of the places are copies.</summary>
 	internal int Number { get; private set; }
 
+	/// <summary>It is about land or buildings. Then nothing is done for people without a village, see <see cref="Bands.Band"/>.</summary>
+	public virtual bool NeedsGround => false;
+
 	private TagCompound newer; // Saved by a newer version of the mod.
 
 	internal TagCompound Write(bool toPlayers = false)

@@ -18,6 +18,8 @@ namespace PlaceKit.Bells;
 /// </summary>
 public class Alarm : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	/// <summary>Where a bell hangs. The tile is the ground.</summary>
 	public const string Spot = "bell";
 

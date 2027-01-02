@@ -168,7 +168,7 @@ public class Resident : ModNPC
 			load.Drop(NPC.Center);
 		if (!IsDown && Atlas.IsAuthority && Persona is Persona fallen)
 			Home?.Get<Mischief>().Drop(fallen, NPC.Center);
-		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null || Home.Get<Happening>().Event is { PeopleCanDie: true })
+		if (PlaceKitConfig.Rules.PeopleCanDie || Home == null || Home.Get<Happening>().Event is { PeopleCanDie: true } || Home.Get<Bands.Roaming>().PeopleCanDie)
 		{
 			if (Atlas.IsAuthority && Persona is Persona dead)
 				Home.Get<Population>().Remove(dead);
@@ -239,7 +239,7 @@ public class Resident : ModNPC
 	/// <summary>The player who talks to them.</summary>
 	public Player Partner()
 	{
-		if ((Main.GameUpdateCount + (uint)NPC.whoAmI) % 6 == 0 || partner != null && (!partner.active || partner.talkNPC != NPC.whoAmI))
+		if ((Main.GameUpdateCount + (uint)NPC.whoAmI) % 6 == 0 || partner != null && (!partner.active || !Conversation.Talks(partner, this)))
 			partner = FindPartner();
 		return partner;
 	}
@@ -248,7 +248,7 @@ public class Resident : ModNPC
 	{
 		foreach (Player player in Main.ActivePlayers)
 		{
-			if (player.talkNPC == NPC.whoAmI)
+			if (Conversation.Talks(player, this))
 				return player;
 		}
 		return null;

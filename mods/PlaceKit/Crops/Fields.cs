@@ -16,6 +16,8 @@ namespace PlaceKit.Crops;
 /// </summary>
 public class Fields : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int LookEvery = 15, PatchesEvery = 10, SearchAgain = 600; // Seconds.
 	private const int SearchAtOnce = 3000, FromSpots = 3, AboveSpots = 12; // Tiles.
 

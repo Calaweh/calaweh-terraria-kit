@@ -138,7 +138,7 @@ public class Happening : PlaceData
 			counted--;
 			if (rest > 0)
 				rest--;
-			else if (Place.State.IsNormal && IsAnybodyNear())
+			else if (!Place.IsBand && Place.State.IsNormal && IsAnybodyNear()) // To bands only what somebody begins.
 				Roll();
 			return;
 		}

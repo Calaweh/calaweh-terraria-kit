@@ -149,7 +149,7 @@ public class Storehouse : PlaceData
 	/// <summary>Puts a new chest on a free floor near the middle of the place.</summary>
 	public Chest Build()
 	{
-		if (!Atlas.IsAuthority || AllChests.Count() >= MostChests || Main.GameUpdateCount - lastTry < 600 && lastTry >= 0)
+		if (!Atlas.IsAuthority || Place.IsBand || AllChests.Count() >= MostChests || Main.GameUpdateCount - lastTry < 600 && lastTry >= 0)
 			return null;
 		lastTry = (int)Main.GameUpdateCount;
 		int removed = Place.Spots.RemoveAll(spot => spot.Kind == Spot && Chest.FindChest(spot.Tile.X, spot.Tile.Y - 2) < 0); // Somebody took it away.

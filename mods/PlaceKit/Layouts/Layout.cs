@@ -20,6 +20,8 @@ namespace PlaceKit.Layouts;
 /// </summary>
 public class Layout : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	public const string Spot = "flag";
 	private const int MostParts = 200_000, LookEvery = 5; // Seconds.
 	private const string Texts = "Mods.PlaceKit.Flag.";

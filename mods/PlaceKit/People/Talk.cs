@@ -17,6 +17,9 @@ namespace PlaceKit.People;
 /// <param name="TimesMet">0 for the first time.</param>
 public sealed record Talk(Player Player, Resident Resident, int TimesMet)
 {
+	/// <summary>The point through which they talk when the other one stands elsewhere, or null. See <see cref="Voices.VoicePoints"/>.</summary>
+	public Microsoft.Xna.Framework.Point? Through { get; init; }
+
 	public Place Place => Resident.Home;
 	public Persona Persona => Resident.Persona;
 	public Job Job => Persona.Job;
@@ -36,7 +39,7 @@ public sealed record Talk(Player Player, Resident Resident, int TimesMet)
 /// <summary>Something that people say. Who says it, and when, is decided by <see cref="Weight"/>. The texts stand in the language files.</summary>
 public abstract class Remark : PlaceContent
 {
-	/// <summary>When it is said: the name of a <see cref="Topic"/>, "Greeting", "Bubble" for people among themselves, or "Startled".</summary>
+	/// <summary>When it is said: the name of a <see cref="Topic"/>, "Greeting", "Bubble" for people among themselves, "Startled", or "Voice" to somebody outside.</summary>
 	public virtual string Topic => "Greeting";
 
 	/// <summary>0 for never. The others share the chance; a much larger one makes the rest rare.</summary>
@@ -108,10 +111,23 @@ public static class Conversation
 
 	private static string Text(string key, params object[] values) => Language.GetTextValue("Mods.PlaceKit.Talk." + key, values);
 
-	internal static string Begin(Resident resident)
+	/// <summary>Who speaks when this NPC is talked to, or null. It can be the voice of somebody who stands elsewhere.</summary>
+	public static Resident SpeakerOf(NPC npc) => npc?.ModNPC switch
 	{
+		Resident body => body,
+		Voices.Voice voice => voice.Speaker,
+		_ => null,
+	};
+
+	/// <summary>The same for the one this player talks to.</summary>
+	internal static bool Talks(Player player, Resident with) => player.talkNPC >= 0 && SpeakerOf(player.TalkNPC) == with;
+
+	internal static string Begin(Resident resident, Microsoft.Xna.Framework.Point? through = null)
+	{
+		if (resident?.Persona == null)
+			return "...";
 		int times = Main.LocalPlayer.GetModPlayer<Memory>().Meet(resident.Home, resident.Persona);
-		Talk = new Talk(Main.LocalPlayer, resident, times);
+		Talk = new Talk(Main.LocalPlayer, resident, times) { Through = through };
 		(chosen, Asked) = (0, null);
 		return Remark.Pick("Greeting", Talk) ?? "...";
 	}

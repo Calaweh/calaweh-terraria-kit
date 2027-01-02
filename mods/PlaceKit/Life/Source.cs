@@ -60,6 +60,8 @@ public class Woods : Source
 /// <summary>How much of each <see cref="Renewing"/> has been taken. Only where the world is calculated.</summary>
 public class Stocks : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const float Day = 1440;
 
 	private readonly Dictionary<string, (float Used, int Time)> all = new(); // Days of what grows in a day, and the second when it was counted.

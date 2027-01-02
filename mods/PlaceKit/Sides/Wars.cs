@@ -20,6 +20,8 @@ namespace PlaceKit.Sides;
 /// </summary>
 public class Wars : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	public const int WarAt = -60, RefuseAt = -30; // Bond: from here on they fight, or do not sell anything.
 	private const int Day = 1440, Truce = 5 * Day, LongestWar = 6, Decided = 2; // Seconds; days; battles more than the other.
 	private const int AfterPeace = -25; // Bond.

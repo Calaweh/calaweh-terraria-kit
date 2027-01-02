@@ -26,7 +26,7 @@ internal class TalkWindow : Window
 	protected override bool ClosesWithInventory => false;
 	protected override bool UsesGamepad => false;
 	protected override string After => "Vanilla: NPC / Sign Dialog";
-	protected override bool MayStay => Main.LocalPlayer.TalkNPC?.ModNPC is Resident && !PlayerInput.UsingGamepad && Main.InGameUI.CurrentState == null;
+	protected override bool MayStay => Conversation.SpeakerOf(Main.LocalPlayer.TalkNPC) != null && !PlayerInput.UsingGamepad && Main.InGameUI.CurrentState == null;
 
 	protected override UIState Build()
 	{
@@ -63,7 +63,7 @@ internal class TalkPanel : UIElement
 	public override void Update(GameTime time)
 	{
 		base.Update(time);
-		if (Main.LocalPlayer.TalkNPC?.ModNPC is not Resident body)
+		if (Conversation.SpeakerOf(Main.LocalPlayer.TalkNPC) is not Resident body)
 			return;
 		columns = Conversation.TopicsWith(body).GroupBy(topic => topic.Group).OrderBy(group => group.Key).Select(group => (group.Key, group.Select(topic => (topic, topic.PriceFor(Conversation.Talk))).ToArray())).ToArray();
 		if (columns.Length == 0)

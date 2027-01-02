@@ -72,6 +72,10 @@ War: {
 }
 
 Command: {
+	Offices: "{0}：共 {1} 种职务"
+	Voice: "现在外面的人可以在这里和{0}的守卫说话。在同一个位置再用一次就会拿掉。"
+	VoiceGone: "{0}不再有人听这里的声音。"
+	VoiceFull: "{0}可以隔墙说话的地方已经够多了。"
 	Rank: "{0}：{1}，{2} 人，最多 {3} 人"
 	NextRank: "下一级：{0}。还缺：{1}"
 	Ranks: "级别：{0}"
@@ -200,6 +204,11 @@ Configs.PlaceKitConfig: {
 		Tooltip: "100 是正常，200 是两倍"
 	}
 
+	MostBands: {
+		Label: "村庄外最多几群人"
+		Tooltip: "独自生活或结伴旅行的人。0 是没有"
+	}
+
 	MostPeople: {
 		Label: "一个地方最多多少人"
 		Tooltip: "超过这个数就不会自己再增加。村庄和城镇按各自的级别算"
@@ -277,6 +286,7 @@ Configs.PlaceKitConfig: {
 }
 
 People.Resident.DisplayName: 居民
+People.Voice.DisplayName: 声音
 
 Jobs.Resting: {
 	DisplayName: 居民
@@ -404,6 +414,12 @@ Mischief: {
 }
 
 Remarks: {
+	WhoIsThere: {
+		Line1: "喂，外面的那位！有什么事？"
+		Line2: "站住，谁在那里？"
+		Line3: "我听得见，走近点说话。"
+	}
+
 	PlaceAtWar: {
 		Line1: "我们在打仗，路上小心。"
 		Line2: "士兵都出去了，希望他们平安回来。"
@@ -763,4 +779,9 @@ Growings: {
 	Spreading.DisplayName: "蔓延"
 	TreeGrowing.DisplayName: "长成一棵树"
 	Ripening.DisplayName: "慢慢成熟"
+}
+
+Deals: {
+	NotNow: "现在不行，正有别的事。"
+	Again: "这件事已经做过了，以后再来吧。"
 }

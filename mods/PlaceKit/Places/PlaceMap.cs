@@ -35,7 +35,7 @@ public class PlaceMap : ModMapLayer
 	/// <param name="isSeen">Whether the player has seen this tile.</param>
 	public static bool IsShown(Place place, Func<int, int, bool> isSeen)
 	{
-		bool isOnMap = true;
+		bool isOnMap = !place.IsBand; // Nobody knows where they are now.
 		Atlas.ForGlobals(global => isOnMap &= global.IsOnMap(place));
 		return isOnMap && (IsSeen(place.Area.Center) || place.Spots.Any(spot => IsSeen(spot.Tile)));
 

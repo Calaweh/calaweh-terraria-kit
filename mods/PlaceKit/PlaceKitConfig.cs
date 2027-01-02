@@ -147,6 +147,11 @@ public class PlaceKitConfig : Settings
 	[Range(1, 50)]
 	public int MostPeople;
 
+	// Groups of people without a village in the world at the same time. 0 for none.
+	[DefaultValue(20)]
+	[Range(0, 200)]
+	public int MostBands;
+
 	// Days until work that nobody can do is given up.
 	[DefaultValue(3)]
 	[Range(1, 30)]

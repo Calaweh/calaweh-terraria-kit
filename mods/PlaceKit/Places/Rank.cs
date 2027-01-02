@@ -41,6 +41,8 @@ public abstract class Rank : PlaceContent
 /// <summary>The <see cref="Rank"/> of a place. Known to all players, however far away.</summary>
 public class Standing : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	private const int Every = 60, FoodPerPerson = 3; // Seconds.
 
 	private Rank rank;

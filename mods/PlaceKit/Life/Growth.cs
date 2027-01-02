@@ -16,6 +16,8 @@ namespace PlaceKit.Life;
 /// </summary>
 public class Growth : PlaceData
 {
+	public override bool NeedsGround => true;
+
 	/// <summary>For places without a <see cref="Rank"/>.</summary>
 	public static int MostPeople => PlaceKitConfig.Rules.MostPeople;
 	private const int Day = 1440, FoodPerPerson = 3, ArrivesAfter = 60;
