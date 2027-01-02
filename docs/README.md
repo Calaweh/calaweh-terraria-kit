@@ -25,6 +25,7 @@
 | 接上原版：进度、难度、事件、配套（第二阶段） | [VANILLA.md](requirements/VANILLA.md) | GA |
 | 作物：矿脉、树、药草、宝石树 | [CROPS.md](requirements/CROPS.md) | CR |
 | 职务、隔墙说话、对话触发事情、村庄外的人 | [ROLES.md](requirements/ROLES.md) | RO |
+| 生态 | [BIOMES.md](requirements/BIOMES.md) | BI |
 | Boss 战框架（未来） | [ENCOUNTERS.md](requirements/ENCOUNTERS.md) | EN |
 | 地脉镇 | [DEEP_TOWN.md](requirements/DEEP_TOWN.md) | O |
 | 很长的世界 | [LONG_WORLD.md](requirements/LONG_WORLD.md) | LW |
@@ -44,6 +45,7 @@
 | [TESTING.md](guides/TESTING.md) | 自动测试分几级，什么时候跑 |
 | [ART.md](guides/ART.md) | 美术和地图的画法 |
 | [RESEARCH.md](guides/RESEARCH.md) | 其他模组的技术和做法 |
+| [BIOME_RESEARCH.md](guides/BIOME_RESEARCH.md) | 原版和其他模组的生态 |
 | [ENCOUNTER_DESIGN.md](guides/ENCOUNTER_DESIGN.md) | 设计稿：Boss 战的触发、开场、规则、打法和结局 |
 | [BASE_REVIEW.md](guides/BASE_REVIEW.md) | 技术基础总审查：对照原版全部模块和高质量模组，决定先补什么 |
 | [PORTING.md](guides/PORTING.md) | 碰到游戏内部的所有地方，和移植到 1.4.5 的顺序 |
